@@ -1,4 +1,6 @@
-# carloslopezparga — personal site
+<p align="center">
+<img src="docs/readme/hero.svg" width="100%" alt="portfolio: bilingual personal site with a 3D point cloud and an AI agent (Anthropic SDK) that answers questions about my work, downloads the CV and opens booking.">
+</p>
 
 Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind 4 · three.js (the point cloud: the hero chip and, on desktop, the figures it forms further down) · GSAP (one demo) · Motion (⌘K) · Lenis · Anthropic SDK · sharp. Fonts: Plus Jakarta Sans, Inter and Geist Mono (terminal only).
 
