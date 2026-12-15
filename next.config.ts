@@ -27,16 +27,26 @@ const nextConfig: NextConfig = {
     ],
   },
   // English lives at "/", Spanish at "/es". Internally both render app/[lang].
+  // /paletas (the internal palette samples) is Spanish only.
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/en" }], afterFiles: [], fallback: [] };
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/en" },
+        { source: "/paletas", destination: "/es/paletas" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async redirects() {
     return [{ source: "/en", destination: "/", permanent: true }];
   },
   // Until launch, every response carries noindex (robots.ts and metadata do the same).
+  // The palette samples keep it after launch too: they are internal.
   async headers() {
-    if (LAUNCHED) return [];
-    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    if (LAUNCHED) return ["/paletas", "/:lang/paletas"].map((source) => ({ source, headers: noindex }));
+    return [{ source: "/:path*", headers: noindex }];
   },
 };
 
