@@ -236,7 +236,7 @@ export const RECOMMENDATION_REASONS: readonly { title: string; text: string }[] 
  * The palette the whole site wears. `null`: the one in app/globals.css, exactly as it is today.
  * To apply a palette, put its id here (and nothing else).
  */
-export const SITE_PALETTE: PaletteId | null = null;
+export const SITE_PALETTE: PaletteId | null = "noche";
 
 export const getPalette = (id: PaletteId) => PALETTES.find((p) => p.id === id)!;
 export const sitePalette: Palette | null = SITE_PALETTE ? getPalette(SITE_PALETTE) : null;

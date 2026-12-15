@@ -58,7 +58,7 @@ Vercel Web Analytics and Speed Insights (`@vercel/analytics`, `@vercel/speed-ins
 
 ## Palettes (`/paletas`)
 
-`/paletas` is an internal page (Spanish only, linked from nowhere, always `noindex`) that paints the same sample content in six candidate palettes, so one can be chosen. A link opens a given one: `/paletas?paleta=teal` (or its letter, `?paleta=c`), plus `&modo=claro` or `&modo=oscuro` for the other theme. The palettes live in [`lib/paletas.ts`](lib/paletas.ts); to apply one to the whole site, set `SITE_PALETTE` there to its id (`null`, the default, keeps today's colours).
+`/paletas` is an internal page (Spanish only, linked from nowhere, always `noindex`) that paints the same sample content in six candidate palettes, so one can be chosen. A link opens a given one: `/paletas?paleta=teal` (or its letter, `?paleta=c`), plus `&modo=claro` or `&modo=oscuro` for the other theme. The palettes live in [`lib/paletas.ts`](lib/paletas.ts); the site uses the one `SITE_PALETTE` names there: today `"noche"` (D · Azul noche); `null` goes back to the original colours of `app/globals.css`.
 
 ## Endpoints
 

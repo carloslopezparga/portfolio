@@ -4,7 +4,7 @@ import { PaletteLab } from "@/components/paletas/PaletteLab";
 import { Samples } from "@/components/paletas/Samples";
 import { PAGE_CSS } from "@/components/paletas/styles";
 import { Footer } from "@/components/site/Footer";
-import { PALETTES, RECOMMENDED } from "@/lib/paletas";
+import { PALETTES, RECOMMENDED, sitePalette } from "@/lib/paletas";
 import { today } from "@/lib/today";
 
 /**
@@ -42,7 +42,14 @@ export default async function Paletas({ params }: PageProps<"/[lang]/paletas">) 
               Cada una pinta la misma muestra: el hero, una tarjeta de proyecto con su gráfico, un fragmento de la red de habilidades, botones, enlaces, chips, estados, un bloque de código, la banda de contacto y el pie. Son los componentes y los tokens de la web; solo cambian los colores.
             </p>
             <p className="mt-3 max-w-[66ch] text-[15px] leading-relaxed text-muted">
-              La web no cambia: sigue con su paleta de hoy. Esta página no está enlazada ni se indexa, y los datos de la muestra son ilustrativos. Para compartir una, basta el enlace: <code className="pl-kbd">/paletas?paleta=teal</code> (o su letra, <code className="pl-kbd">?paleta=c</code>), con <code className="pl-kbd">&amp;modo=claro</code> u <code className="pl-kbd">&amp;modo=oscuro</code> para ver el otro tema.
+              {sitePalette ? (
+                <>
+                  La web usa la {sitePalette.letter} · {sitePalette.name} (<code className="pl-kbd">SITE_PALETTE</code> en <code className="pl-kbd">lib/paletas.ts</code>; con <code className="pl-kbd">null</code> vuelve a la de antes).
+                </>
+              ) : (
+                "La web no cambia: sigue con su paleta de hoy."
+              )}{" "}
+              Esta página no está enlazada ni se indexa, y los datos de la muestra son ilustrativos. Para compartir una, basta el enlace: <code className="pl-kbd">/paletas?paleta=teal</code> (o su letra, <code className="pl-kbd">?paleta=c</code>), con <code className="pl-kbd">&amp;modo=claro</code> u <code className="pl-kbd">&amp;modo=oscuro</code> para ver el otro tema.
             </p>
             <noscript>
               <p className="mt-3 max-w-[66ch] text-[15px] text-muted">Sin JavaScript la página se ve con la paleta de hoy; el selector necesita JavaScript.</p>
