@@ -23,13 +23,21 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 
 /**
- * Values asked for in Phase 0 that the code does not use. Each run searches the
- * repo for them again, so the audit in tokens.json stays true if one is added.
+ * Values that were asked for, and whether the code uses them. Each run searches
+ * the repo for them again, so the audit in tokens.json stays true. Phase 0 asked
+ * for the first three (the code does not use them); Block 3, for the GitHub
+ * profile's identity (carloslopezparga/carloslopezparga, scripts/svgkit.py).
  */
 const REQUESTED = [
   { label: "#0b0b0b", patterns: [/#0b0b0b\b/i, /rgb\(\s*11[\s,]+11[\s,]+11\b/i], nearestColour: "#0b0b0b" },
   { label: "Syne", patterns: [/\bSyne\b/] },
   { label: "Instrument Sans", patterns: [/instrument[\s_-]?sans/i] },
+  { label: "#070B12 (profile background)", patterns: [/#070b12\b/i] },
+  { label: "#FF6A2B (profile orange)", patterns: [/#ff6a2b\b/i] },
+  { label: "#3FD0E0 (profile cyan)", patterns: [/#3fd0e0\b/i] },
+  { label: "Chakra Petch (profile display face)", patterns: [/chakra[\s_-]?petch/i] },
+  { label: "IBM Plex Sans (profile body face)", patterns: [/ibm[\s_-]?plex[\s_-]?sans/i] },
+  { label: "IBM Plex Mono (profile label face)", patterns: [/ibm[\s_-]?plex[\s_-]?mono/i] },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -132,8 +140,9 @@ function groupRules(list) {
 const css = parseCss(read("app/globals.css")).filter((d) => !d.inKeyframes);
 const custom = css.filter((d) => d.prop.startsWith("--"));
 
-const LIGHT = ':root, [data-theme="light"]';
-const DARK = '[data-theme="dark"]';
+// Dark is the default (Block 3, the GitHub profile's identity): :root carries it, and [data-theme="light"] the light one.
+const LIGHT = '[data-theme="light"]';
+const DARK = ':root, [data-theme="dark"]';
 const THEME = "@theme inline";
 
 const light = custom.filter((d) => d.selector === LIGHT && !d.media);

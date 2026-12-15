@@ -10,161 +10,174 @@
 @custom-variant reduced (&:where([data-motion="reduce"], [data-motion="reduce"] *));
 
 /* ------------------------------------------------------------------ */
-/* Tokens. Light (default): white and #F5F5F7, near-black type, colour  */
-/* only from logos and content. Dark: Apple's black.                    */
+/* Tokens: the identity of the GitHub profile (carloslopezparga/        */
+/* carloslopezparga, scripts/svgkit.py and scripts/motion.py). Dark by  */
+/* default: #070B12, ink #E8EEF4, cyan #3FD0E0 (signal) and orange      */
+/* #FF6A2B (heat). Light: the profile's light theme, with the colours   */
+/* that carry text darkened to AA (≥ 4.5:1 on white, #F6F8FA, #EEF1F4). */
 /* ------------------------------------------------------------------ */
 :root,
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #ffffff;
-  --bg-rgb: 255 255 255;
-  --bg-alt: #f5f5f7;
-  /* cards: grey on white sections, white on grey ones (see .section-alt) */
-  --card: #f5f5f7;
-  --card-2: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f5f5f7;
-  --fg: #1d1d1f;
-  --fg-rgb: 29 29 31;
-  --muted: #6e6e73; /* 5.1:1 on white, 4.6:1 on #F5F5F7 */
-  --dim: #6e6e73;
-  --subtle: #86868b; /* decorative only */
-  --line: #e8e8ed;
-  --line-strong: #d2d2d7;
-  --accent: #0066cc;
-  --on-accent: #ffffff;
-  --glow: 0 113 227;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
-  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.04), 0 18px 48px rgb(0 0 0 / 0.08);
-  --material: rgb(255 255 255 / 0.72);
-  --material-strong: rgb(255 255 255 / 0.9);
-  --material-solid: #ffffff;
-  --material-line: rgb(0 0 0 / 0.08);
-  --panel: rgb(255 255 255 / 0.9);
-  --btn: #1d1d1f;
-  --btn-fg: #ffffff;
-  --btn-2: #f5f5f7;
-  --btn-2-hover: #ececf0;
-  --star: 255 255 255;
-
-  /* Apple system colours. The plain value is for fills, icons and lines;
-     -text is the AA (≥4.5:1) value for text. */
-  --blue: #007aff;
-  --blue-text: #0040dd;
-  --blue-rgb: 0 122 255;
-  --indigo: #5856d6;
-  --indigo-text: #3634a3;
-  --indigo-rgb: 88 86 214;
-  --purple: #af52de;
-  --purple-text: #8944ab;
-  --purple-rgb: 175 82 222;
-  --pink: #ff2d55;
-  --pink-text: #d30f45;
-  --pink-rgb: 255 45 85;
-  --orange: #ff9500;
-  --orange-text: #c93400;
-  --orange-rgb: 255 149 0;
-  --green: #34c759;
-  --green-text: #1e7a35;
-  --green-rgb: 52 199 89;
-  --cyan: #32ade6;
-  --cyan-text: #0071a4;
-  --cyan-rgb: 50 173 230;
-
-  /* Apple Intelligence: blue → purple → pink → orange (AA-dark stops for text) */
-  --ai-fill: linear-gradient(90deg, #0a84ff, #bf5af2 40%, #ff375f 70%, #ff9f0a);
-
-  --glow-a: 0.16;
-  --glow-base: 0.03;
-  --glow-blend: normal;
-}
-
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #000000;
-  --bg-rgb: 0 0 0;
-  --bg-alt: #0a0a0b;
-  --card: #1c1c1e;
-  --card-2: #1c1c1e;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --fg: #f5f5f7;
-  --fg-rgb: 245 245 247;
-  --muted: #a1a1a6; /* 6.6:1 on #1C1C1E */
-  --dim: #98989d;
-  --subtle: #6e6e73;
-  --line: rgb(255 255 255 / 0.1);
-  --line-strong: rgb(255 255 255 / 0.18);
-  --accent: #2997ff;
-  --on-accent: #000000;
-  --glow: 41 151 255;
+  --bg: #070b12;
+  --bg-rgb: 7 11 18;
+  --bg-alt: #0a1019;
+  --card: #0c131d;
+  --card-2: #0c131d;
+  --surface: #0c131d;
+  --surface-2: #122030;
+  --fg: #e8eef4;
+  --fg-rgb: 232 238 244;
+  --muted: #a7b4c2; /* 9.3:1 on #070B12, 8.8:1 on #0C131D */
+  --dim: #7f8e9e; /* 5.9:1 on #070B12, 4.9:1 on #122030 */
+  --subtle: #3e4c5c; /* decorative only */
+  --line: #1b2735;
+  --line-strong: #2a3a4d;
+  --accent: #3fd0e0; /* 10.6:1 on #070B12 */
+  --on-accent: #070b12;
+  --glow: 63 208 224;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 48px rgb(0 0 0 / 0.5);
-  --material: rgb(28 28 30 / 0.72);
-  --material-strong: rgb(28 28 30 / 0.9);
-  --material-solid: #1c1c1e;
-  --material-line: rgb(255 255 255 / 0.1);
-  --panel: rgb(28 28 30 / 0.92);
-  --btn: #f5f5f7;
-  --btn-fg: #000000;
-  --btn-2: rgb(255 255 255 / 0.1);
-  --btn-2-hover: rgb(255 255 255 / 0.16);
+  --material: rgb(12 19 29 / 0.72);
+  --material-strong: rgb(12 19 29 / 0.9);
+  --material-solid: #0c131d;
+  --material-line: rgb(232 238 244 / 0.1);
+  --panel: rgb(12 19 29 / 0.94);
+  /* the primary button: orange, with the background's navy on it (6.9:1) */
+  --btn: #ff6a2b;
+  --btn-fg: #070b12;
+  --btn-hover: #ff7d45;
+  --btn-2: rgb(232 238 244 / 0.08);
+  --btn-2-hover: rgb(232 238 244 / 0.14);
+  --star: 255 255 255;
 
-  --blue: #0a84ff;
-  --blue-text: #2997ff;
-  --blue-rgb: 10 132 255;
-  --indigo: #5e5ce6;
-  --indigo-text: #7d7aff;
-  --indigo-rgb: 94 92 230;
-  --purple: #bf5af2;
-  --purple-text: #da8fff;
-  --purple-rgb: 191 90 242;
-  --pink: #ff375f;
-  --pink-text: #ff375f;
-  --pink-rgb: 255 55 95;
-  --orange: #ff9f0a;
-  --orange-text: #ff9f0a;
-  --orange-rgb: 255 159 10;
-  --green: #30d158;
-  --green-text: #30d158;
-  --green-rgb: 48 209 88;
-  --cyan: #64d2ff;
-  --cyan-text: #64d2ff;
-  --cyan-rgb: 100 210 255;
+  /* The profile's colours. The plain value is for fills, icons and lines;
+     -text is the AA (≥ 4.5:1) value for text; -rgb is for transparencies.
+     (The names are the roles they had: cyan and orange are the identity's;
+     blue, purple, green and pink are the profile's project accents.) */
+  --cyan: #3fd0e0;
+  --cyan-text: #3fd0e0;
+  --cyan-rgb: 63 208 224;
+  --orange: #ff6a2b;
+  --orange-text: #ff6a2b;
+  --orange-rgb: 255 106 43;
+  --blue: #4f8bff;
+  --blue-text: #4f8bff;
+  --blue-rgb: 79 139 255;
+  --indigo: #69c9ff;
+  --indigo-text: #69c9ff;
+  --indigo-rgb: 105 201 255;
+  --purple: #a08cff;
+  --purple-text: #a08cff;
+  --purple-rgb: 160 140 255;
+  --pink: #ff5fa2;
+  --pink-text: #ff5fa2;
+  --pink-rgb: 255 95 162;
+  --green: #3fb950;
+  --green-text: #3fb950;
+  --green-rgb: 63 185 80;
 
+  /* a forward pass: signal in (cyan), heat out (orange). The agent bar's border. */
+  --ai-fill: linear-gradient(90deg, #3fd0e0, #3fd0e0 35%, #ff6a2b 80%, #ff6a2b);
 
   --glow-a: 0.3;
   --glow-base: 0.05;
   --glow-blend: plus-lighter;
 }
 
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-rgb: 255 255 255;
+  --bg-alt: #f6f8fa;
+  /* cards: grey on white sections, white on grey ones (see .section-alt) */
+  --card: #f6f8fa;
+  --card-2: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --fg: #1f2328;
+  --fg-rgb: 31 35 40;
+  --muted: #424a53; /* 9.0:1 on white, 8.4:1 on #F6F8FA */
+  --dim: #656d77; /* 5.4:1 on white, 4.6:1 on #EEF1F4 */
+  --subtle: #8c959f; /* decorative only */
+  --line: #e1e6eb;
+  --line-strong: #d0d7de;
+  --accent: #0b7783; /* the profile's light cyan #0E97A6, darkened to AA: 5.2:1 on white */
+  --on-accent: #ffffff;
+  --glow: 14 151 166;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.04), 0 18px 48px rgb(0 0 0 / 0.08);
+  --material: rgb(255 255 255 / 0.72);
+  --material-strong: rgb(255 255 255 / 0.9);
+  --material-solid: #ffffff;
+  --material-line: rgb(31 35 40 / 0.1);
+  --panel: rgb(255 255 255 / 0.96);
+  /* the profile's light orange, with the dark theme's navy on it (5.2:1) */
+  --btn: #e4521b;
+  --btn-fg: #070b12;
+  --btn-hover: #ec6331;
+  --btn-2: #f6f8fa;
+  --btn-2-hover: #eef1f4;
+  --star: 255 255 255;
+
+  --cyan: #0e97a6;
+  --cyan-text: #0b7783;
+  --cyan-rgb: 14 151 166;
+  --orange: #e4521b;
+  --orange-text: #bd4416;
+  --orange-rgb: 228 82 27;
+  --blue: #2f6fe0;
+  --blue-text: #2c68d1;
+  --blue-rgb: 47 111 224;
+  --indigo: #1f86c7;
+  --indigo-text: #1a6fa5;
+  --indigo-rgb: 31 134 199;
+  --purple: #7a5cf0;
+  --purple-text: #7054dc;
+  --purple-rgb: 122 92 240;
+  --pink: #d63384;
+  --pink-text: #c32e78;
+  --pink-rgb: 214 51 132;
+  --green: #1f883d;
+  --green-text: #1c7c38;
+  --green-rgb: 31 136 61;
+
+  --ai-fill: linear-gradient(90deg, #0e97a6, #0e97a6 35%, #e4521b 80%, #e4521b);
+
+  --glow-a: 0.16;
+  --glow-base: 0.03;
+  --glow-blend: normal;
+}
+
 /* Accents. --d / --d-rgb is "this element's colour": a skill domain, an
-   Apple accent, or an organisation's brand (lib/brand.ts, one AA tone per theme). */
+   accent, or an organisation's brand (lib/brand.ts, one AA tone per theme).
+   Domains follow the profile's forward pass: AI is the orange it ends in,
+   automation the cyan it runs on. */
 :root {
-  --ai: var(--purple-text);
-  --ai-rgb: var(--purple-rgb);
+  --ai: var(--orange-text);
+  --ai-rgb: var(--orange-rgb);
   --d: var(--fg);
   --d-rgb: var(--fg-rgb);
 }
 [data-domain="ai"],
-[data-accent="purple"] {
-  --d: var(--purple-text);
-  --d-rgb: var(--purple-rgb);
+[data-accent="orange"] {
+  --d: var(--orange-text);
+  --d-rgb: var(--orange-rgb);
 }
 [data-domain="automation"],
-[data-accent="blue"] {
-  --d: var(--blue-text);
-  --d-rgb: var(--blue-rgb);
-}
-[data-domain="data"],
 [data-accent="cyan"] {
   --d: var(--cyan-text);
   --d-rgb: var(--cyan-rgb);
 }
+[data-domain="data"],
+[data-accent="blue"] {
+  --d: var(--blue-text);
+  --d-rgb: var(--blue-rgb);
+}
 [data-domain="ops"],
-[data-accent="orange"] {
-  --d: var(--orange-text);
-  --d-rgb: var(--orange-rgb);
+[data-accent="purple"] {
+  --d: var(--purple-text);
+  --d-rgb: var(--purple-rgb);
 }
 [data-domain="software"],
 [data-accent="green"] {
@@ -200,8 +213,9 @@
   --dur-base: 450ms;
   --dur-reveal: 700ms;
 
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-heading: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-chakra), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
   --radius-card: 24px;
 }
 
@@ -222,7 +236,7 @@
 
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font-label);
 
   --ease-site: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-card: 24px;
@@ -326,24 +340,57 @@ html.lenis body {
 /* Type helpers                                                        */
 /* ------------------------------------------------------------------ */
 @layer components {
-  /* small grey semibold label over titles ("Formación práctica") */
+  /* the label over titles ("Formación práctica"): the profile's section header,
+     a small orange square and the words in IBM Plex Mono, lowercase as written */
   .eyebrow {
-    font-size: 15px;
-    font-weight: 600;
+    display: inline-flex;
+    vertical-align: top;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-label);
+    font-size: 14px;
+    font-weight: 500;
     line-height: 1.3;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
     color: var(--muted);
   }
-  /* small labels inside cards and UI */
+  .eyebrow::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: var(--orange);
+  }
+  /* small labels inside cards and UI, in IBM Plex Mono */
   .mono-label {
+    font-family: var(--font-label);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.4;
-    letter-spacing: 0.01em;
+    letter-spacing: 0;
     color: var(--muted);
+  }
+  /* «fig. 01 — forward pass»: the profile's figure captions (decorative) */
+  .fig-label {
+    font-family: var(--font-label);
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--dim);
+    white-space: nowrap;
+    pointer-events: none;
   }
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* the orange square after the name, as on the GitHub profile («Parga■») */
+  .name-mark {
+    display: inline-block;
+    width: 0.15em;
+    height: 0.15em;
+    margin-left: 0.07em;
+    background: var(--orange);
   }
 }
 
@@ -384,8 +431,8 @@ main > .section:not(:first-child) {
 .section-alt {
   background: var(--bg-alt);
   --card: var(--card-2);
-  --btn-2: #e8e8ed;
-  --btn-2-hover: #dedee3;
+  --btn-2: #eaeef2;
+  --btn-2-hover: #e1e6eb;
 }
 [data-theme="dark"] .section-alt {
   --btn-2: rgb(255 255 255 / 0.1);
@@ -537,7 +584,7 @@ html.js .reveal-rise:not([data-in]) {
   initial-value: 0deg;
 }
 .ai-glow {
-  --ai-grad: conic-gradient(from var(--ai-angle), #0a84ff, #5e5ce6, #bf5af2, #ff375f, #ff9f0a, #bf5af2, #0a84ff);
+  --ai-grad: conic-gradient(from var(--ai-angle), #3fd0e0, #69c9ff, #3fd0e0, #ff6a2b, #ff9a6b, #ff6a2b, #3fd0e0);
   position: relative;
   isolation: isolate;
 }
@@ -589,7 +636,7 @@ html.js .reveal-rise:not([data-in]) {
   }
 }
 .ai-dot {
-  background: conic-gradient(from 200deg, #0a84ff, #bf5af2, #ff375f, #ff9f0a, #0a84ff);
+  background: conic-gradient(from 200deg, var(--cyan), var(--orange), var(--cyan));
 }
 .ai-tile {
   background: var(--btn);
@@ -615,7 +662,7 @@ html.js .reveal-rise:not([data-in]) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Buttons: black pill (primary), grey pill (secondary)                */
+/* Buttons: orange pill (primary), quiet pill (secondary)             */
 /* ------------------------------------------------------------------ */
 .btn {
   position: relative;
@@ -640,7 +687,7 @@ html.js .reveal-rise:not([data-in]) {
   color: var(--btn-fg);
 }
 .btn-primary:hover {
-  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+  background: var(--btn-hover);
 }
 .btn-secondary,
 .btn-ghost {
@@ -722,10 +769,11 @@ html.js .reveal-rise:not([data-in]) {
   align-items: center;
   gap: 0.45rem;
   height: 26px;
-  padding: 0 0.7rem;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
+  padding: 0 0.6rem;
+  border-radius: 6px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 500;
   color: var(--d, var(--fg));
   background: rgb(var(--d-rgb) / 0.1);
   white-space: nowrap;
@@ -737,11 +785,12 @@ html.js .reveal-rise:not([data-in]) {
   gap: 0.4rem;
   min-height: 30px;
   max-width: 100%;
-  padding: 0.3rem 0.75rem;
-  border-radius: 15px;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
   line-height: 1.25;
-  font-size: 13px;
-  font-weight: 500;
+  font-family: var(--font-label);
+  font-size: 12.5px;
+  font-weight: 400;
   color: var(--fg);
   background: var(--bg);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -751,7 +800,7 @@ html.js .reveal-rise:not([data-in]) {
   background: var(--bg);
 }
 [data-theme="dark"] .chip {
-  background: rgb(255 255 255 / 0.06);
+  background: var(--card);
 }
 .chip-link {
   color: var(--d);
@@ -823,19 +872,20 @@ html.js .reveal-rise:not([data-in]) {
 }
 /* grey buttons stay visible on grey cards (and on white ones in grey sections) */
 .card {
-  --btn-2: #e8e8ed;
-  --btn-2-hover: #dedee3;
+  --btn-2: #eaeef2;
+  --btn-2-hover: #e1e6eb;
 }
 .section-alt .card {
-  --btn-2: #f5f5f7;
-  --btn-2-hover: #ececf0;
+  --btn-2: #f6f8fa;
+  --btn-2-hover: #eef1f4;
 }
 [data-theme="dark"] .card {
   --btn-2: rgb(255 255 255 / 0.1);
   --btn-2-hover: rgb(255 255 255 / 0.16);
 }
+/* dark: hairlines instead of shadows (the profile's panels) */
 [data-theme="dark"] .card {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 /* A brand-tinted corner for cards in an organisation's colour */
 .card-tint {
@@ -867,7 +917,7 @@ html.js .reveal-rise:not([data-in]) {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: #1d1d1f;
+  background: #0c131d;
   color: #fff;
   isolation: isolate;
 }
@@ -1003,12 +1053,12 @@ html.js .reveal-rise:not([data-in]) {
    themes) its white turns grey, as dark as #B8B8B8. Its quiet text is a darker grey than the page's, so that it
    keeps AA there too (4.6:1; 9:1 on white). */
 [data-theme="light"] .nav-pill {
-  --muted: #48484c;
+  --muted: #3b424a;
 }
 [data-theme="dark"] .nav-pill {
-  background: rgb(28 28 30 / 0.72);
+  background: rgb(12 19 29 / 0.72);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(232 238 244 / 0.1),
     0 8px 24px rgb(0 0 0 / 0.4);
 }
 .mobile-menu {
@@ -1038,24 +1088,37 @@ html.js .reveal-rise:not([data-in]) {
   transform: none;
 }
 
-/* Contact band: dark in both themes */
+/* Contact band: dark in both themes (the profile's dark tokens: on the
+   light theme it is the profile's #070B12; on the dark one, its panel). */
 .band-dark {
-  --fg: #f5f5f7;
-  --fg-rgb: 245 245 247;
-  --muted: #a1a1a6;
-  --dim: #a1a1a6;
-  --line: rgb(255 255 255 / 0.14);
-  --btn: #f5f5f7;
-  --btn-fg: #1d1d1f;
-  --btn-2: rgb(255 255 255 / 0.12);
-  --btn-2-hover: rgb(255 255 255 / 0.2);
-  --accent: #2997ff;
-  background: #1d1d1f;
+  --fg: #e8eef4;
+  --fg-rgb: 232 238 244;
+  --muted: #a7b4c2;
+  --dim: #a7b4c2;
+  --line: #1b2735;
+  --line-strong: #2a3a4d;
+  --btn: #ff6a2b;
+  --btn-fg: #070b12;
+  --btn-hover: #ff7d45;
+  --btn-2: rgb(232 238 244 / 0.08);
+  --btn-2-hover: rgb(232 238 244 / 0.14);
+  --accent: #3fd0e0;
+  --cyan-text: #3fd0e0;
+  --orange-text: #ff6a2b;
+  --blue-text: #4f8bff;
+  --indigo-text: #69c9ff;
+  --purple-text: #a08cff;
+  --pink-text: #ff5fa2;
+  --green-text: #3fb950;
+  background: #070b12;
   color: var(--fg);
   color-scheme: dark;
 }
 [data-theme="dark"] .band-dark {
-  background: #1c1c1e;
+  background: #0c131d;
+  box-shadow:
+    inset 0 1px 0 #1b2735,
+    inset 0 -1px 0 #1b2735;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1157,8 +1220,8 @@ main[data-focusing] > section:not(:has([data-hl])) {
 .mac-window {
   overflow: hidden;
   border-radius: 14px;
-  background: #1c1c1e;
-  color: #f5f5f7;
+  background: #0c131d;
+  color: #e8eef4;
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.5),
     0 20px 50px -12px rgb(0 0 0 / 0.45);
@@ -1170,9 +1233,9 @@ main[data-focusing] > section:not(:has([data-hl])) {
   gap: 8px;
   height: 36px;
   padding: 0 14px;
-  background: #2c2c2e;
+  background: #122030;
   font-size: 12px;
-  color: #a1a1a6;
+  color: #a7b4c2;
 }
 .mac-dot {
   width: 12px;
@@ -1500,6 +1563,17 @@ body:has([aria-modal="true"]) > .fig-layer {
     --fig-w: 380px;
     --fig-h: 240px;
   }
+}
+/* its «fig. 0N», in the corner the figures leave free */
+.fig-gap-label {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+.fig-gap-globe .fig-gap-label {
+  top: 4%;
+  right: 4%;
 }
 /* a gap that takes turns between figures: only the poster of the one it shows now */
 .fig-gap[data-figure-set] .fig-poster {
@@ -2117,7 +2191,7 @@ html:not(.js) :is(.project-close, .project-demo, .project-switch) {
     opacity 350ms var(--ease-out);
 }
 [data-theme="dark"] .net-node:not(.net-logo) .net-disc {
-  background: #1c1c1e;
+  background: #0c131d;
 }
 .net-logo .net-disc {
   padding: 6px;

@@ -26,7 +26,7 @@ export function HowIWork({ lang }: { lang: Locale }) {
           </header>
           <HowSteps steps={profile.method.map((s) => ({ id: s.id, title: s.title[lang], text: s.text[lang] }))} />
         </div>
-        <FigureGap figures={["funnel", "flow", "bars"]} className="how-fig" />
+        <FigureGap figures={["funnel", "flow", "bars"]} fig={4} className="how-fig" />
       </div>
     </section>
   );
