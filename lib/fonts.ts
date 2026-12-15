@@ -1,8 +1,8 @@
-import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Chakra_Petch, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 
-/** Headings: Plus Jakarta Sans 600–700, tight tracking. */
-export const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-jakarta", display: "swap" });
-/** Body copy. */
-export const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-/** Only inside the terminal demo. */
-export const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
+/** Headings: Chakra Petch 600–700, the GitHub profile's display face. */
+export const chakra = Chakra_Petch({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-chakra", display: "swap" });
+/** Body copy: IBM Plex Sans, variable (one file for every weight). */
+export const plexSans = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-plex-sans", display: "swap" });
+/** Labels («fig. 01», eyebrows, chips, badges) and the terminal demo: IBM Plex Mono 400–500. Not preloaded: the fallback mono stands in for a moment. */
+export const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false });

@@ -1,11 +1,10 @@
 import { BufferAttribute, BufferGeometry, Camera, FloatType, HalfFloatType, NearestFilter, NoBlending, Points, Scene, ShaderMaterial, WebGLRenderer, WebGLRenderTarget } from "three";
-import { FIN, LAYERS } from "@/lib/chip";
-import { AI, buildPackets, CAM, FOCAL, SWAY, toWorld } from "@/lib/chip-cloud";
+import { AI, AI_LIGHT, buildPackets, CAM, FOCAL, NET_BOX, SWAY } from "@/lib/chip-cloud";
 import { BARS, buildParticles, FIGURES, FLOW, FRAMES, GEARS, trendOf, type FigureId, type Frame } from "@/lib/figure-cloud";
 import { DRIFT, particleConfig, SIM } from "@/lib/particle-config";
 import { CLOUD_SIM, CLOUD_VERT, DOT_FRAG, GLOW_FRAG, PACKET_SIM, PACKET_VERT, SQUEEZE, STATE_FRAG, STATE_W, TRAIL } from "./shaders";
 
-const INK = { light: "#1d1d1f", dark: "#f5f5f7" };
+const INK = { light: "#1f2328", dark: "#e8eef4" };
 /** Ink opacity per theme: light dots on black read bolder, so dark mode is a little lighter (the posters match it in CSS). */
 const INK_ALPHA = { light: 1, dark: 0.85 };
 /** Seconds: the sphere condensing into the chip; a figure condensing out of mist, dissolving into it, and flying to its neighbour. */
@@ -178,7 +177,14 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
       return;
     }
     const gl = renderer;
-    disposers.push(() => gl.dispose());
+    disposers.push(() => {
+      gl.dispose();
+      // dispose() leaves the WebGL context alive until the canvas is garbage-collected. The desktop layer is thrown away
+      // (Figures makes a new one on every start: crossing the breakpoint, switching language), so let go of its context
+      // now, or they pile up until the browser drops the oldest. The phones' canvas is reused, and a new renderer on it
+      // gets this same context back: it has to stay usable.
+      if (opts.layer && !gl.getContext().isContextLost()) gl.forceContextLoss();
+    });
     gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     gl.setClearColor(0x000000, 0);
 
@@ -289,7 +295,7 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
     pGeo.setAttribute("aMotion", new BufferAttribute(pk.motion, 3));
     pGeo.setAttribute("aColor", new BufferAttribute(pk.color, 3));
     pGeo.setAttribute("aIndex", index(pk.n));
-    const pu = { ...u, uPulseClock: { value: 0 }, uSize: { value: opts.n < 4000 ? 0.125 : 0.105 }, uChip: { value: 1 }, uStateBase: { value: p.n } };
+    const pu = { ...u, uPulseClock: { value: 0 }, uSize: { value: opts.n < 4000 ? 0.125 : 0.105 }, uChip: { value: 1 }, uStateBase: { value: p.n }, uAI: cu.uAI };
     const pMat = new ShaderMaterial({ vertexShader: PACKET_VERT, fragmentShader: GLOW_FRAG, uniforms: pu, defines, transparent: true, depthWrite: false, depthTest: false });
     const packets = new Points(pGeo, pMat);
     packets.frustumCulled = false;
@@ -340,12 +346,7 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
       return lim;
     };
     // the chip's box, layer by layer (each moves apart from the others as it opens): the points that can end up on top
-    const chipBox: { p: [number, number, number]; layer: number }[] = [];
-    [LAYERS.substrate, LAYERS.interposer, LAYERS.die, LAYERS.sink].forEach((slab, layer) => {
-      const z0 = slab.z - (layer === 0 ? 5 : 0);
-      const z1 = slab.z + slab.h + (layer === 3 ? FIN.h : 0);
-      for (const x of [-slab.w, slab.w]) for (const y of [-slab.d, slab.d]) for (const z of [z0, z1]) chipBox.push({ p: toWorld(x, y, z), layer });
-    });
+    const chipBox = NET_BOX;
 
     let vw = 1;
     let vh = 1;
@@ -561,7 +562,7 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
     const clear = (s: Spot, box: number[], k: number, sx: number, sy: number) => {
       rotOf(s, probe, k);
       for (const c of chipBox) {
-        const [x, y] = placeXY(c.p[0], c.p[1] + (c.layer - 1.5) * k * ptr.open * OPEN, c.p[2], probe, box);
+        const [x, y] = placeXY(c.p[0] + (c.layer - 1.5) * k * ptr.open * OPEN, c.p[1], c.p[2], probe, box);
         if (y < limitAt(x, sx, sy) + SQUEEZE) return false;
       }
       return true;
@@ -593,6 +594,7 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
       } else {
         const dark = html.dataset.theme === "dark";
         ink = { auto: [...rgb(dark ? INK.dark : INK.light), dark ? INK_ALPHA.dark : INK_ALPHA.light], light: [...rgb(INK.dark), 0.92] };
+        cu.uAI.value = Float32Array.from((dark ? AI : AI_LIGHT).flatMap(rgb));
       }
       if (started && !parked && !document.hidden) render(0);
     };
@@ -1060,10 +1062,12 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
     const themeObs = new MutationObserver(applyTheme);
     themeObs.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
     forced.addEventListener("change", applyTheme);
+    // (nothing restores the context: the page shows the posters, and the scene lets go of everything now, so its
+    // listeners stop and the figures' zones no longer offer a drag that would do nothing)
     const onLost = (e: Event) => {
       e.preventDefault();
-      alive = false;
       opts.onFail();
+      dispose();
     };
     canvas.addEventListener("webglcontextlost", onLost);
     disposers.push(() => {

@@ -30,7 +30,8 @@ const smooth = (a: number, b: number, v: number) => {
 /**
  * The skills network in motion. The nodes are DOM elements (logos and text
  * stay crisp and accessible): on every frame each is placed where the camera
- * sees it, sized and faded by its depth and stacked nearest on top. Behind
+ * sees it, its disc sized and the node faded by its depth (the label keeps
+ * its size, so it stays legible) and stacked nearest on top. Behind
  * them, on a 2D canvas, the links and the pulses that run along them from
  * each skill to where it was used, in the skill's colour. No WebGL.
  *
@@ -103,7 +104,9 @@ export function mountNet(stage: HTMLElement, canvas: HTMLCanvasElement, opts: Ne
       s[3] = near;
       const el = els[i];
       if (!el) return;
-      el.style.transform = `translate(${s[0].toFixed(1)}px, ${s[1].toFixed(1)}px) translate(-50%, -50%) scale(${s[2].toFixed(3)})`;
+      // the depth scales the disc only (CSS reads --k): the label stays at its real 13 px
+      el.style.transform = `translate(${s[0].toFixed(1)}px, ${s[1].toFixed(1)}px) translate(-50%, -50%)`;
+      el.style.setProperty("--k", s[2].toFixed(3));
       el.style.zIndex = String(1000 + Math.round(near / 4));
       // far nodes are fainter, and so are the ones that are not lit while one is (never under 0.65: their labels stay at AA contrast)
       const depth = 0.8 + 0.2 * smooth(-520, 420, near);

@@ -6,6 +6,8 @@ export const copy = {
     menu: { en: "Menu", es: "Menú" },
     close: { en: "Close menu", es: "Cerrar menú" },
     command: { en: "Search or jump to…", es: "Buscar o ir a…" },
+    /** accessible name of the header's <nav> */
+    main: { en: "Main", es: "Principal" },
     top: { en: "Back to top", es: "Volver arriba" },
     skip: { en: "Skip to content", es: "Saltar al contenido" },
     dark: { en: "Switch to dark theme", es: "Cambiar a tema oscuro" },
@@ -22,7 +24,7 @@ export const copy = {
     experience: { en: "See experience", es: "Ver experiencia" },
     cv: { en: "Download CV", es: "Descargar CV" },
     cvShort: { en: "CV", es: "CV" },
-    chip: { en: "An AI chip, exploded: heat sink, die with cores, interposer and solder balls", es: "Un chip de IA en vista explosionada: disipador, die con núcleos, interposer y bolas de soldadura" },
+    chip: { en: "A neural network in 3D running forward passes from Mathematics, Statistics, Engineering and Code to AI, Automation and Data", es: "Una red neuronal en 3D que hace pasadas hacia delante (forward pass) de Matemáticas, Estadística, Ingeniería y Código a IA, Automatización y Datos" },
     pause: { en: "Pause animations", es: "Pausar animaciones" },
     resume: { en: "Resume animations", es: "Reanudar animaciones" },
   },
@@ -61,7 +63,8 @@ export const copy = {
         "¿Proyectos de IA?",
       ],
     } satisfies L<string[]>,
-    grounded: { en: "Answers only from Carlos's profile", es: "Responde solo con el perfil de Carlos" },
+    // Says what it is: an AI that answers from the profile, not Carlos himself.
+    grounded: { en: "An AI agent, not Carlos: it answers only from his profile", es: "Un agente de IA, no Carlos: responde solo con su perfil" },
     inputPlaceholder: { en: "Ask a follow-up…", es: "Pregunta algo más…" },
     send: { en: "Send", es: "Enviar" },
     close: { en: "Close", es: "Cerrar" },
@@ -201,6 +204,8 @@ export const copy = {
     cv: { en: "CV (PDF)", es: "CV (PDF)" },
   },
   palette: {
+    /** accessible name of the palette's dialog */
+    title: { en: "Command palette", es: "Paleta de comandos" },
     placeholder: { en: "Type a command or a section…", es: "Escribe un comando o una sección…" },
     search: { en: "Search", es: "Buscar" },
     empty: { en: "No results", es: "Sin resultados" },

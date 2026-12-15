@@ -1,28 +1,28 @@
 /*
- * The hero chip as a cloud of points (exploded view: heat sink with fins, die
- * with its cores, interposer with traces, substrate with BGA balls), plus the
- * sphere the points start from. Pure and deterministic (seeded), shared by
+ * The hero's figure as a cloud of points: a neural network running forward
+ * passes (the GitHub profile's «fig. 01»), plus the sphere the points start
+ * from. (The names keep the word "chip": it was an exploded AI chip until
+ * Block 3, and the scene, the shaders and the posters still call it that.) Pure and deterministic (seeded), shared by
  * the WebGL scene (components/figures/scene.ts), the SVG posters that stand
  * in for its first frame (app/chip/[file]/route.ts) and the social card.
  *
- * World units: the chip's "mm" / 100, y up. The chip's own y axis (depth)
- * becomes world z.
+ * World units, y up.
  */
-import { BALLS, CORES, FIN, LAYERS, TRACES } from "./chip";
 
 export { CLOUD_SIZE, DESKTOP_QUERY } from "./chip-config";
 
 /**
- * Camera: perspective, at (0, 0, dist) looking at the origin. The chip is
+ * Camera: perspective, at (0, 0, dist) looking at the origin. The network is
  * turned (yaw, about y) and then tipped towards the viewer (tilt, about x):
- * v' = Rx(tilt) · Ry(yaw) · v.
+ * v' = Rx(tilt) · Ry(yaw) · v. A three-quarter view from a little above, like
+ * the profile's desk instrument.
  */
-export const CAM = { fov: 30, dist: 7.9, tilt: 0.55, yaw: -1.05 };
+export const CAM = { fov: 30, dist: 7.9, tilt: 0.2, yaw: -0.42 };
 
 /**
- * The chip's slow turn: a sway of ±amp radians about the 3/4 view (a full
- * turn passes angles where the fins face the camera and the chip stops
- * reading). yaw(t) = CAM.yaw + amp · sin(speed · t), so at t = 0 it is CAM.yaw.
+ * The network's slow turn: a sway of ±amp radians about its 3/4 view (a full
+ * turn passes angles where the layers line up and it stops reading).
+ * yaw(t) = CAM.yaw + amp · sin(speed · t), so at t = 0 it is CAM.yaw.
  */
 export const SWAY = { amp: 0.16, speed: 0.17 };
 
@@ -32,8 +32,13 @@ export const SWAY = { amp: 0.16, speed: 0.17 };
  */
 export const BLEED = 0.15;
 
-/** Apple accent colours for the data packets and the cores. */
-export const AI = ["#0a84ff", "#bf5af2", "#ff375f", "#ff9f0a"];
+/**
+ * Accent colours of the points that light up (packets, cores, the figures' coloured dots): the GitHub profile's
+ * signal and heat, cyan and orange, each with a second tone. AI is the dark theme's (and the posters'); AI_LIGHT the
+ * light theme's, the profile's light tones, which hold on white.
+ */
+export const AI = ["#3fd0e0", "#ff6a2b", "#69c9ff", "#ff9a6b"];
+export const AI_LIGHT = ["#0e97a6", "#e4521b", "#1f86c7", "#c2410c"];
 
 /**
  * Dot diameters in world units: many tiny ones, some medium, a few large
@@ -65,9 +70,9 @@ export interface Cloud {
   alpha: Float32Array;
   /** four random numbers per point (stagger, headings, twinkle) */
   seed: Float32Array;
-  /** layer: 0 substrate, 1 interposer, 2 die, 3 heat sink, -1 dust */
+  /** layer: 0 inputs, 1–2 hidden, 3 outputs (fractional along an edge), -1 dust */
   layer: Float32Array;
-  /** core index 0..7, or -1 (the cores are the last points, so they draw on top) */
+  /** a node's firing slot (coreOf(layer)), or -1 (the nodes are the last points, so they draw on top) */
   core: Float32Array;
   /** die and traces: distance from the chip's axis, for the wave of light that crosses them; -1 elsewhere */
   ring: Float32Array;
@@ -95,30 +100,40 @@ export function mulberry32(seed: number) {
   };
 }
 
-const { substrate: S, interposer: I, die: D, sink: H } = LAYERS;
-const Z_MIN = S.z - 5 - 3.6;
-const Z_MAX = H.z + H.h + FIN.h;
-const ZC = (Z_MIN + Z_MAX) / 2;
-/** Lifts the chip so that, tipped towards the viewer, it sits in the middle of its square. */
-const LIFT = 0.16;
-/** chip "mm" (x right, y depth, z up) → world */
-export const toWorld = (x: number, y: number, z: number): [number, number, number] => [x / 100, (z - ZC) / 100 + LIFT, y / 100];
+/*
+ * The network: four layers side by side along x (inputs, two hidden layers, outputs), every node of a layer joined to
+ * every node of the next. As on the GitHub profile's «fig. 01 — forward pass»: Mathematics, Statistics, Engineering
+ * and Code in; AI, Automation and Data out. The hidden layers stand on a slight curve in depth, so the figure reads
+ * as 3D when it turns. World units, y up.
+ */
+const LAYER_X = [-1.2, -0.4, 0.4, 1.2];
+const LAYER_N = [4, 5, 5, 3];
+const LAYER_GAP = [0.4, 0.34, 0.34, 0.5];
+/** Lifts the network a little, so it sits in the middle of its square once tipped towards the viewer. */
+const LIFT = 0.06;
+/** The nodes: [x, y, z] per node, layer by layer. */
+export const NODES: [number, number, number][][] = LAYER_X.map((x, k) =>
+  Array.from({ length: LAYER_N[k] }, (_, i) => {
+    const off = i - (LAYER_N[k] - 1) / 2;
+    const z = k === 1 || k === 2 ? 0.3 * Math.cos(off * 0.9) - 0.15 + (k === 2 ? 0.08 : -0.08) : 0;
+    return [x, off * LAYER_GAP[k] + LIFT, z] as [number, number, number];
+  }),
+);
+/** Half the network's width (to its outer nodes) and where the rails end: the wave of light runs across it. */
+const HALF_W = 1.2;
+const RAIL = { lo: -0.95 + LIFT, hi: 0.95 + LIFT };
+/** The node a layer's points belong to fires at core = 2 · layer: the layers light up in turn, a forward pass (shaders.ts). */
+export const coreOf = (layer: number) => layer * 2;
+/** A lit node's colour: the outputs in orange (heat), the rest in cyan (signal), as on the profile. */
+export const coreTint = (core: number, palette: string[] = AI) => palette[core > 5.5 ? 1 : 0];
 
-// Edges crisp and opaque, faces a fine grain, a few large dots where the eye
-// should land (corners, cores, solder balls): the hierarchy that makes it read.
-const EDGE = look([[DOT.s, 0.56], [DOT.m, 0.38], [DOT.l, 0.06]]);
-/** a slab's lower rim and the fins' ends: finer, so thin slabs do not turn into one thick line */
-const EDGE_LOW = look([[DOT.xs, 0.45], [DOT.s, 0.55]]);
-const CORNER = look([[DOT.l, 1]]);
-const FACE = look([[DOT.xs, 0.74], [DOT.s, 0.22], [DOT.m, 0.04]], [[0.6, 0.22], [1, 0.78]]);
-const FIN_TOP = look([[DOT.s, 0.6], [DOT.m, 0.35], [DOT.l, 0.05]]);
-const FIN_FACE = look([[DOT.xs, 0.82], [DOT.s, 0.18]], [[0.6, 0.25], [1, 0.75]]);
-const LINE = look([[DOT.s, 0.82], [DOT.m, 0.18]]);
-const PAD = look([[DOT.m, 1]]);
-const CORE = look([[DOT.m, 1]]);
-const BALL = look([[DOT.l, 0.3], [DOT.xl, 0.7]]);
-/** phones: the chip is smaller, so its solder balls are a size down */
-const BALL_PHONE = look([[DOT.l, 0.75], [DOT.xl, 0.25]]);
+// Edges a fine, light grain; nodes crisp, with a large dot at their heart; rails and the base a faint guide.
+const EDGE = look([[DOT.xs, 0.62], [DOT.s, 0.33], [DOT.m, 0.05]], [[0.4, 0.35], [0.65, 0.4], [0.95, 0.25]]);
+const EDGE_PHONE = look([[DOT.xs, 0.4], [DOT.s, 0.5], [DOT.m, 0.1]], [[0.45, 0.3], [0.7, 0.4], [1, 0.3]]);
+const RAILS = look([[DOT.xs, 0.7], [DOT.s, 0.3]], [[0.35, 0.5], [0.6, 0.5]]);
+const BASE = look([[DOT.s, 0.6], [DOT.m, 0.4]], [[0.5, 0.4], [0.85, 0.6]]);
+const NODE = look([[DOT.s, 0.5], [DOT.m, 0.5]]);
+const HEART = look([[DOT.xl, 1]]);
 const DUST = look([[DOT.xs, 0.6], [DOT.s, 0.27], [DOT.m, 0.11], [DOT.l, 0.02]], [[0.6, 0.4], [1, 0.6]]);
 
 interface Pt {
@@ -130,99 +145,52 @@ interface Pt {
   ring: number;
 }
 
-/**
- * The chip's parts as dots `pitch` mm apart along the edges (faces are
- * sparser). Returns the ink points and, apart, the cores.
- */
+/** Where the wave of light is at x (0 at the inputs, ~0.77 at the outputs; the scene sweeps uWave over it every 4 s). */
+const ringAt = (x: number) => ((x + HALF_W) / (2 * HALF_W)) * 0.77;
+
+/** The network's parts as dots `pitch` apart along the edges. Returns the ink points and, apart, the nodes (drawn last, on top). */
 function sample(rnd: () => number, pitch: number, k: number, phone: boolean): [Pt[], Pt[]] {
-  const coreSide = phone ? 3 : 4;
   const ink: Pt[] = [];
-  const cores: Pt[] = [];
-  const add = (x: number, y: number, z: number, lk: Look, layer: number, ring = false, core = -1) =>
-    (core >= 0 ? cores : ink).push({ p: toWorld(x, y, z), s: pick(rnd, lk.sizes) * k, a: pick(rnd, lk.alphas), layer, core, ring: ring ? Math.max(Math.abs(x), Math.abs(y)) / 100 : -1 });
-
+  const nodes: Pt[] = [];
   type V = [number, number, number];
-  const line = (a: V, b: V, lk: Look, layer: number, gap = pitch, ring = false) => {
-    const count = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / gap));
+  const add = (v: V, lk: Look, layer: number, core = -1) =>
+    (core >= 0 ? nodes : ink).push({ p: v, s: pick(rnd, lk.sizes) * k, a: pick(rnd, lk.alphas), layer, core, ring: ringAt(v[0]) });
+  /** from a to b, leaving `skip` free at each end; the layer runs from la to lb along it (so hovering stretches it) */
+  const line = (a: V, b: V, lk: Look, la: number, lb: number, gap = pitch, skip = 0) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const t0 = skip / len;
+    const count = Math.max(1, Math.round((len - 2 * skip) / gap));
     for (let i = 0; i < count; i++) {
-      const t = (i + 0.5 + (rnd() - 0.5) * 0.3) / count;
-      add(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, lk, layer, ring);
+      const t = t0 + ((i + 0.5 + (rnd() - 0.5) * 0.4) / count) * (1 - 2 * t0);
+      add([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], lk, la + (lb - la) * t);
     }
   };
-  /** a slab's twelve edges, with a large dot on each corner */
-  const box = (s: { w: number; d: number; z: number; h: number }, layer: number, ring = false) => {
-    const z0 = s.z;
-    const z1 = s.z + s.h;
-    for (const z of [z0, z1]) {
-      const lk = z === z1 ? EDGE : EDGE_LOW;
-      const gap = z === z1 ? pitch : pitch * 1.25;
-      line([-s.w, -s.d, z], [s.w, -s.d, z], lk, layer, gap, ring);
-      line([s.w, -s.d, z], [s.w, s.d, z], lk, layer, gap, ring);
-      line([s.w, s.d, z], [-s.w, s.d, z], lk, layer, gap, ring);
-      line([-s.w, s.d, z], [-s.w, -s.d, z], lk, layer, gap, ring);
-    }
-    for (const x of [-s.w, s.w])
-      for (const y of [-s.d, s.d]) {
-        add(x, y, z1, CORNER, layer, ring);
-        add(x, y, z0, EDGE, layer, ring);
-      }
-  };
-  /** a face as a loose grid: regular enough to read as a plane, never ruled */
-  const grid = (x0: number, x1: number, y0: number, y1: number, z: number, gap: number, lk: Look, layer: number, skip?: (x: number, y: number) => boolean) => {
-    const nx = Math.max(1, Math.round((x1 - x0) / gap));
-    const ny = Math.max(1, Math.round((y1 - y0) / gap));
-    for (let i = 0; i < nx; i++)
-      for (let j = 0; j < ny; j++) {
-        const x = x0 + ((i + 0.5 + (rnd() - 0.5) * 0.7) / nx) * (x1 - x0);
-        const y = y0 + ((j + 0.5 + (rnd() - 0.5) * 0.7) / ny) * (y1 - y0);
-        if (!skip?.(x, y)) add(x, y, z, lk, layer);
-      }
-  };
 
-  // substrate (layer 0): slab, grain on top, and one fat dot per solder ball underneath
-  box(S, 0);
-  grid(-S.w + 5, S.w - 5, -S.d + 5, S.d - 5, S.z + S.h, pitch * 2.5, FACE, 0);
-  for (const [bx, by] of BALLS) add(bx, by, S.z - 5, phone ? BALL_PHONE : BALL, 0);
-
-  // interposer (layer 1): slab, grain around the die's footprint, and the traces fanning out to their pads
-  box(I, 1);
-  grid(-I.w + 4, I.w - 4, -I.d + 4, I.d - 4, I.z + I.h, pitch * 3.4, FACE, 1, (x, y) => Math.abs(x) < D.w + 3 && Math.abs(y) < D.d + 3);
-  const zt = I.z + I.h + 0.4;
-  for (const t of TRACES) {
-    for (let i = 0; i < t.length - 1; i++) line([t[i][0], t[i][1], zt], [t[i + 1][0], t[i + 1][1], zt], LINE, 1, pitch * 0.95, true);
-    const end = t[t.length - 1];
-    add(end[0], end[1], zt, PAD, 1, true);
-  }
-
-  // die (layer 2): a crisp slab and its eight cores, each a small block of dots
-  box(D, 2, true);
-  CORES.forEach((c, ci) => {
-    for (let i = 0; i < coreSide; i++)
-      for (let j = 0; j < coreSide; j++) {
-        const x = c.x0 + ((i + 0.5) / coreSide) * (c.x1 - c.x0) + (rnd() - 0.5) * 0.3;
-        const y = c.y0 + ((j + 0.5) / coreSide) * (c.y1 - c.y0) + (rnd() - 0.5) * 0.3;
-        add(x, y, D.z + D.h + 0.3, CORE, 2, true, ci);
-      }
+  // every edge of the forward pass
+  for (let l = 0; l < 3; l++) for (const a of NODES[l]) for (const b of NODES[l + 1]) line(a, b, phone ? EDGE_PHONE : EDGE, l, l + 1, pitch, 0.07);
+  // the rail each layer stands on, and the base under the whole instrument
+  NODES.forEach((layer, l) => {
+    const zs = layer.map((n) => n[2]);
+    const z = zs.reduce((s, v) => s + v, 0) / zs.length;
+    line([LAYER_X[l], RAIL.lo, z], [LAYER_X[l], RAIL.hi, z], RAILS, l, l, pitch * 2.2);
   });
+  line([-HALF_W - 0.2, RAIL.lo - 0.08, 0.35], [HALF_W + 0.2, RAIL.lo - 0.08, 0.35], BASE, 0, 3, pitch * 1.6);
 
-  // heat sink (layer 3): plate and fins. Each fin is its top edge (dense), its two ends, and a light face.
-  box(H, 3);
-  const finStep = (H.d * 2 - FIN.t) / (FIN.count - 1);
-  const fz0 = H.z + H.h;
-  const fz1 = fz0 + FIN.h;
-  const x0 = -H.w + 4;
-  const x1 = H.w - 4;
-  for (let f = 0; f < FIN.count; f++) {
-    const y = -H.d + f * finStep + FIN.t / 2;
-    line([x0, y, fz1], [x1, y, fz1], FIN_TOP, 3, pitch * 0.9);
-    line([x0, y, fz0], [x0, y, fz1], EDGE_LOW, 3);
-    line([x1, y, fz0], [x1, y, fz1], EDGE_LOW, 3);
-    const nx = Math.max(2, Math.round((x1 - x0) / (pitch * 3)));
-    const nz = Math.max(2, Math.round(FIN.h / (pitch * 3.2)));
-    for (let i = 0; i < nx; i++)
-      for (let j = 0; j < nz; j++) add(x0 + ((i + 0.5 + (rnd() - 0.5) * 0.7) / nx) * (x1 - x0), y, fz0 + ((j + 0.5 + (rnd() - 0.5) * 0.6) / nz) * FIN.h, FIN_FACE, 3);
-  }
-  return [ink, cores];
+  // the nodes: a small shell of dots round a large one, lit in turn
+  const shell = phone ? 9 : 16;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  NODES.forEach((layer, l) =>
+    layer.forEach((n) => {
+      add(n, HEART, l, coreOf(l));
+      for (let j = 0; j < shell; j++) {
+        const y = 1 - (2 * (j + 0.5)) / shell;
+        const q = Math.sqrt(1 - y * y);
+        const r = 0.055;
+        add([n[0] + r * q * Math.cos(golden * j), n[1] + r * y, n[2] + r * q * Math.sin(golden * j)], NODE, l, coreOf(l));
+      }
+    }),
+  );
+  return [ink, nodes];
 }
 
 /** The point cloud for n points (same n → same cloud, always). */
@@ -231,23 +199,22 @@ export function buildCloud(n: number): Cloud {
   const k = phone ? 1.3 : 1; // fewer points on phones: a little larger
   const dustShare = phone ? 0.03 : 0.035;
   // Dots as close along the edges as the budget allows (phones: a wider pitch), leaving a share for the dust.
-  // The search starts just under where it ends for today's sizes, so it takes a couple of passes.
-  let pitch = phone ? 4.56 : 2.3;
+  let pitch = phone ? 0.03 : 0.014;
   let ink: Pt[] = [];
   let cores: Pt[] = [];
-  for (let guard = 0; guard < 60; guard++) {
-    [ink, cores] = sample(mulberry32(20261110 + n), pitch, k, phone);
+  for (let guard = 0; guard < 80; guard++) {
+    [ink, cores] = sample(mulberry32(20261215 + n), pitch, k, phone);
     if (ink.length + cores.length <= n * (1 - dustShare)) break;
     pitch *= 1.02;
   }
   const rnd = mulberry32(977 + n);
 
-  // dust: a loose belt around the chip (the scene makes it orbit), the rest of the budget
+  // dust: a loose belt around the network (the scene makes it orbit), the rest of the budget
   const dust: Pt[] = [];
   for (let left = n - ink.length - cores.length; left > 0; left--) {
     const th = rnd() * Math.PI * 2;
-    const r = 1.2 + 0.3 * rnd();
-    dust.push({ p: [r * Math.cos(th), LIFT + (rnd() + rnd() - 1) * 0.6, r * Math.sin(th)], s: pick(rnd, DUST.sizes) * k, a: pick(rnd, DUST.alphas), layer: -1, core: -1, ring: -1 });
+    const r = 1.45 + 0.35 * rnd();
+    dust.push({ p: [r * Math.cos(th), LIFT + (rnd() + rnd() - 1) * 0.7, r * Math.sin(th) * 0.6], s: pick(rnd, DUST.sizes) * k, a: pick(rnd, DUST.alphas), layer: -1, core: -1, ring: -1 });
   }
   const pts = [...dust, ...ink, ...cores];
   pts.length = n;
@@ -288,29 +255,35 @@ export function buildCloud(n: number): Cloud {
   return cloud;
 }
 
-/** Data packets: a head and a tail of four points per trace, each trace with its own pace and colour. */
+/** The network's outline per layer (its rail's ends, front and back): what has to keep clear of the texts over it. */
+export const NET_BOX: { p: [number, number, number]; layer: number }[] = NODES.flatMap((_, l) =>
+  [RAIL.lo, RAIL.hi + 0.07].flatMap((y) => [-0.2, 0.35].map((z) => ({ p: [LAYER_X[l], y, z] as [number, number, number], layer: l }))),
+);
+
+/** Data packets: a head and a tail of four points per path, each one input → hidden → hidden → output, with its own pace. */
 export const PACKET_TAIL = 5;
+const PATHS = 22;
 export function buildPackets(): Packets {
   const rnd = mulberry32(7);
   const per = PACKET_TAIL;
-  const n = TRACES.length * per;
+  const n = PATHS * per;
   const out: Packets = { n, path: new Float32Array(n * 12), marks: new Float32Array(n * 2), motion: new Float32Array(n * 3), color: new Float32Array(n * 3) };
-  TRACES.forEach((t, ti) => {
-    const pts = t.map(([x, y]) => toWorld(x, y, I.z + I.h + 0.6));
+  for (let ti = 0; ti < PATHS; ti++) {
+    const pts = NODES.map((layer) => layer[Math.floor(rnd() * layer.length)]);
     const lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1], p[2] - pts[i][2]));
     const total = lens[0] + lens[1] + lens[2];
-    const speed = 0.35 + rnd() * 0.3;
+    const speed = 0.3 + rnd() * 0.3;
     const phase = rnd();
-    const hex = AI[ti % AI.length];
-    const rgb = [1, 3, 5].map((o) => parseInt(hex.slice(o, o + 2), 16) / 255);
+    // (an index into the theme's accents, uAI: the passes that end in AI glow orange, the rest cyan or its second tone)
+    const tint = pts[3] === NODES[3][0] ? 1 : ti % 3 === 0 ? 2 : 0;
     for (let k = 0; k < per; k++) {
       const i = ti * per + k;
       out.path.set(pts.flat(), i * 12);
       out.marks.set([lens[0] / total, (lens[0] + lens[1]) / total], i * 2);
       out.motion.set([speed, phase, k], i * 3);
-      out.color.set(rgb, i * 3);
+      out.color.set([tint, 0, 0], i * 3);
     }
-  });
+  }
   return out;
 }
 
@@ -369,8 +342,8 @@ export function dotsSVG(dots: SvgDot[], width: number, height: number): string {
 }
 
 /**
- * An SVG of the cloud's first frame (the sphere) or of the assembled chip
- * without its cores (for reduced motion and no JavaScript): black dots on
+ * An SVG of the cloud's first frame (the sphere) or of the assembled network
+ * without its nodes' colour (for reduced motion and no JavaScript): black dots on
  * transparent, used as a CSS mask so the page paints them in its own ink. Or
  * the cores alone, in their accent colours, used as a plain image.
  */
@@ -383,7 +356,7 @@ export function posterSVG(n: number, mode: "sphere" | "still" | "cores"): string
     if ((mode === "still" && isCore) || (mode === "cores" && !isCore)) continue;
     const src = mode === "sphere" ? c.sphere : c.chip;
     const [u, v, depth] = project(src.subarray(i * 3, i * 3 + 3));
-    dots.push({ x: u * V, y: v * V, d: projectedSize(c.size[i], depth) * V, alpha: mode === "cores" ? 1 : c.alpha[i], colour: mode === "cores" ? AI[c.core[i] % AI.length] : "#000" });
+    dots.push({ x: u * V, y: v * V, d: projectedSize(c.size[i], depth) * V, alpha: mode === "cores" ? 1 : c.alpha[i], colour: mode === "cores" ? coreTint(c.core[i]) : "#000" });
   }
   return dotsSVG(dots, V, V);
 }

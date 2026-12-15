@@ -1,5 +1,5 @@
 <p align="center">
-<img src="docs/readme/hero.svg" width="100%" alt="portfolio: bilingual personal site with a 3D point cloud and an AI agent (Anthropic SDK) that answers questions about my work, downloads the CV and opens booking.">
+<img src="docs/hero.svg" width="100%" alt="Carlos López Parga: I turn manual operations into automated systems. Bilingual personal site with a 3D point cloud and an AI agent (Anthropic SDK) that answers questions about my work, downloads the CV and opens booking.">
 </p>
 
 Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind 4 · three.js (the point cloud: the hero chip and, on desktop, the figures it forms further down) · GSAP (one demo) · Motion (⌘K) · Lenis · Anthropic SDK · sharp. Fonts: Plus Jakarta Sans, Inter and Geist Mono (terminal only).
@@ -12,12 +12,17 @@ The points' physics (how the cursor stirs them, the spring that brings them back
 
 ## Run it
 
+Node 20.9 or later (`npm run check:agent` needs 22.18 or later).
+
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build
+npm run dev           # http://localhost:3000
+npm run build         # production build (also type-checks)
+npm start             # serves the production build on http://localhost:3000
 npm run lint
-npm run todos      # lists every TODO still missing in content/profile.ts
+npx tsc --noEmit      # type-check only
+npm run todos         # lists every TODO still missing in content/profile.ts
+npm run check:agent   # checks the agent's prompt, request limits and UI whitelist; no network, no keys
 ```
 
 ## Edit the content
@@ -41,22 +46,27 @@ npm run todos      # lists every TODO still missing in content/profile.ts
 | Variable | What for | If missing |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | "Ask my agent" (server only) | the agent answers offline and points to email |
-| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (or Vercel KV's `KV_REST_API_URL` + `KV_REST_API_TOKEN`) | rate limit: 12 questions / 10 min, 60 / day per IP | no rate limit |
+| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (or Vercel KV's `KV_REST_API_URL` + `KV_REST_API_TOKEN`) | limits shared by every instance: 12 questions / 10 min and 60 / day per IP, plus the daily cap | the same limits, kept **in memory, per instance** (each serverless instance counts on its own and starts at zero), so they are a backstop, not exact |
+| `AGENT_DAILY_CAP` | questions the agent answers per UTC day, for everyone (then it replies offline and gives the email) | 300 |
 | `NEXT_PUBLIC_BOOKING_URL` | "Book 15 min": the public page of a Google Calendar appointment schedule (any `https://` URL), opened in a new tab | every booking button is hidden, and the agent has no `open_booking` |
 | `NEXT_PUBLIC_SITE_URL` | canonical URL for metadata and OG | the Vercel production domain |
+
+Vercel Web Analytics and Speed Insights (`@vercel/analytics`, `@vercel/speed-insights`, in `app/[lang]/layout.tsx`) need no keys: turn them on in the Vercel project (Analytics and Speed Insights tabs → Enable). Until then their scripts are not served and nothing is measured.
+
+`VERCEL_PROJECT_PRODUCTION_URL` is set by Vercel itself; it is the fallback for `NEXT_PUBLIC_SITE_URL`. `NEXT_PUBLIC_*` values are fixed at build time, so redeploy after changing them. No values in the repo: `.env*` is git-ignored.
 
 ## Endpoints
 
 - `POST /api/chat`: the agent. It streams NDJSON and only uses UI tools from the whitelist.
 
-## Launch checklist
+## Status: not launched (noindex)
 
-Until launch the site is **not indexable**:
+`LAUNCHED = false` in [`lib/site.ts`](lib/site.ts), so nothing is indexable:
 - `robots.txt` disallows everything;
 - every page has `noindex` and every response carries `X-Robots-Tag: noindex`;
-- `/sitemap.xml` returns 404.
+- there is no sitemap (`/sitemap.xml` is a 404 locally; Vercel serves that same response with status 200, which is harmless while everything is `noindex`).
 
-On launch day, set `LAUNCHED = true` in [`lib/site.ts`](lib/site.ts).
+Launching means setting `LAUNCHED = true`, and only that, once the blockers are cleared. What the switch changes, the open blockers, the exact steps in order and how to roll back are in [`LAUNCH.md`](LAUNCH.md).
 
 ## Deploy on Vercel
 

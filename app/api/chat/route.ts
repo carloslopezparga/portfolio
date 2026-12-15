@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { parseMessages, type ChatMessage } from "@/lib/agent/request";
 import { agentTools, validateAction } from "@/lib/agent/tools";
 import { systemPrompt } from "@/lib/agent/system-prompt";
 import { checkRateLimit } from "@/lib/ratelimit";
@@ -12,29 +13,8 @@ import { checkRateLimit } from "@/lib/ratelimit";
  */
 
 const MODEL = "claude-haiku-5-5";
-const MAX_MESSAGES = 12;
-const MAX_INPUT = 500;
-const MAX_ASSISTANT = 3000;
 const MAX_ACTIONS = 3;
 const MAX_TURNS = MAX_ACTIONS + 1;
-
-type Incoming = { role: "user" | "assistant"; content: string };
-
-function parseBody(body: unknown): Incoming[] | null {
-  const msgs = (body as { messages?: unknown })?.messages;
-  if (!Array.isArray(msgs) || msgs.length === 0 || msgs.length > MAX_MESSAGES) return null;
-  const out: Incoming[] = [];
-  for (let i = 0; i < msgs.length; i++) {
-    const m = msgs[i] as Partial<Incoming>;
-    const expected = i % 2 === 0 ? "user" : "assistant";
-    if (m?.role !== expected || typeof m.content !== "string") return null;
-    const content = m.content.trim();
-    if (!content) return null;
-    if (m.role === "user" && content.length > MAX_INPUT) return null;
-    out.push({ role: m.role, content: content.slice(0, MAX_ASSISTANT) });
-  }
-  return out[out.length - 1].role === "user" ? out : null;
-}
 
 const json = (status: number, error: string) =>
   new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -42,9 +22,9 @@ const json = (status: number, error: string) =>
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return json(503, "offline");
 
-  let messages: Incoming[] | null = null;
+  let messages: ChatMessage[] | null = null;
   try {
-    messages = parseBody(await req.json());
+    messages = parseMessages(await req.json());
   } catch {
     messages = null;
   }
@@ -52,7 +32,12 @@ export async function POST(req: Request) {
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "anon";
   const rl = await checkRateLimit(ip);
-  if (!rl.ok) return json(429, "rate");
+  if (!rl.ok) {
+    // per IP: 429 (the console says "try again in a few minutes"); the daily cap for everyone: 503, so it says offline and gives the email
+    const res = rl.reason === "cap" ? json(503, "cap") : json(429, "rate");
+    res.headers.set("Retry-After", String(Math.max(1, Math.ceil((rl.reset - Date.now()) / 1000))));
+    return res;
+  }
 
   const client = new Anthropic();
   const tools = agentTools();

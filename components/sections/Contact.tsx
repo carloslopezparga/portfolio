@@ -60,14 +60,14 @@ export function Contact({ lang }: { lang: Locale }) {
           </div>
         </div>
         {portrait ? (
-          <figure suppressHydrationWarning className="reveal relative w-[200px] shrink-0 overflow-hidden rounded-[24px] md:w-[260px]">
+          <figure suppressHydrationWarning className="reveal relative w-[200px] shrink-0 overflow-hidden rounded-card md:w-[260px]">
             <div className="relative aspect-[4/5]">
               <Image src={portrait} alt={profile.name} fill sizes="260px" className="object-cover" />
             </div>
           </figure>
         ) : (
           // no portrait yet: the right half of the band is the globe's
-          <FigureGap figures={["globe"]} className="fig-gap-globe" />
+          <FigureGap figures={["globe"]} fig={5} className="fig-gap-globe" />
         )}
       </div>
     </section>

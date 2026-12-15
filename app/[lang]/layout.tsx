@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 import { Providers } from "@/components/providers/Providers";
 import { profile } from "@/content/profile";
 import { LOCALES } from "@/content/types";
-import { geistMono, inter, jakarta } from "@/lib/fonts";
+import { chakra, plexMono, plexSans } from "@/lib/fonts";
 import { headScript } from "@/lib/head-script";
 import { hasLocale } from "@/lib/i18n";
 import { robotsMeta, SITE_URL } from "@/lib/site";
@@ -15,7 +18,7 @@ export async function generateStaticParams() {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: dark)", color: "#070B12" },
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
   ],
   colorScheme: "light dark",
@@ -36,6 +39,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     },
     openGraph: {
       type: "profile",
+      url: l === "en" ? "/" : "/es",
       title,
       description: profile.summary[l],
       locale: l === "en" ? "en_US" : "es_ES",
@@ -64,13 +68,18 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   return (
-    <html lang={lang} data-theme="light" suppressHydrationWarning className={`${jakarta.variable} ${inter.variable} ${geistMono.variable}`}>
+    <html lang={lang} data-theme="dark" suppressHydrationWarning className={`${chakra.variable} ${plexSans.variable} ${plexMono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd(lang) }} />
         <Providers>{children}</Providers>
+        {/* Vercel Web Analytics and Speed Insights: no keys; they read the route, so they wait in Suspense (Cache Components) */}
+        <Suspense fallback={null}>
+          <Analytics />
+          <SpeedInsights />
+        </Suspense>
       </body>
     </html>
   );

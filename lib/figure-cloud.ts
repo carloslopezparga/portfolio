@@ -531,7 +531,8 @@ const bookBounds = () => {
 
 export const FRAMES: Record<FigureId, Frame> = {
   chip: { tilt: CAM.tilt, yaw: CAM.yaw, w: 1 / (1 + 2 * BLEED), h: 1 / (1 + 2 * BLEED), cx: 0, cy: 0 },
-  bars: fit(barsBounds(), CAM.tilt, CAM.yaw, 1.04),
+  // (the chart keeps the view the chip had before Block 3)
+  bars: fit(barsBounds(), 0.55, -1.05, 1.04),
   gears: fit(gearsBounds(), 0.16, -0.38, 1.05),
   globe: { tilt: 0.32, yaw: 0, w: globeHalf, h: globeHalf, cx: 0, cy: 0 },
   funnel: fit(funnelBounds(), 0.3, 0, 1.03),

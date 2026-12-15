@@ -7,5 +7,5 @@ import { useSiteGroups, type SiteActionProps } from "./siteActions";
 export default function SitePalette(props: SiteActionProps) {
   const groups = useSiteGroups(props);
   const t = props.labels;
-  return <CommandPalette initialOpen groups={groups} placeholder={t.placeholder} empty={t.empty} footer={<span className="mono-label !text-[10px]">{t.footer}</span>} />;
+  return <CommandPalette initialOpen groups={groups} title={t.title} placeholder={t.placeholder} empty={t.empty} footer={<span className="mono-label !text-[10px]">{t.footer}</span>} />;
 }

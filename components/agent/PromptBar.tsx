@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { MAX_QUESTION } from "@/lib/agent/request";
 import { askAgent, preloadConsole } from "@/lib/agent/store";
 import { useReducedMotion } from "@/lib/prefs";
 
@@ -117,7 +118,7 @@ export function PromptBar({ label, examples, sendLabel }: { label: string; examp
               id="agent-prompt"
               name="q"
               autoComplete="off"
-              maxLength={500}
+              maxLength={MAX_QUESTION}
               value={value}
               onChange={(e) => setValue(e.target.value)}
               onFocus={() => {
