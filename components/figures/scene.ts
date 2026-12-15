@@ -1,6 +1,5 @@
 import { BufferAttribute, BufferGeometry, Camera, FloatType, HalfFloatType, NearestFilter, NoBlending, Points, Scene, ShaderMaterial, WebGLRenderer, WebGLRenderTarget } from "three";
-import { FIN, LAYERS } from "@/lib/chip";
-import { AI, AI_LIGHT, buildPackets, CAM, FOCAL, SWAY, toWorld } from "@/lib/chip-cloud";
+import { AI, AI_LIGHT, buildPackets, CAM, FOCAL, NET_BOX, SWAY } from "@/lib/chip-cloud";
 import { BARS, buildParticles, FIGURES, FLOW, FRAMES, GEARS, trendOf, type FigureId, type Frame } from "@/lib/figure-cloud";
 import { DRIFT, particleConfig, SIM } from "@/lib/particle-config";
 import { CLOUD_SIM, CLOUD_VERT, DOT_FRAG, GLOW_FRAG, PACKET_SIM, PACKET_VERT, SQUEEZE, STATE_FRAG, STATE_W, TRAIL } from "./shaders";
@@ -296,7 +295,7 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
     pGeo.setAttribute("aMotion", new BufferAttribute(pk.motion, 3));
     pGeo.setAttribute("aColor", new BufferAttribute(pk.color, 3));
     pGeo.setAttribute("aIndex", index(pk.n));
-    const pu = { ...u, uPulseClock: { value: 0 }, uSize: { value: opts.n < 4000 ? 0.125 : 0.105 }, uChip: { value: 1 }, uStateBase: { value: p.n } };
+    const pu = { ...u, uPulseClock: { value: 0 }, uSize: { value: opts.n < 4000 ? 0.125 : 0.105 }, uChip: { value: 1 }, uStateBase: { value: p.n }, uAI: cu.uAI };
     const pMat = new ShaderMaterial({ vertexShader: PACKET_VERT, fragmentShader: GLOW_FRAG, uniforms: pu, defines, transparent: true, depthWrite: false, depthTest: false });
     const packets = new Points(pGeo, pMat);
     packets.frustumCulled = false;
@@ -347,12 +346,7 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
       return lim;
     };
     // the chip's box, layer by layer (each moves apart from the others as it opens): the points that can end up on top
-    const chipBox: { p: [number, number, number]; layer: number }[] = [];
-    [LAYERS.substrate, LAYERS.interposer, LAYERS.die, LAYERS.sink].forEach((slab, layer) => {
-      const z0 = slab.z - (layer === 0 ? 5 : 0);
-      const z1 = slab.z + slab.h + (layer === 3 ? FIN.h : 0);
-      for (const x of [-slab.w, slab.w]) for (const y of [-slab.d, slab.d]) for (const z of [z0, z1]) chipBox.push({ p: toWorld(x, y, z), layer });
-    });
+    const chipBox = NET_BOX;
 
     let vw = 1;
     let vh = 1;
@@ -568,7 +562,7 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
     const clear = (s: Spot, box: number[], k: number, sx: number, sy: number) => {
       rotOf(s, probe, k);
       for (const c of chipBox) {
-        const [x, y] = placeXY(c.p[0], c.p[1] + (c.layer - 1.5) * k * ptr.open * OPEN, c.p[2], probe, box);
+        const [x, y] = placeXY(c.p[0] + (c.layer - 1.5) * k * ptr.open * OPEN, c.p[1], c.p[2], probe, box);
         if (y < limitAt(x, sx, sy) + SQUEEZE) return false;
       }
       return true;

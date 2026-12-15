@@ -74,6 +74,9 @@ export function Hero({ lang }: { lang: Locale }) {
             <div className="chip-cell">
               <div className="chip-square">
                 <div className="chip-stage" data-figure="chip" role="img" aria-label={copy.hero.chip[lang]}>
+                  <span className="fig-label hero-fig-label" aria-hidden>
+                    fig. 01 — forward pass
+                  </span>
                   <span className="chip-poster chip-poster-live" aria-hidden />
                   <span className="chip-poster chip-poster-still" aria-hidden />
                   <span className="chip-poster chip-poster-cores" aria-hidden />

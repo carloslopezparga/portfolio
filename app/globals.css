@@ -1461,6 +1461,20 @@ main[data-focusing] > section:not(:has([data-hl])) {
   position: absolute;
   inset: 0;
 }
+/* «fig. 01 — forward pass» over the hero's network, top right, as on the profile */
+.hero-fig-label {
+  position: absolute;
+  top: -4%;
+  right: 0;
+  z-index: 1;
+}
+@media (max-width: 1023px) {
+  .hero-fig-label {
+    top: 0;
+    right: 50%;
+    translate: 50% 0;
+  }
+}
 .chip-poster,
 .chip-canvas {
   position: absolute;

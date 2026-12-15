@@ -75,6 +75,8 @@ El resto de la página es neutro (tinta sobre azul noche, o sobre blanco).
 
 **Figuras (WebGL y pósters):** la tinta de los puntos es `--fg` de cada tema (`components/figures/scene.ts`, `INK`); los puntos de color salen de `AI` (oscuro) y `AI_LIGHT` (claro) en `lib/chip-cloud.ts`: cian y naranja con un segundo tono cada uno.
 
+**Hero, «fig. 01 — forward pass»:** la red del perfil en 3D, dibujada con la misma nube de puntos y la misma física que el chip al que sustituye (`lib/chip-cloud.ts`, `NODES`): entradas (4), dos capas ocultas (5 y 5) y salidas (3), todas unidas. Las capas se encienden por turnos (cian; las salidas, naranja), los paquetes recorren un camino de entrada a salida, una onda de luz la cruza cada 4 s y, al pasar el ratón, las capas se separan a lo largo de x. Mismo contexto WebGL, misma máscara bajo la barra y misma versión ligera en el móvil (2.500 puntos, solo el hero).
+
 ## 2. Tipografía
 
 | Familia | Variable | Pesos | Dónde |
