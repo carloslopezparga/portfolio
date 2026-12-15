@@ -120,4 +120,56 @@ check("only whitelisted UI actions with known ids reach the browser", () => {
   assert.equal(validateAction("open_booking", {}).ok, Boolean(process.env.NEXT_PUBLIC_BOOKING_URL?.startsWith("https://")));
 });
 
+check("the DANA task force is 97 volunteers and PropHero's internal platform is not named", () => {
+  assert.ok(/97 volunteers/.test(facts), "DANA: 97 volunteers");
+  assert.ok(!/\b200 volunteers\b/.test(facts));
+  const all = JSON.stringify(profile);
+  assert.ok(!/vistral/i.test(prompt) && !/vistral/i.test(all), "no 'Vistral' in the profile or the prompt");
+  assert.ok(!/200 (volunteers|voluntarios)/.test(all));
+});
+
+const { dailyCap, memoryLimiter, PER_IP, untilTomorrow } = await import("../lib/agent/limits.ts");
+
+check("the daily cap is AGENT_DAILY_CAP, or 300 when it is unset or not a positive integer", () => {
+  assert.equal(dailyCap(undefined), 300);
+  assert.equal(dailyCap(""), 300);
+  assert.equal(dailyCap("50"), 50);
+  for (const bad of ["0", "-3", "1.5", "abc", " "]) assert.equal(dailyCap(bad), 300, bad);
+});
+
+check(`in memory, per IP: ${PER_IP.burst.limit} questions in 10 minutes and ${PER_IP.daily.limit} a day`, () => {
+  const t0 = Date.UTC(2026, 11, 15, 1);
+  const m = memoryLimiter(1000);
+  for (let i = 0; i < PER_IP.burst.limit; i++) assert.equal(m.take("1.1.1.1", t0 + i).ok, true);
+  const no = m.take("1.1.1.1", t0 + 100);
+  assert.equal(no.ok, false);
+  assert.equal(no.reason, "rate");
+  assert.equal(m.take("2.2.2.2", t0 + 100).ok, true, "another IP is not held back");
+  assert.equal(m.take("1.1.1.1", t0 + PER_IP.burst.ms).ok, true, "10 minutes later it can ask again");
+  // a day's worth, spread out so the burst limit never trips
+  const d = memoryLimiter(1000);
+  const gap = PER_IP.burst.ms / PER_IP.burst.limit + 1;
+  for (let i = 0; i < PER_IP.daily.limit; i++) assert.equal(d.take("3.3.3.3", t0 + i * gap).ok, true, `question ${i + 1}`);
+  assert.equal(d.take("3.3.3.3", t0 + PER_IP.daily.limit * gap).reason, "rate");
+});
+
+check("in memory, for everyone: the daily cap, refused with 'cap' until the next UTC day", () => {
+  const t0 = Date.UTC(2026, 11, 15, 10);
+  const m = memoryLimiter(5);
+  for (let i = 0; i < 5; i++) assert.equal(m.take(`10.0.0.${i}`, t0).ok, true);
+  const no = m.take("10.0.0.99", t0);
+  assert.equal(no.ok, false);
+  assert.equal(no.reason, "cap");
+  assert.equal(no.reset, Date.UTC(2026, 11, 16));
+  assert.equal(untilTomorrow(t0), 14 * 3600_000);
+  assert.equal(m.take("10.0.0.99", Date.UTC(2026, 11, 16)).ok, true, "a new day starts again");
+});
+
+check("a question refused for its IP does not use up the daily cap", () => {
+  const t0 = Date.UTC(2026, 11, 15, 10);
+  const m = memoryLimiter(PER_IP.burst.limit + 1);
+  for (let i = 0; i < PER_IP.burst.limit + 5; i++) m.take("6.6.6.6", t0);
+  assert.equal(m.take("7.7.7.7", t0).ok, true);
+});
+
 console.log(`\n${passed} checks passed.`);

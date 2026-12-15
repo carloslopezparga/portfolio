@@ -32,7 +32,12 @@ export async function POST(req: Request) {
 
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "anon";
   const rl = await checkRateLimit(ip);
-  if (!rl.ok) return json(429, "rate");
+  if (!rl.ok) {
+    // per IP: 429 (the console says "try again in a few minutes"); the daily cap for everyone: 503, so it says offline and gives the email
+    const res = rl.reason === "cap" ? json(503, "cap") : json(429, "rate");
+    res.headers.set("Retry-After", String(Math.max(1, Math.ceil((rl.reset - Date.now()) / 1000))));
+    return res;
+  }
 
   const client = new Anthropic();
   const tools = agentTools();
