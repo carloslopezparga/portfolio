@@ -1578,16 +1578,16 @@ body:has([aria-modal="true"]) > .fig-layer {
     --fig-h: 240px;
   }
 }
-/* its «fig. 0N», in the corner the figures leave free */
+/* its «fig. 0N», in the lower corner the figures leave free (the top of a header's gap reaches up towards the navigation) */
 .fig-gap-label {
   position: absolute;
-  top: 0;
+  bottom: 0;
   right: 0;
   z-index: 1;
 }
 .fig-gap-globe .fig-gap-label {
-  top: 4%;
-  right: 4%;
+  bottom: 6%;
+  right: 6%;
 }
 /* a gap that takes turns between figures: only the poster of the one it shows now */
 .fig-gap[data-figure-set] .fig-poster {
