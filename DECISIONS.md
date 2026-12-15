@@ -590,6 +590,7 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **Figuras de sección:** misma nube y misma física, con la tinta y los acentos del perfil (cian y naranja) y su «fig. 02–05».
 - **Proyectos:** el fondo de cada tarjeta se dibuja en código (canvas 2D, las escenas de `scripts/loops/` sin cambios salvo los colores que reciben), sin vídeo nuevo. Quieto en el móvil y con movimiento reducido.
 - **Comprobado** (build local de producción, Chromium): `lint`, `tsc`, `check:agent` y `build` sin errores; capturas a 1440 × 900 y 390 × 844 en oscuro por defecto, sin desborde horizontal ni errores de JavaScript (solo los 404 de los scripts de Vercel Analytics y Speed Insights, que en local no existen). Sin axe en esta ronda.
+- **Lighthouse móvil** (una pasada cada uno, misma máquina, `/es`): con el Bloque 3, 68 / 100 / 96 / 66 (LCP 2,7 s, TBT 2.240 ms, CLS 0); `main` justo antes del bloque, 71 / 100 / 96 / 66 (LCP 2,6 s, TBT 1.470 ms, CLS 0). Buenas prácticas pierde 4 en los dos por los 404 de los scripts de Vercel en local; SEO, por el noindex. El reparto del trabajo es el mismo (la escena 3D: 1,18 s de script frente a 1,12 s; generar la red cuesta 14–16 ms), así que con una sola pasada la diferencia de TBT no es concluyente: repetir varias pasadas antes del lanzamiento.
 
 ## 4. Pendiente
 
