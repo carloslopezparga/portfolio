@@ -18,11 +18,10 @@ export function generateImageMetadata({ params }: { params: { lang: string } }) 
   return [{ id: "card", alt: `${profile.name} — ${profile.tagline[lang]}`, size, contentType: "image/png" }];
 }
 
-/** The GitHub profile's dark identity (app/globals.css): background, ink, secondary ink, a label grey, cyan and orange. */
+/** The GitHub profile's dark identity (app/globals.css): background, ink, secondary ink, cyan and orange. */
 const BG = "#070b12";
 const INK = "#e8eef4";
 const GREY = "#a7b4c2";
-const DIM = "#7f8e9e";
 const LINE = "#1b2735";
 const CYAN = "#3fd0e0";
 const ORANGE = "#ff6a2b";
@@ -31,15 +30,14 @@ const BOX = 560;
 
 // the site's faces (WOFF2 on the page; WOFF here, which the card renderer reads)
 const font = (file: string) => readFile(join(process.cwd(), "assets/og", file));
-const [chakra600, chakra700, plex400, plex500, mono400] = await Promise.all(
-  ["ChakraPetch-SemiBold.woff", "ChakraPetch-Bold.woff", "IBMPlexSans-Regular.woff", "IBMPlexSans-Medium.woff", "IBMPlexMono-Regular.woff"].map(font),
+const [chakra600, chakra700, plex400, plex500] = await Promise.all(
+  ["ChakraPetch-SemiBold.woff", "ChakraPetch-Bold.woff", "IBMPlexSans-Regular.woff", "IBMPlexSans-Medium.woff"].map(font),
 );
 const FONTS = [
   { name: "Chakra", data: chakra600, weight: 600 as const, style: "normal" as const },
   { name: "Chakra", data: chakra700, weight: 700 as const, style: "normal" as const },
   { name: "Plex", data: plex400, weight: 400 as const, style: "normal" as const },
   { name: "Plex", data: plex500, weight: 500 as const, style: "normal" as const },
-  { name: "PlexMono", data: mono400, weight: 400 as const, style: "normal" as const },
 ];
 
 /** The hero's network as it draws at rest: the phone point cloud, assembled, its nodes in colour. */
@@ -68,7 +66,6 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: BG, color: INK, padding: "56px 0 56px 64px", fontFamily: "Plex", boxShadow: `inset 0 0 0 1px ${LINE}` }}>
-        <div style={{ position: "absolute", top: 34, right: 40, fontFamily: "PlexMono", fontSize: 17, color: DIM }}>fig. 01 — forward pass</div>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: 660 }}>
           <div style={{ display: "flex", alignItems: "flex-end", fontFamily: "Chakra", fontSize: 76, lineHeight: 1, letterSpacing: -2.2, fontWeight: 700 }}>
             {profile.name}

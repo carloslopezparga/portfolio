@@ -370,17 +370,6 @@ html.lenis body {
     letter-spacing: 0;
     color: var(--muted);
   }
-  /* «fig. 01 — forward pass»: the profile's figure captions (decorative) */
-  .fig-label {
-    font-family: var(--font-label);
-    font-size: 12.5px;
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: 0;
-    color: var(--dim);
-    white-space: nowrap;
-    pointer-events: none;
-  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
@@ -1461,20 +1450,6 @@ main[data-focusing] > section:not(:has([data-hl])) {
   position: absolute;
   inset: 0;
 }
-/* «fig. 01 — forward pass» over the hero's network, top right, as on the profile */
-.hero-fig-label {
-  position: absolute;
-  top: -4%;
-  right: 0;
-  z-index: 1;
-}
-@media (max-width: 1023px) {
-  .hero-fig-label {
-    top: 0;
-    right: 50%;
-    translate: 50% 0;
-  }
-}
 .chip-poster,
 .chip-canvas {
   position: absolute;
@@ -1577,17 +1552,6 @@ body:has([aria-modal="true"]) > .fig-layer {
     --fig-w: 380px;
     --fig-h: 240px;
   }
-}
-/* its «fig. 0N», in the lower corner the figures leave free (the top of a header's gap reaches up towards the navigation) */
-.fig-gap-label {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  z-index: 1;
-}
-.fig-gap-globe .fig-gap-label {
-  bottom: 6%;
-  right: 6%;
 }
 /* a gap that takes turns between figures: only the poster of the one it shows now */
 .fig-gap[data-figure-set] .fig-poster {
