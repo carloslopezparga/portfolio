@@ -178,7 +178,14 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
       return;
     }
     const gl = renderer;
-    disposers.push(() => gl.dispose());
+    disposers.push(() => {
+      gl.dispose();
+      // dispose() leaves the WebGL context alive until the canvas is garbage-collected. The desktop layer is thrown away
+      // (Figures makes a new one on every start: crossing the breakpoint, switching language), so let go of its context
+      // now, or they pile up until the browser drops the oldest. The phones' canvas is reused, and a new renderer on it
+      // gets this same context back: it has to stay usable.
+      if (opts.layer && !gl.getContext().isContextLost()) gl.forceContextLoss();
+    });
     gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     gl.setClearColor(0x000000, 0);
 
@@ -1060,10 +1067,12 @@ export function mountFigures(canvas: HTMLCanvasElement, opts: SceneOptions): Sce
     const themeObs = new MutationObserver(applyTheme);
     themeObs.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
     forced.addEventListener("change", applyTheme);
+    // (nothing restores the context: the page shows the posters, and the scene lets go of everything now, so its
+    // listeners stop and the figures' zones no longer offer a drag that would do nothing)
     const onLost = (e: Event) => {
       e.preventDefault();
-      alive = false;
       opts.onFail();
+      dispose();
     };
     canvas.addEventListener("webglcontextlost", onLost);
     disposers.push(() => {

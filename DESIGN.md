@@ -117,7 +117,7 @@ Antes de usar un tamaño nuevo, busca uno parecido en `typography` de `tokens.js
 
 | Valor | Dónde |
 |---|---|
-| `var(--radius-card)` = **24 px** (en Tailwind, `rounded-card`) | Tarjetas: `.card`, `.project-card`, `.project-panel`, `.photo-card` y `.how-step` (por debajo de `lg`); también la foto de Contacto (`rounded-[24px]`) |
+| `var(--radius-card)` = **24 px** (en Tailwind, `rounded-card`) | Tarjetas: `.card`, `.project-card`, `.project-panel`, `.photo-card` y `.how-step` (por debajo de `lg`); también la foto de Contacto y la hoja de detalle de Habilidades en móvil (`rounded-card` / `rounded-t-card`) |
 | `999px` / `rounded-full` | Botones, insignias, píldoras, puntos y botones del carrusel |
 | 20 px | Paneles flotantes: ⌘K (`CommandPalette`) y la consola del agente |
 | 18 px | Panel de ajuste (`.tune`, `?tune=1`) |

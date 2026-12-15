@@ -358,7 +358,7 @@ export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSki
           ? createPortal(
               <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label={labels.usedIn} onKeyDown={(e) => e.key === "Escape" && setSheet(null)}>
                 <button type="button" aria-label={labels.close} className="absolute inset-0 bg-[rgb(0_0_0/0.3)]" onClick={() => setSheet(null)} />
-                <div className="sheet absolute inset-x-0 bottom-0 rounded-t-[24px] bg-[var(--bg)] p-6 pb-[max(28px,env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)]">
+                <div className="sheet absolute inset-x-0 bottom-0 rounded-t-card bg-[var(--bg)] p-6 pb-[max(28px,env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)]">
                   <div className="mx-auto mb-5 h-1.5 w-10 rounded-full bg-[var(--line-strong)]" aria-hidden />
                   <Details active={sheet} skills={skills} refs={refs} labels={labels} select={(a) => setSheet(a)} />
                   <button type="button" autoFocus onClick={() => setSheet(null)} className="btn btn-secondary btn-sm mt-6 w-full">
