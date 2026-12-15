@@ -14,7 +14,7 @@ Esta carpeta describe el sistema visual de la web, pero no lo define. Los valore
 | Fuente | Qué aporta |
 |---|---|
 | `app/globals.css` | Colores de los dos temas, acentos (`--d`), radios, maquetación, motion en CSS, el puente con Tailwind (`@theme inline`) y las recetas de componentes (`.btn`, `.card`, `.chip`…) |
-| `lib/fonts.ts` | Las familias de `next/font/google`: Plus Jakarta Sans, Inter y Geist Mono |
+| `lib/fonts.ts` | Las familias de `next/font/google`: Chakra Petch, IBM Plex Sans e IBM Plex Mono (las del perfil de GitHub) |
 | `lib/motion.ts` | Curvas, duraciones, retardos entre elementos (stagger) y muelles en JS |
 | `app/[lang]/layout.tsx` | `theme-color` de cada tema |
 | `app/**` y `components/**` (`.tsx`) | Qué clases de radio (`rounded-*`), de tamaño de texto (`text-*`) y de breakpoint (`sm:`, `md:`…) se usan, y cuántas veces |
@@ -33,11 +33,11 @@ Esta carpeta describe el sistema visual de la web, pero no lo define. Los valore
 - **`breakpoints`:** los de Tailwind (y si se han cambiado), y las `@media` y prefijos que se usan.
 - **`motion`:** los valores en CSS y en JS, y en `cssVsTs` cuáles coinciden y cuáles no.
 - **`components`:** las declaraciones de las piezas base: botones, insignias, chips, tarjetas, materiales, foco y etiquetas.
-- **`audit`:** los valores pedidos en la Fase 0 que el código no tiene, buscados de nuevo en cada ejecución.
+- **`audit`:** los valores pedidos (en la Fase 0 y en el Bloque 3) y si el código los usa, buscados de nuevo en cada ejecución. Los del Bloque 3 (`#070B12`, `#FF6A2B`, `#3FD0E0`, Chakra Petch, IBM Plex Sans e IBM Plex Mono) dan `inCode: true`.
 
 ### Lo que no está (y no se ha inventado)
 
-Según `audit`, los valores **`#0b0b0b`**, **Syne** e **Instrument Sans** no aparecen en ningún archivo del repositorio. El fondo oscuro real es `#000000`; el color más cercano a `#0b0b0b` es `#0a0a0b`, que es `--bg-alt` en oscuro, pero no es el mismo. Las tipografías reales son Plus Jakarta Sans (titulares), Inter (texto) y Geist Mono (terminal).
+Según `audit`, los valores **`#0b0b0b`**, **Syne** e **Instrument Sans** (Fase 0) no aparecen en ningún archivo del repositorio. Desde el Bloque 3 la identidad es la del perfil de GitHub: fondo oscuro `#070B12`, naranja `#FF6A2B`, cian `#3FD0E0`, Chakra Petch (titulares), IBM Plex Sans (texto) e IBM Plex Mono (etiquetas). Ver [`../DESIGN.md`](../DESIGN.md) §0.
 
 El sistema tampoco tiene:
 

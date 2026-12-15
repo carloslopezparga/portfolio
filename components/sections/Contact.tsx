@@ -67,7 +67,7 @@ export function Contact({ lang }: { lang: Locale }) {
           </figure>
         ) : (
           // no portrait yet: the right half of the band is the globe's
-          <FigureGap figures={["globe"]} className="fig-gap-globe" />
+          <FigureGap figures={["globe"]} fig={5} className="fig-gap-globe" />
         )}
       </div>
     </section>

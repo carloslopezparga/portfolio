@@ -32,8 +32,13 @@ export const SWAY = { amp: 0.16, speed: 0.17 };
  */
 export const BLEED = 0.15;
 
-/** Apple accent colours for the data packets and the cores. */
-export const AI = ["#0a84ff", "#bf5af2", "#ff375f", "#ff9f0a"];
+/**
+ * Accent colours of the points that light up (packets, cores, the figures' coloured dots): the GitHub profile's
+ * signal and heat, cyan and orange, each with a second tone. AI is the dark theme's (and the posters'); AI_LIGHT the
+ * light theme's, the profile's light tones, which hold on white.
+ */
+export const AI = ["#3fd0e0", "#ff6a2b", "#69c9ff", "#ff9a6b"];
+export const AI_LIGHT = ["#0e97a6", "#e4521b", "#1f86c7", "#c2410c"];
 
 /**
  * Dot diameters in world units: many tiny ones, some medium, a few large
