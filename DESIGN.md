@@ -67,7 +67,7 @@ El resto de la página es neutro (tinta sobre azul noche, o sobre blanco).
 **Oscuro en los dos temas:**
 
 - `.band-dark` (Contacto): `#070b12` en el tema claro y `#0c131d` con filetes en el oscuro, con los tokens oscuros del perfil dentro.
-- `--project-card: #1d1d1f` (tarjetas de proyecto), hasta que sus bucles pasen a dibujarse en código con la identidad.
+- `--project-card: #0c131d` (tarjetas de proyecto, el panel del perfil). Su fondo animado se dibuja en código, en un canvas 2D (`components/projects/ProjectScene.tsx` y `components/projects/loops/`, portadas tal cual de `scripts/loops/*.html`), con la tinta oscura del perfil y un acento por proyecto: cian (Shortlist, refrigeración) o naranja (correo, CS50). En escritorio se mueve solo mientras la tarjeta está en pantalla; en el móvil y con movimiento reducido se queda en su primer fotograma. Los vídeos de `public/media/projects/` siguen en el repo: las tarjetas ya no los usan, y los paneles abiertos aún reproducen los suyos (`panel-*`, con la paleta anterior).
 
 **Logos:** van siempre sobre la baldosa blanca `.logo-mark`, con un borde fino, en los dos temas.
 

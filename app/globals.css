@@ -202,8 +202,8 @@
 }
 
 :root {
-  /* Project cards are dark in both themes; their clips are drawn on this colour (scripts/loops/) */
-  --project-card: #1d1d1f;
+  /* Project cards are dark in both themes: the profile's panel. Their scenes (components/projects/loops/) draw on it. */
+  --project-card: #0c131d;
 
   /* Motion — mirrored in lib/motion.ts */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1736,7 +1736,7 @@ html:not(.js) :is(.chip-poster-still, .chip-poster-cores),
   background: var(--poster) center / cover no-repeat;
   transition: scale 1.2s var(--ease-out);
 }
-.project-loop > video {
+.project-loop > :is(video, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
