@@ -1,5 +1,5 @@
 import { profile, refLabels, refTone } from "@/content/profile";
-import type { Locale, RefId } from "@/content/types";
+import type { DomainId, Locale, RefId } from "@/content/types";
 import { brandOf, logoSrc } from "@/lib/assets";
 import { brandStyle } from "@/lib/brand";
 import { copy } from "@/lib/copy";
@@ -18,6 +18,19 @@ const GLYPH: Partial<Record<RefId, GlyphName>> = {
   "this-site": "globe",
 };
 
+/**
+ * The order of the domains' columns in the network, front to back, as a
+ * forward pass reads: automation (the cyan the signal runs on) nearest, AI
+ * (the orange it ends in) last, next to the projects, so the orange is not
+ * the largest thing in front. The two columns of three are not side by side
+ * (their two-line labels would meet on a narrow desktop). Any other domain
+ * goes after these.
+ */
+const NET_ORDER: DomainId[] = ["automation", "software", "data", "ops", "ai"];
+/** A label this long wraps to two lines: it goes at the bottom of its column, where nothing is under it. */
+const LONG = 16;
+const rank = (d: DomainId) => (NET_ORDER.includes(d) ? NET_ORDER.indexOf(d) : NET_ORDER.length);
+
 export async function Skills({ lang }: { lang: Locale }) {
   const t = copy.skills;
   const domainLabel = Object.fromEntries(profile.domains.map((d) => [d.id, d.label[lang]])) as Record<string, string>;
@@ -32,10 +45,18 @@ export async function Skills({ lang }: { lang: Locale }) {
   const projectIds = profile.projects.map((p) => p.id as RefId);
   const workIds = profile.experience.map((e) => e.id as RefId);
   const refIds = (Object.keys(refLabels) as RefId[]).filter((id) => skills.some((s) => s.usedIn.some((u) => u.id === id)));
-  // the network's three layers: skills (by domain), then projects (and this site), then jobs and studies
-  const byDomain = profile.domains.flatMap((d) => skills.filter((s) => s.domain === d.id).map((s) => s.id));
+  // the network's three layers: skills (a column per domain), then projects (and this site), then jobs and studies
+  const columns = [...profile.domains]
+    .sort((a, b) => rank(a.id) - rank(b.id))
+    .map((d) =>
+      skills
+        .filter((s) => s.domain === d.id)
+        .sort((a, b) => Number(a.label.length > LONG) - Number(b.label.length > LONG))
+        .map((s) => s.id as string),
+    )
+    .filter((c) => c.length);
   const outputs = [...workIds, ...refIds.filter((id) => id === "giti" || id === "cs50")].filter((id) => refIds.includes(id));
-  const layout = netLayout([byDomain, refIds.filter((id) => !outputs.includes(id)), outputs]);
+  const layout = netLayout([columns, refIds.filter((id) => !outputs.includes(id)), outputs]);
   const refs: GraphRef[] = await Promise.all(
     refIds.map(async (id) => {
       const tone = refTone[id];
