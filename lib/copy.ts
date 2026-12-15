@@ -24,7 +24,7 @@ export const copy = {
     experience: { en: "See experience", es: "Ver experiencia" },
     cv: { en: "Download CV", es: "Descargar CV" },
     cvShort: { en: "CV", es: "CV" },
-    chip: { en: "An AI chip, exploded: heat sink, die with cores, interposer and solder balls", es: "Un chip de IA en vista explosionada: disipador, die con núcleos, interposer y bolas de soldadura" },
+    chip: { en: "A neural network in 3D running forward passes from Mathematics, Statistics, Engineering and Code to AI, Automation and Data", es: "Una red neuronal en 3D que hace pasadas hacia delante (forward pass) de Matemáticas, Estadística, Ingeniería y Código a IA, Automatización y Datos" },
     pause: { en: "Pause animations", es: "Pausar animaciones" },
     resume: { en: "Resume animations", es: "Reanudar animaciones" },
   },

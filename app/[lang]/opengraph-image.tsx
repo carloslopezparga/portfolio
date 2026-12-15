@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { profile } from "@/content/profile";
 import { LOCALES } from "@/content/types";
-import { AI, buildCloud, CLOUD_SIZE, project, projectedSize } from "@/lib/chip-cloud";
+import { buildCloud, CLOUD_SIZE, coreTint, project, projectedSize } from "@/lib/chip-cloud";
 import { hasLocale } from "@/lib/i18n";
 
 const size = { width: 1200, height: 630 };
@@ -42,14 +42,14 @@ const FONTS = [
   { name: "PlexMono", data: mono400, weight: 400 as const, style: "normal" as const },
 ];
 
-/** The chip as the hero draws it at rest: the phone point cloud, assembled, cores in colour. */
+/** The hero's network as it draws at rest: the phone point cloud, assembled, its nodes in colour. */
 function ChipDots() {
   const c = buildCloud(CLOUD_SIZE.mobile);
   const dots = [];
   for (let i = 0; i < c.n; i++) {
     const [u, v, depth] = project(c.chip.subarray(i * 3, i * 3 + 3));
     const core = c.core[i];
-    dots.push(<circle key={i} cx={(u * BOX).toFixed(1)} cy={(v * BOX).toFixed(1)} r={((projectedSize(c.size[i], depth) * BOX) / 2).toFixed(2)} fill={core >= 0 ? AI[core % 4] : INK} fillOpacity={core >= 0 ? 0.9 : c.alpha[i]} />);
+    dots.push(<circle key={i} cx={(u * BOX).toFixed(1)} cy={(v * BOX).toFixed(1)} r={((projectedSize(c.size[i], depth) * BOX) / 2).toFixed(2)} fill={core >= 0 ? coreTint(core) : INK} fillOpacity={core >= 0 ? 0.9 : c.alpha[i]} />);
   }
   return (
     <svg width={BOX} height={BOX} viewBox={`0 0 ${BOX} ${BOX}`}>
@@ -68,7 +68,7 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: BG, color: INK, padding: "56px 0 56px 64px", fontFamily: "Plex", boxShadow: `inset 0 0 0 1px ${LINE}` }}>
-        <div style={{ position: "absolute", top: 34, right: 40, fontFamily: "PlexMono", fontSize: 17, color: DIM }}>fig. 01</div>
+        <div style={{ position: "absolute", top: 34, right: 40, fontFamily: "PlexMono", fontSize: 17, color: DIM }}>fig. 01 — forward pass</div>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: 660 }}>
           <div style={{ display: "flex", alignItems: "flex-end", fontFamily: "Chakra", fontSize: 76, lineHeight: 1, letterSpacing: -2.2, fontWeight: 700 }}>
             {profile.name}

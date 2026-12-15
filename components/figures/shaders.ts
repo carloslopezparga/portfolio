@@ -43,7 +43,7 @@ uniform mat3 uRotA, uRotB;
 uniform float uFlight;     // 0 at A, 1 at B
 uniform float uForm;       // 1 formed, 0 mist
 uniform float uIntro;      // the chip's first appearance: 0 sphere, 1 chip
-uniform float uSpread;     // extra gap between the chip's layers
+uniform float uSpread;     // extra gap between the network's layers
 uniform vec2 uHover;       // x: a cursor is on the page; y: it is over the figure
 uniform vec4 uClick;       // where, seconds since, and how hard (px)
 uniform vec4 uLintel[2];   // the chip: the texts over it, as left, right and the y no point may cross under them (w: in use)
@@ -73,7 +73,7 @@ vec3 place(vec3 p, mat3 rot, vec3 box) {
   return vec3(box.xy + vec2(q.x, -q.y) * k, k);
 }
 
-// hovering opens the chip's stack about its middle (the layers themselves never move)
+// hovering pulls the network's layers apart about its middle, along x (the edges between them stretch)
 float layerShift(float layer) { return (layer - 1.5) * uSpread; }
 
 // A smooth field, about -0.8..0.8: gradient noise on a lattice (a random slope at every node, blended in between).
@@ -282,7 +282,7 @@ Dot chipDot() {
   float m = ease(clamp(uIntro * 1.6 - aSeed.x * 0.6, 0.0, 1.0));
   vec3 c = position;
   if (layer >= 0.0) {
-    c.y += layerShift(layer);
+    c.x += layerShift(layer);
   } else {
     // dust: a slow orbit about the chip's axis
     c.xz = turn(uTime * (0.07 + 0.13 * aSeed.y)) * c.xz;
@@ -296,16 +296,16 @@ Dot chipDot() {
   d.size = aSize.x;
   d.tint = vec3(0.0);
   d.lit = 0.0;
-  // the wave of light: out from the middle of the die and on along the traces
+  // the wave of light: across the network, from the inputs to the outputs
   float wave = ring >= 0.0 ? exp(-pow((ring - uWave) / 0.075, 2.0)) * m : 0.0;
   d.size *= 1.0 + (core >= 0.0 ? 0.2 : 0.85) * wave;
   d.alpha = mix(d.alpha, 1.0, wave);
   if (core >= 0.0) {
-    // the cores fire in turn; all of them while the cursor is over the chip
+    // the layers fire in turn (a forward pass); all of them while the cursor is over the network
     float ph = fract(uCoreClock - core / 8.0);
     float g = smoothstep(0.0, 0.06, ph) * (1.0 - smoothstep(0.18, 0.42, ph));
     g = max(max(g, wave), uHover.y) * m;
-    d.tint = uAI[int(core + 0.5) % 4];
+    d.tint = uAI[core > 5.5 ? 1 : 0];
     d.lit = g;
     d.alpha = mix(d.alpha, 1.0, g);
     d.size *= 1.0 + 0.18 * g;
@@ -546,7 +546,7 @@ void main() {
   gl_FragColor = vec4(vColor.rgb, vColor.a * a);
 }`;
 
-/* The chip's data packets: beads that run along its traces. They have a state too (after the cloud's in the texture), so the cursor parts them with the points around them. */
+/* The network's data packets: beads that run a forward pass, input to output. They have a state too (after the cloud's in the texture), so the cursor parts them with the points around them. */
 const PACKETS = /* glsl */ `
 attribute vec3 aP1, aP2, aP3;
 attribute vec2 aMarks;
@@ -554,19 +554,24 @@ attribute vec3 aMotion; // speed, phase, tail index
 attribute vec3 aColor;
 uniform float uPulseClock, uSize, uChip;
 uniform int uStateBase;
+uniform vec3 uAI[4];
 ${COMMON}
 
+// node to node, one layer per control point (each moved with its layer when the network opens)
 vec3 along(float u) {
-  if (u < aMarks.x) return mix(position, aP1, u / aMarks.x);
-  if (u < aMarks.y) return mix(aP1, aP2, (u - aMarks.x) / (aMarks.y - aMarks.x));
-  return mix(aP2, aP3, (u - aMarks.y) / (1.0 - aMarks.y));
+  vec3 p0 = position + vec3(layerShift(0.0), 0.0, 0.0);
+  vec3 p1 = aP1 + vec3(layerShift(1.0), 0.0, 0.0);
+  vec3 p2 = aP2 + vec3(layerShift(2.0), 0.0, 0.0);
+  vec3 p3 = aP3 + vec3(layerShift(3.0), 0.0, 0.0);
+  if (u < aMarks.x) return mix(p0, p1, u / aMarks.x);
+  if (u < aMarks.y) return mix(p1, p2, (u - aMarks.x) / (aMarks.y - aMarks.x));
+  return mix(p2, p3, (u - aMarks.y) / (1.0 - aMarks.y));
 }
 
 // How far along its trace the bead is (negative: not out yet), and its place on screen (z: pixels per world unit).
 vec3 target(out float u) {
   u = fract(uPulseClock * aMotion.x + aMotion.y) - aMotion.z * 0.04;
   vec3 p = along(clamp(u, 0.0, 1.0));
-  p.y += layerShift(1.0); // the traces are on the interposer
   vec3 sp = place(p, uRotA, uBoxA);
   return vec3(sp.xy + drift(sp.xy - uBoxA.xy), sp.z);
 }`;
@@ -583,7 +588,7 @@ void main() {
   gl_PointSize = uSize * (1.0 - aMotion.z * 0.16) * sp.z * uDpr;
   float ends = smoothstep(0.0, 0.05, u) * (1.0 - smoothstep(0.92, 1.0, u));
   float a = (1.0 - aMotion.z * 0.19) * ends * step(0.0, u) * smoothstep(0.85, 1.0, uIntro) * uChip * edgeFade(s);
-  vColor = vec4(aColor, a);
+  vColor = vec4(uAI[int(aColor.x + 0.5)], a); // aColor.x: which of the theme's accents
 }`;
 
 export const PACKET_SIM = /* glsl */ `
