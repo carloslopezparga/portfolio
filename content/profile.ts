@@ -219,12 +219,168 @@ export const profile: Profile = {
     graduation: "2028-06",
   },
 
+  // In order of relevance: the featured project, the two large cards, then the grid.
+  // Every fact comes from the project's own README (or, for the older ones, from the CV).
   projects: [
+    {
+      id: "motionforge",
+      domain: "software",
+      tier: "featured",
+      name: { en: "MotionForge", es: "MotionForge" },
+      kicker: { en: "Open-source template", es: "Plantilla open source" },
+      oneLiner: { en: "3D motion graphics for the web and for video, from one timeline", es: "Motion graphics 3D para la web y para vídeo, desde una sola timeline" },
+      status: "live",
+      problem: {
+        en: "Motion graphics for a website and for a video usually mean animating the same thing twice, in two different tools.",
+        es: "Hacer motion graphics para una web y para un vídeo suele obligar a animar lo mismo dos veces, en dos herramientas distintas.",
+      },
+      built: {
+        en: "A template where each 3D scene is a React Three Fiber component plus one GSAP timeline. Next.js plays that timeline live, on its own or scrubbed by scroll, and Remotion seeks the same timeline frame by frame to render a 1080×1920 reel or a 16:9 video. The animated cards of my GitHub profile are made with it.",
+        es: "Una plantilla en la que cada escena 3D es un componente de React Three Fiber más una timeline de GSAP. Next.js reproduce esa timeline en directo, sola o al ritmo del scroll, y Remotion recorre la misma timeline fotograma a fotograma para renderizar un reel de 1080×1920 o un vídeo 16:9. Las tarjetas animadas de mi perfil de GitHub están hechas con ella.",
+      },
+      highlights: {
+        en: [
+          "One timeline, two outputs: the web plays it, Remotion renders it frame by frame.",
+          "Six formats defined as data, each with its own scene, camera, lighting and parameters.",
+          "Voice-over with Qwen3-TTS on Modal, and captions timed word by word with Whisper.cpp.",
+          "Ships a Claude Code skill with the architecture rules and a quality checklist.",
+        ],
+        es: [
+          "Una timeline, dos salidas: la web la reproduce y Remotion la renderiza fotograma a fotograma.",
+          "Seis formatos definidos como datos, cada uno con su escena, cámara, luz y parámetros.",
+          "Locución con Qwen3-TTS en Modal y subtítulos sincronizados palabra a palabra con Whisper.cpp.",
+          "Incluye una skill de Claude Code con las reglas de arquitectura y una checklist de calidad.",
+        ],
+      },
+      stack: ["nextjs", { label: "React Three Fiber" }, { label: "three.js" }, { label: "GSAP" }, { label: "Remotion" }, "claude-code"],
+      repo: { url: "https://github.com/carloslopezparga/motionforge", public: true },
+      // The site set as the repository's homepage on GitHub.
+      site: { url: "https://motionforge-gamma.vercel.app", label: { en: "Live site", es: "Web" } },
+      // The clips are MotionForge's own previews of each format (public/formatos/ in its repo), re-encoded for the web.
+      showcase: {
+        kind: "formats",
+        start: "producto",
+        items: [
+          {
+            id: "producto",
+            name: { en: "Product", es: "Producto" },
+            text: { en: "A can drops onto a plinth and the camera reads its label, painted by code for a sample brand.", es: "Una lata cae sobre un pedestal y la cámara lee su etiqueta, pintada por código para una marca de ejemplo." },
+          },
+          {
+            id: "maqueta",
+            name: { en: "Miniature", es: "Maqueta" },
+            text: { en: "A neighbourhood at night as a scale model: the camera comes down to a shop and its neon sign lights up.", es: "Un barrio de noche visto como maqueta: la cámara baja hasta una tienda y se enciende su rótulo de neón." },
+          },
+          {
+            id: "datos",
+            name: { en: "Data city", es: "Ciudad de datos" },
+            text: { en: "Figures as the towers of a city at night, with a counter running alongside them (sample data).", es: "Las cifras como torres de una ciudad de noche, con un contador que sube con ellas (datos de ejemplo)." },
+          },
+          {
+            id: "explotada",
+            name: { en: "Exploded view", es: "Vista explosionada" },
+            text: { en: "A phone lifts apart into its layers, and each one is named.", es: "Un móvil se separa en sus capas y cada una lleva su nombre." },
+          },
+          {
+            id: "boceto",
+            name: { en: "Sketch to object", es: "Del boceto al objeto" },
+            text: { en: "A pencil draws an object on paper, and the object rises out of the drawing.", es: "Un lápiz dibuja un objeto en el papel y el objeto sale del dibujo." },
+          },
+          {
+            id: "revelado",
+            name: { en: "Reveal", es: "Revelado" },
+            text: { en: "A forged core and its rings come together, then the headline.", es: "Un núcleo forjado y sus anillos se ensamblan, y después aparece el titular." },
+          },
+        ],
+      },
+    },
+    {
+      id: "quant-vol-stack",
+      domain: "data",
+      tier: "major",
+      name: { en: "Quant Vol Stack", es: "Quant Vol Stack" },
+      kicker: { en: "Quant research · simulation only", es: "Investigación cuant · solo simulación" },
+      oneLiner: { en: "Prices Polymarket's 5- and 15-minute Bitcoin Up/Down markets", es: "Valora los mercados Up/Down de Bitcoin a 5 y 15 minutos de Polymarket" },
+      status: "rnd",
+      problem: {
+        en: "Judging a 5- or 15-minute Up/Down contract takes a calibrated probability that the price closes up, set against the order book after fees.",
+        es: "Valorar un contrato Up/Down a 5 o 15 minutos exige una probabilidad calibrada de que el precio cierre al alza, comparada con el libro de órdenes después de comisiones.",
+      },
+      built: {
+        en: "A HAR model on 1-minute realised variance forecasts how far the price can move before the window closes, and a Student-t turns that into P(Up), compared with Polymarket's live order book after the taker fee. On top: a paper-trading simulator with fake money and a live dashboard, a walk-forward backtest and a replay against recorded order books. It only reads public market data: it never signs or sends orders.",
+        es: "Un modelo HAR sobre la varianza realizada a 1 minuto predice cuánto puede moverse el precio antes del cierre, y una t de Student lo convierte en P(Up), que se compara con el libro de órdenes de Polymarket después de la comisión. Encima, un simulador de paper trading con dinero ficticio y un panel en directo, un backtest walk-forward y una reproducción contra libros de órdenes grabados. Solo lee datos públicos de mercado: nunca firma ni envía órdenes.",
+      },
+      metrics: [
+        { value: 1.51, decimals: 2, suffix: " M", label: { en: "out-of-sample decisions", es: "decisiones fuera de muestra" } },
+        { prefix: "−", value: 7.02, decimals: 2, suffix: PCT, label: { en: "log loss vs. naive · 5 min", es: "log loss frente al ingenuo · 5 min" } },
+        { prefix: "−", value: 6.13, decimals: 2, suffix: PCT, label: { en: "log loss vs. naive · 15 min", es: "log loss frente al ingenuo · 15 min" } },
+      ],
+      metricsNote: {
+        en: "Walk-forward calibration backtest on Bitstamp BTC/USD 1-minute bars, Apr 2025 – Nov 2026, refitted every month. Lower log loss means better probabilities.",
+        es: "Backtest walk-forward de calibración con barras de 1 minuto de BTC/USD en Bitstamp, abr 2025 – nov 2026, reajustado cada mes. Menos log loss, mejores probabilidades.",
+      },
+      caveat: {
+        en: "What it does not show: profit. Being calibrated is not an edge against the book, and the simulator fills at the book it just read, with no latency or queue. Nothing here is financial advice.",
+        es: "Lo que no muestra: beneficios. Estar calibrado no es tener ventaja frente al libro, y el simulador ejecuta al precio que acaba de leer, sin latencia ni cola. Nada de esto es asesoramiento financiero.",
+      },
+      stack: ["python", "stats", { label: "HAR" }, { label: "Student-t" }, { label: "WebSockets" }, { label: "pytest" }],
+      repo: { url: "https://github.com/carloslopezparga/quant-vol-stack", public: true },
+      // The loop is the 3D panel of the project's card on my GitHub profile (rendered with MotionForge), cropped.
+      showcase: {
+        kind: "loop",
+        text: {
+          en: "Illustrative animation: the BTC price up to now, a fan of simulated paths to the close and a Student-t density that splits them into Up and Down around the price to beat.",
+          es: "Animación ilustrativa: el precio de BTC hasta ahora, un abanico de trayectorias simuladas hasta el cierre y una densidad t de Student que las reparte entre Up y Down alrededor del precio a batir.",
+        },
+      },
+    },
+    {
+      id: "oleacarb",
+      domain: "ops",
+      tier: "major",
+      name: { en: "OleaCarb", es: "OleaCarb" },
+      kicker: { en: "Team project · ETSII-UPM", es: "Proyecto de equipo · ETSII-UPM" },
+      oneLiner: { en: "A plant that turns olive pits into hard carbon for sodium-ion batteries", es: "Una planta que convierte hueso de aceituna en hard carbon para baterías de ion-sodio" },
+      status: "done",
+      date: "2026-12",
+      problem: {
+        en: "Make a basic-engineering plant design (process, plant, balances and economics) something anyone can explore and check, not just a PDF report.",
+        es: "Que un diseño de planta en ingeniería básica (proceso, planta, balances y economía) se pueda explorar y comprobar, no solo leer en un PDF.",
+      },
+      built: {
+        en: "The project's interactive site, built on the final report's data: a live process flow diagram, a 2D plan and a 3D model of the plant, mass and energy Sankeys, a schedule and an economic simulator with Monte Carlo in a web worker. Its model reproduces the report's 11 test cases to 1e-6. With a 1:53 presentation film.",
+        es: "La web interactiva del proyecto, con los datos de la memoria final: diagrama de proceso vivo, plano 2D y maqueta 3D de la planta, Sankeys de materia y energía, calendario y simulador económico con Monte Carlo en un worker. Su modelo reproduce los 11 casos de prueba de la memoria con tolerancia 1e-6. Con un vídeo de presentación de 1:53.",
+      },
+      metrics: [
+        { value: 4071, label: { en: "t/yr of hard carbon", es: "t/año de hard carbon" } },
+        { value: 71.24, decimals: 2, suffix: " M€", label: { en: "plant investment (±30%)", es: "inversión en la planta (±30 %)" } },
+        { value: 13.59, decimals: 2, suffix: PCT, label: { en: "real project IRR", es: "TIR real del proyecto" } },
+      ],
+      metricsNote: {
+        en: "Realistic case of the final report (basic engineering, Dec 2026), in constant 2026 euros: study figures, not a plant in operation.",
+        es: "Caso realista de la memoria final (ingeniería básica, dic 2026), en euros constantes de 2026: cifras de estudio, no de una planta en marcha.",
+      },
+      stack: [{ label: "Astro" }, { label: "Svelte" }, { label: "three.js" }, { label: "d3" }, { label: "GSAP" }, { label: "Playwright" }],
+      repo: { url: "https://github.com/carloslopezparga/oleacarb-project", public: true },
+      site: { url: "https://oleacarb.vercel.app", label: { en: "Live site", es: "Web" } },
+      // The film lives on the project's own site; only its poster is in this repo.
+      showcase: {
+        kind: "film",
+        src: "https://oleacarb.vercel.app/video/oleacarb-720.mp4",
+        page: "https://oleacarb.vercel.app/video",
+        duration: "1:53",
+        text: {
+          en: "Presentation film: from the olive pit to the sodium-ion anode. Synthetic voice-over (ElevenLabs), with Spanish subtitles in the picture.",
+          es: "Vídeo de presentación: del hueso de aceituna al ánodo de sodio. Locución sintética (ElevenLabs), con subtítulos en español en la imagen.",
+        },
+      },
+    },
     {
       id: "job-hunt-copilot",
       domain: "automation",
       // Shown as «Shortlist»; the id and the repository keep the old name.
       name: { en: "Shortlist", es: "Shortlist" },
+      kicker: { en: "Python CLI · Telegram bot", es: "CLI en Python · bot de Telegram" },
       oneLiner: { en: "Finds, scores and prepares applications", es: "Busca, puntúa y prepara candidaturas" },
       status: "building",
       problem: {
@@ -232,23 +388,70 @@ export const profile: Profile = {
         es: "Encontrar ofertas relevantes en decenas de tableros de empleo y preparar material adaptado para cada una es un trabajo lento y repetitivo.",
       },
       built: {
-        en: "A CLI that pulls postings from the public Greenhouse, Lever and Ashby APIs, ranks them with a configurable 7-factor scoring model, generates a tailored CV and cover letter from a single profile file and tracks every application. 116 automated tests in CI.",
-        es: "Una CLI que descarga ofertas de las APIs públicas de Greenhouse, Lever y Ashby, las ordena con un modelo de puntuación configurable de 7 factores, genera CV y carta adaptados desde un único archivo de perfil y registra cada candidatura. 116 tests automáticos en CI.",
+        en: "A CLI and Telegram bot that read the public Greenhouse, Lever and Ashby job-board APIs, score every posting 0–100 against a profile file with a one-line reason, track the pipeline in SQLite and draft a tailored CV, cover letter and LinkedIn note from your own facts only. It never applies for you. Lint and tests run in CI on Python 3.12 and 3.13.",
+        es: "Una CLI y un bot de Telegram que leen las APIs públicas de Greenhouse, Lever y Ashby, puntúan cada oferta de 0 a 100 frente a un archivo de perfil con una línea de motivo, siguen las candidaturas en SQLite y preparan CV, carta y nota de LinkedIn adaptados solo con tus propios datos. Nunca se postula por ti. Lint y tests en CI con Python 3.12 y 3.13.",
       },
-      next: { en: "Next: a Telegram interface.", es: "Próximo paso: interfaz por Telegram." },
-      metrics: [
-        { value: 6400, suffix: "+", label: { en: "postings", es: "ofertas" } },
-        { value: 29, label: { en: "companies", es: "empresas" } },
-        { value: 116, label: { en: "tests", es: "tests" } },
-      ],
-      stack: ["python", { label: "REST APIs" }, { label: "pytest" }, { label: "CI" }, { label: "Git" }, "claude-code"],
-      repo: { url: "https://github.com/carloslopezparga/job-hunt-copilot", public: false },
+      metrics: [{ value: 6400, suffix: "+", label: { en: "postings", es: "ofertas" } }],
+      stack: ["python", { label: "REST APIs" }, { label: "SQLite" }, { label: "pytest" }, { label: "CI" }, { label: "Telegram" }, "claude-code"],
+      repo: { url: "https://github.com/carloslopezparga/job-hunt-copilot", public: true },
       demo: { kind: "terminal", file: "content/demos/job-hunt-copilot.txt" },
+    },
+    {
+      id: "handover-demo",
+      domain: "ops",
+      name: { en: "Property handover", es: "Handover de viviendas" },
+      kicker: { en: "Operations tool · fictional data", es: "Herramienta de operaciones · datos ficticios" },
+      oneLiner: { en: "Blocks incomplete records and hands each property to renovations on signing", es: "Bloquea las fichas incompletas y traspasa la vivienda a reformas al firmar" },
+      status: "prototype",
+      problem: {
+        en: "When a signed property passes from the supply team to renovations with data missing, someone has to chase it by hand.",
+        es: "Cuando una vivienda firmada pasa de Supply a Reformas con datos que faltan, alguien tiene que perseguirlos a mano.",
+      },
+      built: {
+        en: "A single property record with required fields at every stage, from lead to signing. It won't advance or sign while a field is missing and lists exactly which; signing creates the handover to Renovations, who accept it or send it back with a reason. A metrics page counts first-time-complete handovers and returns. No backend: the demo data lives in the browser.",
+        es: "Una ficha única de vivienda con campos obligatorios en cada etapa, del lead a la firma. No deja avanzar ni firmar mientras falte un dato y dice exactamente cuál; al firmar crea el traspaso a Reformas, que lo acepta o lo devuelve con un motivo. Un panel de métricas cuenta los traspasos completos a la primera y las devoluciones. Sin backend: los datos de la demo viven en el navegador.",
+      },
+      stack: ["nextjs", { label: "TypeScript" }, { label: "Tailwind CSS" }, "operations"],
+      repo: { url: "https://github.com/carloslopezparga/handover-demo", public: true },
+      site: { url: "https://handover-demo.vercel.app", label: { en: "Demo", es: "Demo" } },
+      showcase: {
+        kind: "stages",
+        steps: [
+          { en: "Lead", es: "Lead" },
+          { en: "Qualification", es: "Cualificación" },
+          { en: "Visit", es: "Visita" },
+          { en: "Offer", es: "Oferta" },
+          { en: "Signing", es: "Firma" },
+        ],
+        to: { en: "Renovations", es: "Reformas" },
+      },
+    },
+    {
+      id: "cooling-agent",
+      domain: "data",
+      name: { en: "CoolEvolve", es: "CoolEvolve" },
+      kicker: { en: "Final-year project · phase F0", es: "TFG · fase F0" },
+      oneLiner: { en: "An LLM that evolves readable cooling controllers", es: "Un LLM que evoluciona controladores de refrigeración legibles" },
+      status: "rnd",
+      problem: {
+        en: "Good cooling control policies for data centres are hard to design by hand and slow to iterate on.",
+        es: "Las buenas políticas de control de refrigeración de centros de datos son difíciles de diseñar a mano y lentas de iterar.",
+      },
+      built: {
+        en: "So far, the project document (problem, loop, metrics, risks and sources) and its site. Planned for phase F1: the evolutionary engine, where an LLM proposes controllers as Python code, Sinergym + EnergyPlus simulate them, an evaluator scores them and the best survive.",
+        es: "Por ahora, el documento del proyecto (problema, bucle, métricas, riesgos y fuentes) y su web. Previsto para la fase F1: el motor evolutivo, en el que un LLM propone controladores en Python, Sinergym + EnergyPlus los simulan, un evaluador los puntúa y sobreviven los mejores.",
+      },
+      next: "TODO: resultados reales del simulador",
+      caveat: { en: "No results yet: the animation is illustrative.", es: "Aún no hay resultados: la animación es ilustrativa." },
+      stack: ["python", "llm-apis", { label: "Sinergym" }, { label: "EnergyPlus" }],
+      repo: { url: "https://github.com/carloslopezparga/coolevolve", public: true },
+      demo: { kind: "cooling", illustrative: true },
     },
     {
       id: "mail-autopilot",
       domain: "ai",
       name: { en: "Email on autopilot", es: "Correo en piloto automático" },
+      kicker: { en: "Personal automation", es: "Automatización personal" },
       oneLiner: { en: "n8n + Claude daily digest", es: "Resumen diario con n8n + Claude" },
       status: "building",
       problem: {
@@ -268,27 +471,29 @@ export const profile: Profile = {
       screenshot: "n8n-flow",
     },
     {
-      id: "cooling-agent",
-      domain: "data",
-      name: { en: "AI agent for data-center cooling", es: "Agente de IA para refrigeración de centros de datos" },
-      oneLiner: { en: "Evolving controllers in a simulator", es: "Controladores que evolucionan en un simulador" },
-      status: "rnd",
+      id: "portfolio",
+      domain: "software",
+      name: { en: "This site and its agent", es: "Esta web y su agente" },
+      kicker: { en: "Next.js · Anthropic SDK", es: "Next.js · Anthropic SDK" },
+      oneLiner: { en: "An agent that answers about my work and points at it on the page", es: "Un agente que responde sobre mi trabajo y lo señala en la página" },
+      status: "building",
       problem: {
-        en: "Good cooling control policies are hard to design by hand and slow to iterate on.",
-        es: "Las buenas políticas de control de refrigeración son difíciles de diseñar a mano y lentas de iterar.",
+        en: "A CV can't answer questions, and a recruiter rarely has time to dig through repositories.",
+        es: "Un CV no responde preguntas, y quien recluta rara vez tiene tiempo de bucear en repositorios.",
       },
       built: {
-        en: "An evolutionary agent that uses LLMs to write and improve cooling controllers, each one evaluated in a simulator.",
-        es: "Un agente evolutivo con LLMs que escribe y mejora controladores de refrigeración, evaluados en un simulador.",
+        en: "A bilingual (EN/ES) site in Next.js and TypeScript with a three.js point cloud, and an agent on the Anthropic SDK that answers from this profile, downloads the CV and scrolls to or highlights things on the page through a closed list of UI tools, with per-IP and daily limits.",
+        es: "Una web bilingüe (EN/ES) en Next.js y TypeScript con una nube de puntos en three.js, y un agente con el SDK de Anthropic que responde a partir de este perfil, descarga el CV y lleva a cada cosa de la página o la resalta con una lista cerrada de herramientas, con límites por IP y por día.",
       },
-      next: "TODO: resultados reales del simulador",
-      stack: ["python", "llm-apis"],
-      demo: { kind: "cooling", illustrative: true },
+      stack: ["nextjs", { label: "TypeScript" }, { label: "three.js" }, "llm-apis", "claude-code"],
+      repo: { url: "https://github.com/carloslopezparga/portfolio", public: true },
+      showcase: { kind: "prompt", question: { en: "Which projects use Python?", es: "¿Qué proyectos usan Python?" }, tools: ["highlight", "open_project"] },
     },
     {
       id: "cs50-ai",
       domain: "ai",
       name: { en: "AI projects (CS50)", es: "Proyectos de IA (CS50)" },
+      kicker: { en: "HarvardX course", es: "Curso de HarvardX" },
       oneLiner: { en: "HarvardX · CS50's Introduction to AI with Python", es: "HarvardX · CS50's Introduction to AI with Python" },
       status: "done",
       date: "2026-10",
@@ -396,8 +601,9 @@ export const profile: Profile = {
   // automatically (see public/media/README.md). Here only what a file can't
   // say by itself: captions by file name, and videos hosted elsewhere.
   // Folders: experience/{prophero, grupo-lalala, induforum, classy-night-society},
-  // education/{etsii, retamar, cs50}, projects/{job-hunt-copilot, mail-autopilot,
-  // cooling-agent, cs50-ai}, volunteering/{dana, food-bank, orphanage}.
+  // education/{etsii, retamar, cs50}, projects/{motionforge, quant-vol-stack, oleacarb,
+  // job-hunt-copilot, handover-demo, cooling-agent, mail-autopilot, portfolio, cs50-ai},
+  // volunteering/{dana, food-bank, orphanage}.
   // Example:
   //   "experience/prophero": {
   //     captions: { "01-first-day.jpg": { en: "First day", es: "Primer día" } },
@@ -408,6 +614,11 @@ export const profile: Profile = {
 
 /** Display names for every node a skill can point to. */
 export const refLabels: Record<RefId, { en: string; es: string }> = {
+  motionforge: { en: "MotionForge", es: "MotionForge" },
+  "quant-vol-stack": { en: "Quant Vol Stack", es: "Quant Vol Stack" },
+  oleacarb: { en: "OleaCarb", es: "OleaCarb" },
+  "handover-demo": { en: "Property handover", es: "Handover de viviendas" },
+  portfolio: { en: "This site and its agent", es: "Esta web y su agente" },
   "job-hunt-copilot": { en: "Shortlist", es: "Shortlist" },
   "mail-autopilot": { en: "Email on autopilot", es: "Correo en piloto automático" },
   "cooling-agent": { en: "Cooling agent", es: "Agente de refrigeración" },
@@ -429,6 +640,11 @@ export const refTone: Record<RefId, { domain: DomainId } | { brand: Brand }> = (
   const org = (brand: Brand) => ({ brand });
   const xp = (id: string) => org(profile.experience.find((e) => e.id === id)!.brand);
   return {
+    motionforge: { domain: "software" },
+    "quant-vol-stack": { domain: "data" },
+    oleacarb: { domain: "ops" },
+    "handover-demo": { domain: "ops" },
+    portfolio: { domain: "software" },
     "job-hunt-copilot": { domain: "automation" },
     "mail-autopilot": { domain: "ai" },
     "cooling-agent": { domain: "data" },

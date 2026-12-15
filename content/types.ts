@@ -36,12 +36,12 @@ export type StackId = "llm-apis" | "claude-code" | "automation" | "n8n" | "excel
 export type StackRef = StackId | { label: string; brand?: "cursor" };
 
 export type ExperienceId = "prophero" | "grupo-lalala" | "induforum" | "classy-night-society";
-export type ProjectId = "job-hunt-copilot" | "mail-autopilot" | "cooling-agent" | "cs50-ai";
+export type ProjectId = "motionforge" | "quant-vol-stack" | "oleacarb" | "job-hunt-copilot" | "handover-demo" | "cooling-agent" | "mail-autopilot" | "portfolio" | "cs50-ai";
 
 /** Everything a skill can point to: the big nodes of the constellation. */
 export type RefId = ProjectId | ExperienceId | "giti" | "cs50" | "this-site";
 
-export type ProjectStatus = "live" | "building" | "rnd" | "done";
+export type ProjectStatus = "live" | "building" | "rnd" | "done" | "prototype";
 
 export interface Domain {
   id: DomainId;
@@ -54,6 +54,8 @@ export interface Domain {
  */
 export interface Metric {
   value: number;
+  /** Decimal places shown (default 0): 7.02 → "7.02" / "7,02". */
+  decimals?: number;
   prefix?: string;
   suffix?: string | L;
   label: L;
@@ -66,21 +68,51 @@ export interface Step {
   text: L;
 }
 
+/**
+ * What a project shows in its card's visual (projects without one use their scene drawn in code, if any):
+ * - formats: a stage with one clip per format and a switch between them, from public/media/projects/<id>/formats/
+ *   (<format>.mp4 and <format>.poster.webp);
+ * - loop: a short muted loop, public/media/projects/<id>/loop.mp4 (+ loop.poster.jpg);
+ * - film: a longer film hosted on the project's own site, played only on request (poster: film.poster.webp);
+ * - stages: a small diagram of a pipeline's stages, drawn in HTML;
+ * - prompt: a question to the agent and the tools it calls, drawn in HTML.
+ * `text` describes what the video shows (for screen readers, and as its caption).
+ */
+export type ProjectShowcase =
+  | { kind: "formats"; start: string; items: { id: string; name: L; text: L }[] }
+  | { kind: "loop"; text: L }
+  | { kind: "film"; src: string; page: string; duration: string; text: L }
+  | { kind: "stages"; steps: L[]; to: L }
+  | { kind: "prompt"; question: L; tools: string[] };
+
 export interface Project {
   id: ProjectId;
   domain: DomainId;
   name: L;
   /** One line for the project card. */
   oneLiner: L;
+  /** Short context over the name ("Open-source template", "Team project"). */
+  kicker?: L;
+  /** featured: the big showcase at the top; major: the two large cards under it; else a card in the grid. */
+  tier?: "featured" | "major";
   status: ProjectStatus;
   problem: L;
   built: L;
   next?: Maybe<L>;
+  /** Short points for the featured project. */
+  highlights?: L<string[]>;
+  /** What the project does not show or claim (shown under its case). */
+  caveat?: L;
   /** Month it was finished, for completed projects. */
   date?: DateISO;
   metrics?: Metric[];
+  /** Where the figures come from, when it needs saying. */
+  metricsNote?: L;
   stack: StackRef[];
   repo?: { url: string; public: boolean };
+  /** The project's live site or demo. */
+  site?: { url: string; label: L };
+  showcase?: ProjectShowcase;
   demo?: { kind: "terminal"; file: string } | { kind: "mail-flow" } | { kind: "cooling"; illustrative: boolean };
   /** Optional screenshot in public/photos (filename without extension). */
   screenshot?: string;

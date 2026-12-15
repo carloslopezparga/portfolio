@@ -67,7 +67,7 @@ El resto de la página es neutro (tinta sobre azul noche, o sobre blanco).
 **Oscuro en los dos temas:**
 
 - `.band-dark` (Contacto): `#070b12` en el tema claro y `#0c131d` con filetes en el oscuro, con los tokens oscuros del perfil dentro.
-- `--project-card: #0c131d` (tarjetas de proyecto, el panel del perfil). Su fondo animado se dibuja en código, en un canvas 2D (`components/projects/ProjectScene.tsx` y `components/projects/loops/`, portadas tal cual de `scripts/loops/*.html`), con la tinta oscura del perfil y un acento por proyecto: cian (Shortlist, refrigeración) o naranja (correo, CS50). En escritorio se mueve solo mientras la tarjeta está en pantalla; en el móvil y con movimiento reducido se queda en su primer fotograma. Los vídeos de `public/media/projects/` siguen en el repo: las tarjetas ya no los usan, y los paneles abiertos aún reproducen los suyos (`panel-*`, con la paleta anterior).
+- `--project-card: #0c131d` (la parte de arriba de las tarjetas de proyecto y el escenario del destacado, oscuros en los dos temas; el panel del perfil). Las tarjetas son `.card` normales con esa franja oscura a sangre arriba (clases `.pj-*`): un clip, la portada de un vídeo, un diagrama en HTML o la escena del proyecto dibujada en código, en un canvas 2D (`components/projects/ProjectScene.tsx` y `components/projects/loops/`, portadas tal cual de `scripts/loops/*.html`), con la tinta oscura del perfil y un acento por proyecto: cian (Shortlist, CoolEvolve) o naranja (correo, CS50). En escritorio se mueve solo mientras la tarjeta está en pantalla; en el móvil y con movimiento reducido se queda en su primer fotograma. Al pasar el ratón, la tarjeta sube 3 px con la sombra (`--shadow`); con movimiento reducido no se mueve.
 
 **Logos:** van siempre sobre la baldosa blanca `.logo-mark`, con un borde fino, en los dos temas.
 
@@ -119,16 +119,16 @@ Antes de usar un tamaño nuevo, busca uno parecido en `typography` de `tokens.js
 
 | Valor | Dónde |
 |---|---|
-| `var(--radius-card)` = **24 px** (en Tailwind, `rounded-card`) | Tarjetas: `.card`, `.project-card`, `.project-panel`, `.photo-card` y `.how-step` (por debajo de `lg`); también la foto de Contacto y la hoja de detalle de Habilidades en móvil (`rounded-card` / `rounded-t-card`) |
+| `var(--radius-card)` = **24 px** (en Tailwind, `rounded-card`) | Tarjetas: `.card` (también las de proyecto, `.pj-card` y `.pj-featured`, y el caso, `.pj-case-sheet`), `.photo-card` y `.how-step` (por debajo de `lg`); también la foto de Contacto y la hoja de detalle de Habilidades en móvil (`rounded-card` / `rounded-t-card`) |
 | `999px` / `rounded-full` | Botones, insignias, píldoras, puntos y botones del carrusel |
 | 20 px | Paneles flotantes: ⌘K (`CommandPalette`) y la consola del agente |
 | 18 px | Panel de ajuste (`.tune`, `?tune=1`) |
-| 16 px | `.panel-clip` |
+| 16 px | El marco de la demo en el caso de un proyecto (`.pj-case-demo`) |
 | 6 px | `.chip` y `.badge` (desde el Bloque 3) |
 | 14 px | Ventana del terminal (`.mac-window`), visor, menú móvil y lo que se ve mientras cargan las demos |
-| 12 px | Miniaturas (`.media-thumb`) y la captura del flujo real en los proyectos (`ProjectsRow`) |
+| 12 px | Miniaturas (`.media-thumb`) y la captura del flujo real en el caso del correo (`ProjectCase`) |
 | 10 px | `.how-step` desde `lg` |
-| 8 px | Anillo de foco (`:focus-visible`) |
+| 8 px | Anillo de foco (`:focus-visible`) y portadas del selector de formatos del destacado (`.pj-format-thumb`) |
 | `calc(var(--logo) * 0.3)` | Baldosas de logo del timeline |
 
 **No metas un panel redondeado dentro de una tarjeta de 24 px.** La ilustración de un proyecto va a sangre en lo alto de la tarjeta (DECISIONS, «Pulido estético»).

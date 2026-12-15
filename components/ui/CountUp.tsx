@@ -15,12 +15,12 @@ const DURATION = 900;
  * tab in the background, reduced motion), it shows the end figure at once,
  * and a timer sets it no later than the count would have.
  */
-export function CountUp({ value, prefix = "", suffix = "", lang, className }: { value: number; prefix?: string; suffix?: string; lang: Locale; className?: string }) {
+export function CountUp({ value, decimals = 0, prefix = "", suffix = "", lang, className }: { value: number; decimals?: number; prefix?: string; suffix?: string; lang: Locale; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = ref.current!;
-    const text = (v: number) => `${prefix}${formatNumber(v, lang)}${suffix}`;
+    const text = (v: number) => `${prefix}${formatNumber(v, lang, decimals)}${suffix}`;
     const end = () => {
       el.textContent = text(value);
     };
@@ -60,11 +60,11 @@ export function CountUp({ value, prefix = "", suffix = "", lang, className }: { 
       document.removeEventListener("visibilitychange", onHide);
       finish();
     };
-  }, [value, prefix, suffix, lang]);
+  }, [value, decimals, prefix, suffix, lang]);
 
   return (
     <span ref={ref} className={`tabular ${className ?? ""}`}>
-      {`${prefix}${formatNumber(value, lang)}${suffix}`}
+      {`${prefix}${formatNumber(value, lang, decimals)}${suffix}`}
     </span>
   );
 }
