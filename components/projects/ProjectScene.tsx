@@ -3,16 +3,17 @@
 import { useEffect, useRef } from "react";
 import { DESKTOP_QUERY } from "@/lib/chip-config";
 import { usePrefs } from "@/lib/prefs";
+import type { SceneId } from "./scenes";
 
-/** The projects whose card background is a scene drawn in code (components/projects/loops/, from scripts/loops/). */
-const SCENES = {
+export { hasScene, type SceneId } from "./scenes";
+
+/** Each scene's code, loaded as its card nears the screen. */
+const SCENES: Record<SceneId, () => Promise<{ default: (canvas: HTMLCanvasElement, css: { getPropertyValue: (name: string) => string }) => unknown }>> = {
   "job-hunt-copilot": () => import("./loops/shortlist"),
   "mail-autopilot": () => import("./loops/mail-autopilot"),
   "cooling-agent": () => import("./loops/cooling-agent"),
   "cs50-ai": () => import("./loops/cs50-ai"),
-} as const;
-export type SceneId = keyof typeof SCENES;
-export const hasScene = (id: string): id is SceneId => id in SCENES;
+};
 
 /** Each scene's accent: the profile's signal (cyan) or heat (orange). */
 const ACCENT: Record<SceneId, string> = {
