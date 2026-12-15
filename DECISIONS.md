@@ -210,7 +210,7 @@ Grupo (a) completo, del 1 al 16, y el reveal del grupo (b). Capturas antes/despu
 - **Movimiento reducido:** sin avance; el paso 1 con su póster, y los pasos se pueden seleccionar.
 - **Móvil y tablet:** los pasos como tarjetas (en columna, o en fila en tablet), sin figura.
 
-**3. Skills: red neuronal en 3D**
+**3. Skills: red neuronal en 3D** (la versión de entonces; desde el 15-12, ver «Skills: la red, más 3D» en la sección 3)
 - **Tres capas en profundidad:** skills (delante), proyectos (en medio) y experiencia y formación (al fondo), en perspectiva y giradas 25°.
 - **Profundidad:** los nodos de delante se dibujan entre un 14 y un 19 % más grandes; los del fondo, un 13 % más pequeños y más tenues. El más cercano se pinta encima.
 - **Vida:**
@@ -509,6 +509,7 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
   - El servidor coloca los nodos en 3D; el navegador los proyecta en cada frame y mueve cada botón con `transform`. Tamaño, opacidad y orden de pintado salen de la profundidad.
   - El nombre accesible de cada nodo es su `aria-label`, y tiene que contener el texto que se ve en él (WCAG 2.5.3). El monograma «IF» es contenido generado por CSS: es una imagen del nodo, no parte de su texto (si no, se leería «IF Induforum 2027»).
   - Las flechas del teclado van al nodo más cercano en esa dirección según la vista en reposo.
+  - El canvas baja de resolución solo (2 → 1,5 → 1) si los fotogramas llegan tarde, y no vuelve a subir. En el móvil la red es solo canvas, sin nodos HTML.
 - **El tamaño de los logos** (`LogoMark`) se puede fijar desde CSS con `--logo`. El timeline lo usa para tener 32 px en el móvil.
 - **Desarrollo local:** a veces `next dev` deja de recoger los cambios de `globals.css`. Se arregla parando el servidor y borrando `.next/dev`.
 
@@ -598,6 +599,31 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **Proyectos:** el fondo de cada tarjeta se dibuja en código (canvas 2D, las escenas de `scripts/loops/` sin cambios salvo los colores que reciben), sin vídeo nuevo. Quieto en el móvil y con movimiento reducido.
 - **Comprobado** (build local de producción, Chromium): `lint`, `tsc`, `check:agent` y `build` sin errores; capturas a 1440 × 900 y 390 × 844 en oscuro por defecto, sin desborde horizontal ni errores de JavaScript (solo los 404 de los scripts de Vercel Analytics y Speed Insights, que en local no existen). Sin axe en esta ronda.
 - **Lighthouse móvil** (una pasada cada uno, misma máquina, `/es`): con el Bloque 3, 68 / 100 / 96 / 66 (LCP 2,7 s, TBT 2.240 ms, CLS 0); `main` justo antes del bloque, 71 / 100 / 96 / 66 (LCP 2,6 s, TBT 1.470 ms, CLS 0). Buenas prácticas pierde 4 en los dos por los 404 de los scripts de Vercel en local; SEO, por el noindex. El reparto del trabajo es el mismo (la escena 3D: 1,18 s de script frente a 1,12 s; generar la red cuesta 14–16 ms), así que con una sola pasada la diferencia de TBT no es concluyente: repetir varias pasadas antes del lanzamiento.
+
+### Skills: la red, más 3D (15-12, rama `claude/wonderful-franklin-nl6zhd`; revisar)
+
+La misma red (mismos nodos, conexiones, inspector, recorrido y teclado), con más profundidad y más acabado. Sin dependencias nuevas: canvas 2D con proyección propia y los nodos en HTML, como antes.
+
+- **Perspectiva real:** cámara con focal, girada 20° e inclinada 7°; las capas a 200 px de distancia y cada nodo a su propia profundidad dentro de la suya. Vaivén de ±6° (un ciclo cada 23 s) y un leve cabeceo; el cursor la inclina (±3° y ±2°) y arrastrar la orbita, como antes.
+- **Las capas se leen como capas:** cada una sobre un panel de vidrio en su plano, con el borde de arriba iluminado, que gira con ella.
+- **Profundidad:** el disco se escala, se atenúa y se desenfoca con la distancia (profundidad de campo que sigue al nodo activo; el nodo encendido y su rótulo, siempre nítidos). Los rótulos siguen a 13 px reales y la opacidad no baja de 0,65 (contraste AA).
+- **Nodos más grandes y con volumen:** 56 px (64 los de proyectos y experiencia), disco en esfera con brillo arriba y halo contenido detrás, en el color de su dominio.
+- **Polvo en el volumen:** 56 motas que dejan ver el espacio al girar.
+- **Conexiones en degradado,** del color de la skill al de su proyecto, más tenues al fondo.
+- **El forward pass, sin rótulo:** cada 7 s la capa de skills dispara de delante a atrás; las señales (punto con cola) llegan a los proyectos en ~1 s y a experiencia y formación en ~2, y cada nodo se enciende con un anillo al recibirlas. El nodo activo (hover, foco o recorrido) dispara al encenderse y cada 2,4 s.
+- **Orden de las columnas:** Automatización (cian) delante, luego Software, Datos, Operaciones e IA (naranja) la última, junto a los proyectos. El pase empieza en cian y el naranja no domina. Dentro de cada columna, los rótulos de más de 16 caracteres van al final (a 960 px se pisaban).
+- **Colores:** los tokens actuales (`--glow`, `--fg-rgb` y los colores de dominio); ninguno nuevo. En oscuro, halos y señales suman luz; en claro, no.
+- **Móvil y tablet (menos de 1024 px):** encima de la lista por dominio, una red pequeña que se mueve sola (solo canvas, `aria-hidden`: la lista es la versión accesible). 18 motas y resolución de 1,5 como mucho.
+- **Movimiento reducido:** una imagen quieta del pase a medio camino, que solo se vuelve a dibujar si algo cambia.
+- **Accesibilidad:** igual que antes (una parada de tabulador, flechas, Inicio y Fin, mismos nombres accesibles). El inspector ya no anuncia los pasos del recorrido automático: `aria-live` se activa al primer hover, foco o clic.
+- **Sin etiquetas «fig. 0N»** ni equivalentes.
+
+**Comprobado** (build local de producción, Chromium sin GPU, con `main` en 0ee6d22): `lint`, `tsc`, `check:agent` y `build` sin errores; capturas a 1440 × 900 y 390 × 844, oscuro y claro, hover, foco con teclado y movimiento reducido. Red de 1136 × 408 px a 1280 y 1440.
+- **Rendimiento:** el motor gasta 0,6 ms de JavaScript por fotograma en escritorio (mediana; `main` 0,3) y 0,3 ms en el móvil. 60 fps a 1440 × 900. 23 nodos, ~30 conexiones, 180 señales como mucho.
+- **Resolución:** el canvas se dibuja a 2× como mucho en escritorio y 1,5× en el móvil. Si más de uno de cada ocho fotogramas llega tarde en dos tramos seguidos de 90, baja medio punto (2 → 1,5 → 1) y se queda ahí; los nodos, que son HTML, siguen nítidos. En esta máquina sin GPU, a 2× bajaba a 35–43 fps y ahora se estabiliza en 59–60 (a resolución 1). Móvil emulado (iPhone 13): 60 fps; con la CPU 4 veces más lenta, 59.
+- **Pausa:** fuera de pantalla y con la pestaña oculta, 0 fotogramas. Se monta a 800 px de verse.
+- **LCP sin cambios:** 168–188 ms en el móvil emulado (CPU ×4), el mismo elemento (el texto del hero) en `main` y en la rama; el bloqueo total varía entre pasadas lo mismo en las dos.
+- **Límites:** a 960 px, en los extremos del vaivén se cruzan un instante algunos rótulos (CS50 con Induforum, Proyectos de IA con Grupo Lalala, Induforum con Esta web, APIs de LLMs con Operaciones); en reposo y a 1136 px, ninguno. En 320 px, «Automatización de procesos» ocupa tres líneas en la lista del móvil (ya pasaba).
 
 ## 4. Pendiente
 

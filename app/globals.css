@@ -2110,37 +2110,68 @@ html:not(.js) :is(.project-close, .project-demo, .project-switch) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Skills network (desktop): nodes over a canvas of links and pulses   */
+/* Skills network: nodes over a canvas of links, glows and signals     */
 /* ------------------------------------------------------------------ */
-/* The stage keeps the view's proportions and, with the inspector under it,
-   stays within about 60 % of the screen's height; the view scales to fit.
-   Its nodes are placed, sized, faded and stacked on every frame by
-   components/sections/skillsNet.ts (inline styles): nothing here animates
-   those. A drag on the stage orbits the view. */
-.net {
+/* The stage keeps the view's proportions (its size comes from lib/graph.ts)
+   and takes the container's full width. Its nodes are placed, sized, faded,
+   blurred and stacked on every frame by components/sections/skillsNet.ts
+   (inline styles and --k / --blur): nothing here animates those. A drag on
+   the stage orbits the view. The canvas reaches past the stage (--net-pad),
+   so a glow near its edge is never cut. */
+.net,
+.net-mini {
+  --net-pad: 48px;
   position: relative;
   /* the full width of the container, its height from the aspect ratio (no cap on the height: it shrank everything, labels included) */
   width: 100%;
   -webkit-user-select: none;
   user-select: none;
+}
+.net {
   cursor: grab;
 }
 [data-motion="reduce"] .net {
   cursor: auto;
 }
+/* the atmosphere: a faint lift of the section in the signal's tint, deepest where the network is, fading out before any edge (no box) */
+.net::before,
+.net-mini::before {
+  content: "";
+  position: absolute;
+  inset: -12% -6%;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 58% at 42% 54%, rgb(var(--glow) / 0.07), transparent 70%),
+    radial-gradient(28% 40% at 70% 46%, rgb(var(--glow) / 0.035), transparent 72%);
+}
+[data-theme="light"] .net::before,
+[data-theme="light"] .net-mini::before {
+  background:
+    radial-gradient(46% 58% at 42% 54%, rgb(var(--glow) / 0.06), transparent 70%),
+    radial-gradient(28% 40% at 70% 46%, rgb(var(--glow) / 0.03), transparent 72%);
+}
 .net-links {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: calc(var(--net-pad) * -1);
+  width: calc(100% + 2 * var(--net-pad));
+  height: calc(100% + 2 * var(--net-pad));
   pointer-events: none;
+}
+/* the phones' network: drawn only, above the list */
+.net-mini {
+  --net-pad: 24px;
+  margin-bottom: 4px;
+}
+html:not(.js) .net-mini {
+  display: none;
 }
 .net-node {
   position: absolute;
   left: 0;
   top: 0;
-  width: 44px;
-  height: 44px;
+  /* drawn at the depth's scale, about 0.6–0.95 of this (lib/graph.ts composes the view a little larger than the stage) */
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   outline: none;
   /* until the engine places it */
@@ -2149,34 +2180,64 @@ html:not(.js) :is(.project-close, .project-demo, .project-switch) {
   cursor: pointer;
 }
 .net-ref {
-  width: 52px;
-  height: 52px;
+  width: 64px;
+  height: 64px;
 }
-/* the disc: white, in a ring of the node's colour (logos sit on white in both themes; the other nodes follow the theme) */
+/* the disc: a small sphere lit from the top left, in a ring of the node's colour, with a soft shadow under it.
+   Logos sit on white in both themes; the other nodes follow the theme (dark: glass tinted by their colour). */
 .net-disc {
+  position: relative;
   display: grid;
   width: 100%;
   height: 100%;
   place-items: center;
   border-radius: 50%;
-  background: #ffffff;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #ffffff 46%, #eef1f4 100%);
   color: var(--d);
-  box-shadow: inset 0 0 0 1.5px var(--d);
-  /* the depth sizes the disc only (skillsNet.ts sets --k); the label keeps its 13 px */
+  box-shadow:
+    inset 0 0 0 1.5px var(--d),
+    inset 0 -4px 8px rgb(31 35 40 / 0.05),
+    0 8px 18px -8px rgb(var(--d-rgb) / 0.55);
+  /* the depth sizes and softens the disc only (skillsNet.ts sets --k and --blur); the label keeps its 13 px and stays sharp */
   scale: var(--k, 1);
+  filter: blur(var(--blur, 0px));
   transition:
     box-shadow 250ms var(--ease-out),
     opacity 350ms var(--ease-out);
 }
+/* a highlight where the light falls */
+.net-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(42% 32% at 36% 20%, rgb(255 255 255 / 0.5), transparent 72%);
+}
 [data-theme="dark"] .net-node:not(.net-logo) .net-disc {
-  background: #0c131d;
+  background:
+    radial-gradient(circle at 34% 26%, rgb(var(--d-rgb) / 0.3), rgb(var(--d-rgb) / 0.08) 52%, rgb(var(--d-rgb) / 0.02) 74%),
+    #0b121c;
+  box-shadow:
+    inset 0 0 0 1.5px var(--d),
+    inset 0 -6px 12px rgb(0 0 0 / 0.35),
+    0 12px 22px -10px rgb(0 0 0 / 0.8);
+}
+[data-theme="dark"] .net-node:not(.net-logo) .net-disc::after {
+  background: radial-gradient(40% 28% at 36% 18%, rgb(255 255 255 / 0.16), transparent 72%);
+}
+[data-theme="dark"] .net-logo .net-disc {
+  box-shadow:
+    inset 0 0 0 1.5px var(--d),
+    inset 0 -4px 8px rgb(31 35 40 / 0.1),
+    0 12px 22px -10px rgb(0 0 0 / 0.8);
 }
 .net-logo .net-disc {
-  padding: 6px;
+  padding: 7px;
 }
 .net-disc[data-mono]::before {
   content: attr(data-mono);
-  font: 700 14px/1 var(--font-heading);
+  font: 700 17px/1 var(--font-heading);
 }
 .net-node:not(.is-lit) .net-disc {
   opacity: 0.85;
@@ -2185,7 +2246,8 @@ html:not(.js) :is(.project-close, .project-demo, .project-switch) {
 .net-node[data-hl] .net-disc {
   box-shadow:
     inset 0 0 0 2.6px var(--d),
-    0 0 0 7px rgb(var(--d-rgb) / 0.14);
+    0 0 0 6px rgb(var(--d-rgb) / 0.14),
+    0 10px 24px -8px rgb(var(--d-rgb) / 0.6);
 }
 /* keyboard focus: a ring in the accent colour around the disc */
 .net-node:focus-visible .net-disc {
