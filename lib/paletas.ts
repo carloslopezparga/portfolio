@@ -9,8 +9,8 @@
  *
  * TO APPLY ONE: set SITE_PALETTE below to its id ("noche", "teal"…). That is the whole step: the layout
  * injects its CSS, and a first visit gets the palette's main theme (`base`). Back to today's: `null`.
- * (Still drawn in their own colours, in JS: the 3D figures' points and the project cards' scenes; see
- * `figureColors()`.)
+ * What is drawn in JS (the 3D figures, the project cards' scenes, the OG image) reads the same palette
+ * through `sitePalette` and `figureColors()`, and keeps its own colours while it is null.
  */
 
 export type PaletteId = "actual" | "apple" | "teal" | "noche" | "oliva" | "granate";
@@ -258,7 +258,7 @@ export function parseModeParam(value: string | null | undefined): Mode | null {
 /* From a palette to CSS                                               */
 /* ------------------------------------------------------------------ */
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
 /** `t` of `a` over `b`, as hex */
 export function mixHex(a: string, b: string, t: number) {
   const A = rgb(a).split(" ").map(Number);
@@ -435,9 +435,9 @@ export function paletteCssPretty(p: Palette): string {
 
 /**
  * The colours the 3D figures and the project scenes are drawn in, in the order lib/chip-cloud.ts
- * lists them (`AI`, `AI_LIGHT`): signal, mark, a second signal, a second mark. Those are still
- * written out in JS (lib/chip-cloud.ts, components/figures/scene.ts, components/projects/ProjectScene.tsx
- * and app/[lang]/opengraph-image.tsx); this is what they would read once a palette is applied.
+ * lists them (`AI`, `AI_LIGHT`): signal, mark, a second signal, a second mark. lib/chip-cloud.ts,
+ * components/figures/scene.ts and components/projects/ProjectScene.tsx read them (and
+ * app/[lang]/opengraph-image.tsx the dark tokens) when a palette is applied; with none they keep their own.
  */
 export function figureColors(p: Palette, mode: Mode) {
   const t = p[mode];

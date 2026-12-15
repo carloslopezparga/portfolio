@@ -9,6 +9,8 @@
  * World units, y up.
  */
 
+import { figureColors, sitePalette } from "./paletas";
+
 export { CLOUD_SIZE, DESKTOP_QUERY } from "./chip-config";
 
 /**
@@ -35,10 +37,10 @@ export const BLEED = 0.15;
 /**
  * Accent colours of the points that light up (packets, cores, the figures' coloured dots): the GitHub profile's
  * signal and heat, cyan and orange, each with a second tone. AI is the dark theme's (and the posters'); AI_LIGHT the
- * light theme's, the profile's light tones, which hold on white.
+ * light theme's, the profile's light tones, which hold on white. A palette applied in lib/paletas.ts brings its own.
  */
-export const AI = ["#3fd0e0", "#ff6a2b", "#69c9ff", "#ff9a6b"];
-export const AI_LIGHT = ["#0e97a6", "#e4521b", "#1f86c7", "#c2410c"];
+export const AI = sitePalette ? [...figureColors(sitePalette, "dark").points] : ["#3fd0e0", "#ff6a2b", "#69c9ff", "#ff9a6b"];
+export const AI_LIGHT = sitePalette ? [...figureColors(sitePalette, "light").points] : ["#0e97a6", "#e4521b", "#1f86c7", "#c2410c"];
 
 /**
  * Dot diameters in world units: many tiny ones, some medium, a few large

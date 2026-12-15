@@ -5,6 +5,7 @@ import { profile } from "@/content/profile";
 import { LOCALES } from "@/content/types";
 import { buildCloud, CLOUD_SIZE, coreTint, project, projectedSize } from "@/lib/chip-cloud";
 import { hasLocale } from "@/lib/i18n";
+import { sitePalette } from "@/lib/paletas";
 
 const size = { width: 1200, height: 630 };
 
@@ -18,13 +19,15 @@ export function generateImageMetadata({ params }: { params: { lang: string } }) 
   return [{ id: "card", alt: `${profile.name} — ${profile.tagline[lang]}`, size, contentType: "image/png" }];
 }
 
-/** The GitHub profile's dark identity (app/globals.css): background, ink, secondary ink, cyan and orange. */
-const BG = "#070b12";
-const INK = "#e8eef4";
-const GREY = "#a7b4c2";
-const LINE = "#1b2735";
-const CYAN = "#3fd0e0";
-const ORANGE = "#ff6a2b";
+/** The GitHub profile's dark identity (app/globals.css): background, ink, secondary ink, cyan, orange and the status green; or the dark theme of a palette applied in lib/paletas.ts. */
+const D = sitePalette?.dark;
+const BG = D?.bg ?? "#070b12";
+const INK = D?.fg ?? "#e8eef4";
+const GREY = D?.muted ?? "#a7b4c2";
+const LINE = D?.line ?? "#1b2735";
+const CYAN = D?.roles.cyan[1] ?? "#3fd0e0";
+const ORANGE = D?.roles.orange[0] ?? "#ff6a2b";
+const GREEN = D?.states.success[0] ?? "#3fb950";
 /** a space in the name (Chakra Petch 700 at 76 px, with its letter-spacing), between words laid out one by one */
 const NAME_SPACE = 17;
 /** side of the box the chip's canvas maps to (the chip itself sits in its middle) */
@@ -85,7 +88,7 @@ export default async function Image({ params }: { params: Promise<{ lang: string
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", fontSize: 21, marginTop: 20 }}>
-            <div style={{ width: 10, height: 10, borderRadius: 10, background: "#3fb950", marginRight: 12 }} />
+            <div style={{ width: 10, height: 10, borderRadius: 10, background: GREEN, marginRight: 12 }} />
             <span style={{ fontWeight: 500 }}>{now}</span>
             {rest.length ? <span style={{ color: GREY, marginLeft: 8 }}>{`· ${rest.join(" · ")}`}</span> : null}
           </div>
