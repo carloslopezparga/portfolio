@@ -10,6 +10,8 @@ import type { PaletteGroup } from "@/components/ui/CommandPalette";
 import { toast } from "@/components/ui/Toaster";
 
 export interface SiteActionLabels {
+  /** accessible name of the palette's dialog */
+  title: string;
   placeholder: string;
   search: string;
   empty: string;
