@@ -583,6 +583,15 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **Skills:** sin el tope de alto (`60vh − 116px`) la red ocupa el ancho del contenedor (1136 × 392 a 1280 y 1440). La profundidad solo escala el disco; los rótulos se quedan en 13 px reales. Sustituye a «grafo e inspector en el 60 % del alto».
 - **Agente:** tope global diario (`AGENT_DAILY_CAP`, 300) y límites por IP también en memoria (por instancia) como respaldo sin Upstash o con Redis caído. Vercel Analytics y Speed Insights añadidos (hay que activarlos en Vercel).
 
+### Bloque 3: identidad del perfil y 3D (15-12; PR #22, #23 y la de los bucles)
+
+- **Identidad** (PR #22): la del perfil de GitHub, comprobada en `carloslopezparga/carloslopezparga` (`scripts/svgkit.py`, `scripts/motion.py`): fondo `#070B12`, naranja `#FF6A2B`, cian `#3FD0E0`, Chakra Petch, IBM Plex Sans e IBM Plex Mono, etiquetas «fig. 0N». Coinciden con lo pedido. El `.design/DESIGN.md` de ese repo describe otro sistema (`#0b0b0b`, ámbar, Syne/Instrument Sans) que el perfil aún no usa: no se ha aplicado. Oscuro por defecto; el claro con los colores de texto oscurecidos a AA (cálculo WCAG en `DESIGN.md` §1). Sustituye a «Tema: claro por defecto» de la Fase 2.
+- **Hero** (PR #23): la red «forward pass» del perfil en 3D en lugar del chip, sobre el mismo three.js, la misma física de partículas y el mismo contexto WebGL. **No se ha usado React Three Fiber:** la escena ya es un solo canvas compartido con las figuras y una simulación en GPU propia; R3F añadiría su reconciliador y su propio ciclo de render y obligaría a reescribir esa simulación para quedarse igual.
+- **Figuras de sección:** misma nube y misma física, con la tinta y los acentos del perfil (cian y naranja) y su «fig. 02–05».
+- **Proyectos:** el fondo de cada tarjeta se dibuja en código (canvas 2D, las escenas de `scripts/loops/` sin cambios salvo los colores que reciben), sin vídeo nuevo. Quieto en el móvil y con movimiento reducido.
+- **Comprobado** (build local de producción, Chromium): `lint`, `tsc`, `check:agent` y `build` sin errores; capturas a 1440 × 900 y 390 × 844 en oscuro por defecto, sin desborde horizontal ni errores de JavaScript (solo los 404 de los scripts de Vercel Analytics y Speed Insights, que en local no existen). Sin axe en esta ronda.
+- **Lighthouse móvil** (una pasada cada uno, misma máquina, `/es`): con el Bloque 3, 68 / 100 / 96 / 66 (LCP 2,7 s, TBT 2.240 ms, CLS 0); `main` justo antes del bloque, 71 / 100 / 96 / 66 (LCP 2,6 s, TBT 1.470 ms, CLS 0). Buenas prácticas pierde 4 en los dos por los 404 de los scripts de Vercel en local; SEO, por el noindex. El reparto del trabajo es el mismo (la escena 3D: 1,18 s de script frente a 1,12 s; generar la red cuesta 14–16 ms), así que con una sola pasada la diferencia de TBT no es concluyente: repetir varias pasadas antes del lanzamiento.
+
 ## 4. Pendiente
 
 **Datos (`npm run todos`)**
@@ -617,5 +626,10 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **Contraste de las píldoras `.badge` con color de marca («Actual», «4º curso»):** entre 3,87:1 y 4,42:1, medido en píxeles; AA pide 4,5:1. En oscuro fallan PropHero y ETSII-UPM (en «Ahora», Experiencia y Formación) e Induforum; en claro, Grupo Lalala (naranja) e Induforum (índigo). Los tonos de `lib/brand.ts` se calculan a 4,7:1 sobre `#1c1c1e` y `#f5f5f7`, pero la píldora los pone sobre su propio tinte del 10 % y sobre el tinte de la tarjeta. Sin el tinte de la píldora, el peor sigue en 4,38:1. Hay que elegir entre subir el objetivo de `lib/brand.ts` (cambia el color de marca en toda la web) o sacar el texto de la píldora del color de marca.
 - **Paleta ⌘K en claro:** el texto gris (`--muted`) queda a 4,44–4,49:1 sobre el panel, porque `--panel` es blanco al 90 % sobre el velo oscuro. Con el panel al 96 % pasaría de 4,5:1, pero el panel sería un poco menos «cristal».
 - **Página 404:** sale la de Next.js sin `lang` ni `<main>` (axe: `html-has-lang`, grave), porque el layout raíz está en `app/[lang]`. Arreglarlo pide `app/global-not-found.tsx` (experimental en Next.js 16) con su propio diseño y textos.
+
+**Bloque 3, pendiente:**
+- Los vídeos de los paneles de proyecto (`panel-dark`/`panel-light`) siguen con la paleta anterior; pasarlos a código como las tarjetas, o regrabarlos con `scripts/loops/record.mjs` (subir vídeo: decisión tuya).
+- Rótulos de los nodos de la red del hero (Matemáticas… IA, Automatización, Datos): hoy solo están en el texto alternativo.
+- Pasar axe y Lighthouse con la identidad nueva antes del lanzamiento.
 
 **Lanzamiento:** cuando digas «lanzamiento», poner `LAUNCHED = true` en `lib/site.ts`.

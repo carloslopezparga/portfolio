@@ -14,6 +14,7 @@ import { usePrefs } from "@/lib/prefs";
 import { useTheme } from "@/lib/theme";
 import { onUI } from "@/lib/ui-bus";
 import { ProjectLoop } from "./ProjectLoop";
+import { hasScene, ProjectScene } from "@/components/projects/ProjectScene";
 
 export interface ProjectItem {
   id: ProjectId;
@@ -208,7 +209,8 @@ export function ProjectsRow({ items, labels, lang }: { items: ProjectItem[]; lab
                 className="project-card reveal"
                 style={{ ["--rd" as string]: `${Math.min(i, 3) * 80}ms` }}
               >
-                {it.loop ? <ProjectLoop clip={it.loop} /> : null}
+                {/* a scene drawn in code when there is one (the profile's identity), else the uploaded clip */}
+                {hasScene(it.id) ? <ProjectScene id={it.id} /> : it.loop ? <ProjectLoop clip={it.loop} /> : null}
                 <p className="project-pills">
                   <span className="project-pill">
                     <i aria-hidden />

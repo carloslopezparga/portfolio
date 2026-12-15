@@ -10,7 +10,7 @@ export type GapFigure = Exclude<FigureId, "chip">;
  * data-figure names the one it shows now (the first, until a script changes
  * it) and the cloud flies from one to the next. It carries each figure's
  * still poster, shown with reduced motion, without JavaScript or without WebGL,
- * and its label, «fig. 0N», in the corner.
+ * and its label, «fig. 0N», in its lower corner.
  */
 export function FigureGap({ figures, fig, className = "" }: { figures: GapFigure[]; /** its number on the page, as the GitHub profile labels its figures («fig. 02») */ fig: number; className?: string }) {
   return (
