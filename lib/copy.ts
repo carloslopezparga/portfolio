@@ -63,7 +63,8 @@ export const copy = {
         "¿Proyectos de IA?",
       ],
     } satisfies L<string[]>,
-    grounded: { en: "Answers only from Carlos's profile", es: "Responde solo con el perfil de Carlos" },
+    // Says what it is: an AI that answers from the profile, not Carlos himself.
+    grounded: { en: "An AI agent, not Carlos: it answers only from his profile", es: "Un agente de IA, no Carlos: responde solo con su perfil" },
     inputPlaceholder: { en: "Ask a follow-up…", es: "Pregunta algo más…" },
     send: { en: "Send", es: "Enviar" },
     close: { en: "Close", es: "Cerrar" },
