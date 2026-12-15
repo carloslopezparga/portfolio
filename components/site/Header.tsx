@@ -45,7 +45,7 @@ export function Header({ lang, initials, nav, cv, labels }: HeaderProps) {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4">
       <div className="nav-pill pointer-events-auto flex h-[52px] w-full max-w-[1080px] items-center gap-1 rounded-full py-1.5 pl-1.5 pr-1.5">
-        <a href="#top" title={labels.top} className="ai-tile grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-bold tracking-[-0.02em]" style={{ fontFamily: "var(--font-heading)" }}>
+        <a href="#top" title={labels.top} className="ai-tile grid size-10 shrink-0 place-items-center rounded-full font-display text-[13px] font-bold tracking-[-0.02em]">
           {initials}
           <span className="sr-only">{labels.top}</span>
         </a>
