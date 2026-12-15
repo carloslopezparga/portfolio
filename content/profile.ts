@@ -87,10 +87,10 @@ export const profile: Profile = {
       company: "Grupo Lalala",
       // Black-and-white logo: the accent is a fixed Apple orange.
       brand: { logo: "grupo-lalala", monogram: "GL", color: "#FF9F0A", fixed: true, tile: "white" },
-      role: { en: "Operations & Sales Lead", es: "Operations & Sales Lead" },
+      role: { en: "Commercial Operations", es: "Commercial Operations" },
       context: { en: "Events", es: "Eventos" },
       location: { en: "Madrid", es: "Madrid" },
-      start: "2024-11",
+      start: "2025-11",
       end: null,
       summary: {
         en: "Lead sales and operations at a promoter running around 400 events a year (avg. 2,000 attendees) across private, daytime, nightlife and sports formats (F1, Mutua Madrid Open, Pádel XP).",
@@ -135,10 +135,10 @@ export const profile: Profile = {
       id: "classy-night-society",
       company: "Classy Night Society",
       brand: { logo: "classy-night-society", monogram: "CNS", color: "#7A1616", tile: "fill" },
-      role: { en: "Operations Lead", es: "Operations Lead" },
+      role: { en: "Event Manager", es: "Event Manager" },
       location: { en: "Madrid", es: "Madrid" },
       start: "2024-01",
-      end: "2024-11",
+      end: "2025-11",
       summary: {
         en: "Built an Excel/VBA system that automated artist, venue and staff payouts, cutting payment cycles by 80%.",
         es: "Construí un sistema en Excel/VBA que automatizó los pagos a artistas, salas y staff y redujo un 80\u00a0% el ciclo de pagos.",

@@ -315,6 +315,12 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 
 ## 2. Decidido por mí (revisar)
 
+### Cargos, fechas y CV al día (02-12-2026, rama `claude/experience-dates-cv`; revisar)
+- **Cargos y fechas como en tu LinkedIn,** que es la versión que diste por buena el 02-12: Grupo Lalala pasa a «Commercial Operations» desde nov 2025 (antes «Operations & Sales Lead» desde nov 2024) y Classy Night Society a «Event Manager», ene 2024 – nov 2025 (antes «Operations Lead», ene – nov 2024). Solo cambian `role`, `start` y `end` en `content/profile.ts`; el agente lee de ahí.
+- **CV nuevo:** `public/cv/CV_Carlos_Lopez_Parga.pdf` es ahora el CV del 02-12 (mismo nombre de archivo, así que todos los botones y `download_cv` siguen igual). El anterior llevaba los cargos y fechas viejos y «Portuguese (fluent)». **La versión pública va sin teléfono:** quitado del PDF de verdad (texto, capa extraíble y enlaces; tampoco estaba en los metadatos), no tapado; la cabecera queda «Madrid, Spain · email» y, debajo, «LinkedIn · GitHub». El resto del CV no cambia.
+- **No he tocado los textos:** los bullets de PropHero, Grupo Lalala, Induforum y Classy siguen como estaban. El CV nuevo cuenta PropHero de otra forma (tres herramientas internas en el primer mes); si quieres que la web diga lo mismo, hay que reescribir esos bullets en los dos idiomas.
+- **Comprobado** (15-12, con `main` hasta el PR #24 fusionado): `npm run lint`, los tipos (`next typegen` + `tsc --noEmit`), `npm run check:agent` y `npm run build` pasan.
+
 ### Los cuatro vídeos de Proyectos, juntos (revisar)
 - **Lo he juntado yo en esta sesión,** en vez de las sesiones de cada vídeo: sus ramas chocaban entre sí en cinco archivos, y la del correo estaba parada esperando que eligieras dónde iban el anillo y la hoja. He elegido el anillo al 30 % del alto y la hoja al 52 %.
 - **El correo y CS50 no son escenas nuevas:** son las que hicieron sus sesiones, con su movimiento y sus tiempos, cambiadas de tamaño, de colocación y de colores. El correo se dibuja 1,3 veces más grande que en su versión horizontal, para que en la tarjeta los puntos midan lo mismo que en las otras.
@@ -609,7 +615,7 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 **Avisos**
 - **Next.js, actualizado a 16.4.5 (15-12, Fase 1).** La 16.4.3 estaba en el rango vulnerable que marca `npm audit` (16.0.0–16.4.4) y su `next build` se paraba la primera vez para avisarlo. `npm audit` aún marca dependencias solo de desarrollo (ESLint: `cross-spawn`, `minimatch`, `typescript-eslint`), que no llegan a la web: para un PR aparte.
 - **Agente: auditado en la Fase 3 (15-12).** Ya existía (`/api/chat`, Anthropic SDK). Arreglado: el foco ya no cae a `<body>` al enviar, minimizar o cerrar (vuelve a lo que lo abrió), Escape cierra, el lector de pantalla oye cada respuesta entera y no token a token, el campo tiene anillo de foco, el pulso respeta el interruptor de movimiento, la conversación ya no se guarda en `sessionStorage` y la cabecera dice que es un agente de IA, no tú (antes se cortaba a 390 px). Comprobación sin red: `npm run check:agent`. Sin `ANTHROPIC_API_KEY` el agente responde «desconectado»; sus respuestas reales no se han podido probar sin clave.
-- **Tu CV en PDF incluye tu teléfono.** Al servirlo, queda público en la web, y antes acordamos no publicar el teléfono. Si no lo quieres publicar, sube una versión sin él con el mismo nombre.
+- **CV sin teléfono (resuelto en la rama `claude/experience-dates-cv`, PR #15).** El PDF público ya no lo lleva. Si subes otro CV, que vaya sin él y con el mismo nombre.
 - **La rama por defecto del repo en GitHub es `claude/affectionate-euler-bieu8r`, no `main`.** Por eso tus subidas desde la web de GitHub fueron a esa rama. Si Vercel despliega `main`, conviene poner `main` como rama por defecto: Settings → General → Default branch. Así lo que subas irá directo a producción.
 
 **Variables de entorno en Vercel**
