@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 import { Providers } from "@/components/providers/Providers";
 import { profile } from "@/content/profile";
@@ -72,6 +75,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd(lang) }} />
         <Providers>{children}</Providers>
+        {/* Vercel Web Analytics and Speed Insights: no keys; they read the route, so they wait in Suspense (Cache Components) */}
+        <Suspense fallback={null}>
+          <Analytics />
+          <SpeedInsights />
+        </Suspense>
       </body>
     </html>
   );

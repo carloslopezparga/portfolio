@@ -23,7 +23,7 @@ Cada carpeta corresponde a una tarjeta:
 | `projects/cs50-ai/` | Proyectos de IA (CS50) |
 | `volunteering/dana/` | DANA de Valencia |
 | `volunteering/food-bank/` | Banco de Alimentos |
-| `volunteering/charity-events/` | Eventos benéficos |
+| `volunteering/charity-events/` | Eventos benéficos (sin tarjeta desde el 15-12: no se muestra; la carpeta se conserva) |
 | `volunteering/orphanage/` | Orfanato en Sudáfrica |
 
 El nombre de cada carpeta es el `id` de la entrada en `content/profile.ts`. Si añades un puesto, proyecto o actividad nueva, crea su carpeta con ese mismo `id`. En Voluntariado, una entrada con foto pasa a ser una tarjeta de foto.

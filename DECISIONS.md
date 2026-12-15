@@ -576,12 +576,19 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
   - Esta versión pasa por defecto una regla más, `label-content-name-mismatch`, que marcaba 7 nodos del grafo de skills en `/es` y 4 en `/`: leía pegadas las dos líneas de una etiqueta («pilotoautomático») y el monograma «IF» junto al nombre. Arreglado: ver «Grafo de skills» en «Técnicas».
   - En esa regla queda un aviso «por revisar», que no es una incidencia: el nodo «C». axe no sabe valorar una etiqueta de una sola letra; su nombre accesible, «C · Software», la contiene.
 
+### Cierre de los bloques 1 y 2 (15-12)
+
+- **Contenido:** PropHero ya no nombra «Vistral» («su plataforma interna de operaciones con IA» / «its internal AI-powered operations platform»). DANA: 97 voluntarios, no 200 (texto y cifra, ES y EN; lo comprueba `check:agent`). «Eventos benéficos» sale del carrusel de Voluntariado (su carpeta de `public/media/` se conserva).
+- **Figuras y barra:** el canvas ya estaba debajo (z 40 frente a 50), pero la píldora es translúcida y los engranajes se leían a través, sobre EN y el tema. Ahora el canvas no pinta en la franja de la barra (máscara hasta 80–112 px), se apaga mientras hay un diálogo modal abierto (⌘K, menú, lightbox) y, en escritorio, la consola del agente, su botón y los avisos son opacos.
+- **Skills:** sin el tope de alto (`60vh − 116px`) la red ocupa el ancho del contenedor (1136 × 392 a 1280 y 1440). La profundidad solo escala el disco; los rótulos se quedan en 13 px reales. Sustituye a «grafo e inspector en el 60 % del alto».
+- **Agente:** tope global diario (`AGENT_DAILY_CAP`, 300) y límites por IP también en memoria (por instancia) como respaldo sin Upstash o con Redis caído. Vercel Analytics y Speed Insights añadidos (hay que activarlos en Vercel).
+
 ## 4. Pendiente
 
 **Datos (`npm run todos`)**
 - Destino del Erasmus.
 - Resultados reales del simulador del agente de refrigeración.
-- Fechas (AAAA-MM) del Banco de Alimentos, los eventos benéficos y el orfanato.
+- Fechas (AAAA-MM) del Banco de Alimentos y el orfanato.
 
 **Archivos**
 - `public/logos/induforum`: hasta que lo subas se ve el monograma «IF».
