@@ -387,6 +387,9 @@ export function paletteCss(p: Palette, scope = ""): string {
   const rules: [string, Record<string, string>][] = [
     [`${root}[data-theme="dark"]`, { "color-scheme": "dark", ...modeVars(d, "dark") }],
     [`${root}[data-theme="light"]`, { "color-scheme": "light", ...modeVars(l, "light") }],
+    // an element that sets its own theme inside the page (a project card's visual is `data-theme="dark"`)
+    [`${root}[data-theme] [data-theme="dark"]`, { "color-scheme": "dark", ...modeVars(d, "dark") }],
+    [`${root}[data-theme] [data-theme="light"]`, { "color-scheme": "light", ...modeVars(l, "light") }],
     [`${root}[data-theme]`, { "--project-card": p.projectCard }],
     [`${root}[data-theme] :is(.band-dark, .mac-window)`, darkVars(p)],
     [`${root}[data-theme] .band-dark`, { background: d.bg }],
@@ -394,6 +397,11 @@ export function paletteCss(p: Palette, scope = ""): string {
     [`${root}[data-theme] .mac-window`, { background: d.card, color: d.fg }],
     [`${root}[data-theme] .mac-window .mac-bar`, { background: d.surface2, color: d.muted }],
     [`${root}[data-theme] .photo-card`, { background: p.projectCard }],
+    // the Skills network's discs in the dark theme: glass tinted by the node's colour over the palette's card (globals.css has the profile's #0b121c)
+    [
+      `${root}[data-theme="dark"] .net-node:not(.net-logo) .net-disc`,
+      { background: `radial-gradient(circle at 34% 26%, rgb(var(--d-rgb) / 0.3), rgb(var(--d-rgb) / 0.08) 52%, rgb(var(--d-rgb) / 0.02) 74%), ${d.card}` },
+    ],
     [`${root}[data-theme="dark"] .ai-glow`, { "--ai-grad": conic(d) }],
     [`${root}[data-theme="light"] .ai-glow`, { "--ai-grad": conic(l) }],
     [`${root}[data-theme="dark"] .nav-pill`, { background: `rgb(${rgb(d.surface)} / 0.72)` }],

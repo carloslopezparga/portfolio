@@ -97,7 +97,7 @@ check("each palette sets every colour token of both themes in globals.css", () =
 check("the CSS a palette makes overrides both themes, the dark band and the terminal", () => {
   for (const p of P.PALETTES) {
     const out = P.paletteCss(p, `[data-paleta="${p.id}"]`);
-    for (const s of [`[data-theme="dark"]{`, `[data-theme="light"]{`, ` .band-dark{`, ` .mac-window{`, `--project-card:${p.projectCard}`]) {
+    for (const s of [`[data-theme="dark"]{`, `[data-theme="light"]{`, `[data-theme] [data-theme="dark"]{`, ` .band-dark{`, ` .mac-window{`, `--project-card:${p.projectCard}`]) {
       assert.ok(out.includes(s), `${p.id}: ${s}`);
     }
     assert.ok(!/undefined|NaN/.test(out), `${p.id}: no undefined values`);

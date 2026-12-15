@@ -1,7 +1,12 @@
 import { SectionHeader } from "@/components/sections/SectionHeader";
-import { StackIcon, stackColor } from "@/components/ui/icons";
-import { profile } from "@/content/profile";
-import type { StackId } from "@/content/types";
+import Image from "next/image";
+import { Glyph, type GlyphName, StackIcon, stackColor } from "@/components/ui/icons";
+import { profile, refLabels, refTone } from "@/content/profile";
+import { copy } from "@/lib/copy";
+import { formatMetric, isSkill } from "@/lib/metrics";
+import type { RefId, StackId } from "@/content/types";
+import { brandOf, logoSrc } from "@/lib/assets";
+import { brandStyle } from "@/lib/brand";
 
 /**
  * The same content under every palette (the /paletas page): the site's real classes and tokens
@@ -102,7 +107,7 @@ function Chart() {
   const area = `${line(strategy)}L${x(strategy.length - 1).toFixed(1)} ${H - pad.b}L${pad.l} ${H - pad.b}Z`;
   const last = strategy.length - 1;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Curva de capital de la estrategia frente al índice, de 2019 a 2026 (datos ilustrativos)">
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-full w-full" role="img" aria-label="Curva de capital de la estrategia frente al índice, de 2019 a 2026 (datos ilustrativos)">
       <defs>
         <linearGradient id="pl-area" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" style={{ stopColor: "var(--cyan)", stopOpacity: 0.32 }} />
@@ -130,13 +135,11 @@ function Chart() {
   );
 }
 
-const PROJECT_STACK: { id?: StackId; label: string }[] = [{ id: "python", label: "Python" }, { label: "pandas" }, { id: "sql", label: "SQL" }, { id: "nextjs", label: "Next.js" }, { id: "claude-code", label: "Claude Code" }];
-
 function Chip({ id, label }: { id?: StackId; label: string }) {
   return (
-    <li className="chip">
+    <li className="chip" data-domain={id ? profile.stack.find((s) => s.id === id)?.domain : undefined}>
       {id ? (
-        <span style={{ color: stackColor(id) }} className="inline-flex" data-domain={profile.stack.find((s) => s.id === id)?.domain}>
+        <span style={{ color: stackColor(id) }} className="inline-flex">
           <StackIcon id={id} className="size-3.5" />
         </span>
       ) : null}
@@ -145,53 +148,53 @@ function Chip({ id, label }: { id?: StackId; label: string }) {
   );
 }
 
+/** The trading project's card, as Projects draws it (.pj-card: the dark visual on top, then its real data); only the chart is illustrative. */
+const QUANT = profile.projects.find((p) => p.id === "quant-vol-stack")!;
+
 function Project() {
+  const p = QUANT;
   return (
-    <article id="muestra-proyecto" className="card overflow-hidden" aria-labelledby="muestra-proyecto-t">
-      {/* the illustration, full bleed at the top: dark in both themes, like the project cards (the dark band's tokens, on the card's colour) */}
-      <div className="band-dark" style={{ background: "var(--project-card)", boxShadow: "none" }}>
-        <div className="px-5 pt-5 pb-3">
+    <article id="muestra-proyecto" className="pj-card card" data-domain={p.domain} data-tier="major" aria-labelledby="muestra-proyecto-t">
+      <div className="pj-media" data-theme="dark" data-domain={p.domain}>
+        <div className="flex h-full items-center px-5 pt-3 pb-2">
           <Chart />
         </div>
       </div>
-      <div className="p-6">
-        <div className="flex flex-wrap gap-2">
-          <span className="badge" data-domain="data">
-            Datos y quant
+      <div className="pj-body">
+        <p className="pj-meta">
+          <span className="badge">
+            <i className="pj-dot" aria-hidden />
+            {copy.status[p.status].es}
           </span>
-          <span className="badge" style={{ color: "var(--warning-text)", background: "rgb(var(--warning-rgb) / 0.1)" }}>
-            En construcción
-          </span>
-        </div>
-        <h3 id="muestra-proyecto-t" className="mt-4 text-[22px] leading-tight text-fg">
-          MotionForge
+          {p.kicker ? <span>{p.kicker.es}</span> : null}
+        </p>
+        <h3 id="muestra-proyecto-t" className="mt-3 text-[clamp(1.6rem,2.6vw,2.05rem)] leading-[1.1] text-fg">
+          {p.name.es}
         </h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted">Backtesting y señales de trading: de una idea de estrategia a un informe que se puede comparar.</p>
-        <dl className="mt-5 grid grid-cols-3 gap-3">
-          {[
-            ["12", "estrategias"],
-            ["7 años", "de datos diarios"],
-            ["0,8 s", "por backtest"],
-          ].map(([v, l]) => (
-            <div key={l}>
-              <dt className="sr-only">{l}</dt>
-              <dd className="tabular font-display text-[22px] font-semibold leading-none text-fg">{v}</dd>
-              <dd className="mt-1.5 text-[13px] text-dim">{l}</dd>
+        <p className="mt-1.5 text-[16.5px] font-semibold leading-snug text-fg">{p.oneLiner.es}</p>
+        <dl className="pj-figures mt-5" aria-label="Cifras">
+          {(p.metrics ?? []).map((m) => (
+            <div key={m.label.es}>
+              <dt>{m.label.es}</dt>
+              <dd className="tabular">{formatMetric(m, "es")}</dd>
             </div>
           ))}
         </dl>
+        <p className="mt-4 text-[15px] leading-relaxed text-muted">{p.problem.es}</p>
         <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Stack">
-          {PROJECT_STACK.map((s) => (
-            <Chip key={s.label} {...s} />
-          ))}
+          {p.stack.map((r) =>
+            isSkill(r) ? <Chip key={r} id={r} label={profile.stack.find((x) => x.id === r)!.label.es} /> : <Chip key={r.label} label={r.label} />,
+          )}
         </ul>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="pj-actions flex flex-wrap items-center gap-2">
           <a href="#muestra-proyecto" className="btn btn-secondary btn-sm">
-            Ver demo
+            GitHub&nbsp;↗
           </a>
-          <a href="#muestra-proyecto" className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--accent)]">
-            <span className="link-draw">Leer el caso</span>
-            <span className="link-nudge">{arrow}</span>
+          <a href="#muestra-proyecto" className="pj-open btn btn-sm">
+            Ver el caso
+            <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M6 3.5 10.5 8 6 12.5" />
+            </svg>
           </a>
         </div>
       </div>
@@ -203,75 +206,104 @@ function Project() {
 /* Skills: a fragment of the network (real data: content/profile.ts)  */
 /* ------------------------------------------------------------------ */
 
-type Dom = "ai" | "automation" | "data" | "ops" | "software";
-const DOM_VAR: Record<Dom, string> = { ai: "orange", automation: "cyan", data: "blue", ops: "purple", software: "green" };
-const DOMAINS: { id: Dom; label: string }[] = profile.domains.map((d) => ({ id: d.id as Dom, label: d.label.es }));
-/** six skills, one or two per domain, and where each is used (stack.usedIn) */
+/**
+ * As the Skills network draws it (its .net-node / .net-disc / .net-label, on the section's ground): skills in
+ * their domain's colour, then the projects that use them, then where they were used at work, with one forward
+ * pass lit. A still fragment: the real one is 3D and moves.
+ */
 const SKILLS: StackId[] = ["llm-apis", "claude-code", "n8n", "python", "sales", "nextjs"];
-const WHERE: { id: string; label: string }[] = [
-  { id: "job-hunt-copilot", label: "Shortlist" },
-  { id: "mail-autopilot", label: "Correo" },
-  { id: "cooling-agent", label: "Refrigeración" },
-  { id: "prophero", label: "PropHero" },
-  { id: "grupo-lalala", label: "Grupo Lalala" },
+const PROJECTS: { id: RefId; glyph: GlyphName }[] = [
+  { id: "job-hunt-copilot", glyph: "briefcase" },
+  { id: "mail-autopilot", glyph: "mail" },
+  { id: "cooling-agent", glyph: "fan" },
 ];
-/** the lit path: a forward pass, as on the hero (signal in, mark out) */
-const LIT = { domain: "ai", skill: "llm-apis", where: "mail-autopilot" };
+const WORK: RefId[] = ["prophero", "grupo-lalala"];
+const LIT = { skill: "llm-apis", project: "mail-autopilot" };
+const NW = 400;
+const NH = 340;
 
-function Network() {
-  const W = 400;
-  const H = 300;
-  const col = [62, 200, 338];
-  const ys = (n: number) => Array.from({ length: n }, (_, i) => 26 + (i * (H - 64)) / (n - 1));
+async function Network() {
+  const col = [56, 214, 350];
+  const ys = (n: number, top: number, bottom: number) => Array.from({ length: n }, (_, i) => (n === 1 ? (top + bottom) / 2 : top + (i * (bottom - top)) / (n - 1)));
   const skills = SKILLS.map((id) => profile.stack.find((s) => s.id === id)!);
-  const dy = ys(DOMAINS.length);
-  const sy = ys(skills.length);
-  const wy = ys(WHERE.length);
+  const sy = ys(skills.length, 34, 286);
+  const py = ys(PROJECTS.length, 80, 240);
+  const wy = ys(WORK.length, 110, 210);
+  const at = (id: string): [number, number] | null => {
+    const p = PROJECTS.findIndex((x) => x.id === id);
+    if (p >= 0) return [col[1], py[p]];
+    const w = WORK.indexOf(id as RefId);
+    return w >= 0 ? [col[2], wy[w]] : null;
+  };
   const edges: { x1: number; y1: number; x2: number; y2: number; lit: boolean }[] = [];
   skills.forEach((s, i) => {
-    const d = DOMAINS.findIndex((x) => x.id === s.domain);
-    edges.push({ x1: col[0], y1: dy[d], x2: col[1], y2: sy[i], lit: s.domain === LIT.domain && s.id === LIT.skill });
-    s.usedIn.forEach((u) => {
+    for (const u of s.usedIn) {
       const id = typeof u === "string" ? u : u.id;
-      const w = WHERE.findIndex((x) => x.id === id);
-      if (w >= 0) edges.push({ x1: col[1], y1: sy[i], x2: col[2], y2: wy[w], lit: s.id === LIT.skill && id === LIT.where });
-    });
+      const to = at(id);
+      if (to) edges.push({ x1: col[0], y1: sy[i], x2: to[0], y2: to[1], lit: s.id === LIT.skill && id === LIT.project });
+    }
   });
-  const node = (x: number, y: number, label: string, color: string, lit: boolean, key: string) => (
-    <g key={key}>
-      {lit ? <circle cx={x} cy={y} r="12" fill={color} fillOpacity="0.18" /> : null}
-      <circle cx={x} cy={y} r="6.5" fill="var(--card)" stroke={color} strokeWidth="2" />
-      {lit ? <circle cx={x} cy={y} r="3" fill={color} /> : null}
-      <text x={x} y={y + 22} textAnchor="middle" className="pl-node">
-        {label}
-      </text>
-    </g>
+  const work = await Promise.all(
+    WORK.map(async (id) => {
+      const tone = refTone[id];
+      const brand = "brand" in tone ? tone.brand : null;
+      return { id, label: refLabels[id].es, logo: brand ? logoSrc(brand.logo) : null, monogram: brand?.monogram ?? null, style: brand ? brandStyle(await brandOf(brand)) : undefined };
+    }),
   );
+  const pos = (x: number, y: number) => ({ left: `${(x / NW) * 100}%`, top: `${(y / NH) * 100}%` });
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block h-auto w-full max-w-[460px]" role="img" aria-label="Fragmento de la red de habilidades: dominios, habilidades y dónde se usan; encendido el camino IA → APIs de LLMs → Correo">
-      {edges
-        .sort((a, b) => Number(a.lit) - Number(b.lit))
-        .map((e, i) => (
-          <line key={i} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke={e.lit ? "var(--cyan)" : "var(--line-strong)"} strokeWidth={e.lit ? 2 : 1} />
-        ))}
-      {DOMAINS.map((d, i) => node(col[0], dy[i], d.label, `var(--${DOM_VAR[d.id]})`, d.id === LIT.domain, d.id))}
-      {skills.map((s, i) => node(col[1], sy[i], s.label.es, `var(--${DOM_VAR[s.domain as Dom]})`, s.id === LIT.skill, s.id))}
-      {WHERE.map((w, i) => node(col[2], wy[i], w.label, w.id === LIT.where ? "var(--orange)" : "var(--dim)", w.id === LIT.where, w.id))}
-    </svg>
+    <div className="net pl-net" role="img" aria-label="Fragmento de la red de skills: habilidades, proyectos donde se usan y trabajos; encendido el camino APIs de LLMs → Correo en piloto automático">
+      <svg viewBox={`0 0 ${NW} ${NH}`} preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
+        {edges
+          .sort((p, q) => Number(p.lit) - Number(q.lit))
+          .map((e, i) => (
+            <line key={i} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke={e.lit ? "var(--cyan)" : "var(--line-strong)"} strokeWidth={e.lit ? 2 : 1} vectorEffect="non-scaling-stroke" />
+          ))}
+      </svg>
+      {skills.map((s, i) => (
+        <span key={s.id} className={`net-node ${s.id === LIT.skill ? "is-lit is-active" : ""}`} data-domain={s.domain} style={pos(col[0], sy[i])} aria-hidden>
+          <span className="net-disc" style={{ color: stackColor(s.id) }}>
+            <StackIcon id={s.id} className="size-7" />
+          </span>
+          <span className="net-label">{s.label.es}</span>
+        </span>
+      ))}
+      {PROJECTS.map((p, i) => {
+        const tone = refTone[p.id];
+        return (
+          <span key={p.id} className={`net-node net-ref ${p.id === LIT.project ? "is-lit" : ""}`} data-domain={"domain" in tone ? tone.domain : undefined} style={pos(col[1], py[i])} aria-hidden>
+            <span className="net-disc">
+              <Glyph name={p.glyph} className="size-7" />
+            </span>
+            <span className="net-label">{refLabels[p.id].es}</span>
+          </span>
+        );
+      })}
+      {work.map((w, i) => (
+        <span key={w.id} className={`net-node net-ref brand ${w.logo ? "net-logo" : ""}`} style={{ ...w.style, ...pos(col[2], wy[i]) }} aria-hidden>
+          <span className="net-disc" data-mono={!w.logo ? (w.monogram ?? undefined) : undefined}>
+            {w.logo ? <Image src={w.logo} alt="" width={52} height={52} sizes="64px" className="size-full rounded-full object-contain" /> : null}
+          </span>
+          <span className="net-label">{w.label}</span>
+        </span>
+      ))}
+    </div>
   );
 }
 
+const DOMAINS = profile.domains.map((d) => ({ id: d.id, label: d.label.es }));
+
 function Skills() {
   return (
-    <article className="card p-6" aria-labelledby="muestra-skills-t">
+    <article className="py-6 lg:px-2" aria-labelledby="muestra-skills-t">
       <h3 id="muestra-skills-t" className="text-[22px] leading-tight text-fg">
-        Habilidades, en red
+        Skills, en red
       </h3>
-      <p className="mt-2 text-[15px] leading-relaxed text-muted">Cada habilidad, unida a su dominio y a donde la he usado.</p>
-      <div className="mt-5">
+      <p className="mt-2 text-[15px] leading-relaxed text-muted">Cada skill, en el color de su dominio y unida a donde la usé.</p>
+      <div className="mt-8">
         <Network />
       </div>
-      <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Dominios">
+      <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Dominios">
         {DOMAINS.map((d) => (
           <li key={d.id} className="badge" data-domain={d.id}>
             {d.label}
@@ -407,7 +439,7 @@ export function Samples() {
     <div>
       <Hero />
       <section className="section-alt pl-sec" aria-label="Proyectos y habilidades">
-        <SectionHeader eyebrow="proyectos y habilidades" title="Sistemas que funcionan solos." intro="Una tarjeta de proyecto (de ejemplo, con datos ilustrativos) y un fragmento de la red de habilidades." />
+        <SectionHeader eyebrow="proyectos y habilidades" title="Sistemas que funcionan solos." intro="Una tarjeta de proyecto, con sus datos reales (el gráfico es ilustrativo), y un fragmento de la red de skills." />
         <div className="wrap mt-10 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
           <Project />
           <Skills />

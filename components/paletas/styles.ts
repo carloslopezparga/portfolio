@@ -36,7 +36,9 @@ const LAB = `
 .pl-tile-name{font-family:var(--font-heading);font-size:19px;font-weight:600;line-height:1.15;letter-spacing:-0.01em}
 .pl-tile-btn{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600}
 .pl-axis{font-family:var(--font-label);font-size:12px;fill:var(--muted)}
-.pl-node{font-family:var(--font-body);font-size:13px;font-weight:500;fill:var(--fg);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.pl-net{position:relative;aspect-ratio:400 / 340}
+.net.pl-net{cursor:default}
+.pl-net .net-node{opacity:1;translate:-50% -50%;cursor:default;--k:0.72}
 .pl-code{margin:0;padding:18px 20px;overflow-x:auto;font-family:var(--font-label);font-size:13px;line-height:1.75;color:var(--fg)}
 .pl-table{width:100%;border-collapse:collapse;font-size:13px}
 .pl-table th,.pl-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -47,7 +49,7 @@ const LAB = `
 .pl-details summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .pl-kbd{font-family:var(--font-label);font-size:0.92em;padding:1px 6px;border-radius:6px;background:rgb(var(--fg-rgb) / 0.07);color:var(--fg)}
 /* phones: the diagrams' type grows in their own units, so it stays readable once scaled down */
-@media (max-width:639px){.pl-axis{font-size:17px}.pl-node{font-size:16px}}
+@media (max-width:639px){.pl-axis{font-size:17px}.pl-net{aspect-ratio:400 / 620}.pl-net .net-node{--k:0.6}.pl-net .net-label{font-size:12px;max-width:84px}}
 @media (prefers-reduced-motion:reduce){.pl-opt{transition:none}}
 `;
 
