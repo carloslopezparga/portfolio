@@ -23,7 +23,7 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-20 z-[400] flex justify-center px-4" aria-live="polite">
       {msg ? (
-        <div key={msg.id} className="clip-up panel-blur rounded-full px-4 py-2.5 text-[13px] text-fg shadow-[0_0_0_1px_var(--line-strong),0_20px_50px_-20px_rgb(0_0_0/0.6)]">
+        <div key={msg.id} className="toast clip-up panel-blur rounded-full px-4 py-2.5 text-[13px] text-fg shadow-[0_0_0_1px_var(--line-strong),0_20px_50px_-20px_rgb(0_0_0/0.6)]">
           {msg.text}
         </div>
       ) : null}

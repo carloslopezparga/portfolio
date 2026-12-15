@@ -145,8 +145,8 @@ function Details({ active, skills, refs, labels, select }: { active: Active; ski
  * (skillsNet.ts): nearer nodes larger, further ones smaller and fainter. The
  * view sways, leans towards the cursor and can be orbited with a drag. At
  * rest a tour lights a different skill every few seconds (it stops for good
- * once you interact); the inspector underneath always shows something. Graph
- * and inspector together stay within about 60 % of the screen's height.
+ * once you interact); the inspector underneath always shows something. The
+ * network takes the container's full width; its labels are never scaled.
  * One tab stop for the whole network; arrow keys move between nodes. Phones:
  * a list by domain and a bottom sheet.
  */

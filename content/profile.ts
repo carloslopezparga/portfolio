@@ -66,13 +66,13 @@ export const profile: Profile = {
       start: "2026-11-03",
       end: null,
       summary: {
-        en: "Bridge between Operations and Tech at a proptech scale-up, working on Vistral, its internal AI-powered operations platform (Next.js, Supabase).",
-        es: "Hago de puente entre Operaciones y Tecnología en una proptech en crecimiento, trabajando en Vistral, su plataforma interna de operaciones con IA (Next.js, Supabase).",
+        en: "Bridge between Operations and Tech at a proptech scale-up, working on its internal AI-powered operations platform (Next.js, Supabase).",
+        es: "Hago de puente entre Operaciones y Tecnología en una proptech en crecimiento, trabajando en su plataforma interna de operaciones con IA (Next.js, Supabase).",
       },
       bullets: [
         {
-          en: "Bridge between Operations and Tech at a proptech scale-up, working on Vistral, its internal AI-powered operations platform (Next.js, Supabase).",
-          es: "Hago de puente entre Operaciones y Tecnología en una proptech en crecimiento, trabajando en Vistral, su plataforma interna de operaciones con IA (Next.js, Supabase).",
+          en: "Bridge between Operations and Tech at a proptech scale-up, working on its internal AI-powered operations platform (Next.js, Supabase).",
+          es: "Hago de puente entre Operaciones y Tecnología en una proptech en crecimiento, trabajando en su plataforma interna de operaciones con IA (Next.js, Supabase).",
         },
         {
           en: "Build AI automations and internal tools with Claude Code and Cursor to remove manual work from the property supply process.",
@@ -356,10 +356,10 @@ export const profile: Profile = {
       accent: "orange",
       title: { en: "DANA Flood Relief Task Force", es: "DANA Flood Relief Task Force" },
       description: {
-        en: "Founded the DANA Flood Relief Task Force and mobilised 200 volunteers after the 2024 floods.",
-        es: "Fundé el DANA Flood Relief Task Force y moví a 200 voluntarios tras las inundaciones de 2024.",
+        en: "Founded the DANA Flood Relief Task Force and mobilised 97 volunteers after the 2024 floods.",
+        es: "Fundé el DANA Flood Relief Task Force y moví a 97 voluntarios tras las inundaciones de 2024.",
       },
-      metric: { value: 200, label: { en: "volunteers", es: "voluntarios" } },
+      metric: { value: 97, label: { en: "volunteers", es: "voluntarios" } },
       start: "2024-10",
       end: "2024-11",
     },
@@ -370,16 +370,6 @@ export const profile: Profile = {
       description: {
         en: "Food collection campaigns with the Food Bank in Madrid.",
         es: "Campañas de recogida con el Banco de Alimentos en Madrid.",
-      },
-      start: "TODO: fecha (AAAA-MM)",
-    },
-    {
-      id: "charity-events",
-      accent: "pink",
-      title: { en: "Charity events", es: "Eventos benéficos" },
-      description: {
-        en: "Charity events I organised myself.",
-        es: "Eventos benéficos organizados por mí.",
       },
       start: "TODO: fecha (AAAA-MM)",
     },
@@ -407,7 +397,7 @@ export const profile: Profile = {
   // say by itself: captions by file name, and videos hosted elsewhere.
   // Folders: experience/{prophero, grupo-lalala, induforum, classy-night-society},
   // education/{etsii, retamar, cs50}, projects/{job-hunt-copilot, mail-autopilot,
-  // cooling-agent, cs50-ai}, volunteering/{dana, food-bank, charity-events, orphanage}.
+  // cooling-agent, cs50-ai}, volunteering/{dana, food-bank, orphanage}.
   // Example:
   //   "experience/prophero": {
   //     captions: { "01-first-day.jpg": { en: "First day", es: "Primer día" } },

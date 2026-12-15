@@ -271,7 +271,7 @@ export default function AgentConsole({ lang }: { lang: Locale }) {
           }}
           onKeyDown={onKeyDown}
           aria-label={copy.agent.expand[lang]}
-          className="material-blur fixed bottom-5 left-1/2 z-[160] flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full px-4 text-[13px] text-fg shadow-[0_0_0_1px_var(--line-strong),0_0_30px_-8px_rgb(var(--ai-rgb)/0.6)] md:left-auto md:right-6 md:translate-x-0"
+          className="agent-launcher material-blur fixed bottom-5 left-1/2 z-[160] flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full px-4 text-[13px] text-fg shadow-[0_0_0_1px_var(--line-strong),0_0_30px_-8px_rgb(var(--ai-rgb)/0.6)] md:left-auto md:right-6 md:translate-x-0"
         >
           <span className={`ai-dot size-2 rounded-full ${busy ? "animate-pulse reduced:animate-none" : ""}`} />
           {copy.agent.name[lang]}
