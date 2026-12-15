@@ -4,7 +4,7 @@ import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { DomainId, StackId } from "@/content/types";
-import { camera, NET, type NetLayout } from "@/lib/graph";
+import { camera, type NetLayout } from "@/lib/graph";
 import { usePrefs } from "@/lib/prefs";
 import { useTheme } from "@/lib/theme";
 import { dispatchUI, onUI } from "@/lib/ui-bus";
@@ -151,37 +151,49 @@ function Details({ active, skills, refs, labels, select }: { active: Active; ski
  * a list by domain and a bottom sheet.
  */
 export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSkill[]; refs: GraphRef[]; layout: NetLayout; labels: GraphLabels }) {
-  const order = useMemo(() => skills.map((s) => s.id), [skills]);
-  const [active, setActive] = useState<Active>({ kind: "skill", id: skills[0].id });
+  // the tour goes through the input layer as it stands, column by column (domain by domain), front to back
+  const order = useMemo(() => layout.nodes.filter((n) => n.layer === 0).map((n) => n.id as StackId), [layout]);
+  const [active, setActive] = useState<Active>({ kind: "skill", id: order[0] });
   const [touched, setTouched] = useState(false);
   const [sheet, setSheet] = useState<Active | null>(null);
   const [show, setShow] = useState(false);
+  const [showMini, setShowMini] = useState(false);
   const { reduced } = usePrefs();
   const theme = useTheme();
   const graphRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const net = useRef<NetHandle | null>(null);
+  const miniRef = useRef<HTMLDivElement>(null);
+  const miniCanvasRef = useRef<HTMLCanvasElement>(null);
+  const swatches = useRef(new Map<string, HTMLElement>());
+  const swatchRef = (id: string) => (el: HTMLElement | null) => {
+    if (el) swatches.current.set(id, el);
+    else swatches.current.delete(id);
+  };
   // One tab stop for the whole network (the last node focused); arrow keys move between nodes.
-  const [stop, setStop] = useState<string>(skills[0].id);
+  const [stop, setStop] = useState<string>(order[0]);
   const nodes = useRef(new Map<string, HTMLButtonElement>());
   const nodeRef = (id: string) => (el: HTMLButtonElement | null) => {
     if (el) nodes.current.set(id, el);
     else nodes.current.delete(id);
   };
 
-  // The network is desktop-only: it mounts when its (visible) box nears the
-  // viewport, so phones never build it and the first load stays light.
+  // Each network mounts when its (visible) box nears the viewport: the desktop
+  // one on desktops, the small one on phones and tablets (a hidden box never
+  // nears it), so neither weighs on the first load.
   useEffect(() => {
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        setShow(true);
-        io.disconnect();
-      },
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          (e.target === graphRef.current ? setShow : setShowMini)(true);
+          io.unobserve(e.target);
+        }),
       { rootMargin: "800px 0px" },
     );
     io.observe(graphRef.current!);
+    io.observe(miniRef.current!);
     return () => io.disconnect();
   }, []);
 
@@ -227,31 +239,40 @@ export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSki
     return { active: active.id, ids, on: (from: string, to: string) => (active.kind === "skill" ? active.id === from : active.id === to) };
   }, [active, skills]);
   const litRef = useRef(lit);
+  const links = useMemo(() => skills.flatMap((s) => s.usedIn.map((u) => ({ from: s.id, to: u.id }))), [skills]);
 
   // the engine places the nodes and draws the links; it reads what is lit on every frame
   useEffect(() => {
     if (!show) return;
-    const handle = mountNet(stageRef.current!, canvasRef.current!, {
-      layout,
-      els: nodes.current,
-      links: skills.flatMap((s) => s.usedIn.map((u) => ({ from: s.id, to: u.id }))),
-      reduced,
-      lit: () => litRef.current,
-    });
+    const handle = mountNet(stageRef.current!, canvasRef.current!, { layout, els: nodes.current, links, reduced, lit: () => litRef.current });
     net.current = handle;
     return () => {
       handle.dispose();
       net.current = null;
     };
-  }, [show, reduced, layout, skills]);
+  }, [show, reduced, layout, links]);
   useEffect(() => {
     litRef.current = lit;
     net.current?.refresh();
   }, [lit, theme]);
 
+  // the phones' network: drawn only, nothing lit by hand (the list under it is what you use)
+  const mini = useRef<NetHandle | null>(null);
+  useEffect(() => {
+    if (!showMini) return;
+    const none = { active: null, ids: new Set<string>(), on: () => false };
+    const handle = mountNet(miniRef.current!, miniCanvasRef.current!, { layout, els: swatches.current, links, reduced, mini: true, lit: () => none });
+    mini.current = handle;
+    return () => {
+      handle.dispose();
+      mini.current = null;
+    };
+  }, [showMini, reduced, layout, links]);
+  useEffect(() => mini.current?.refresh(), [theme]);
+
   // where the nodes are in the view at rest: what the arrow keys go by
   const pos = useMemo(() => {
-    const see = camera(NET.yaw, NET.pitch);
+    const see = camera(layout.full.yaw, layout.full.pitch, layout.full.focal);
     return new Map(layout.nodes.map((n) => [n.id, { x: see(n.x, n.y, n.z)[0], y: see(n.x, n.y, n.z)[1] }]));
   }, [layout]);
   const focusNode = (a: Active) => {
@@ -270,7 +291,7 @@ export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSki
     <>
       {/* desktop: the network and its inspector */}
       <div ref={graphRef} className="skills-desktop hidden lg:block">
-        <div ref={stageRef} className="net" role="toolbar" aria-label={labels.tour} style={{ aspectRatio: `${NET.w} / ${NET.h}` }}>
+        <div ref={stageRef} className="net" role="toolbar" aria-label={labels.tour} style={{ aspectRatio: `${layout.full.size[0]} / ${layout.full.size[1]}` }}>
           {show ? (
             <>
               <canvas ref={canvasRef} className="net-links" aria-hidden />
@@ -291,7 +312,7 @@ export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSki
                   onKeyDown={keys({ kind: "skill", id: s.id })}
                 >
                   <span className="net-disc" style={{ color: s.color }}>
-                    <StackIcon id={s.id} className="size-[22px]" />
+                    <StackIcon id={s.id} className="size-7" />
                   </span>
                   <span className="net-label">{s.label}</span>
                 </button>
@@ -318,7 +339,7 @@ export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSki
                     {/* A monogram stands in for a missing logo, so it is drawn like one (generated content): as text it
                         would be part of the node's visible label ("IF Induforum 2027"), which its aria-label has to contain. */}
                     <span className="net-disc" data-mono={!r.logo && !r.glyph ? (r.monogram ?? undefined) : undefined}>
-                      {r.logo ? <Image src={r.logo} alt="" width={40} height={40} sizes="64px" className="size-full rounded-full object-contain" /> : r.glyph ? <Glyph name={r.glyph} className="size-[22px]" /> : null}
+                      {r.logo ? <Image src={r.logo} alt="" width={52} height={52} sizes="64px" className="size-full rounded-full object-contain" /> : r.glyph ? <Glyph name={r.glyph} className="size-7" /> : null}
                     </span>
                     <span className="net-label">{r.label}</span>
                   </button>
@@ -328,13 +349,26 @@ export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSki
           ) : null}
         </div>
 
-        <div className="card mt-4 flex min-h-[100px] flex-col justify-center px-6 py-4 md:px-7" aria-live="polite">
+        {/* announced only once you pick a node yourself: the tour does not talk over a screen reader */}
+        <div className="card mt-4 flex min-h-[100px] flex-col justify-center px-6 py-4 md:px-7" aria-live={touched ? "polite" : "off"}>
           <Details active={active} skills={skills} refs={refs} labels={labels} select={pick} />
         </div>
       </div>
 
       {/* phones and tablets: a list by domain, details in a bottom sheet */}
       <div className="skills-list space-y-8 lg:hidden">
+        {/* the same network, small and drawn only (aria-hidden: the list is the content); each swatch gives the engine a node's colour */}
+        <div ref={miniRef} className="net-mini" aria-hidden style={{ aspectRatio: `${layout.mini.size[0]} / ${layout.mini.size[1]}` }}>
+          {showMini ? <canvas ref={miniCanvasRef} className="net-links" /> : null}
+          <span hidden>
+            {skills.map((s) => (
+              <i key={s.id} ref={swatchRef(s.id)} data-domain={s.domain} />
+            ))}
+            {refs.map((r) => (
+              <i key={r.id} ref={swatchRef(r.id)} className={tone(r).className} style={tone(r).style} data-domain={tone(r).domain} />
+            ))}
+          </span>
+        </div>
         {[...new Set(skills.map((s) => s.domain))].map((d) => (
           <div key={d} data-domain={d}>
             <p className="text-[14px] font-semibold text-[var(--d)]">{skills.find((s) => s.domain === d)?.domainLabel}</p>
@@ -343,11 +377,11 @@ export function SkillsGraph({ skills, refs, layout, labels }: { skills: GraphSki
                 .filter((s) => s.domain === d)
                 .map((s) => (
                   <li key={s.id}>
-                    <button type="button" data-target-id={s.id} onClick={() => setSheet({ kind: "skill", id: s.id })} className="card flex w-full items-center gap-3 p-3 text-left">
+                    <button type="button" data-target-id={s.id} onClick={() => setSheet({ kind: "skill", id: s.id })} className="card flex w-full items-center gap-2.5 p-3 text-left">
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--bg)] shadow-[inset_0_0_0_1.5px_var(--d)] dark:bg-[rgb(255_255_255/0.04)]" style={{ color: s.color }}>
                         <StackIcon id={s.id} className="size-4" />
                       </span>
-                      <span className="min-w-0 text-[14px] font-medium leading-tight text-fg [overflow-wrap:anywhere]">{s.label}</span>
+                      <span className="min-w-0 text-[14px] font-medium leading-tight text-fg hyphens-auto [overflow-wrap:anywhere]">{s.label}</span>
                     </button>
                   </li>
                 ))}
