@@ -23,6 +23,7 @@ npm run lint
 npx tsc --noEmit      # type-check only
 npm run todos         # lists every TODO still missing in content/profile.ts
 npm run check:agent   # checks the agent's prompt, request limits and UI whitelist; no network, no keys
+npm run check:palettes  # checks the six palettes of /paletas (tokens, generated CSS, AA contrast); --md prints the table
 ```
 
 ## Edit the content
@@ -55,6 +56,10 @@ Vercel Web Analytics and Speed Insights (`@vercel/analytics`, `@vercel/speed-ins
 
 `VERCEL_PROJECT_PRODUCTION_URL` is set by Vercel itself; it is the fallback for `NEXT_PUBLIC_SITE_URL`. `NEXT_PUBLIC_*` values are fixed at build time, so redeploy after changing them. No values in the repo: `.env*` is git-ignored.
 
+## Palettes (`/paletas`)
+
+`/paletas` is an internal page (Spanish only, linked from nowhere, always `noindex`) that paints the same sample content in six candidate palettes, so one can be chosen. A link opens a given one: `/paletas?paleta=teal` (or its letter, `?paleta=c`), plus `&modo=claro` or `&modo=oscuro` for the other theme. The palettes live in [`lib/paletas.ts`](lib/paletas.ts); to apply one to the whole site, set `SITE_PALETTE` there to its id (`null`, the default, keeps today's colours).
+
 ## Endpoints
 
 - `POST /api/chat`: the agent. It streams NDJSON and only uses UI tools from the whitelist.
@@ -63,7 +68,7 @@ Vercel Web Analytics and Speed Insights (`@vercel/analytics`, `@vercel/speed-ins
 
 `LAUNCHED = false` in [`lib/site.ts`](lib/site.ts), so nothing is indexable:
 - `robots.txt` disallows everything;
-- every page has `noindex` and every response carries `X-Robots-Tag: noindex`;
+- every page has `noindex` and every response carries `X-Robots-Tag: noindex` (`/paletas` keeps both after launch);
 - there is no sitemap (`/sitemap.xml` is a 404 locally; Vercel serves that same response with status 200, which is harmless while everything is `noindex`).
 
 Launching means setting `LAUNCHED = true`, and only that, once the blockers are cleared. What the switch changes, the open blockers, the exact steps in order and how to roll back are in [`LAUNCH.md`](LAUNCH.md).

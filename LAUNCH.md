@@ -9,8 +9,8 @@ Un solo booleano, `LAUNCHED` en `lib/site.ts`, controla cuatro cosas. Se lee al 
 | Qué | Dónde | Con `false` (hoy) | Con `true` |
 | --- | --- | --- | --- |
 | `robots.txt` | `app/robots.ts` | `User-Agent: *` · `Disallow: /` | `Allow: /` · `Disallow: /api/` · `Sitemap: <SITE_URL>/sitemap.xml` |
-| `<meta name="robots">` | `robotsMeta` en `lib/site.ts`, usado en `app/[lang]/layout.tsx` | `noindex, nofollow, nocache` | `index, follow` |
-| Cabecera `X-Robots-Tag` | `headers()` en `next.config.ts` | `noindex, nofollow` en todas las respuestas | no se envía |
+| `<meta name="robots">` | `robotsMeta` en `lib/site.ts`, usado en `app/[lang]/layout.tsx` | `noindex, nofollow, nocache` | `index, follow` (salvo `/paletas`, que lleva siempre `noindex`) |
+| Cabecera `X-Robots-Tag` | `headers()` en `next.config.ts` | `noindex, nofollow` en todas las respuestas | solo en `/paletas` (muestras internas) |
 | `/sitemap.xml` | `app/sitemap.xml/route.ts` | 404 (ver nota) | XML con `/` y `/es` y sus `hreflang` (`en`, `es`, `x-default`) |
 
 No dependen del interruptor y ya están bien en los dos estados: `canonical` (`/` y `/es`), `hreflang`, `og:*` y `twitter:*` (título, descripción, `og:url`, `og:locale`), la tarjeta social de cada idioma (`app/[lang]/opengraph-image.tsx`, PNG de 1200 × 630 con su `alt` en el idioma de la página), el favicon (`app/icon.svg`) y el JSON-LD `Person`.

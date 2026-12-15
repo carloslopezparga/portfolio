@@ -26,6 +26,8 @@ Del perfil de GitHub, `carloslopezparga/carloslopezparga`, comprobado en su cód
 
 **Usa siempre un token:** `var(--…)` en CSS, o las utilidades que define `@theme inline`: `bg-bg`, `bg-bg-alt`, `bg-card`, `bg-surface`, `bg-surface-2`, `text-fg`, `text-muted`, `text-dim`, `text-subtle`, `text-accent`, `text-on-accent`, `border-line` y `border-line-strong`. Hay colores escritos a mano fuera de los tokens (por ejemplo, los colores ANSI de `components/demos/TerminalReplay.tsx`). No añadas más: usa un token que ya exista o crea uno en `globals.css`.
 
+**Paletas alternativas.** [`lib/paletas.ts`](lib/paletas.ts) define seis paletas completas (los mismos tokens, en los dos temas) que se comparan en `/paletas`, una página interna y sin indexar. Con `SITE_PALETTE = null` (hoy) la web usa los valores de esta tabla; poner ahí el id de una (`"noche"`, `"teal"`…) la aplica a toda la web sin tocar componentes: el layout inyecta su CSS y el primer tema pasa a ser el principal de la paleta. `npm run check:palettes` comprueba sus tokens y su contraste AA.
+
 **Temas.** El oscuro es el de por defecto (el del perfil). El claro aparece si se elige con el botón; no sigue `prefers-color-scheme`. Lo aplica `data-theme` en `<html>`, que `lib/head-script.ts` pone antes de pintar (y el layout lo sirve como `dark`, también sin JavaScript). `:root` lleva los valores del oscuro.
 
 | Token | Oscuro (defecto) | Claro | Uso |
