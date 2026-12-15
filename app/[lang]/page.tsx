@@ -51,6 +51,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           dark: copy.nav.dark[lang],
           light: copy.nav.light[lang],
           top: copy.nav.top[lang],
+          main: copy.nav.main[lang],
         }}
       />
       <main>
@@ -92,6 +93,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         email={profile.email}
         booking={!!booking}
         labels={{
+          title: p.title[lang],
           placeholder: p.placeholder[lang],
           search: p.search[lang],
           empty: p.empty[lang],

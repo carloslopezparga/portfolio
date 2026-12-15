@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { DUR, EASE } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/prefs";
 import { Glyph, type GlyphName } from "./icons";
 
 export interface PaletteItem {
@@ -32,12 +33,15 @@ export { openPalette } from "@/lib/palette";
  */
 export function CommandPalette({
   groups,
+  title = "Command palette",
   placeholder = "Type a command or search…",
   empty = "No results",
   footer,
   initialOpen = false,
 }: {
   groups: PaletteGroup[];
+  /** Accessible name of the dialog, in the page's language. */
+  title?: string;
   placeholder?: string;
   empty?: string;
   footer?: ReactNode;
@@ -50,6 +54,8 @@ export function CommandPalette({
   const panelRef = useRef<HTMLDivElement>(null);
   const openRef = useRef(open);
   const lenis = useLenis();
+  // Reduced motion (the OS setting or the site's pause): the panel only fades, without rising, scaling or blurring.
+  const reduced = useReducedMotion();
 
   // Every opening starts from an empty search (⌘K used to keep the last one,
   // so typing appended to it and found nothing).
@@ -108,14 +114,14 @@ export function CommandPalette({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Command palette"
+            aria-label={title}
             className="panel-blur relative w-full max-w-[580px] overflow-hidden rounded-[20px] shadow-[0_0_0_1px_var(--line-strong),0_40px_120px_-20px_rgb(0_0_0/0.7),0_0_60px_-30px_rgb(var(--glow))]"
-            initial={{ opacity: 0, y: 12, scale: 0.98, filter: "blur(6px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: 8, scale: 0.985, filter: "blur(4px)" }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98, filter: "blur(6px)" }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.985, filter: "blur(4px)" }}
             transition={{ duration: DUR.base, ease: EASE.out }}
           >
-            <Command label="Command palette" loop className="cmdk">
+            <Command label={title} loop className="cmdk">
               <div className="flex items-center gap-3 border-b border-line px-5">
                 <Glyph name="search" className="size-4 text-dim" />
                 <Command.Input

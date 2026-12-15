@@ -13,7 +13,7 @@ export interface HeaderProps {
   initials: string;
   nav: { id: string; label: string }[];
   cv: string;
-  labels: { command: string; menu: string; lang: string; dark: string; light: string; top: string; cv: string };
+  labels: { command: string; menu: string; lang: string; dark: string; light: string; top: string; cv: string; main: string };
 }
 
 /**
@@ -50,7 +50,7 @@ export function Header({ lang, initials, nav, cv, labels }: HeaderProps) {
           <span className="sr-only">{labels.top}</span>
         </a>
 
-        <nav aria-label="Main" className="ml-2 hidden items-center lg:flex">
+        <nav aria-label={labels.main} className="ml-2 hidden items-center lg:flex">
           {nav.map((n) => (
             <a
               key={n.id}

@@ -6,12 +6,16 @@ import { LOCALES } from "@/content/types";
 import { buildCloud, CLOUD_SIZE, project, projectedSize } from "@/lib/chip-cloud";
 import { hasLocale } from "@/lib/i18n";
 
-export const alt = `${profile.name} — ${profile.tagline.en}`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+const size = { width: 1200, height: 630 };
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
+}
+
+/** One card per language, so its alt text (og:image:alt, twitter:image:alt) is in the page's language too. */
+export function generateImageMetadata({ params }: { params: { lang: string } }) {
+  const lang = hasLocale(params.lang) ? params.lang : "en";
+  return [{ id: "card", alt: `${profile.name} — ${profile.tagline[lang]}`, size, contentType: "image/png" }];
 }
 
 const INK = "#1d1d1f";

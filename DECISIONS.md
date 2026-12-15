@@ -591,7 +591,7 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **Fondos de sección:** un vídeo o fotos en `public/media/education/` y un vídeo sin caras en `public/media/volunteering/` (en la carpeta de la sección, no en la de una tarjeta). Sin ellos no hay fondo.
 
 **Avisos**
-- **Next.js 16.4.3 tiene una vulnerabilidad conocida.** El 16-11, `next build` se paró una vez para avisarlo (a la segunda compila). Conviene actualizar Next.js en un PR aparte.
+- **Next.js, actualizado a 16.4.5 (15-12, Fase 1).** La 16.4.3 estaba en el rango vulnerable que marca `npm audit` (16.0.0–16.4.4) y su `next build` se paraba la primera vez para avisarlo. `npm audit` aún marca dependencias solo de desarrollo (ESLint: `cross-spawn`, `minimatch`, `typescript-eslint`), que no llegan a la web: para un PR aparte.
 - **Tu CV en PDF incluye tu teléfono.** Al servirlo, queda público en la web, y antes acordamos no publicar el teléfono. Si no lo quieres publicar, sube una versión sin él con el mismo nombre.
 - **La rama por defecto del repo en GitHub es `claude/affectionate-euler-bieu8r`, no `main`.** Por eso tus subidas desde la web de GitHub fueron a esa rama. Si Vercel despliega `main`, conviene poner `main` como rama por defecto: Settings → General → Default branch. Así lo que subas irá directo a producción.
 
@@ -604,5 +604,10 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 **Partículas:** si ajustas el movimiento con `?tune=1`, pega el JSON de «Copiar valores» en `PARTICLE_DEFAULTS` (`lib/particle-config.ts`), o pásamelo.
 
 **Propuestas de diseño:** no queda ninguna abierta. El patrón de secciones se queda como está (Contacto ya lo rompe con su banda oscura).
+
+**Decisiones de diseño abiertas por la auditoría de la Fase 1 (15-12; medidas en el PR de la Fase 1):**
+- **Contraste de las píldoras `.badge` con color de marca («Actual», «4º curso»):** entre 3,87:1 y 4,42:1, medido en píxeles; AA pide 4,5:1. En oscuro fallan PropHero y ETSII-UPM (en «Ahora», Experiencia y Formación) e Induforum; en claro, Grupo Lalala (naranja) e Induforum (índigo). Los tonos de `lib/brand.ts` se calculan a 4,7:1 sobre `#1c1c1e` y `#f5f5f7`, pero la píldora los pone sobre su propio tinte del 10 % y sobre el tinte de la tarjeta. Sin el tinte de la píldora, el peor sigue en 4,38:1. Hay que elegir entre subir el objetivo de `lib/brand.ts` (cambia el color de marca en toda la web) o sacar el texto de la píldora del color de marca.
+- **Paleta ⌘K en claro:** el texto gris (`--muted`) queda a 4,44–4,49:1 sobre el panel, porque `--panel` es blanco al 90 % sobre el velo oscuro. Con el panel al 96 % pasaría de 4,5:1, pero el panel sería un poco menos «cristal».
+- **Página 404:** sale la de Next.js sin `lang` ni `<main>` (axe: `html-has-lang`, grave), porque el layout raíz está en `app/[lang]`. Arreglarlo pide `app/global-not-found.tsx` (experimental en Next.js 16) con su propio diseño y textos.
 
 **Lanzamiento:** cuando digas «lanzamiento», poner `LAUNCHED = true` en `lib/site.ts`.

@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     },
     openGraph: {
       type: "profile",
+      url: l === "en" ? "/" : "/es",
       title,
       description: profile.summary[l],
       locale: l === "en" ? "en_US" : "es_ES",

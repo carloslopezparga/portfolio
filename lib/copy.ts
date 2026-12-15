@@ -6,6 +6,8 @@ export const copy = {
     menu: { en: "Menu", es: "Menú" },
     close: { en: "Close menu", es: "Cerrar menú" },
     command: { en: "Search or jump to…", es: "Buscar o ir a…" },
+    /** accessible name of the header's <nav> */
+    main: { en: "Main", es: "Principal" },
     top: { en: "Back to top", es: "Volver arriba" },
     skip: { en: "Skip to content", es: "Saltar al contenido" },
     dark: { en: "Switch to dark theme", es: "Cambiar a tema oscuro" },
@@ -201,6 +203,8 @@ export const copy = {
     cv: { en: "CV (PDF)", es: "CV (PDF)" },
   },
   palette: {
+    /** accessible name of the palette's dialog */
+    title: { en: "Command palette", es: "Paleta de comandos" },
     placeholder: { en: "Type a command or a section…", es: "Escribe un comando o una sección…" },
     search: { en: "Search", es: "Buscar" },
     empty: { en: "No results", es: "Sin resultados" },
