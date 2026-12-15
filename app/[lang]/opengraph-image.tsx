@@ -25,6 +25,8 @@ const GREY = "#a7b4c2";
 const LINE = "#1b2735";
 const CYAN = "#3fd0e0";
 const ORANGE = "#ff6a2b";
+/** a space in the name (Chakra Petch 700 at 76 px, with its letter-spacing), between words laid out one by one */
+const NAME_SPACE = 17;
 /** side of the box the chip's canvas maps to (the chip itself sits in its middle) */
 const BOX = 560;
 
@@ -61,15 +63,26 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   const { lang: raw } = await params;
   const lang = hasLocale(raw) ? raw : "en";
   const [now, ...rest] = profile.availability[lang].split(" · ");
+  const nameWords = profile.name.split(" ");
+  const lastName = nameWords.pop();
   // word by word, so the line wraps naturally; «automated / automatizados» in cyan, its full stop in ink
   const words = profile.tagline[lang].split(" ").flatMap((w) => (/^automat/i.test(w) ? [{ t: w.replace(/[.,]$/, ""), blue: true, tail: w.match(/[.,]$/)?.[0] ?? "" }] : [{ t: w, blue: false, tail: "" }]));
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: BG, color: INK, padding: "56px 0 56px 64px", fontFamily: "Plex", boxShadow: `inset 0 0 0 1px ${LINE}` }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: 660 }}>
-          <div style={{ display: "flex", alignItems: "flex-end", fontFamily: "Chakra", fontSize: 76, lineHeight: 1, letterSpacing: -2.2, fontWeight: 700 }}>
-            {profile.name}
-            <div style={{ width: 14, height: 14, background: ORANGE, marginLeft: 8, marginBottom: 10 }} />
+          {/* word by word, so the orange mark travels with the last word («Parga■», as on the site) on whichever line it lands */}
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", fontFamily: "Chakra", fontSize: 76, lineHeight: 1, letterSpacing: -2.2, fontWeight: 700 }}>
+            {nameWords.map((w, i) => (
+              <span key={i} style={{ marginRight: NAME_SPACE }}>
+                {w}
+              </span>
+            ))}
+            <div style={{ display: "flex", alignItems: "flex-end" }}>
+              {lastName}
+              {/* the site's .name-mark: ~0.15 em, ~0.1 em after the last letter's ink, its foot on the baseline (12 px above the line box's bottom) */}
+              <div style={{ width: 12, height: 12, background: ORANGE, marginBottom: 12 }} />
+            </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", fontSize: 21, marginTop: 20 }}>
             <div style={{ width: 10, height: 10, borderRadius: 10, background: "#3fb950", marginRight: 12 }} />
