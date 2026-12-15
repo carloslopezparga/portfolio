@@ -36,7 +36,7 @@ export async function Education({ lang, now }: { lang: Locale; now: Date }) {
   return (
     <section id="education" className="section section-alt">
       <SectionBackdrop section="education" />
-      <SectionHeader eyebrow={t.eyebrow[lang]} title={t.title[lang]} intro={t.intro[lang]} figures={["book"]} fig={3} />
+      <SectionHeader eyebrow={t.eyebrow[lang]} title={t.title[lang]} intro={t.intro[lang]} figures={["book"]} />
       <TimelineRail className="wrap mt-14 space-y-6 md:mt-16">
         {/* ETSII-UPM */}
         <div className="tl-row brand" style={brandStyle(upmTone)}>

@@ -18,7 +18,7 @@ Del perfil de GitHub, `carloslopezparga/carloslopezparga`, comprobado en su cód
 | Naranja `#FF6A2B` | `ORANGE` («heat») | `--orange`, botón principal, cuadrado de las etiquetas y del nombre |
 | Cian `#3FD0E0` | `CYAN` («signal») | `--cyan`, `--accent` (enlaces y foco) en oscuro |
 | Sus tipografías | Chakra Petch 600/700, IBM Plex Sans 400–600, IBM Plex Mono 400/500 | Las mismas, con `next/font/google` |
-| Etiquetas «fig. 01» | IBM Plex Mono, gris `DIM` | `.fig-label` (figuras) y `.eyebrow` (cuadrado naranja + mono) |
+| Etiquetas «fig. 01» | IBM Plex Mono, gris `DIM` | No se usan: las figuras van sin etiqueta (retiradas el 15-12-2026). La mono queda en `.eyebrow` (cuadrado naranja + mono) |
 
 **Aviso:** el mismo repositorio del perfil tiene un `.design/DESIGN.md` que describe otro sistema (`#0b0b0b`, ámbar `#d9a441`, Syne e Instrument Sans) y dice que las tarjetas del perfil son anteriores a él y aún no se han regenerado. Lo que se ve hoy en el perfil es la paleta de `svgkit.py`, y es la que se aplica aquí. `#0b0b0b`, Syne e Instrument Sans siguen sin estar en el código (`audit` en `tokens.json`).
 
@@ -36,7 +36,7 @@ Del perfil de GitHub, `carloslopezparga/carloslopezparga`, comprobado en su cód
 | `--surface` / `--surface-2` | `#0c131d` / `#122030` | `#ffffff` / `#f6f8fa` | Superficies de UI |
 | `--fg` | `#e8eef4` | `#1f2328` | Texto principal (16,9:1 y 15,8:1) |
 | `--muted` | `#a7b4c2` | `#424a53` | Texto secundario (9,3:1 sobre `#070b12`; 8,4:1 sobre `#f6f8fa`) |
-| `--dim` | `#7f8e9e` | `#656d77` | Etiquetas («fig. 01»); AA (≥ 4,6:1) sobre fondos y tarjetas. En claro, el `#6E7781` del perfil oscurecido |
+| `--dim` | `#7f8e9e` | `#656d77` | Texto terciario (placeholders, iconos de búsqueda y de la consola); AA (≥ 4,6:1) sobre fondos y tarjetas. En claro, el `#6E7781` del perfil oscurecido |
 | `--subtle` | `#3e4c5c` | `#8c959f` | **Solo decorativo, nunca para texto** |
 | `--line` / `--line-strong` | `#1b2735` / `#2a3a4d` | `#e1e6eb` / `#d0d7de` | Filetes y bordes (en oscuro sustituyen a la sombra de las tarjetas) |
 | `--accent` | `#3fd0e0` (10,6:1) | `#0b7783` (5,3:1) | Enlaces y foco. En claro, el `#0E97A6` del perfil oscurecido a AA |
@@ -75,7 +75,7 @@ El resto de la página es neutro (tinta sobre azul noche, o sobre blanco).
 
 **Figuras (WebGL y pósters):** la tinta de los puntos es `--fg` de cada tema (`components/figures/scene.ts`, `INK`); los puntos de color salen de `AI` (oscuro) y `AI_LIGHT` (claro) en `lib/chip-cloud.ts`: cian y naranja con un segundo tono cada uno.
 
-**Hero, «fig. 01 — forward pass»:** la red del perfil en 3D, dibujada con la misma nube de puntos y la misma física que el chip al que sustituye (`lib/chip-cloud.ts`, `NODES`): entradas (4), dos capas ocultas (5 y 5) y salidas (3), todas unidas. Las capas se encienden por turnos (cian; las salidas, naranja), los paquetes recorren un camino de entrada a salida, una onda de luz la cruza cada 4 s y, al pasar el ratón, las capas se separan a lo largo de x. Mismo contexto WebGL, misma máscara bajo la barra y misma versión ligera en el móvil (2.500 puntos, solo el hero).
+**Hero, la red «forward pass»:** la red del perfil en 3D, dibujada con la misma nube de puntos y la misma física que el chip al que sustituye (`lib/chip-cloud.ts`, `NODES`): entradas (4), dos capas ocultas (5 y 5) y salidas (3), todas unidas. Las capas se encienden por turnos (cian; las salidas, naranja), los paquetes recorren un camino de entrada a salida, una onda de luz la cruza cada 4 s y, al pasar el ratón, las capas se separan a lo largo de x. Mismo contexto WebGL, misma máscara bajo la barra y misma versión ligera en el móvil (2.500 puntos, solo el hero).
 
 ## 2. Tipografía
 
@@ -83,11 +83,11 @@ El resto de la página es neutro (tinta sobre azul noche, o sobre blanco).
 |---|---|---|---|
 | Chakra Petch | `--font-chakra` → `--font-heading` → `font-display` | 600, 700 | `h1`–`h3` y `.font-display` |
 | IBM Plex Sans | `--font-plex-sans` → `--font-body` → `font-sans` | variable (un solo archivo) | Todo el texto (`html`) |
-| IBM Plex Mono | `--font-plex-mono` → `--font-label` → `font-mono` | 400, 500, `preload: false` | Etiquetas: `.eyebrow`, `.mono-label`, `.fig-label`, `.chip`, `.badge`; y el terminal |
+| IBM Plex Mono | `--font-plex-mono` → `--font-label` → `font-mono` | 400, 500, `preload: false` | Etiquetas: `.eyebrow`, `.mono-label`, `.chip`, `.badge`; y el terminal |
 
 Las tres se cargan con `next/font/google` en `lib/fonts.ts`, con `display: swap`.
 
-**La imagen para compartir (OG)** usa las mismas familias, en WOFF, guardadas en `assets/og/`: Chakra Petch 600/700, IBM Plex Sans 400/500 e IBM Plex Mono 400, sobre el fondo oscuro del perfil. Si cambias una familia, cambia también esos archivos.
+**La imagen para compartir (OG)** usa las mismas familias, en WOFF, guardadas en `assets/og/`: Chakra Petch 600/700 e IBM Plex Sans 400/500, sobre el fondo oscuro del perfil. Si cambias una familia, cambia también esos archivos.
 
 **Titulares.** `h1`, `h2` y `h3` ya llevan la familia, el peso y el espaciado por defecto: no los repitas.
 
@@ -99,7 +99,7 @@ Las tres se cargan con `next/font/google` en `lib/fonts.ts`, con `display: swap`
 **Etiquetas.**
 
 - `.eyebrow`: la cabecera de sección del perfil. Un cuadrado naranja de 8 px y el texto en IBM Plex Mono 14 px, peso 500, en `--muted`, en minúsculas tal como está escrito (sin versalitas ni espaciado).
-- `.fig-label`: «fig. 0N», IBM Plex Mono 12,5 px en `--dim`. Numera las figuras en el orden de la página: 02 engranajes (Experiencia), 03 libro (Formación), 04 «Cómo trabajo», 05 globo (Contacto). Decorativa (va dentro del hueco `aria-hidden`).
+- Las figuras (hero, Experiencia, Formación, «Cómo trabajo», Contacto y la imagen para compartir) **no llevan etiqueta** «fig. 0N» ni otra equivalente (retiradas el 15-12-2026; no añadir otra en su lugar). Su descripción accesible sigue en el `aria-label` del hero.
 - `.mono-label`: 12 px, peso 500, en IBM Plex Mono.
 - `.chip` y `.badge`: IBM Plex Mono, radio de 6 px (las píldoras rectangulares del perfil).
 - Las cifras llevan `.tabular`.
