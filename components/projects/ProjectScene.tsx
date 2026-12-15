@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { DESKTOP_QUERY } from "@/lib/chip-config";
+import { rgb, sitePalette } from "@/lib/paletas";
 import { usePrefs } from "@/lib/prefs";
 import type { SceneId } from "./scenes";
 
@@ -15,15 +16,19 @@ const SCENES: Record<SceneId, () => Promise<{ default: (canvas: HTMLCanvasElemen
   "cs50-ai": () => import("./loops/cs50-ai"),
 };
 
+/** A palette applied in lib/paletas.ts: its dark tokens (the card is dark in both themes). None: the profile's own. */
+const DARK = sitePalette?.dark;
+const SIGNAL = DARK ? rgb(DARK.roles.cyan[0]) : "63 208 224";
+const HEAT = DARK ? rgb(DARK.roles.orange[0]) : "255 106 43";
 /** Each scene's accent: the profile's signal (cyan) or heat (orange). */
 const ACCENT: Record<SceneId, string> = {
-  "job-hunt-copilot": "63 208 224",
-  "mail-autopilot": "255 106 43",
-  "cooling-agent": "63 208 224",
-  "cs50-ai": "255 106 43",
+  "job-hunt-copilot": SIGNAL,
+  "mail-autopilot": HEAT,
+  "cooling-agent": SIGNAL,
+  "cs50-ai": HEAT,
 };
 /** The card is dark in both themes: the profile's dark ink, its orange, and the card's own background (app/globals.css). */
-const VARS: Record<string, string> = { "--fg-rgb": "232 238 244", "--orange-rgb": "255 106 43", "--project-card": "#0c131d" };
+const VARS: Record<string, string> = { "--fg-rgb": DARK ? rgb(DARK.fg) : "232 238 244", "--orange-rgb": HEAT, "--project-card": sitePalette?.projectCard ?? "#0c131d" };
 
 interface Scene {
   width: number;

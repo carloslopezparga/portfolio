@@ -1,10 +1,12 @@
 import { BufferAttribute, BufferGeometry, Camera, FloatType, HalfFloatType, NearestFilter, NoBlending, Points, Scene, ShaderMaterial, WebGLRenderer, WebGLRenderTarget } from "three";
 import { AI, AI_LIGHT, buildPackets, CAM, FOCAL, NET_BOX, SWAY } from "@/lib/chip-cloud";
 import { BARS, buildParticles, FIGURES, FLOW, FRAMES, GEARS, trendOf, type FigureId, type Frame } from "@/lib/figure-cloud";
+import { figureColors, sitePalette } from "@/lib/paletas";
 import { DRIFT, particleConfig, SIM } from "@/lib/particle-config";
 import { CLOUD_SIM, CLOUD_VERT, DOT_FRAG, GLOW_FRAG, PACKET_SIM, PACKET_VERT, SQUEEZE, STATE_FRAG, STATE_W, TRAIL } from "./shaders";
 
-const INK = { light: "#1f2328", dark: "#e8eef4" };
+/** The dots' ink per theme: the profile's, or the text colour of a palette applied in lib/paletas.ts. */
+const INK = sitePalette ? { light: figureColors(sitePalette, "light").ink, dark: figureColors(sitePalette, "dark").ink } : { light: "#1f2328", dark: "#e8eef4" };
 /** Ink opacity per theme: light dots on black read bolder, so dark mode is a little lighter (the posters match it in CSS). */
 const INK_ALPHA = { light: 1, dark: 0.85 };
 /** Seconds: the sphere condensing into the chip; a figure condensing out of mist, dissolving into it, and flying to its neighbour. */

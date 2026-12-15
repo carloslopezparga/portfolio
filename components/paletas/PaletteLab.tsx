@@ -16,6 +16,7 @@ import {
   parsePaletteParam,
   RECOMMENDATION_REASONS,
   RECOMMENDED,
+  sitePalette,
 } from "@/lib/paletas";
 
 /**
@@ -404,7 +405,11 @@ function Recommendation() {
           </div>
         ))}
       </div>
-      <p className="mt-6 text-[14px] leading-relaxed text-muted">Ninguna está aplicada: la web sigue con la paleta de hoy hasta que se elija una.</p>
+      <p className="mt-6 text-[14px] leading-relaxed text-muted">
+        {sitePalette
+          ? `Aplicada a toda la web: la ${sitePalette.letter} · ${sitePalette.name}. Para volver a la de antes, SITE_PALETTE = null en lib/paletas.ts.`
+          : "Ninguna está aplicada: la web sigue con la paleta de hoy hasta que se elija una."}
+      </p>
     </div>
   );
 }
