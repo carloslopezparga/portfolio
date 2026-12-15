@@ -1,6 +1,6 @@
 # Fotos y vídeos
 
-Para añadir contenido basta con subir archivos a estas carpetas. En el siguiente despliegue la web los detecta y muestra una tira de miniaturas en la tarjeta correspondiente (en Proyectos, en el panel que se abre al pulsar la tarjeta). Si una carpeta está vacía, la tarjeta se queda como está.
+Para añadir contenido basta con subir archivos a estas carpetas. En el siguiente despliegue la web los detecta y muestra una tira de miniaturas en la tarjeta correspondiente (en Proyectos, en el caso que se abre con «Ver el caso»). Si una carpeta está vacía, la tarjeta se queda como está.
 
 Los logos no van aquí, sino en [`public/logos/`](../logos/README.md).
 
@@ -17,9 +17,12 @@ Cada carpeta corresponde a una tarjeta:
 | `education/etsii/` | ETSII-UPM |
 | `education/retamar/` | Colegio Retamar |
 | `education/cs50/` | CS50 |
+| `projects/motionforge/` | MotionForge (el destacado; sus clips van en `formats/`, ver abajo) |
+| `projects/quant-vol-stack/` | Quant Vol Stack |
+| `projects/oleacarb/` | OleaCarb |
 | `projects/job-hunt-copilot/` | Shortlist |
 | `projects/mail-autopilot/` | Correo en piloto automático |
-| `projects/cooling-agent/` | Agente de IA para refrigeración de centros de datos |
+| `projects/cooling-agent/` | CoolEvolve (refrigeración de centros de datos) |
 | `projects/cs50-ai/` | Proyectos de IA (CS50) |
 | `volunteering/dana/` | DANA de Valencia |
 | `volunteering/food-bank/` | Banco de Alimentos |
@@ -38,55 +41,40 @@ Lo que subas **directamente** a `education/` o a `volunteering/` (a la carpeta d
 - En Voluntariado, usa vídeos en los que no se vean caras: el fondo no pide permiso a nadie.
 - Con las animaciones en pausa (o movimiento reducido) se ve la portada o el primer fotograma, quieto.
 
-## Vídeo de fondo de cada proyecto
+## La parte de arriba de cada proyecto
 
-Las tarjetas de proyecto son verticales (2:3) y oscuras en los dos temas. Cada una puede llevar de fondo un vídeo corto, mudo y en bucle, que ocupa toda la tarjeta en todos los tamaños de pantalla, también en el móvil. El texto va encima: las píldoras arriba y el nombre abajo, sobre un degradado oscuro.
+Proyectos es un escaparate: arriba, el proyecto destacado a todo el ancho; debajo, dos tarjetas grandes; después, una rejilla con el resto (`tier` en `content/profile.ts`). La parte de arriba de cada tarjeta es oscura en los dos temas y la decide `showcase`, en el perfil:
 
-**Archivos**, en la carpeta del proyecto (uno por proyecto: no hay versiones por tema ni por idioma):
+| `showcase.kind` | Archivos en `projects/<id>/` | Qué se ve |
+| --- | --- | --- |
+| `formats` | `formats/<formato>.mp4` y `formats/<formato>.poster.webp`, uno por formato | Un escenario 16:9 con el clip del formato elegido, su pie y una fila de portadas para cambiar de formato. |
+| `loop` | `loop.mp4` y `loop.poster.jpg` | Un clip corto, mudo y en bucle. |
+| `film` | `film.poster.webp` (el vídeo se sirve desde la web del proyecto: `src` en el perfil) | La portada y un botón «Ver el vídeo»; el vídeo, con sonido y los controles del navegador, solo se descarga al pulsarlo. |
+| `stages`, `prompt` | ninguno | Un diagrama en HTML: las etapas de un proceso, o una pregunta al agente de esta web. |
+| sin `showcase` | ninguno | La escena del proyecto dibujada en código, si tiene (ver abajo). |
 
-| Archivo | Qué es |
-| --- | --- |
-| `loop.mp4` | El vídeo en H.264. |
-| `loop.webm` | El mismo vídeo en VP9. |
-| `loop.poster.jpg` | Su primer fotograma. Es lo que se ve hasta que carga el vídeo, con las animaciones en pausa y sin JavaScript. |
+- **Cuándo se reproducen:** en escritorio, los clips mudos (`formats` y `loop`) se ponen solos mientras están en pantalla y se paran al salir de ella. En el móvil, con las animaciones en pausa o con el ahorro de datos activado, se ve la portada hasta que se pulsa ▶. Una pausa a mano se respeta. Nada se descarga hasta que la tarjeta está cerca de la pantalla.
+- **Pie del clip:** los clips no tienen voz ni texto propio, así que el `text` de cada uno en el perfil va debajo, como pie, y es también lo que oyen los lectores de pantalla.
+- **Formato:** H.264, sin audio, con `-movflags +faststart`, de unos cientos de kB. Portadas en WebP (o JPG en `loop`).
+- **Lo que hay ahora:**
+  - `motionforge/formats/`: los seis formatos de MotionForge (sus vistas previas de `public/formatos/` en su repositorio, recodificadas a 960 × 540, 24 fps, CRF 29; 260–900 kB cada clip y 2,95 MB los seis), con portadas de 1280 × 720 (22–95 kB; 374 kB las seis).
+  - `quant-vol-stack/loop.*`: el panel 3D de su tarjeta en mi perfil de GitHub, recortado a 800 × 236 (6 s, 145 kB; portada de 41 kB). Animación ilustrativa.
+  - `oleacarb/film.poster.webp`: un fotograma del vídeo de presentación (74 kB). El vídeo (1:53, 720p) está en oleacarb.vercel.app.
+- Los archivos cuyo nombre empieza por `loop` o `panel`, y los de la subcarpeta `formats/`, no salen en la tira de fotos y vídeos del caso.
 
-**Formato:** 600 × 900 px (2:3), 7 s, 24 fps, sin audio; el último fotograma enlaza con el primero. El mp4, de 900 kB como mucho.
+### Escenas dibujadas en código
 
-**Composición**, pensada para ir detrás del texto:
-
-- Fondo `#1D1D1F` (el de la tarjeta), puntos claros y el color de acento del dominio del proyecto. Sin texto.
-- La acción, en los dos tercios de arriba.
-- El tercio de abajo, tranquilo y oscuro: ahí van el nombre y su línea.
-- Nada importante en la franja de arriba: la tapan las píldoras.
-
-**Lo que hay ahora:** los cuatro proyectos tienen vídeo, y los cuatro son escenas dibujadas con código, en `scripts/loops/`:
+Shortlist, el correo, CoolEvolve y CS50 muestran una escena dibujada en directo en un canvas (`components/projects/loops/`, portadas de `scripts/loops/*.html`): en escritorio se mueve mientras está en pantalla; en el móvil y con las animaciones en pausa se queda en su primer fotograma.
 
 | Proyecto (carpeta) | Escena | Qué se ve |
 | --- | --- | --- |
 | Shortlist (`job-hunt-copilot/`) | `shortlist.html` | El embudo de ofertas: una nube que cruza siete líneas y sale ordenada. |
 | Correo en piloto automático (`mail-autopilot/`) | `mail-autopilot.html` | Del ruido al resumen: sobres que caen a un anillo y una hoja que se escribe debajo. |
-| Agente de refrigeración (`cooling-agent/`) | `cooling-agent.html` | Aire entre una fila de racks; el único con dos colores, ámbar que pasa a cian. |
+| CoolEvolve (`cooling-agent/`) | `cooling-agent.html` | Aire entre una fila de racks; el único con dos colores, ámbar que pasa a cian. |
 | Proyectos de IA (CS50) (`cs50-ai/`) | `cs50-ai.html` | Una red que aprende a ver: una señal se deshace en la capa de entrada y la onda baja por la red. |
 
-- **Para volver a grabar uno:** `node scripts/loops/record.mjs <escena> <carpeta>`, por ejemplo `node scripts/loops/record.mjs shortlist job-hunt-copilot`. Hacen falta Playwright y ffmpeg. Graba fotograma a fotograma y termina con error si el `.mp4` pasa de 900 kB.
-- **Las escenas toman sus colores de `app/globals.css`** (el fondo `--project-card`, la tinta del tema oscuro y el color de cada dominio; el agente de refrigeración, también el naranja que hace de ámbar). Si cambias esos colores, vuelve a grabar.
-- **Para hacer otro vídeo con código:** una escena nueva en `scripts/loops/` (un HTML que dibuje un fotograma a partir de una fase de 0 a 1, como `shortlist.html`) y el mismo grabador: `node scripts/loops/record.mjs <escena> <carpeta del proyecto>`.
-- **Para poner un vídeo tuyo:** deja en la carpeta del proyecto `loop.mp4` y, si puedes, `loop.webm` y `loop.poster.jpg`, con el formato de arriba. Sin póster, hasta que carga el vídeo se ve el fondo liso de la tarjeta.
-- Los archivos cuyo nombre empieza por `loop` no salen en la tira de fotos y vídeos del proyecto.
-
-### Vídeo apaisado del panel
-
-Al abrir una tarjeta, el panel de debajo de la fila muestra a la izquierda un vídeo apaisado del proyecto, en el color de la página: uno claro y otro oscuro. Si el proyecto además tiene demo (hoy, el correo y el agente de refrigeración), un selector «Vídeo / Demo» cambia de uno a otra; se abre en el vídeo.
-
-| Archivo | Qué es |
-| --- | --- |
-| `panel-light.mp4`, `panel-light.webm`, `panel-light.poster.jpg` | El vídeo para el tema claro, y su primer fotograma. |
-| `panel-dark.mp4`, `panel-dark.webm`, `panel-dark.poster.jpg` | Lo mismo para el tema oscuro. |
-
-- **Formato:** 832 × 520 px (16:10), 7 s, 24 fps, sin audio, en bucle. El fondo es el de las tarjetas de la página (`--card` de cada tema), así que el vídeo no tiene borde dentro del panel. Si solo hay uno para los dos temas, llámalo `panel.*`.
-- **Solo se descarga al abrir el panel,** se para cuando sale de la pantalla y, con las animaciones en pausa, se ve el póster.
-- **Los cuatro de ahora** son la primera versión, horizontal, de cada escena: las que se hicieron antes de que las tarjetas pasaran a verticales. Su código está en el historial de git (commits `d82b2d4` Shortlist, `68daed1` refrigeración, `fee393b` correo y `493f0a4` CS50), no en `scripts/loops/`.
-- Los archivos cuyo nombre empieza por `panel` tampoco salen en la tira de fotos y vídeos.
+- **Sus vídeos grabados** (`loop.*`, 600 × 900, y `panel-light.*` / `panel-dark.*`, 832 × 520, de la paleta anterior) siguen en estas cuatro carpetas, pero la web ya no los usa. `node scripts/loops/record.mjs <escena> <carpeta>` vuelve a grabar un `loop` (hacen falta Playwright y ffmpeg).
+- **Las escenas toman sus colores de `app/globals.css`** (el fondo `--project-card`, la tinta del tema oscuro y el color de cada dominio).
 
 ## Nombres de archivo
 

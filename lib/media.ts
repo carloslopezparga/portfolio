@@ -110,33 +110,17 @@ function clipOf(files: string[], base: string, url: (f: string) => string): Clip
 }
 
 /**
- * The looping clip behind a project's card, from public/media/projects/<id>/:
- * "loop.mp4" and/or "loop.webm", plus an optional "loop.poster.jpg". One per
- * project: the cards are dark in both themes and the clip has no text. null
- * when there is no video: the card keeps its plain background, tinted with its
- * domain's colour. Files called loop… never show up in the card's media strip.
+ * A project's looping clip, from public/media/projects/<id>/: "loop.mp4"
+ * and/or "loop.webm", plus an optional "loop.poster.jpg". Played at the top of
+ * the card of a project whose showcase is a loop (dark in both themes, no
+ * text). null when there is no video. Files called loop… (and panel…, the old
+ * panels' clips) never show up in the card's media strip.
  */
 export async function projectLoop(id: string): Promise<Clip | null> {
   "use cache";
   cacheLife("max");
   const files = listFiles(path.join(ROOT, "projects", id));
   return clipOf(files, "loop", (f) => `/media/projects/${id}/${encodeURIComponent(f)}`);
-}
-
-/**
- * The landscape clip in a project's panel, one per theme, from
- * public/media/projects/<id>/: "panel-light" and "panel-dark" (.mp4 and/or
- * .webm, plus an optional ".poster.jpg"), or one plain "panel" for both. These
- * are drawn on the page's own card colours, so they sit in the panel without
- * an edge. null for a theme without one: the panel shows only its demo, if any.
- */
-export async function projectPanelClip(id: string): Promise<Record<"light" | "dark", Clip | null>> {
-  "use cache";
-  cacheLife("max");
-  const files = listFiles(path.join(ROOT, "projects", id));
-  const url = (f: string) => `/media/projects/${id}/${encodeURIComponent(f)}`;
-  const pick = (theme: string) => [`panel-${theme}`, "panel"].map((base) => clipOf(files, base, url)).find(Boolean) ?? null;
-  return { light: pick("light"), dark: pick("dark") };
 }
 
 /**
@@ -153,4 +137,33 @@ export async function backdropFor(section: MediaSection): Promise<{ videos: Clip
   const videos = bases.map((base) => clipOf(files, base, url)).filter((c): c is Clip => c !== null);
   const images = files.filter((f) => IMAGE.has(path.extname(f).toLowerCase()) && !POSTER.test(f)).map(url);
   return { videos, images };
+}
+
+/** A format's clip in a project's showcase: public/media/projects/<id>/formats/<format>.mp4 and <format>.poster.webp. */
+export interface FormatClip {
+  mp4: string;
+  poster: string;
+}
+
+/**
+ * The clips of a project's formats (the featured project's stage), by format id. A format without both files is left
+ * out. These live in a subfolder, so they never show up in the card's media strip.
+ */
+export async function projectFormats(id: string, formats: string[]): Promise<Record<string, FormatClip>> {
+  "use cache";
+  cacheLife("max");
+  const files = listFiles(path.join(ROOT, "projects", id, "formats"));
+  const url = (f: string) => `/media/projects/${id}/formats/${encodeURIComponent(f)}`;
+  const out: Record<string, FormatClip> = {};
+  for (const f of formats) {
+    if (files.includes(`${f}.mp4`) && files.includes(`${f}.poster.webp`)) out[f] = { mp4: url(`${f}.mp4`), poster: url(`${f}.poster.webp`) };
+  }
+  return out;
+}
+
+/** A file in a project's media folder (e.g. "film.poster.webp"), or null when it is not there. */
+export async function projectFile(id: string, name: string): Promise<string | null> {
+  "use cache";
+  cacheLife("max");
+  return listFiles(path.join(ROOT, "projects", id)).includes(name) ? `/media/projects/${id}/${encodeURIComponent(name)}` : null;
 }

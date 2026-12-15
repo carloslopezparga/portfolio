@@ -315,6 +315,14 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 
 ## 2. Decidido por mí (revisar)
 
+### Proyectos como escaparate (15-12, rama `claude/cool-hypatia-0smr51`; revisar)
+- **Orden por relevancia, no por fecha:** MotionForge destacado a todo el ancho; Quant Vol Stack y OleaCarb como tarjetas grandes; después Shortlist, Handover de viviendas, CoolEvolve, el correo, esta web y CS50. Proyectos nuevos: MotionForge, Quant Vol Stack, OleaCarb, Handover y esta web; «Cooling agent» pasa a llamarse CoolEvolve, como su repositorio. Cada dato sale de los README de sus repositorios; lo que no se pudo comprobar está en la lista del PR.
+- **La fila que se desliza y sus paneles desaparecen:** cada tarjeta dice qué es, el problema, sus cifras, el stack y sus enlaces (GitHub y web, en otra pestaña), y «Ver el caso» abre el resto en un `<dialog>` (foco en «Cerrar», Escape o clic fuera, y el foco vuelve al botón). Sin JavaScript el caso sale impreso en la tarjeta.
+- **Vídeo:** los clips mudos se ponen solos solo en escritorio y en pantalla, y se paran al salir; en el móvil, con movimiento reducido o con ahorro de datos, se ve la portada hasta pulsar ▶, y una pausa a mano se respeta. El vídeo de OleaCarb (con locución) solo se descarga al pulsar «Ver el vídeo» y se sirve desde su propia web; se para al salir de la pantalla. Binarios nuevos: 3,6 MB en total (los seis formatos de MotionForge, 2,95 MB; sus portadas, 374 kB; el bucle de Quant y su portada, 185 kB; la portada de OleaCarb, 74 kB), y solo se descarga lo que se ve o se pide.
+- **`open_project` del agente** ya no abre un panel: lleva a la tarjeta y la resalta, sin abrir el caso (un diálogo dejaría inerte la consola del agente).
+- **El naranja no sube:** solo el correo y CS50 (dominio IA) lo llevan; MotionForge arranca en «Producto», no en el orbe naranja de «Revelado».
+- **Los vídeos `loop.*` y `panel-*` de Shortlist, el correo, CoolEvolve y CS50** se quedan en el repo sin usarse (las tarjetas llevan su escena en código). Se pueden borrar en otra rama.
+
 ### Cargos, fechas y CV al día (02-12-2026, rama `claude/experience-dates-cv`; revisar)
 - **Cargos y fechas como en tu LinkedIn,** que es la versión que diste por buena el 02-12: Grupo Lalala pasa a «Commercial Operations» desde nov 2025 (antes «Operations & Sales Lead» desde nov 2024) y Classy Night Society a «Event Manager», ene 2024 – nov 2025 (antes «Operations Lead», ene – nov 2024). Solo cambian `role`, `start` y `end` en `content/profile.ts`; el agente lee de ahí.
 - **CV nuevo:** `public/cv/CV_Carlos_Lopez_Parga.pdf` es ahora el CV del 02-12 (mismo nombre de archivo, así que todos los botones y `download_cv` siguen igual). El anterior llevaba los cargos y fechas viejos y «Portuguese (fluent)». **La versión pública va sin teléfono:** quitado del PDF de verdad (texto, capa extraíble y enlaces; tampoco estaba en los metadatos), no tapado; la cabecera queda «Madrid, Spain · email» y, debajo, «LinkedIn · GitHub». El resto del CV no cambia.
@@ -609,7 +617,7 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 **Archivos**
 - `public/logos/induforum`: hasta que lo subas se ve el monograma «IF».
 - `public/photos/carlos` (`.jpg`, `.webp` o `.png`): el retrato de Contacto; hasta entonces sigue la esfera. Y `public/photos/n8n-flow` (flujo real del correo).
-- `content/demos/job-hunt-copilot.txt` (el archivo conserva ese nombre), la grabación del terminal de Shortlist. Hasta que exista, la tarjeta dice «Ver detalles» y no hay ventana de terminal.
+- `content/demos/job-hunt-copilot.txt` (el archivo conserva ese nombre), la grabación del terminal de Shortlist. Hasta que exista, su caso no tiene ventana de terminal.
 - Fotos y vídeos en `public/media/…`. Las de voluntariado convierten la tarjeta en tarjeta de foto.
 - **Fondos de sección:** un vídeo o fotos en `public/media/education/` y un vídeo sin caras en `public/media/volunteering/` (en la carpeta de la sección, no en la de una tarjeta). Sin ellos no hay fondo.
 
@@ -635,7 +643,7 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **Página 404:** sale la de Next.js sin `lang` ni `<main>` (axe: `html-has-lang`, grave), porque el layout raíz está en `app/[lang]`. Arreglarlo pide `app/global-not-found.tsx` (experimental en Next.js 16) con su propio diseño y textos.
 
 **Bloque 3, pendiente:**
-- Los vídeos de los paneles de proyecto (`panel-dark`/`panel-light`) siguen con la paleta anterior; pasarlos a código como las tarjetas, o regrabarlos con `scripts/loops/record.mjs` (subir vídeo: decisión tuya).
+- Los vídeos de los antiguos paneles de proyecto (`panel-dark`/`panel-light`) ya no se usan desde el escaparate de Proyectos; borrarlos o no es decisión tuya.
 - Rótulos de los nodos de la red del hero (Matemáticas… IA, Automatización, Datos): hoy solo están en el texto alternativo.
 - Pasar axe y Lighthouse con la identidad nueva antes del lanzamiento.
 
