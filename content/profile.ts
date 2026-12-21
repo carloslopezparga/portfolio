@@ -59,27 +59,33 @@ export const profile: Profile = {
       id: "prophero",
       company: "PropHero",
       brand: { logo: "prophero", monogram: "PH", color: "#2050F6", tile: "fill" },
-      role: { en: "Tech Operations Intern, AI & Automation", es: "Tech Operations Intern, AI & Automation" },
+      // Title as on LinkedIn and the CV; the bullets follow the CV (02-12-2026), which is already public in public/cv/.
+      role: { en: "Tech Operations Intern", es: "Tech Operations Intern" },
       context: { en: "Proptech", es: "Proptech" },
       location: { en: "Madrid", es: "Madrid" },
       mode: { en: "On-site", es: "Presencial" },
       start: "2026-11-03",
       end: null,
       summary: {
-        en: "Bridge between Operations and Tech at a proptech scale-up, working on its internal AI-powered operations platform (Next.js, Supabase).",
-        es: "Hago de puente entre Operaciones y Tecnología en una proptech en crecimiento, trabajando en su plataforma interna de operaciones con IA (Next.js, Supabase).",
+        en: "Bridge between Operations and Product & Tech at a proptech: I find the manual work in each workflow and turn it into internal tools built with AI coding agents.",
+        es: "Hago de puente entre Operaciones y Producto y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas hechas con agentes de programación con IA.",
       },
       bullets: [
         {
-          en: "Bridge between Operations and Tech at a proptech scale-up, working on its internal AI-powered operations platform (Next.js, Supabase).",
-          es: "Hago de puente entre Operaciones y Tecnología en una proptech en crecimiento, trabajando en su plataforma interna de operaciones con IA (Next.js, Supabase).",
+          en: "Shadow the owner of each workflow, write the requirements and ship with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
+          es: "Acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
         },
         {
-          en: "Build AI automations and internal tools with Claude Code and Cursor to remove manual work from the property supply process.",
-          es: "Construyo automatizaciones con IA y herramientas internas con Claude Code y Cursor para quitar trabajo manual del proceso de captación de inmuebles.",
+          en: "In production: a tool that drafts the weekly project-status report from Airtable notes, gets it reviewed and emails it every Monday, replacing a report compiled by hand.",
+          es: "En producción: una herramienta que redacta el informe semanal de estado de proyectos a partir de las notas de Airtable, lo pasa a revisión y lo envía cada lunes, en lugar del informe que se hacía a mano.",
+        },
+        {
+          en: "In review with their users: a revenue dashboard synced with the new-build team's master spreadsheet, to reconcile figures with Finance, and a launch-readiness tracker for property projects.",
+          es: "En revisión con sus usuarios: un dashboard de revenue sincronizado con la hoja maestra del equipo de obra nueva, para cuadrar cifras con Finanzas, y un tracker de readiness de lanzamientos de proyectos.",
         },
       ],
-      skills: ["nextjs", "supabase", "claude-code", { label: "Cursor", brand: "cursor" }, "automation"],
+      metrics: [{ value: 3, label: { en: "internal tools in the first month", es: "herramientas internas el primer mes" } }],
+      skills: ["nextjs", "supabase", "claude-code", { label: "Cursor", brand: "cursor" }, { label: "Airtable" }, "automation"],
       featured: true,
     },
     {
@@ -115,21 +121,24 @@ export const profile: Profile = {
       id: "induforum",
       company: "Induforum 2027",
       brand: { logo: "induforum", monogram: "IF", color: "#5E5CE6", tile: "white" },
-      role: { en: "Business Development Intern", es: "Becario de Desarrollo de Negocio" },
+      // Title as on LinkedIn ("Business Development") and the CV ("Business Development, Organizing Committee").
+      role: { en: "Business Development · Organizing Committee", es: "Desarrollo de Negocio · Comité organizador" },
       context: { en: "ETSII-UPM careers fair", es: "Feria de empleo de la ETSII-UPM" },
       location: { en: "Madrid", es: "Madrid" },
+      mode: { en: "Hybrid", es: "Híbrido" },
       start: "2026-10",
       end: null,
       summary: {
-        en: "Recruit and manage exhibiting companies for the school's annual careers fair.",
-        es: "Capto y gestiono las empresas expositoras de la feria anual de empleo de la escuela.",
+        en: "Own the AI/Technology and Logistics company portfolios of the school's student-run careers fair, from first outreach to confirmed participation.",
+        es: "Llevo las carteras de empresas de IA/Tecnología y Logística de la feria de empleo de la escuela, organizada por alumnos, desde el primer contacto hasta la participación confirmada.",
       },
       bullets: [
         {
-          en: "Recruit and manage exhibiting companies for the school's annual careers fair.",
-          es: "Capto y gestiono las empresas expositoras de la feria anual de empleo de la escuela.",
+          en: "Own the AI/Technology and Logistics company portfolios of the school's student-run careers fair, from first outreach to confirmed participation, while prospecting new employers to grow the fair.",
+          es: "Llevo las carteras de empresas de IA/Tecnología y Logística de la feria de empleo de la escuela, organizada por alumnos, desde el primer contacto hasta la participación confirmada, y capto empresas nuevas para que crezca.",
         },
       ],
+      metrics: [{ value: 50, suffix: "+", label: { en: "employers a year", es: "empresas al año" } }],
     },
     {
       id: "classy-night-society",
@@ -213,7 +222,8 @@ export const profile: Profile = {
 
   // What comes after: the Erasmus row in the ETSII card, and what the agent knows about 2028.
   future: {
-    erasmus: { start: "2027-09", end: "2027-12", destination: "TODO: destino Erasmus" },
+    // Awarded on 17-12-2026 (ETSII mobility call 2027-28, first semester).
+    erasmus: { start: "2027-09", end: "2027-12", destination: { en: "École des Ponts ParisTech", es: "École des Ponts ParisTech" } },
     thesis: { en: "Final-year project (TFG)", es: "Trabajo Fin de Grado (TFG)" },
     fullTime: "2028-01",
     graduation: "2028-06",
@@ -560,9 +570,10 @@ export const profile: Profile = {
       id: "dana",
       accent: "orange",
       title: { en: "DANA Flood Relief Task Force", es: "DANA Flood Relief Task Force" },
+      // As told on LinkedIn: started with two former classmates and a Retamar teacher; Carlos coordinated part of the collection, the logistics and the volunteers' zones.
       description: {
-        en: "Founded the DANA Flood Relief Task Force and mobilised 97 volunteers after the 2024 floods.",
-        es: "Fundé el DANA Flood Relief Task Force y moví a 97 voluntarios tras las inundaciones de 2024.",
+        en: "Set it up with two former classmates after the 2024 floods: a truck, two trailers and dozens of cars of supplies, and 97 volunteers on the ground in Valencia. I coordinated part of the collection, the transport and which zone each volunteer worked in.",
+        es: "Lo montamos con dos antiguos compañeros tras la DANA de 2024: un camión, dos tráilers y decenas de coches con material, y 97 voluntarios sobre el terreno en Valencia. Coordiné parte de la recogida, el transporte y a qué zona iba cada voluntario.",
       },
       metric: { value: 97, label: { en: "volunteers", es: "voluntarios" } },
       start: "2024-10",
@@ -573,20 +584,22 @@ export const profile: Profile = {
       accent: "green",
       title: { en: "Madrid Food Bank campaigns", es: "Campañas del Banco de Alimentos" },
       description: {
-        en: "Food collection campaigns with the Food Bank in Madrid.",
-        es: "Campañas de recogida con el Banco de Alimentos en Madrid.",
+        en: "One of the coordinators of the Madrid Food Bank Foundation's collection drives: shifts, volunteers and getting every donation where it had to go.",
+        es: "Uno de los coordinadores de los operativos de recogida de la Fundación Banco de Alimentos de Madrid: turnos, voluntarios y que cada donación acabara donde tenía que acabar.",
       },
-      start: "TODO: fecha (AAAA-MM)",
+      start: "2021-09",
+      end: "2022-12",
     },
     {
       id: "orphanage",
       accent: "cyan",
       title: { en: "Orphanage build, South Africa", es: "Orfanato en Sudáfrica" },
       description: {
-        en: "Construction work at an orphanage in South Africa.",
-        es: "Construcción en un orfanato en Sudáfrica.",
+        en: "A Colegio Retamar project in Barkly East: building an orphanage from the foundations up. I coordinated one zone of the site, the orphanage's kitchen, and we also restored homes in the township.",
+        es: "Un proyecto del Colegio Retamar en Barkly East: construir un orfanato desde los cimientos. Coordiné una zona de la obra, la cocina del orfanato, y también restauramos viviendas en el township.",
       },
-      start: "TODO: fecha (AAAA-MM)",
+      start: "2022-06",
+      end: "2022-07",
     },
   ],
 
@@ -621,7 +634,7 @@ export const refLabels: Record<RefId, { en: string; es: string }> = {
   portfolio: { en: "This site and its agent", es: "Esta web y su agente" },
   "job-hunt-copilot": { en: "Shortlist", es: "Shortlist" },
   "mail-autopilot": { en: "Email on autopilot", es: "Correo en piloto automático" },
-  "cooling-agent": { en: "Cooling agent", es: "Agente de refrigeración" },
+  "cooling-agent": { en: "CoolEvolve", es: "CoolEvolve" },
   prophero: { en: "PropHero", es: "PropHero" },
   "grupo-lalala": { en: "Grupo Lalala", es: "Grupo Lalala" },
   "classy-night-society": { en: "Classy Night Society", es: "Classy Night Society" },
