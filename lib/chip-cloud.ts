@@ -114,10 +114,15 @@ const LAYER_GAP = [0.4, 0.34, 0.34, 0.5];
 /** Lifts the network a little, so it sits in the middle of its square once tipped towards the viewer. */
 const LIFT = 0.06;
 /** The nodes: [x, y, z] per node, layer by layer. */
+/**
+ * Depth of each layer's arc (world units): every layer stands on a curve in z, the hidden ones deeper, so the
+ * network has volume when it sways (21-12: was 0.3 for the hidden layers and flat inputs and outputs).
+ */
+const ARC = [0.2, 0.5, 0.5, 0.2];
 export const NODES: [number, number, number][][] = LAYER_X.map((x, k) =>
   Array.from({ length: LAYER_N[k] }, (_, i) => {
     const off = i - (LAYER_N[k] - 1) / 2;
-    const z = k === 1 || k === 2 ? 0.3 * Math.cos(off * 0.9) - 0.15 + (k === 2 ? 0.08 : -0.08) : 0;
+    const z = ARC[k] * (Math.cos(off * 0.9) - 0.55) + (k === 1 ? -0.1 : k === 2 ? 0.1 : 0);
     return [x, off * LAYER_GAP[k] + LIFT, z] as [number, number, number];
   }),
 );
@@ -129,11 +134,10 @@ export const coreOf = (layer: number) => layer * 2;
 /** A lit node's colour: the outputs in orange (heat), the rest in cyan (signal), as on the profile. */
 export const coreTint = (core: number, palette: string[] = AI) => palette[core > 5.5 ? 1 : 0];
 
-// Edges a fine, light grain; nodes crisp, with a large dot at their heart; rails and the base a faint guide.
+// Edges a fine, light grain; nodes crisp, with a large dot at their heart; the rails a faint guide.
 const EDGE = look([[DOT.xs, 0.62], [DOT.s, 0.33], [DOT.m, 0.05]], [[0.4, 0.35], [0.65, 0.4], [0.95, 0.25]]);
 const EDGE_PHONE = look([[DOT.xs, 0.4], [DOT.s, 0.5], [DOT.m, 0.1]], [[0.45, 0.3], [0.7, 0.4], [1, 0.3]]);
-const RAILS = look([[DOT.xs, 0.7], [DOT.s, 0.3]], [[0.35, 0.5], [0.6, 0.5]]);
-const BASE = look([[DOT.s, 0.6], [DOT.m, 0.4]], [[0.5, 0.4], [0.85, 0.6]]);
+const RAILS = look([[DOT.xs, 0.75], [DOT.s, 0.25]], [[0.25, 0.5], [0.45, 0.5]]);
 const NODE = look([[DOT.s, 0.5], [DOT.m, 0.5]]);
 const HEART = look([[DOT.xl, 1]]);
 const DUST = look([[DOT.xs, 0.6], [DOT.s, 0.27], [DOT.m, 0.11], [DOT.l, 0.02]], [[0.6, 0.4], [1, 0.6]]);
@@ -150,33 +154,56 @@ interface Pt {
 /** Where the wave of light is at x (0 at the inputs, ~0.77 at the outputs; the scene sweeps uWave over it every 4 s). */
 const ringAt = (x: number) => ((x + HALF_W) / (2 * HALF_W)) * 0.77;
 
+/**
+ * Each edge's weight, 0.2–1 (same seed → same weights): a few strong connections and many faint ones, as in a
+ * trained layer. Strong edges get dots closer together and more opaque; faint ones are sparse and see-through,
+ * so the forward pass reads as paths instead of a mesh.
+ */
+function edgeWeights(): number[] {
+  const rnd = mulberry32(51);
+  const out: number[] = [];
+  for (let l = 0; l < 3; l++)
+    for (let a = 0; a < LAYER_N[l]; a++)
+      for (let b = 0; b < LAYER_N[l + 1]; b++) {
+        const r = rnd();
+        out.push(r < 0.3 ? 0.85 + 0.15 * rnd() : 0.2 + 0.35 * rnd());
+      }
+  return out;
+}
+const WEIGHTS = edgeWeights();
+
 /** The network's parts as dots `pitch` apart along the edges. Returns the ink points and, apart, the nodes (drawn last, on top). */
 function sample(rnd: () => number, pitch: number, k: number, phone: boolean): [Pt[], Pt[]] {
   const ink: Pt[] = [];
   const nodes: Pt[] = [];
   type V = [number, number, number];
-  const add = (v: V, lk: Look, layer: number, core = -1) =>
-    (core >= 0 ? nodes : ink).push({ p: v, s: pick(rnd, lk.sizes) * k, a: pick(rnd, lk.alphas), layer, core, ring: ringAt(v[0]) });
+  const add = (v: V, lk: Look, layer: number, core = -1, dim = 1) =>
+    (core >= 0 ? nodes : ink).push({ p: v, s: pick(rnd, lk.sizes) * k, a: pick(rnd, lk.alphas) * dim, layer, core, ring: ringAt(v[0]) });
   /** from a to b, leaving `skip` free at each end; the layer runs from la to lb along it (so hovering stretches it) */
-  const line = (a: V, b: V, lk: Look, la: number, lb: number, gap = pitch, skip = 0) => {
+  const line = (a: V, b: V, lk: Look, la: number, lb: number, gap = pitch, skip = 0, dim = 1) => {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const t0 = skip / len;
     const count = Math.max(1, Math.round((len - 2 * skip) / gap));
     for (let i = 0; i < count; i++) {
       const t = t0 + ((i + 0.5 + (rnd() - 0.5) * 0.4) / count) * (1 - 2 * t0);
-      add([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], lk, la + (lb - la) * t);
+      add([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], lk, la + (lb - la) * t, -1, dim);
     }
   };
 
-  // every edge of the forward pass
-  for (let l = 0; l < 3; l++) for (const a of NODES[l]) for (const b of NODES[l + 1]) line(a, b, phone ? EDGE_PHONE : EDGE, l, l + 1, pitch, 0.07);
-  // the rail each layer stands on, and the base under the whole instrument
+  // every edge of the forward pass, weighted: strong ones dense and bright, faint ones sparse and see-through
+  let e = 0;
+  for (let l = 0; l < 3; l++)
+    for (const a of NODES[l])
+      for (const b of NODES[l + 1]) {
+        const w = WEIGHTS[e++];
+        line(a, b, phone ? EDGE_PHONE : EDGE, l, l + 1, pitch / (0.15 + 0.85 * w ** 1.3), 0.07, 0.2 + 0.8 * w ** 1.5);
+      }
+  // the rail each layer stands on (the base line under the instrument is gone: on its own it read as a stray stroke)
   NODES.forEach((layer, l) => {
     const zs = layer.map((n) => n[2]);
     const z = zs.reduce((s, v) => s + v, 0) / zs.length;
-    line([LAYER_X[l], RAIL.lo, z], [LAYER_X[l], RAIL.hi, z], RAILS, l, l, pitch * 2.2);
+    line([LAYER_X[l], RAIL.lo, z], [LAYER_X[l], RAIL.hi, z], RAILS, l, l, pitch * 2.6);
   });
-  line([-HALF_W - 0.2, RAIL.lo - 0.08, 0.35], [HALF_W + 0.2, RAIL.lo - 0.08, 0.35], BASE, 0, 3, pitch * 1.6);
 
   // the nodes: a small shell of dots round a large one, lit in turn
   const shell = phone ? 9 : 16;
@@ -201,7 +228,7 @@ export function buildCloud(n: number): Cloud {
   const k = phone ? 1.3 : 1; // fewer points on phones: a little larger
   const dustShare = phone ? 0.03 : 0.035;
   // Dots as close along the edges as the budget allows (phones: a wider pitch), leaving a share for the dust.
-  let pitch = phone ? 0.03 : 0.014;
+  let pitch = phone ? 0.016 : 0.0075;
   let ink: Pt[] = [];
   let cores: Pt[] = [];
   for (let guard = 0; guard < 80; guard++) {
@@ -259,7 +286,7 @@ export function buildCloud(n: number): Cloud {
 
 /** The network's outline per layer (its rail's ends, front and back): what has to keep clear of the texts over it. */
 export const NET_BOX: { p: [number, number, number]; layer: number }[] = NODES.flatMap((_, l) =>
-  [RAIL.lo, RAIL.hi + 0.07].flatMap((y) => [-0.2, 0.35].map((z) => ({ p: [LAYER_X[l], y, z] as [number, number, number], layer: l }))),
+  [RAIL.lo, RAIL.hi + 0.07].flatMap((y) => [-0.5, 0.35].map((z) => ({ p: [LAYER_X[l], y, z] as [number, number, number], layer: l }))),
 );
 
 /** Data packets: a head and a tail of four points per path, each one input → hidden → hidden → output, with its own pace. */

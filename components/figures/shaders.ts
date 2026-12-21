@@ -73,6 +73,14 @@ vec3 place(vec3 p, mat3 rot, vec3 box) {
   return vec3(box.xy + vec2(q.x, -q.y) * k, k);
 }
 
+// Atmospheric depth: a point behind the figure's middle fades, one in front keeps its ink. k is place()'s pixels per
+// world unit, box.z the figure's scale: their ratio is DIST / (DIST - z), about 0.85 (far) to 1.2 (near).
+// Lit points (cores, accents) are spared by the caller. 1 at the middle plane, so posters and the first frame barely move.
+float fog(float k, float boxZ) {
+  float r = k / (FOCAL / DIST * boxZ);
+  return mix(0.42, 1.0, smoothstep(0.88, 1.0, r));
+}
+
 // hovering pulls the network's layers apart about its middle, along x (the edges between them stretch)
 float layerShift(float layer) { return (layer - 1.5) * uSpread; }
 
@@ -472,7 +480,7 @@ Seen target() {
   vec2 s = sa.xy;
   vec2 middle = uBoxA.xy;
   float size = a.size * sa.z;
-  float alpha = a.alpha * mix(uInkA.a, 1.0, a.lit);
+  float alpha = a.alpha * mix(uInkA.a, 1.0, a.lit) * mix(fog(sa.z, uBoxA.z), 1.0, a.lit);
   vec3 col = mix(uInkA.rgb, a.tint, a.lit);
   float scale = uBoxA.z;
 
@@ -488,7 +496,7 @@ Seen target() {
     s = mix(sa.xy, sb.xy, e) + side * arc * (aSeed.z - 0.35) * 0.3 * length(way) + arc * 7.0 * vec2(sin(uTime * 2.1 + aSeed.w * 6.2832), cos(uTime * 1.7 + aSeed.y * 6.2832));
     middle = mix(middle, uBoxB.xy, e);
     size = mix(size, b.size * sb.z, e);
-    alpha = mix(alpha, b.alpha * mix(uInkB.a, 1.0, b.lit), e);
+    alpha = mix(alpha, b.alpha * mix(uInkB.a, 1.0, b.lit) * mix(fog(sb.z, uBoxB.z), 1.0, b.lit), e);
     col = mix(col, mix(uInkB.rgb, b.tint, b.lit), e);
     scale = mix(scale, uBoxB.z, e);
   }
