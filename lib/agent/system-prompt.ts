@@ -63,7 +63,7 @@ function facts() {
     lines.push(`- [${l.id}] ${l.title.en}${when}: ${l.description.en}${l.metric ? ` (${formatMetric(l.metric, "en")} ${l.metric.label.en})` : ""}`);
   }
   lines.push(`Off the clock: ${p.offTheClock.map((h) => h.label.en).join(", ")}.`);
-  lines.push(`\n[this-site] This website itself was built with Next.js, TypeScript, LLM APIs and Claude Code. The hero shows an AI chip as decoration.`);
+  lines.push(`\n[this-site] This website itself was built with Next.js, TypeScript, LLM APIs and Claude Code. The hero shows a 3D neural network running forward passes, as decoration.`);
   return lines.join("\n");
 }
 

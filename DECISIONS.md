@@ -521,6 +521,18 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **El tamaño de los logos** (`LogoMark`) se puede fijar desde CSS con `--logo`. El timeline lo usa para tener 32 px en el móvil.
 - **Desarrollo local:** a veces `next dev` deja de recoger los cambios de `globals.css`. Se arregla parando el servidor y borrando `.next/dev`.
 
+### Coherencia con el CV y LinkedIn (21-12-2026, rama `claude/coherencia-cv-linkedin`; revisar)
+
+Comparado campo a campo con el CV de `public/cv/` (02-12-2026) y con LinkedIn (leído el 21-12). Solo datos que ya están en uno de los dos o que Carlos ha dado; nada inventado.
+
+- **PropHero:** cargo «Tech Operations Intern», como en LinkedIn y el CV (fuera «, AI & Automation»). Viñetas del CV: requisitos y entrega con Claude Code sobre Vercel, Supabase y Airtable; el informe semanal en producción; el dashboard de revenue y el tracker de lanzamientos en revisión; 25 h a la semana; entró tras un business case. Cifra «3 herramientas internas el primer mes» (CV). Chip «Airtable» añadido.
+- **Induforum:** cargo «Business Development · Organizing Committee» (LinkedIn + CV), híbrido, carteras de IA/Tecnología y Logística, 50+ empresas al año.
+- **Intercambio:** destino École des Ponts ParisTech (adjudicado el 17-12), sep–dic 2027.
+- **Voluntariado** (texto de LinkedIn): DANA ya no dice «Fundé» a secas sino que lo montó con dos antiguos compañeros y coordinó parte de la recogida, el transporte y las zonas (97 voluntarios, un camión, dos tráilers y coches). Banco de Alimentos: uno de los coordinadores, sep 2021 – dic 2022. Orfanato: Barkly East, jun–jul 2022, coordinó la zona de la cocina. Los dos TODO de fechas quedan resueltos.
+- **Skills:** el nodo del TFG se llama «CoolEvolve», como su tarjeta (antes «Agente de refrigeración»).
+- **Agente:** el texto del hero ya no dice «AI chip» sino red neuronal 3D.
+- **Fuera de la web (lo cambia Carlos):** el CV dice 200 voluntarios en la DANA (la web y LinkedIn, 97); LinkedIn pone la UPM 2023–2027 (es jun 2028) y «Classy Society» en vez de Classy Night Society.
+
 ## 3. Resultados (build de producción, local)
 
 | Lighthouse | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
@@ -636,9 +648,7 @@ La misma red (mismos nodos, conexiones, inspector, recorrido y teclado), con má
 ## 4. Pendiente
 
 **Datos (`npm run todos`)**
-- Destino del Erasmus.
 - Resultados reales del simulador del agente de refrigeración.
-- Fechas (AAAA-MM) del Banco de Alimentos y el orfanato.
 
 **Archivos**
 - `public/logos/induforum`: hasta que lo subas se ve el monograma «IF».
@@ -651,7 +661,7 @@ La misma red (mismos nodos, conexiones, inspector, recorrido y teclado), con má
 - **Next.js, actualizado a 16.4.5 (15-12, Fase 1).** La 16.4.3 estaba en el rango vulnerable que marca `npm audit` (16.0.0–16.4.4) y su `next build` se paraba la primera vez para avisarlo. `npm audit` aún marca dependencias solo de desarrollo (ESLint: `cross-spawn`, `minimatch`, `typescript-eslint`), que no llegan a la web: para un PR aparte.
 - **Agente: auditado en la Fase 3 (15-12).** Ya existía (`/api/chat`, Anthropic SDK). Arreglado: el foco ya no cae a `<body>` al enviar, minimizar o cerrar (vuelve a lo que lo abrió), Escape cierra, el lector de pantalla oye cada respuesta entera y no token a token, el campo tiene anillo de foco, el pulso respeta el interruptor de movimiento, la conversación ya no se guarda en `sessionStorage` y la cabecera dice que es un agente de IA, no tú (antes se cortaba a 390 px). Comprobación sin red: `npm run check:agent`. Sin `ANTHROPIC_API_KEY` el agente responde «desconectado»; sus respuestas reales no se han podido probar sin clave.
 - **CV sin teléfono (resuelto en la rama `claude/experience-dates-cv`, PR #15).** El PDF público ya no lo lleva. Si subes otro CV, que vaya sin él y con el mismo nombre.
-- **La rama por defecto del repo en GitHub es `claude/affectionate-euler-bieu8r`, no `main`.** Por eso tus subidas desde la web de GitHub fueron a esa rama. Si Vercel despliega `main`, conviene poner `main` como rama por defecto: Settings → General → Default branch. Así lo que subas irá directo a producción.
+- **Rama por defecto:** ya es `main` (comprobado el 21-12).
 
 **Variables de entorno en Vercel**
 - `ANTHROPIC_API_KEY`.
