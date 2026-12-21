@@ -521,6 +521,17 @@ Junta en una sola rama lo de los PR #8 (tarjetas y Shortlist) y #9 (refrigeraci�
 - **El tamaño de los logos** (`LogoMark`) se puede fijar desde CSS con `--logo`. El timeline lo usa para tener 32 px en el móvil.
 - **Desarrollo local:** a veces `next dev` deja de recoger los cambios de `globals.css`. Se arregla parando el servidor y borrando `.next/dev`.
 
+### Hero 3D: más profundidad y menos malla (21-12-2026, rama `claude/hero-3d-profundidad`; revisar)
+
+Sin dependencias nuevas, mismo canvas y misma física de partículas. Capturas en `docs/review/hero-3d/`.
+
+- **Conexiones con peso:** cada arista lleva un peso fijo (semilla). Un 30 % son fuertes (puntos juntos y opacos) y el resto tenues (más separados y transparentes). La red se lee como caminos de un forward pass y no como una malla uniforme.
+- **Volumen:** las cuatro capas están sobre un arco en profundidad (las ocultas, 0,5; entrada y salida, 0,2), así el vaivén enseña volumen. `NET_BOX` ajustado al nuevo fondo (z de −0,5 a 0,35).
+- **Fuera la línea de base** bajo la red: sola parecía un trazo suelto. Los raíles de cada capa, más tenues.
+- **Niebla de profundidad en todas las figuras:** lo que queda detrás del plano medio pierde opacidad (hasta 0,42); lo que está delante no cambia, y los puntos encendidos (núcleos, acentos) tampoco. Se nota en los engranajes, el embudo y el libro: la mitad de atrás se queda atrás.
+- **Presupuesto de puntos:** mismo número de puntos; el paso inicial baja para que las aristas fuertes queden densas. Polvo: 1.372 de 6.000 en escritorio (antes 1.503) y 293 de 2.500 en el móvil (antes 358).
+- **Comprobado** (build de producción local, Chromium sin GPU): `tsc`, `lint` y `build` sin errores ni errores de shader; capturas a 1440 y 390.
+
 ## 3. Resultados (build de producción, local)
 
 | Lighthouse | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
