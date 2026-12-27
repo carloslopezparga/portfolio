@@ -42,9 +42,9 @@ export async function generateMetadata({ params }: LayoutProps<"/v2/[lang]">): P
       description: v2.meta.description[l],
       locale: l === "en" ? "en_US" : "es_ES",
       siteName: profile.name,
-      images: [{ url: "/v2/og.jpg", width: 1200, height: 630, alt: v2.meta.ogAlt[l] }],
+      images: [{ url: `/v2/og-${l}.jpg`, width: 1200, height: 630, alt: v2.meta.ogAlt[l] }],
     },
-    twitter: { card: "summary_large_image", title, description: v2.meta.description[l], images: [{ url: "/v2/og.jpg", alt: v2.meta.ogAlt[l] }] },
+    twitter: { card: "summary_large_image", title, description: v2.meta.description[l], images: [{ url: `/v2/og-${l}.jpg`, alt: v2.meta.ogAlt[l] }] },
   };
 }
 

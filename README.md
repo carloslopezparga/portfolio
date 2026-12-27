@@ -2,17 +2,28 @@
 <img src="docs/hero.svg" width="100%" alt="Carlos López Parga: I turn manual operations into automated systems. Bilingual personal site with a 3D point cloud and an AI agent (Anthropic SDK) that answers questions about my work, downloads the CV and opens booking.">
 </p>
 
-Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind 4 · three.js (the point cloud: the hero chip and, on desktop, the figures it forms further down) · GSAP (one demo) · Motion (⌘K) · Lenis · Anthropic SDK · sharp. Fonts: Plus Jakarta Sans, Inter and Geist Mono (terminal only).
+Next.js 16 (App Router, Cache Components), TypeScript, Tailwind 4, three.js, GSAP (one demo), Motion (⌘K), Lenis, the Anthropic SDK and sharp. Fonts: Chakra Petch, IBM Plex Sans and IBM Plex Mono.
 
-`/` (English) and `/es` (Spanish), light theme by default with a dark one on the toggle. Approved and pending decisions are in [`DECISIONS.md`](DECISIONS.md).
-
-Sections: hero (with the AI chip, a point cloud that goes on to form gears in experience, an open book in education, a funnel, a pipeline and a bar chart in how I work, and a globe in contact), right now, experience, education, how I work (three steps that advance by themselves, each with its figure), projects (a showcase: the featured project with its formats on a video stage, two large cards and a grid; each card links to its repository and site and opens its case, with figures and demo, in a dialog), skills (a network in three layers, in 3D), volunteering (a row of cards) and contact.
-
-The points' physics (how the cursor stirs them, the spring that brings them back, the drift) is tuned in `lib/particle-config.ts`; open the site with `?tune=1` for a panel of sliders and a button that copies the values.
+Bilingual: English at `/` and Spanish at `/es`. Approved and pending decisions are in [`DECISIONS.md`](DECISIONS.md); how to use the visual system, in [`DESIGN.md`](DESIGN.md).
 
 ## Two versions
 
-The site has two complete, independent versions. The one described above (v1, the point cloud) is the front page. **v2**, the sober, corporate evolution of the same idea (the dots become steel beads that rebuild one 3D object section by section), is at `/v2` and `/es/v2`. `SITE_VERSION` in [`lib/site.ts`](lib/site.ts) says which one answers at `/`; switching either way is that one word. How v2 works: [`docs/v2/README.md`](docs/v2/README.md). How to go back: [`docs/v2/VOLVER-ATRAS.md`](docs/v2/VOLVER-ATRAS.md).
+The site has two complete, independent versions that share the same content.
+
+| | Where | What it is |
+| --- | --- | --- |
+| **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
+| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section |
+
+[![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
+
+`SITE_VERSION` in [`lib/site.ts`](lib/site.ts) says which one answers at `/`; switching either way is that one word. How v2 works: [`docs/v2/README.md`](docs/v2/README.md). How to go back: [`docs/v2/VOLVER-ATRAS.md`](docs/v2/VOLVER-ATRAS.md). The rest of this file is common to both unless it says otherwise.
+
+## v1, section by section
+
+Hero (a neural network drawn as a point cloud, which goes on to form gears in experience, an open book in education, a funnel, a pipeline and a bar chart in how I work, and a globe in contact), right now, experience, education, how I work (three steps that advance by themselves, each with its figure), projects (a showcase: the featured project with its formats on a video stage, two large cards and a grid; each card links to its repository and site and opens its case, with figures and demo, in a dialog), skills (a network in three layers, in 3D), volunteering (a row of cards) and contact.
+
+The points' physics (how the cursor stirs them, the spring that brings them back, the drift) is tuned in `lib/particle-config.ts`; open the site with `?tune=1` for a panel of sliders and a button that copies the values.
 
 ## Run it
 
@@ -56,7 +67,7 @@ npm run check:palettes  # checks the six palettes of /paletas (tokens, generated
 | `NEXT_PUBLIC_BOOKING_URL` | "Book 15 min": the public page of a Google Calendar appointment schedule (any `https://` URL), opened in a new tab | every booking button is hidden, and the agent has no `open_booking` |
 | `NEXT_PUBLIC_SITE_URL` | canonical URL for metadata and OG | the Vercel production domain |
 
-Vercel Web Analytics and Speed Insights (`@vercel/analytics`, `@vercel/speed-insights`, in `app/[lang]/layout.tsx`) need no keys: turn them on in the Vercel project (Analytics and Speed Insights tabs → Enable). Until then their scripts are not served and nothing is measured.
+Vercel Web Analytics and Speed Insights (`@vercel/analytics`, `@vercel/speed-insights`, in the layout of each version) need no keys: turn them on in the Vercel project (Analytics and Speed Insights tabs → Enable). Until then their scripts are not served and nothing is measured.
 
 `VERCEL_PROJECT_PRODUCTION_URL` is set by Vercel itself; it is the fallback for `NEXT_PUBLIC_SITE_URL`. `NEXT_PUBLIC_*` values are fixed at build time, so redeploy after changing them. No values in the repo: `.env*` is git-ignored.
 
