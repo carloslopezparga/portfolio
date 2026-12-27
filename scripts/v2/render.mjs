@@ -8,6 +8,7 @@
  *   node scripts/v2/render.mjs og                                     → public/v2/og.jpg
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
+ * HEX='{"signal":"#ffffff"}' prueba otro color sin tocar el código (components/v2/world/util.ts).
  * CHROME=/ruta/chrome para usar un navegador ya instalado. Para los vídeos hace falta ffmpeg.
  */
 import { spawn } from "node:child_process";
@@ -38,6 +39,8 @@ const AT = { portada: 12, detecto: 18.6, automatizo: 12, mido: 9, prophero: 3, l
 const entry = `
 import { World } from "${ROOT}/components/v2/world/engine";
 import { STATIONS } from "${ROOT}/components/v2/stops";
+import { HEX } from "${ROOT}/components/v2/world/util";
+Object.assign(HEX, ${process.env.HEX || "{}"});
 window.boot = (w, h, tier) => { const canvas = document.querySelector("canvas"); canvas.style.cssText = "display:block;width:"+w+"px;height:"+h+"px";
   const W = new World({ canvas, tier, capture: true }); W.resize(w, h, 1); window.W = W; };
 window.at = (id, t) => { const W = window.W; W.u = W.target = STATIONS.indexOf(id); W.still(t); };

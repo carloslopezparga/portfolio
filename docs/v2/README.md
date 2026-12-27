@@ -47,4 +47,11 @@ Los resultados, el resto de proyectos, la formación, las herramientas y el volu
 
 ## Muestras
 
-En [`muestras/`](muestras/): antes y después en escritorio y móvil, todas las secciones, y los vídeos `recorrido.mp4` (el viaje entero), `portada.mp4` y `medida.mp4`.
+En [`muestras/`](muestras/):
+
+- `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`.
+- `secciones.jpg` y `secciones-movil.jpg`: la página entera.
+- `recorrido.mp4`: la página de verdad, con el 3D en directo, de arriba abajo. `portada.mp4` y `medida.mp4`: dos figuras sueltas.
+- `opciones-acento.jpg`: el mismo diseño con tres acentos. Está puesto el A. Para cambiarlo: `HEX.signal` en `components/v2/world/util.ts`, `--signal` en `app/v2/v2.css` y rehacer las fotos.
+
+![Tres acentos](muestras/opciones-acento.jpg)

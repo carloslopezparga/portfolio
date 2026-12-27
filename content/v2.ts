@@ -81,7 +81,7 @@ export const v2 = {
         lead: { en: "And I check that the change shows.", es: "Y compruebo que el cambio se nota." },
         text: {
           en: "The two columns are the payment cycle at Classy Night Society before and after my system: 80% shorter.",
-          es: "Las dos columnas son el ciclo de pagos de Classy Night Society antes y después de mi sistema: un 80 % menos.",
+          es: "Las dos columnas son el ciclo de pagos de Classy Night Society antes y después de mi sistema: un 80\u00a0% menos.",
         },
       },
     ],
@@ -103,7 +103,7 @@ export const v2 = {
         where: { en: "Classy Night Society", es: "Classy Night Society" },
         before: { en: "Every payout was settled by hand.", es: "Cada pago se liquidaba a mano." },
         built: { en: "An Excel/VBA system that automates the payouts.", es: "Un sistema en Excel/VBA que automatiza los pagos." },
-        after: { en: "The payment cycle is 80% shorter.", es: "El ciclo de pagos dura un 80 % menos." },
+        after: { en: "The payment cycle is 80% shorter.", es: "El ciclo de pagos dura un 80\u00a0% menos." },
       },
       {
         id: "report",
