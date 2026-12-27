@@ -84,7 +84,8 @@ const lum = (r, g, b) => {
   const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 };
-for (const [w, h] of [[1440, 900], [390, 844]]) {
+// los últimos: iPhone SE con las barras de Safari, móviles tumbados y un portátil con zoom del 200 % y del 400 %
+for (const [w, h] of [[1440, 900], [390, 844], [820, 1180], [1366, 633], [375, 553], [844, 390], [667, 375], [640, 400], [320, 256]]) {
   const { p, c } = await open(paths[0] + "?foto", w, h);
   await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}" });
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
@@ -127,7 +128,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     }
   }
   const low = [...worst].filter(([, v]) => v < 1);
-  say(!low.length, `contraste AA a ${w}px (${worst.size} textos)`, low.slice(0, 5).map(([t]) => t).join(" | "));
+  say(!low.length, `contraste AA a ${w} × ${h} (${worst.size} textos)`, low.slice(0, 5).map(([t]) => t).join(" | "));
   await c.close();
 }
 

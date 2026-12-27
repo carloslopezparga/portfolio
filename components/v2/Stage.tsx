@@ -166,11 +166,12 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       };
       go();
       w.u = w.target;
-      await w.warm();
+      await w.warm(() => track!.at(window.scrollY));
       if (dead) return;
+      if (w.renderer.getContext().isContextLost()) return setGaveUp(true);
       // el resto de figuras, de una en una y empezando por las cercanas
-      const next = () => {
-        if (!dead && w.buildNext()) idle(next);
+      const next = async () => {
+        if (!dead && (await w.buildNext())) idle(next);
       };
       box.current!.dataset.tier = low ? "low" : "high";
       const at: Partial<Record<MarkId, string>> = {};

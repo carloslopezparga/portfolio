@@ -9,6 +9,7 @@ import {
   Matrix4,
   Mesh,
   NearestFilter,
+  type Object3D,
   OrthographicCamera,
   type PerspectiveCamera,
   RawShaderMaterial,
@@ -171,7 +172,8 @@ export class Post {
     this.r.render(this.scene, this.cam);
   }
 
-  render(scene: Scene, camera: PerspectiveCamera, time: number) {
+  /** Con screen a false hace todo el trabajo menos enseñarlo: para que la gráfica se prepare sin que la página espere. */
+  render(scene: Scene, camera: PerspectiveCamera, time: number, screen = true) {
     const r = this.r;
     r.setRenderTarget(this.main);
     r.clear();
@@ -216,7 +218,34 @@ export class Post {
     u.b1.value = this.levels[0].texture;
     u.b2.value = this.levels[1].texture;
     u.uTime.value = time;
-    this.pass(this.out, null);
+    this.pass(this.out, screen ? null : this.levels[this.n - 1]);
+  }
+
+  /**
+   * Compila en paralelo lo que se dibuja en la escena y, con passes, también las pasadas propias. Se hace apuntando al mismo
+   * destino en el que se va a dibujar: three guarda un programa por espacio de color, y si no, compila otro que no se usa.
+   */
+  async compile(what: Object3D, camera: PerspectiveCamera, scene: Scene, passes = false) {
+    this.r.setRenderTarget(this.main);
+    const jobs = [this.r.compileAsync(what, camera, scene)];
+    if (passes) {
+      const s = new Scene();
+      for (const m of [this.occ, this.comp, this.down, this.up, this.out]) if (m) s.add(new Mesh(this.tri.geometry, m));
+      jobs.push(this.r.compileAsync(s, camera));
+    }
+    this.r.setRenderTarget(null);
+    await Promise.all(jobs).catch(() => {});
+  }
+
+  /** Dibuja la escena en una esquina de 2 × 2 píxeles que nadie ve: la gráfica prepara lo que le falta con el mismo formato que usará luego. */
+  prime(scene: Scene, camera: PerspectiveCamera) {
+    this.main.scissor.set(0, 0, 2, 2);
+    this.main.scissorTest = true;
+    this.r.setRenderTarget(this.main);
+    this.r.render(scene, camera);
+    this.main.scissor.set(0, 0, this.main.width, this.main.height);
+    this.main.scissorTest = false;
+    this.r.setRenderTarget(null);
   }
 
   dispose() {
