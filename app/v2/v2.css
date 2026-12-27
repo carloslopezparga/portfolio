@@ -354,11 +354,11 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .hero-side { gap: 5px; padding: 0; font-size: 15.5px; line-height: 1.42; }
   .hero-side .acts { gap: 10px; margin-top: 8px; }
   .hero-side .btn, .hero-side .btn-2 { padding: 0 14px; }
-  .head p { max-width: min(30em, 50vw); }
+  .head p, .contact .lead { max-width: min(30em, 48vw); }
   .act { min-height: 170svh; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 560px) {
-  .head p { max-width: none; }
+  .head p, .contact .lead { max-width: none; }
   .hero::before { background: rgb(var(--navy-rgb) / 0.93); }
   .hero-in > * { max-width: none; }
 }
