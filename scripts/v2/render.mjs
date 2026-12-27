@@ -44,6 +44,7 @@ Object.assign(HEX, ${process.env.HEX || "{}"});
 window.boot = (w, h, tier) => { const canvas = document.querySelector("canvas"); canvas.style.cssText = "display:block;width:"+w+"px;height:"+h+"px";
   const W = new World({ canvas, tier, capture: true }); W.resize(w, h, 1); window.W = W; };
 window.at = (id, t) => { const W = window.W; W.u = W.target = STATIONS.indexOf(id); W.still(t); };
+window.marks = () => { const W = window.W, o = []; W.onMark = (id, x, y, s) => s > 0.5 && o.push([id, +(x * 100).toFixed(2), +(y * 100).toFixed(2)]); W.frame(0); W.onMark = undefined; return o; };
 window.step = (dt, u) => { if (u !== undefined) window.W.u = window.W.target = u; window.W.frame(dt); };
 `;
 
@@ -78,16 +79,22 @@ if (cmd === "fotos") {
   const ids = a[0] ? a[0].split(",") : STATIONS;
   const out = path.join(ROOT, "public/v2/figuras");
   fs.mkdirSync(out, { recursive: true });
+  // los rótulos de cada foto (% del ancho y del alto), para components/v2/Stage.tsx
+  const MARKS = path.join(ROOT, "components/v2/marks.json");
+  const marks = fs.existsSync(MARKS) ? JSON.parse(fs.readFileSync(MARKS, "utf8")) : {};
   for (const [k, w, h, q] of [["h", 1920, 1200, 80], ["v", 828, 1792, 78]]) {
     const { p, close } = await open(w, h);
     for (const id of ids) {
       await p.evaluate(([i, t]) => window.at(i, t), [id, AT[id]]);
+      const m = await p.evaluate(() => window.marks());
+      if (m.length) (marks[id] ??= {})[k] = m;
       const f = path.join(out, `${id}-${k}.webp`);
       await sharp(await grab(p)).webp({ quality: q, effort: 6, smartSubsample: true }).toFile(f);
       console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
     }
     await close();
   }
+  fs.writeFileSync(MARKS, JSON.stringify(marks) + "\n");
 } else if (cmd === "og") {
   // la portada con el nombre y el titular encima, en la misma letra que la web
   const { p, close } = await open(1200, 630);

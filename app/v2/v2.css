@@ -51,6 +51,26 @@ button { cursor: pointer; }
   .stage picture img, .stage img[src*="contacto"] { object-position: 50% 78%; }
 }
 @keyframes in { from { opacity: 0; } }
+/* rótulos sobre la figura */
+.marks { position: absolute; inset: 0; pointer-events: none; }
+.marks span { position: absolute; left: 0; top: 0; will-change: transform; }
+.marks b { position: absolute; display: block; white-space: nowrap; font-size: 15px; font-weight: 500; line-height: 1.2; color: #fff; text-shadow: 0 0 3px var(--navy), 0 0 10px var(--navy), 0 0 18px var(--navy); translate: -50% -100%; }
+.marks b::after { content: ""; position: absolute; background: currentColor; }
+.marks [data-mark="madrid"] b { translate: calc(-100% - 20px) -50%; }
+.marks [data-mark="madrid"] b::after { left: calc(100% + 4px); top: 50%; width: 9px; height: 1px; }
+.marks [data-mark="sodio"] b { translate: 20px -50%; }
+.marks [data-mark="sodio"] b::after { right: calc(100% + 4px); top: 50%; width: 9px; height: 1px; }
+.marks [data-mark="carbono"] b { translate: -50% calc(-100% - 22px); }
+.marks [data-mark="carbono"] b::after { left: 50%; top: calc(100% + 3px); width: 1px; height: 15px; }
+.marks [data-mark="cierre"] b { translate: -50% 0; color: var(--signal); }
+/* con foto, la caja mide lo que la foto recortada (object-fit: cover) y se coloca igual */
+.marks-h { inset: auto; left: 50%; top: 50%; width: max(100vw, 160lvh); aspect-ratio: 16 / 10; translate: -50% -50%; }
+.marks-v { display: none; }
+@media (max-aspect-ratio: 95/100) {
+  .marks-h { display: none; }
+  .marks-v { display: block; inset: auto; left: 50%; width: max(100vw, 46.205lvh); aspect-ratio: 828 / 1792; top: calc((100lvh - max(100lvh, 216.425vw)) * 0.28); translate: -50% 0; }
+  .marks-v[data-stop-id="contacto"] { top: calc((100lvh - max(100lvh, 216.425vw)) * 0.78); }
+}
 main { position: relative; z-index: 1; }
 
 /* ---------------------------------------------------------------- piezas */
@@ -312,6 +332,10 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 @media (forced-colors: active) {
   .stage { display: none; }
   .btn, .btn-2, .hd-cv { border: 1px solid ButtonText; }
+}
+@media (prefers-contrast: more) {
+  :root { --ink-2: #dbe4ee; --rule: rgb(206 220 238 / 0.5); --paper-2: #2b3645; --paper-rule: #8b97a6; }
+  .act::before, .head::before, .contact::before { background: rgb(var(--navy-rgb) / 0.86); }
 }
 @media print {
   .stage, .hd, .formats, .acts { display: none; }

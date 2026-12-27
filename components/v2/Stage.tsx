@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/prefs";
-import { STATIONS, type StationId } from "./stops";
+import photoMarks from "./marks.json";
+import { type MarkId, MARKS, STATIONS, type StationId } from "./stops";
 import { Track } from "./track";
 import type { World } from "./world/engine";
 
@@ -22,7 +23,8 @@ function gpu(): "no" | "integrada" | "dedicada" {
   try {
     const c = document.createElement("canvas");
     const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: !forced() });
-    if (!gl || !gl.getExtension("EXT_color_buffer_float")) return "no";
+    // el iPhone solo tiene la de media precisión, que es la que usa el motor
+    if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return "no";
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
     gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -38,7 +40,9 @@ function gpu(): "no" | "integrada" | "dedicada" {
  * está libre, el 3D en directo. Sin WebGL2, con movimiento reducido, con ahorro de datos o si el equipo no llega,
  * se quedan las fotos, una por parada, y no se descarga nada más.
  */
-export function Stage() {
+export function Stage({ marks }: { marks: Record<MarkId, string> }) {
+  const tags = useRef<Partial<Record<MarkId, HTMLSpanElement | null>>>({});
+  const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const [live, setLive] = useState(false);
@@ -132,7 +136,18 @@ export function Stage() {
       const next = () => {
         if (!dead && w.buildNext()) idle(next);
       };
+      box.current!.dataset.tier = low ? "low" : "high";
+      const at: Partial<Record<MarkId, string>> = {};
+      w.onMark = (id, x, y, show) => {
+        const tag = tags.current[id];
+        const key = show ? `${(x * el.clientWidth).toFixed(1)}px,${(y * el.clientHeight).toFixed(1)}px,${show.toFixed(2)}` : "0";
+        if (!tag || at[id] === key) return;
+        at[id] = key;
+        if (show) tag.style.transform = `translate(${key.split(",").slice(0, 2).join(",")})`;
+        tag.style.opacity = String(show);
+      };
       w.onQuality = (q) => {
+        box.current?.setAttribute("data-quality", q);
         if (q === "still" && !forced()) setGaveUp(true);
       };
       const on = (target: Window | Document, type: string, fn: EventListener, o?: AddEventListenerOptions) => {
@@ -182,7 +197,7 @@ export function Stage() {
 
   const id = shown?.id ?? "portada";
   return (
-    <div className="stage" aria-hidden="true" data-live={live ? "" : undefined}>
+    <div className="stage" aria-hidden="true" data-live={live ? "" : undefined} ref={box}>
       <picture>
         <source media="(max-aspect-ratio: 95/100)" srcSet={poster("portada", true)} />
         <img src={poster("portada", false)} alt="" width={1920} height={1200} fetchPriority="high" decoding="async" data-on={id === "portada" ? "" : undefined} />
@@ -192,6 +207,26 @@ export function Stage() {
         <img key={shown.id} src={poster(shown.id, shown.portrait)} alt="" width={shown.portrait ? 828 : 1920} height={shown.portrait ? 1792 : 1200} data-on="" />
       ) : null}
       <canvas ref={canvas} key={reduced || gaveUp ? "off" : "on"} />
+      {live ? (
+        <div className="marks">
+          {(Object.keys(MARKS) as MarkId[]).map((m) => (
+            <span key={m} ref={(n) => void (tags.current[m] = n)} data-mark={m} style={{ opacity: 0 }}>
+              <b>{marks[m]}</b>
+            </span>
+          ))}
+        </div>
+      ) : (
+        // en las fotos, los rótulos van en el sitio que calculó el script que las hizo
+        (["h", "v"] as const).map((o) => (
+          <div key={o} className={`marks marks-${o}`} data-stop-id={id}>
+            {(photoMarks as unknown as Record<string, Record<"h" | "v", [string, number, number][]>>)[id]?.[o].map(([m, x, y]) => (
+              <span key={m} data-mark={m} style={{ left: `${x}%`, top: `${y}%` }}>
+                <b>{marks[m as MarkId]}</b>
+              </span>
+            ))}
+          </div>
+        ))
+      )}
     </div>
   );
 }

@@ -88,6 +88,11 @@ export const superficie: Make = (n, low) => {
     solids: (t) => {
       mat.u.uT.value = t;
     },
+    marks: [
+      { id: "up", from: 1.6, at: (_t, o) => o.set(HX * 0.66, yOf(HX * 0.66, HZ * 0.2) + 0.42, HZ * 0.2) },
+      { id: "down", from: 1.6, at: (_t, o) => o.set(-HX * 0.66, yOf(-HX * 0.66, HZ * 0.2) + 0.42, HZ * 0.2) },
+      { id: "cierre", from: 1.9, at: (_t, o) => o.set(-HX * 0.42, yOf(-HX * 0.42, HZ) - 0.42, HZ) },
+    ],
     beads: (t, _e, { p, c }) => {
       const run = t / LOOP;
       const which = paths[Math.floor(run) % paths.length];

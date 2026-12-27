@@ -91,6 +91,16 @@ export const globo: Make = (n, low) => {
       spin.setRotationFromMatrix(rot);
       bm.u.uT.value = am.u.uT.value = t;
     },
+    marks: [
+      {
+        id: "madrid",
+        from: 1.6,
+        at: (t, o) => {
+          rot.makeRotationY(face(t)).premultiply(axis);
+          o.copy(m0).multiplyScalar(R + 0.06).applyMatrix4(rot);
+        },
+      },
+    ],
     beads: (t, _e, { p, c }) => {
       rot.makeRotationY(face(t)).premultiply(axis);
       const m = rot.elements;
