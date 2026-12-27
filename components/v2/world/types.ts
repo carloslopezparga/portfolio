@@ -8,6 +8,8 @@ export interface Env {
   beam: ShaderMaterial;
   steam: ShaderMaterial;
   tier: Tier;
+  /** avisos de la escena a la página (en qué puesto va la tarea) */
+  emit: (name: string, value: number) => void;
 }
 /** Una luz de la maqueta, en coordenadas de la parada. */
 export interface Lamp {

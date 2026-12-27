@@ -141,12 +141,14 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         </section>
 
         <section className="method" id="method" data-stop="" data-nav="method" data-target-id="method">
+          <div className="method-in">
           <h2>{t(v2.method.title)}</h2>
           <Tasks
             legend={t(v2.method.intro)}
             steps={[t(steps.detect), t(steps.automate), t(steps.measure)]}
             tasks={v2.method.tasks.map((x) => ({ id: x.id, label: t(x.label), where: t(v2.method.at).replace("{x}", t(x.where)), steps: [t(x.detect), t(x.automate), t(x.measure)] }))}
           />
+          </div>
         </section>
 
         <h2 className="sr-only" id="experience">

@@ -96,13 +96,13 @@ export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; ans
   const mail = <a href={`mailto:${profile.email}`}>{profile.email}</a>;
   return (
     <dialog ref={ref} className="ask" aria-label={c.title[lang]} data-lenis-prevent>
-      <header>
+      <div className="ask-hd">
         <h2>{c.title[lang]}</h2>
         <button type="button" className="ask-x" onClick={onClose}>
           {v2.nav.close[lang]}
         </button>
         <p>{c.note[lang]}</p>
-      </header>
+      </div>
       <div ref={body} className="ask-log">
         {turns.map((t, i) =>
           t.who === "you" ? (

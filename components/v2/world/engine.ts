@@ -31,6 +31,7 @@ import {
 } from "three";
 import { Kit, P } from "./kit";
 import { buildLine } from "./line";
+import { LOOK } from "./look";
 import { clamp01, col, lerp, rng, SKY, smooth } from "./palette";
 import { Post } from "./post";
 import { mix, resolve, STATIONS, type StationId, type View, X } from "./shots";
@@ -91,6 +92,9 @@ export class World {
   signAt = 0;
   running = false;
   onFrame?: (w: World) => void;
+  onEmit?: (name: string, value: number) => void;
+  /** último gesto de quien visita: sin gestos, la maqueta baja a la mitad de fotogramas */
+  touched = 0;
   onQuality?: (what: "dpr" | "still") => void;
 
   constructor(private o: WorldOptions) {
@@ -105,7 +109,7 @@ export class World {
 
     this.shared.uPud.value = low ? 0 : 1;
     const lamps = low ? 6 : MAX_LAMPS;
-    this.env = { shared: this.shared, mat: uber(this.shared, { lamps }), beam: beamMaterial(this.shared), steam: steamMaterial(this.shared), tier: o.tier };
+    this.env = { shared: this.shared, mat: uber(this.shared, { lamps }), beam: beamMaterial(this.shared), steam: steamMaterial(this.shared), tier: o.tier, emit: (n, v) => this.onEmit?.(n, v) };
     this.shadowMat = contactMaterial();
     this.post = new Post(r, low ? 2 : 4, low ? 5 : 6);
 
@@ -275,6 +279,7 @@ export class World {
   pointer(nx: number, ny: number, on = true) {
     this.p.set(nx, ny);
     this.hasPointer = on;
+    this.touched = performance.now();
   }
 
   private place() {
@@ -316,7 +321,7 @@ export class World {
     this.shared.uSign.value = this.signAt < 0 ? 99 : t - this.signAt;
 
     // la hora: noche hasta el final y amanecer en el muelle
-    const dawn = smooth(STATIONS.length - 2.35, STATIONS.length - 1.05, this.u);
+    const dawn = Math.max(LOOK.hour * (1 - smooth(0.25, 0.95, this.u)), smooth(STATIONS.length - 2.35, STATIONS.length - 1.05, this.u));
     const m = this.sky.material.uniforms;
     m.uZ.value.set(SKY.zenith[0]).lerp(tmpC.set(SKY.zenith[1]), dawn);
     m.uM.value.set(SKY.mid[0]).lerp(tmpC.set(SKY.mid[1]), dawn);
@@ -432,15 +437,17 @@ export class World {
   start() {
     if (this.running) return;
     this.running = true;
-    this.last = performance.now();
+    this.last = this.touched = performance.now();
     const loop = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
       const ms = now - this.last;
+      if (now - this.touched > 12000 && ms < 30) return;
       this.last = now;
       const dt = Math.min(0.05, ms / 1000);
       this.u += (this.target - this.u) * (1 - Math.exp(-dt * 7));
       if (Math.abs(this.target - this.u) < 0.0004) this.u = this.target;
+      else this.touched = now;
       this.frame(dt);
       // si el equipo no llega, primero baja la resolución y después se queda en imagen fija
       this.slow = ms > 34 && ms < 400 ? this.slow + 1 : Math.max(0, this.slow - 0.5);

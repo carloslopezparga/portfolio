@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, ExtrudeGeometry, Shape, ShapePath } from "three";
 import letters from "../letters.json";
 import { Kit, P, put } from "../kit";
+import { LOOK } from "../look";
 import { HEX, rng } from "../palette";
 import { beams, container, crate, finish, lampPost, pallet, papers, steam, truck } from "../props";
 import type { Builder, Lamp } from "../types";
@@ -48,7 +49,7 @@ export function sign(k: Kit, text: string, x: number, y: number, z: number, size
         return b;
       };
       k.add(mk(front, fn), cx, y, z, { c: color, e: glow, p: P.sign + n });
-      k.add(mk(side, sn), cx, y, z, { c: "#c4582c", r: 0.5, m: 0.4, e: 0.22 });
+      k.add(mk(side, sn), cx, y, z, { c: color, r: 0.5, m: 0.4, e: 0.12 });
       n++;
       geo.dispose();
     }
@@ -150,7 +151,7 @@ export const planta = (shadowMat: Material): Builder => (env) => {
   // rótulo con su estructura
   const SY = EAVE + 2.35;
   const SZ = 2.6;
-  const W = sign(k, "CARLOS LÓPEZ PARGA", 0, SY, SZ, 2.55, 0.26, "#ff6a00", 0, 1.5);
+  const W = sign(k, "CARLOS LÓPEZ PARGA", 0, SY, SZ, 2.55, 0.26, LOOK.sign, 0, 1.5);
   for (const y of [SY - 0.16, SY + 1.98]) k.bar([-W / 2 - 0.3, y, SZ - 0.12], [W / 2 + 0.3, y, SZ - 0.12], 0.045, { c: "#2d3b58", r: 0.4, m: 0.7 });
   for (let i = 0; i <= 12; i++) {
     const x = -W / 2 + (i * W) / 12;
@@ -158,7 +159,7 @@ export const planta = (shadowMat: Material): Builder => (env) => {
     if (i % 2 === 0) k.bar([x, SY + 1.4, SZ - 0.14], [x, EAVE + 0.6, SZ - 1.9], 0.028, { c: "#2d3b58", r: 0.4, m: 0.7 });
     if (i < 12) k.bar([x, SY - 0.16, SZ - 0.16], [x + W / 12, SY + 1.98, SZ - 0.16], 0.018, { c: "#2d3b58", r: 0.4, m: 0.7 });
   }
-  lamps.push({ x: -6.5, y: SY + 0.6, z: SZ + 2.6, c: HEX.orange, i: 13, r: 11 }, { x: 0.5, y: SY + 0.6, z: SZ + 2.6, c: HEX.orange, i: 13, r: 11 }, { x: 7.5, y: SY + 0.6, z: SZ + 2.6, c: HEX.orange, i: 13, r: 11 });
+  lamps.push({ x: -6.5, y: SY + 0.6, z: SZ + 2.6, c: LOOK.sign, i: 13, r: 11 }, { x: 0.5, y: SY + 0.6, z: SZ + 2.6, c: LOOK.sign, i: 13, r: 11 }, { x: 7.5, y: SY + 0.6, z: SZ + 2.6, c: LOOK.sign, i: 13, r: 11 });
   lamps.push({ x: -5.5, y: 2.6, z: 1.2, c: HEX.lamp, i: 26, r: 9 }, { x: 1.5, y: 2.6, z: 1.2, c: HEX.lamp, i: 26, r: 9 }, { x: 7.6, y: 2.4, z: 3.0, c: HEX.lamp, i: 30, r: 9 });
 
   // chimeneas, depósito y tubos detrás

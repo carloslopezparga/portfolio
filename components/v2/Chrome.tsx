@@ -106,7 +106,7 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
       <button type="button" className="hd-ask" onClick={openAsk} aria-haspopup="dialog">
         {t.agent}
       </button>
-      <a href={other} hrefLang={lang === "en" ? "es" : "en"} lang={lang === "en" ? "es" : "en"} aria-label={t.lang} className="hd-lang">
+      <a href={other} hrefLang={lang === "en" ? "es" : "en"} lang={lang === "en" ? "es" : "en"} aria-label={`${t.langShort}, ${t.lang}`} className="hd-lang">
         {t.langShort}
       </a>
       <a href={CV_URL} download className="hd-cv">

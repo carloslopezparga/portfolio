@@ -189,6 +189,7 @@ export const linea = (shadowMat: Material): Builder => (env) => {
 
   let started = -99;
   let nv = 0.8;
+  let phase = 3;
   out.act = (name) => {
     if (name === "task") started = -1;
   };
@@ -197,6 +198,8 @@ export const linea = (shadowMat: Material): Builder => (env) => {
     const e = t - started;
     const on = e >= 0 && e < TASK.end;
     const off = (t * SPEED) % GAP;
+    const ph0 = e < TASK.detect ? 0 : e < TASK.automate + 0.5 ? 1 : e < TASK.measure + 0.3 ? 2 : 3;
+    if (started > -90 && ph0 !== phase) env.emit("task", (phase = ph0));
     // la tarea: avanza, se para en cada puesto y sigue
     let tx = -99;
     if (on) {

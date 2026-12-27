@@ -34,7 +34,7 @@ const T: Area = [0, 1, 0.1, 0.52];
 
 export const SHOTS: Record<StationId, Shot> = {
   planta: { c: [1.2, 3.6, 0], w: 25, h: 11, yaw: -0.2, pitch: 0.12, fov: 24, l: [0.17, 0.99, 0.43, 0.985], p: [0.0, 1.0, 0.6, 0.93], pw: 21.5, pyaw: -0.06 },
-  linea: { c: [0, 2.6, 0], w: 21, h: 8.5, yaw: 0.1, pitch: 0.24, fov: 24, l: [0.03, 0.97, 0.34, 0.92], p: [0, 1, 0.13, 0.5], pw: 17.5 },
+  linea: { c: [0, 2.6, 0], w: 21, h: 8.5, yaw: 0.1, pitch: 0.24, fov: 24, l: [0.03, 0.97, 0.34, 0.92], p: [0, 1, 0.33, 0.62], pw: 18.5 },
   prophero: { c: [0, 4.2, 0], w: 14, h: 11, yaw: -0.42, pitch: 0.2, fov: 24, l: R, p: T },
   lalala: { c: [0.4, 3.2, 1], w: 18.6, h: 10.5, yaw: 0.36, pitch: 0.26, fov: 24, l: L, p: T },
   induforum: { c: [0, 1.6, 0], w: 17, h: 10, yaw: -0.5, pitch: 0.46, fov: 24, l: R, p: T },

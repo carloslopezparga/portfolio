@@ -532,6 +532,18 @@ Sin dependencias nuevas, mismo canvas y misma física de partículas. Capturas e
 - **Presupuesto de puntos:** mismo número de puntos; el paso inicial baja para que las aristas fuertes queden densas. Polvo: 1.372 de 6.000 en escritorio (antes 1.503) y 293 de 2.500 en el móvil (antes 358).
 - **Comprobado** (build de producción local, Chromium sin GPU): `tsc`, `lint` y `build` sin errores ni errores de shader; capturas a 1440 y 390.
 
+### v2 «Turno de noche» (27-12-2026, rama `claude/v2-turno-de-noche`)
+
+Versión nueva y completa del portfolio, en paralelo a la v1 y sin tocarla. Detalle en `docs/v2/README.md`; cómo volver, en `docs/v2/VOLVER-ATRAS.md`.
+
+- **La portada sigue siendo la v1.** La v2 vive en `/v2` y `/es/v2` con su propio layout raíz (`app/v2/[lang]`). Ponerla de portada es cambiar `SITE_VERSION` en `lib/site.ts`; lo decide Carlos.
+- **Dirección:** maqueta industrial nocturna. Naranja = trabajo en marcha y acciones; cian = dato; papel = lo manual. Big Shoulders Display (la de MotionForge) con IBM Plex. Solo oscuro: el amanecer del final sustituye al tema claro.
+- **Sin dependencias nuevas.** El motor es three.js a pelo.
+- **Disponibilidad:** la v2 dice «Busco prácticas para 2027» y no repite lo de tiempo completo desde 2028, que está pendiente de Carlos.
+- **DANA:** 97, como la web y LinkedIn. La escena lee la cifra del perfil.
+- **MotionForge:** siete formatos (comprobado en su repo); la v1 decía seis.
+- **Rechazado antes y respetado aquí:** ni cursor propio, ni minijuegos, ni botón de pausa a la vista en la portada (está en el pie y al empezar con el teclado).
+
 ### Coherencia con el CV y LinkedIn (21-12-2026, rama `claude/coherencia-cv-linkedin`; revisar)
 
 Comparado campo a campo con el CV de `public/cv/` (02-12-2026) y con LinkedIn (leído el 21-12). Solo datos que ya están en uno de los dos o que Carlos ha dado; nada inventado.

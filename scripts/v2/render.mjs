@@ -7,6 +7,8 @@
  *   node scripts/v2/render.mjs og                          → public/v2/og.jpg
  *   node scripts/v2/render.mjs bucle <parada> <WxH> <seg> <fps> <salida.mp4> [t0] [var=valor…]
  *
+ * Variables del bucle: hasta=<parada> pausa=0.5 (recorrido), fundido=1 (cierra el bucle), tarea=1, rotulo=0, crf=24.
+ * LOOK='{"hour":0.86}' prueba otro ambiente sin tocar el código (components/v2/world/look.ts).
  * CHROME=/ruta/chrome para usar un navegador ya instalado. Hace falta ffmpeg para los bucles.
  */
 import { spawn } from "node:child_process";
@@ -37,6 +39,8 @@ const AT = { planta: 6, linea: 6, prophero: 4, lalala: 3.2, induforum: 6, classy
 const entry = `
 import { World } from "${ROOT}/components/v2/world/engine";
 import { STATIONS } from "${ROOT}/components/v2/world/shots";
+import { LOOK } from "${ROOT}/components/v2/world/look";
+Object.assign(LOOK, ${process.env.LOOK || "{}"});
 window.boot = (w, h, tier, ids) => { const canvas = document.querySelector("canvas"); canvas.style.cssText = "display:block;width:"+w+"px;height:"+h+"px";
   const W = new World({ canvas, tier, capture: true }); W.signAt = -1; ids.forEach((i) => W.build(i)); W.resize(w, h, 1); window.W = W; };
 window.at = (id, t, du) => { const W = window.W; W.time = t; W.u = W.target = STATIONS.indexOf(id) + (du || 0); W.frame(0); };
@@ -62,6 +66,13 @@ async function open(w, h) {
 }
 const grab = async (p, type = "image/png", q = 1) => Buffer.from((await p.evaluate(([t, q]) => document.querySelector("canvas").toDataURL(t, q), [type, q])).split(",")[1], "base64");
 
+/** Recorrido por varias paradas: en cada una se queda un rato (pausa, de 0 a 1) y viaja el resto. */
+const trip = (q, span, hold) => {
+  const x = Math.min(0.99999, q) * (span + hold);
+  const i = Math.min(span, Math.floor(x));
+  return i >= span ? span : i + Math.max(0, (x - i - hold) / (1 - hold));
+};
+
 const [cmd, ...a] = process.argv.slice(2);
 if (cmd === "fotos") {
   const ids = a[0] ? a[0].split(",") : STATIONS;
@@ -86,6 +97,16 @@ if (cmd === "fotos") {
   fs.mkdirSync(path.join(ROOT, "public/v2"), { recursive: true });
   await sharp(await grab(p)).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(ROOT, "public/v2/og.jpg"));
   await close();
+} else if (cmd === "foto") {
+  // una imagen suelta: foto <parada> <WxH> <salida.jpg|webp|png> [t]
+  const [id, size, out, t0 = String(AT[id])] = a;
+  const [w, h] = size.split("x").map(Number);
+  const { p, close } = await open(w, h);
+  await p.evaluate(([w, h, l]) => window.boot(w, h, "high", l), [w, h, [id]]);
+  await p.waitForTimeout(id === "motionforge" ? 1500 : 0);
+  await p.evaluate(([i, t]) => (window.at(i, t - 0.4), window.step(0.4)), [id, +t0]);
+  await sharp(await grab(p)).toFile(out);
+  await close();
 } else if (cmd === "bucle") {
   const [id, size, secs, fps, out, t0 = String(AT[id]), ...vars] = a;
   const [w, h] = size.split("x").map(Number);
@@ -105,7 +126,7 @@ if (cmd === "fotos") {
   const span = ids.length - 1;
   const head = [];
   for (let f = 0; f < n + X; f++) {
-    if (span) await p.evaluate(([i, u]) => (window.W.u = window.W.target = i + u), [i, (() => { const q = f / (n - 1); return span * q; })()]);
+    if (span) await p.evaluate(([i, u]) => (window.W.u = window.W.target = i + u), [i, trip(f / (n - 1), span, v.pausa ? +v.pausa : 0)]);
     await p.evaluate((dt) => window.step(dt), 1 / +fps);
     let img = await grab(p, "image/jpeg", 0.95);
     if (X && f < X) { head.push(img); continue; }
@@ -116,4 +137,4 @@ if (cmd === "fotos") {
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("fotos | og | bucle");
+} else console.log("fotos | og | foto | bucle");

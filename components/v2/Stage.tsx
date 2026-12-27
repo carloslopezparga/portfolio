@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/prefs";
-import { setStage } from "./stage-bus";
+import { setStage, stageSays } from "./stage-bus";
 import { Track } from "./track";
 import type { World } from "./world/engine";
 import { STATIONS, type StationId } from "./world/shots";
@@ -15,15 +15,22 @@ const idle = (cb: () => void, timeout = 1200) => {
 };
 const portraitNow = () => window.innerWidth / window.innerHeight < 0.95;
 
-function webgl2() {
+/** ?3d fuerza la maqueta en directo y ?foto las fotos: para revisar las dos en cualquier equipo. */
+const forced = () => /[?&]3d\b/.test(window.location.search);
+
+/** Qué gráfica hay: ninguna que sirva, una integrada (menos píxeles) o una dedicada. */
+function gpu(): "no" | "integrada" | "dedicada" {
   try {
     const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    const ok = !!gl && !!gl.getExtension("EXT_color_buffer_float");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return ok;
+    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: !forced() });
+    if (!gl || !gl.getExtension("EXT_color_buffer_float")) return "no";
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    if (/swiftshader|llvmpipe|basic render|software/i.test(name)) return forced() ? "dedicada" : "no";
+    return /intel|iris|uhd|mali|adreno|powervr|radeon\(tm\) graphics|vega \d/i.test(name) ? "integrada" : "dedicada";
   } catch {
-    return false;
+    return "no";
   }
 }
 
@@ -53,8 +60,8 @@ export function Stage() {
         prev = near;
         setShown({ id: STATIONS[near], portrait: portraitNow() });
       }
-      if (u > STATIONS.length - 1.45) root.dataset.dawn = "";
-      else delete root.dataset.dawn;
+      root.toggleAttribute("data-dawn", near === STATIONS.length - 1);
+      root.toggleAttribute("data-arrived", u > STATIONS.length - 1.22);
     };
     const ask = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -83,7 +90,8 @@ export function Stage() {
     const off: (() => void)[] = [];
 
     const boot = async () => {
-      if (dead || !webgl2()) return;
+      const card = dead ? "no" : gpu();
+      if (card === "no") return;
       const { World } = await import("./world/engine");
       if (dead) return;
       const nav = navigator as Navigator & { deviceMemory?: number };
@@ -99,7 +107,7 @@ export function Stage() {
       const size = () => {
         const W = el.clientWidth;
         const H = el.clientHeight;
-        const cap = Math.sqrt((low ? 1.15e6 : 2.7e6) / (W * H));
+        const cap = Math.sqrt((low ? 1.15e6 : card === "integrada" ? 1.7e6 : 2.9e6) / (W * H));
         w.resize(W, H, Math.max(0.75, Math.min(window.devicePixelRatio || 1, low ? 1.6 : 1.8, cap)));
       };
       size();
@@ -128,6 +136,7 @@ export function Stage() {
         const i = Math.floor(w.u);
         for (const n of [i, i + 1]) if (n < STATIONS.length && (n === Math.round(w.u) || n === Math.ceil(w.u))) w.build(STATIONS[n]);
       };
+      w.onEmit = stageSays;
       w.onQuality = (q) => {
         if (q === "still") setGaveUp(true);
       };
@@ -185,11 +194,11 @@ export function Stage() {
     <div className="stage" aria-hidden="true" data-live={live ? "" : undefined}>
       <picture>
         <source media="(max-aspect-ratio: 95/100)" srcSet={poster("planta", true)} />
-        <img src={poster("planta", false)} alt="" fetchPriority="high" decoding="async" data-on={id === "planta" ? "" : undefined} />
+        <img src={poster("planta", false)} alt="" width={1920} height={1200} fetchPriority="high" decoding="async" data-on={id === "planta" ? "" : undefined} />
       </picture>
       {!live && shown && shown.id !== "planta" ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={shown.id} src={poster(shown.id, shown.portrait)} alt="" data-on="" />
+        <img key={shown.id} src={poster(shown.id, shown.portrait)} alt="" width={shown.portrait ? 828 : 1920} height={shown.portrait ? 1792 : 1200} data-on="" />
       ) : null}
       <canvas ref={canvas} key={reduced || gaveUp ? "off" : "on"} />
     </div>

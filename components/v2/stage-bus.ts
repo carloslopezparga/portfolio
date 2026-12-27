@@ -11,3 +11,12 @@ export const setStage = (h: Act | null) => {
 export const stageAct: Act = (id, name, value) => handler?.(id, name, value);
 /** ¿Está la maqueta en marcha? (la secuencia de la tarea solo se espera si se está viendo) */
 export const stageLive = () => handler !== null;
+
+/** Y al revés: la maqueta avisa de en qué puesto va la tarea (0 a 3). */
+type Hear = (name: string, value: number) => void;
+const ears = new Set<Hear>();
+export const hearStage = (h: Hear) => {
+  ears.add(h);
+  return () => void ears.delete(h);
+};
+export const stageSays: Hear = (name, value) => ears.forEach((h) => h(name, value));

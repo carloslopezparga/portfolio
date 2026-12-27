@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useReducedMotion } from "@/lib/prefs";
-import { stageAct, stageLive } from "./stage-bus";
-import { TASK } from "./world/task";
+import { hearStage, stageAct, stageLive } from "./stage-bus";
 
 export interface TaskView {
   id: string;
@@ -12,25 +11,18 @@ export interface TaskView {
   steps: [string, string, string];
 }
 
-/** Elige una tarea manual, entra en la cinta y los tres puestos cuentan qué pasó con ella. Los tiempos son los de la escena. */
+/** Elige una tarea manual, entra en la cinta y los tres puestos cuentan qué pasó con ella. Los rótulos esperan a la escena; sin 3D, salen de golpe. */
 export function Tasks({ tasks, steps, legend }: { tasks: TaskView[]; steps: [string, string, string]; legend: string }) {
   const [i, setI] = useState(0);
   const [done, setDone] = useState(3);
-  const timers = useRef<number[]>([]);
-  const gap = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const clear = () => timers.current.forEach((t) => window.clearTimeout(t));
-  useEffect(() => clear, []);
+  useEffect(() => hearStage((name, v) => name === "task" && setDone(v)), []);
 
   const send = (n: number) => {
-    clear();
     setI(n);
-    // en el móvil los botones tapan la cinta: baja hasta que se vea
-    if (window.innerWidth / window.innerHeight < 0.95) gap.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
     if (reduced || !stageLive()) return setDone(3);
     setDone(0);
     stageAct("linea", "task", n);
-    timers.current = [TASK.detect, TASK.automate + 0.5, TASK.measure + 0.3].map((s, k) => window.setTimeout(() => setDone(k + 1), s * 1000));
   };
   const t = tasks[i];
   return (
@@ -45,7 +37,7 @@ export function Tasks({ tasks, steps, legend }: { tasks: TaskView[]; steps: [str
           ))}
         </div>
       </fieldset>
-      <div className="line-gap" aria-hidden="true" ref={gap} />
+      <div className="line-gap" aria-hidden="true" />
       <div className="steps">
         <p className="where">{t.where}</p>
         <ol>
