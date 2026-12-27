@@ -1,11 +1,28 @@
-name: prueba temporal v2 en mac
+name: prueba temporal v2 en otros navegadores
 on:
   push:
     branches: [claude/prueba-v2-mac]
 permissions:
   contents: write
 jobs:
-  mac:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { nav: [firefox, webkit] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && npm i --no-save playwright axe-core && npx playwright install --with-deps ${{ matrix.nav }}
+      - run: |
+          (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5; mkdir -p resultados
+          NAVEGADOR=${{ matrix.nav }} timeout 1500 node scripts/v2/check.mjs --directo > resultados/linux-${{ matrix.nav }}.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "res-${{ matrix.nav }}", path: resultados }
+  safari:
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -16,11 +33,40 @@ jobs:
       - run: |
           set +e
           (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5; mkdir -p resultados; export OUT=$PWD/resultados
-          sw_vers > resultados/mac.txt
-          D=$(xcrun simctl list devices available | grep -m1 'iPhone 16 (' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 40
-          node scripts/prueba/piloto.mjs iphone "xcrun simctl io $D screenshot %" & P=$!; sleep 2; xcrun simctl openurl $D "http://localhost:3200/es/v2"; wait $P
-          for f in resultados/*.png; do sips -Z 1500 "$f" >/dev/null; done
-          true
+          export PASOS='[{"n":"alta","url":"/es/v2?3d=alta","stops":[0,1,2,3,4,7,8,9,10,11],"pierde":true},{"n":"normal","url":"/es/v2","stops":[0,3,6,9,11]},{"n":"ingles","url":"/v2","stops":[0,3,11]}]'
+          node scripts/prueba/tour.mjs safari "screencapture -x %" "open -a Safari http://localhost:3200/_hola" 900
+          for f in resultados/*.png; do sips -Z 1200 "$f" >/dev/null; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: res-safari, path: resultados }
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: |
+          set +e
+          (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5; mkdir -p resultados; export OUT=$PWD/resultados
+          xcrun simctl list devices available | grep -E "iPhone|--" > resultados/iphone-modelos.txt
+          D=$(xcrun simctl list devices available | grep -m1 'iPhone 16 (' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 60
+          export PASOS='[{"n":"ligera","url":"/es/v2?3d=ligera","stops":[0,1,2,3,4,8,9,10,11],"pierde":true},{"n":"normal","url":"/es/v2","stops":[0,3,6,9,11]},{"n":"ingles","url":"/v2","stops":[0,3,11]}]'
+          node scripts/prueba/tour.mjs iphone "xcrun simctl io $D screenshot %" "xcrun simctl openurl $D http://localhost:3200/_hola" 1300
+          xcrun simctl io $D screenshot resultados/iphone-al-final.png
+          for f in resultados/*.png; do sips -Z 1200 "$f" >/dev/null; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: res-iphone, path: resultados }
+  recoge:
+    runs-on: ubuntu-latest
+    needs: [linux, safari, iphone]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: resultados, merge-multiple: true }
       - run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git switch -c resultados-tmp; git add -f resultados; git commit -m "resultados de la prueba en mac [skip ci]"; git push -f origin HEAD:refs/heads/claude/prueba-v2-mac-resultados
+          git switch -c resultados-tmp; git add -f resultados; git commit -m "resultados de la prueba [skip ci]"; git push -f origin HEAD:refs/heads/claude/prueba-v2-mac-resultados
