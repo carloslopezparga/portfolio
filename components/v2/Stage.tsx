@@ -55,9 +55,17 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     let raf = 0;
     let prev = -1;
+    const foot = document.querySelector<HTMLElement>(".contact footer");
+    let lift = 0;
     const read = () => {
       raf = 0;
       const u = track.at(window.scrollY);
+      // el pie, al entrar, empuja la figura hacia arriba en vez de taparla
+      if (foot && (lift || u > STATIONS.length - 2)) {
+        const f = foot.getBoundingClientRect();
+        const now = Math.round(Math.min(f.height, Math.max(0, window.innerHeight - f.top)));
+        if (now !== lift) box.current!.style.transform = (lift = now) ? `translateY(${-now}px)` : "";
+      }
       const near = Math.round(u);
       if (near !== prev) {
         prev = near;
