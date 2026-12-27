@@ -123,7 +123,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         {t(N.skip)}
       </a>
       <MotionButton className="skip skip-2" pause={t(N.pause)} resume={t(N.resume)} />
-      <Stage />
+      <Stage marks={Object.fromEntries(Object.entries(v2.marks).map(([k, x]) => [k, x[lang]])) as Record<keyof typeof v2.marks, string>} />
       <Chrome
         lang={lang}
         name={p.name}

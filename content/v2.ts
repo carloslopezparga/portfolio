@@ -156,6 +156,17 @@ export const v2 = {
       es: "La figura: el hard carbon por dentro. Láminas de carbono mal apiladas y el sodio que entra entre ellas.",
     },
   },
+  /** Rótulos sobre las figuras. Son un apoyo visual: el texto de la sección ya lo cuenta. */
+  marks: {
+    antes: { en: "Before", es: "Antes" },
+    despues: { en: "After", es: "Después" },
+    up: { en: "Up", es: "Up" },
+    down: { en: "Down", es: "Down" },
+    cierre: { en: "Market close", es: "Cierre" },
+    carbono: { en: "Carbon", es: "Carbono" },
+    sodio: { en: "Sodium", es: "Sodio" },
+    madrid: { en: "Madrid", es: "Madrid" },
+  } satisfies Record<string, L>,
   education: {
     title: { en: "Education", es: "Formación" },
     honours: { en: "Matrícula de Honor, the top distinction, in Statistics and in Design of Experiments and Regression.", es: "Matrícula de Honor en Estadística y en Diseño de Experimentos y Regresión." },
@@ -181,6 +192,10 @@ export const v2 = {
     copied: { en: "Email copied", es: "Correo copiado" },
     book: { en: "Book 15 minutes", es: "Reservar 15 minutos" },
     offclock: { en: "Outside work: drums, DJing, golf and sailing.", es: "Fuera del trabajo: batería, DJ, golf y vela." },
+  },
+  notFound: {
+    title: { en: "This page does not exist", es: "Esta página no existe" },
+    home: { en: "Go to the portfolio", es: "Ir al portfolio" },
   },
   agent: {
     title: { en: "Ask about Carlos", es: "Pregunta por Carlos" },

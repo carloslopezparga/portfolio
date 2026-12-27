@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -42,9 +41,9 @@ export async function generateMetadata({ params }: LayoutProps<"/v2/[lang]">): P
       description: v2.meta.description[l],
       locale: l === "en" ? "en_US" : "es_ES",
       siteName: profile.name,
-      images: [{ url: "/v2/og.jpg", width: 1200, height: 630, alt: v2.meta.ogAlt[l] }],
+      images: [{ url: `/v2/og-${l}.jpg`, width: 1200, height: 630, alt: v2.meta.ogAlt[l] }],
     },
-    twitter: { card: "summary_large_image", title, description: v2.meta.description[l], images: [{ url: "/v2/og.jpg", alt: v2.meta.ogAlt[l] }] },
+    twitter: { card: "summary_large_image", title, description: v2.meta.description[l], images: [{ url: `/v2/og-${l}.jpg`, alt: v2.meta.ogAlt[l] }] },
   };
 }
 
@@ -71,8 +70,9 @@ function person(lang: "en" | "es") {
 }
 
 export default async function V2Layout({ children, params }: LayoutProps<"/v2/[lang]">) {
-  const { lang } = await params;
-  if (!hasLocale(lang)) notFound();
+  const { lang: asked } = await params;
+  // un idioma que no existe (/v2/xx) sigue necesitando <html>: la página es la que responde «no existe»
+  const lang = hasLocale(asked) ? asked : "en";
   return (
     <html lang={lang} suppressHydrationWarning className={sans.variable}>
       <head>
