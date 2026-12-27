@@ -133,7 +133,7 @@ export function Stage() {
         if (!dead && w.buildNext()) idle(next);
       };
       w.onQuality = (q) => {
-        if (q === "still") setGaveUp(true);
+        if (q === "still" && !forced()) setGaveUp(true);
       };
       const on = (target: Window | Document, type: string, fn: EventListener, o?: AddEventListenerOptions) => {
         target.addEventListener(type, fn, o);
