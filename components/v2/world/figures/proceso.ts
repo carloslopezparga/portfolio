@@ -22,7 +22,7 @@ export const proceso: Make = (n, low) => {
   const side = low ? 4 : 5;
   const size = side ** 3;
   const gap = low ? 0.15 : 0.122;
-  const packs = Math.floor(n / size);
+  const packs = Math.floor(n / size / 3) * 3; // los tres raíles, igual de llenos
   const perLane = Math.ceil(packs / 3);
   const EXIT = 0.7;
   const speed = (X1 - 4.1) / (1 - EXIT);

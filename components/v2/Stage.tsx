@@ -15,7 +15,7 @@ const idle = (cb: () => void, timeout = 1200) => {
 };
 const portraitNow = () => window.innerWidth / window.innerHeight < 0.95;
 
-/** ?3d fuerza el 3D en directo y ?foto las fotos: para revisar las dos en cualquier equipo. */
+/** ?3d fuerza el 3D en directo (?3d=alta o ?3d=ligera, además, su nivel) y ?foto las fotos: para revisarlo en cualquier equipo. */
 const forced = () => /[?&]3d\b/.test(window.location.search);
 
 /** Qué gráfica hay: ninguna que sirva, una integrada (menos píxeles) o una dedicada. */
@@ -96,7 +96,8 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       if (dead) return;
       const nav = navigator as Navigator & { deviceMemory?: number };
       const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
-      const low = touch || window.innerWidth < 820 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
+      const level = /[?&]3d=(alta|ligera)\b/.exec(window.location.search)?.[1];
+      const low = level ? level === "ligera" : touch || window.innerWidth < 820 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
       let w: World;
       try {
         w = new World({ canvas: el, tier: low ? "low" : "high" });

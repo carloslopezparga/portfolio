@@ -38,7 +38,9 @@ Los resultados, el resto de proyectos, la formación, las herramientas y el volu
 
 **Carga.** Primero sale una foto de la figura, que va en el HTML. El 3D (unos 165 KB comprimidos) se descarga después, cuando el navegador está libre. Se quedan las fotos, y no se descarga nada más, si no hay WebGL2, si la gráfica es por software, con ahorro de datos o con movimiento reducido. Si el equipo no llega, baja la resolución y después pasa a las fotos. Bajo las secciones de papel el 3D se para.
 
-**Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo.
+**Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
+
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles, desbordes y teclado; con `--directo`, además, el 3D por todas las paradas.
 
 ## Cambiar algo
 
