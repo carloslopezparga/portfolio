@@ -225,6 +225,12 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .contact footer button, .contact footer a { display: inline-flex; align-items: center; min-height: 32px; padding: 0; background: none; border: 0; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.24em; }
 .contact footer button:hover, .contact footer a:hover { color: #fff; }
 
+/* ---------------------------------------------------------------- dirección que no existe */
+.lost { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 18px; max-width: calc(var(--max) + var(--gut) * 2); margin: 0 auto; padding: 48px var(--gut); }
+.lost h1 { font-size: clamp(36px, 5vw, 72px); }
+.lost p[lang] { font-size: 20px; color: var(--ink-2); }
+.lost .acts { margin-top: 12px; }
+
 /* ---------------------------------------------------------------- agente */
 .ask { position: fixed; z-index: 40; inset: auto 24px 24px auto; margin: 0; width: min(420px, calc(100vw - 24px)); max-height: min(680px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: 3px; background: var(--navy-2); color: var(--ink); box-shadow: 0 0 0 1px rgb(206 220 238 / 0.22), 0 24px 64px rgb(0 0 0 / 0.5); animation: rise 0.45s var(--out); }
 .ask[open] { display: flex; flex-direction: column; }

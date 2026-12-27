@@ -46,6 +46,8 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const [live, setLive] = useState(false);
+  /** ¿se está quedando en fotos? (null: aún no se sabe) */
+  const live3d = useRef<boolean | null>(null);
   const [shown, setShown] = useState<{ id: StationId; portrait: boolean } | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
 
@@ -60,6 +62,9 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       if (near !== prev) {
         prev = near;
         setShown({ id: STATIONS[near], portrait: portraitNow() });
+        // en modo foto, la siguiente se va trayendo para que no parpadee
+        const next = STATIONS[near + 1];
+        if (next && live3d.current === false) new Image().src = poster(next, portraitNow());
       }
     };
     const ask = () => {
@@ -82,7 +87,10 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     const el = canvas.current;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!el || reduced || gaveUp || conn?.saveData || /[?&]foto\b/.test(window.location.search)) return;
+    if (!el || reduced || gaveUp || conn?.saveData || /[?&]foto\b/.test(window.location.search)) {
+      live3d.current = !!conn?.saveData; // con ahorro de datos, nada por adelantado
+      return;
+    }
     let dead = false;
     let world: World | null = null;
     let track: Track | null = null;
@@ -91,6 +99,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
 
     const boot = async () => {
       const card = dead ? "no" : gpu();
+      live3d.current = card !== "no";
       if (card === "no") return;
       const { World } = await import("./world/engine");
       if (dead) return;
@@ -201,7 +210,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
     <div className="stage" aria-hidden="true" data-live={live ? "" : undefined} ref={box}>
       <picture>
         <source media="(max-aspect-ratio: 95/100)" srcSet={poster("portada", true)} />
-        <img src={poster("portada", false)} alt="" width={1920} height={1200} fetchPriority="high" decoding="async" data-on={id === "portada" ? "" : undefined} />
+        <img src={poster("portada", false)} srcSet={`${poster("portada", false).replace(".webp", "-1280.webp")} 1280w, ${poster("portada", false)} 1920w`} sizes="max(100vw, 160vh)" alt="" width={1920} height={1200} fetchPriority="high" decoding="async" data-on={id === "portada" ? "" : undefined} />
       </picture>
       {!live && shown && shown.id !== "portada" ? (
         // eslint-disable-next-line @next/next/no-img-element

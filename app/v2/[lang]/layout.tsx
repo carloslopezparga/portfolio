@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -71,8 +70,9 @@ function person(lang: "en" | "es") {
 }
 
 export default async function V2Layout({ children, params }: LayoutProps<"/v2/[lang]">) {
-  const { lang } = await params;
-  if (!hasLocale(lang)) notFound();
+  const { lang: asked } = await params;
+  // un idioma que no existe (/v2/xx) sigue necesitando <html>: la página es la que responde «no existe»
+  const lang = hasLocale(asked) ? asked : "en";
   return (
     <html lang={lang} suppressHydrationWarning className={sans.variable}>
       <head>

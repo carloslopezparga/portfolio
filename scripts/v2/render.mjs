@@ -91,6 +91,8 @@ if (cmd === "fotos") {
       const f = path.join(out, `${id}-${k}.webp`);
       await sharp(await grab(p)).webp({ quality: q, effort: 6, smartSubsample: true }).toFile(f);
       console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
+      // la portada es lo primero que se descarga: también en pequeño, para portátiles
+      if (id === "portada" && k === "h") await sharp(f).resize(1280).webp({ quality: 78, effort: 6, smartSubsample: true }).toFile(f.replace(".webp", "-1280.webp"));
     }
     await close();
   }
