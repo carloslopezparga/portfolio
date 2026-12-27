@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/prefs";
-import { STATIONS, type StationId } from "./stops";
+import photoMarks from "./marks.json";
+import { type MarkId, MARKS, STATIONS, type StationId } from "./stops";
 import { Track } from "./track";
 import type { World } from "./world/engine";
 
@@ -14,7 +15,7 @@ const idle = (cb: () => void, timeout = 1200) => {
 };
 const portraitNow = () => window.innerWidth / window.innerHeight < 0.95;
 
-/** ?3d fuerza el 3D en directo y ?foto las fotos: para revisar las dos en cualquier equipo. */
+/** ?3d fuerza el 3D en directo (?3d=alta o ?3d=ligera, además, su nivel) y ?foto las fotos: para revisarlo en cualquier equipo. */
 const forced = () => /[?&]3d\b/.test(window.location.search);
 
 /** Qué gráfica hay: ninguna que sirva, una integrada (menos píxeles) o una dedicada. */
@@ -22,7 +23,8 @@ function gpu(): "no" | "integrada" | "dedicada" {
   try {
     const c = document.createElement("canvas");
     const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: !forced() });
-    if (!gl || !gl.getExtension("EXT_color_buffer_float")) return "no";
+    // el iPhone solo tiene la de media precisión, que es la que usa el motor
+    if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return "no";
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
     gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -38,10 +40,14 @@ function gpu(): "no" | "integrada" | "dedicada" {
  * está libre, el 3D en directo. Sin WebGL2, con movimiento reducido, con ahorro de datos o si el equipo no llega,
  * se quedan las fotos, una por parada, y no se descarga nada más.
  */
-export function Stage() {
+export function Stage({ marks }: { marks: Record<MarkId, string> }) {
+  const tags = useRef<Partial<Record<MarkId, HTMLSpanElement | null>>>({});
+  const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const [live, setLive] = useState(false);
+  /** ¿se está quedando en fotos? (null: aún no se sabe) */
+  const live3d = useRef<boolean | null>(null);
   const [shown, setShown] = useState<{ id: StationId; portrait: boolean } | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
 
@@ -49,13 +55,24 @@ export function Stage() {
   useEffect(() => {
     let raf = 0;
     let prev = -1;
+    const foot = document.querySelector<HTMLElement>(".contact footer");
+    let lift = 0;
     const read = () => {
       raf = 0;
       const u = track.at(window.scrollY);
+      // el pie, al entrar, empuja la figura hacia arriba en vez de taparla
+      if (foot && (lift || u > STATIONS.length - 2)) {
+        const f = foot.getBoundingClientRect();
+        const now = Math.round(Math.min(f.height, Math.max(0, window.innerHeight - f.top)));
+        if (now !== lift) box.current!.style.transform = (lift = now) ? `translateY(${-now}px)` : "";
+      }
       const near = Math.round(u);
       if (near !== prev) {
         prev = near;
         setShown({ id: STATIONS[near], portrait: portraitNow() });
+        // en modo foto, la siguiente se va trayendo para que no parpadee
+        const next = STATIONS[near + 1];
+        if (next && live3d.current === false) new Image().src = poster(next, portraitNow());
       }
     };
     const ask = () => {
@@ -78,7 +95,10 @@ export function Stage() {
   useEffect(() => {
     const el = canvas.current;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!el || reduced || gaveUp || conn?.saveData || /[?&]foto\b/.test(window.location.search)) return;
+    if (!el || reduced || gaveUp || conn?.saveData || /[?&]foto\b/.test(window.location.search)) {
+      live3d.current = !!conn?.saveData; // con ahorro de datos, nada por adelantado
+      return;
+    }
     let dead = false;
     let world: World | null = null;
     let track: Track | null = null;
@@ -87,12 +107,14 @@ export function Stage() {
 
     const boot = async () => {
       const card = dead ? "no" : gpu();
+      live3d.current = card !== "no";
       if (card === "no") return;
       const { World } = await import("./world/engine");
       if (dead) return;
       const nav = navigator as Navigator & { deviceMemory?: number };
       const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
-      const low = touch || window.innerWidth < 820 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
+      const level = /[?&]3d=(alta|ligera)\b/.exec(window.location.search)?.[1];
+      const low = level ? level === "ligera" : touch || window.innerWidth < 820 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
       let w: World;
       try {
         w = new World({ canvas: el, tier: low ? "low" : "high" });
@@ -132,7 +154,18 @@ export function Stage() {
       const next = () => {
         if (!dead && w.buildNext()) idle(next);
       };
+      box.current!.dataset.tier = low ? "low" : "high";
+      const at: Partial<Record<MarkId, string>> = {};
+      w.onMark = (id, x, y, show) => {
+        const tag = tags.current[id];
+        const key = show ? `${(x * el.clientWidth).toFixed(1)}px,${(y * el.clientHeight).toFixed(1)}px,${show.toFixed(2)}` : "0";
+        if (!tag || at[id] === key) return;
+        at[id] = key;
+        if (show) tag.style.transform = `translate(${key.split(",").slice(0, 2).join(",")})`;
+        tag.style.opacity = String(show);
+      };
       w.onQuality = (q) => {
+        box.current?.setAttribute("data-quality", q);
         if (q === "still" && !forced()) setGaveUp(true);
       };
       const on = (target: Window | Document, type: string, fn: EventListener, o?: AddEventListenerOptions) => {
@@ -182,16 +215,36 @@ export function Stage() {
 
   const id = shown?.id ?? "portada";
   return (
-    <div className="stage" aria-hidden="true" data-live={live ? "" : undefined}>
+    <div className="stage" aria-hidden="true" data-live={live ? "" : undefined} ref={box}>
       <picture>
         <source media="(max-aspect-ratio: 95/100)" srcSet={poster("portada", true)} />
-        <img src={poster("portada", false)} alt="" width={1920} height={1200} fetchPriority="high" decoding="async" data-on={id === "portada" ? "" : undefined} />
+        <img src={poster("portada", false)} srcSet={`${poster("portada", false).replace(".webp", "-1280.webp")} 1280w, ${poster("portada", false)} 1920w`} sizes="max(100vw, 160vh)" alt="" width={1920} height={1200} fetchPriority="high" decoding="async" data-on={id === "portada" ? "" : undefined} />
       </picture>
       {!live && shown && shown.id !== "portada" ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={shown.id} src={poster(shown.id, shown.portrait)} alt="" width={shown.portrait ? 828 : 1920} height={shown.portrait ? 1792 : 1200} data-on="" />
       ) : null}
       <canvas ref={canvas} key={reduced || gaveUp ? "off" : "on"} />
+      {live ? (
+        <div className="marks">
+          {(Object.keys(MARKS) as MarkId[]).map((m) => (
+            <span key={m} ref={(n) => void (tags.current[m] = n)} data-mark={m} style={{ opacity: 0 }}>
+              <b>{marks[m]}</b>
+            </span>
+          ))}
+        </div>
+      ) : (
+        // en las fotos, los rótulos van en el sitio que calculó el script que las hizo
+        (["h", "v"] as const).map((o) => (
+          <div key={o} className={`marks marks-${o}`} data-stop-id={id}>
+            {(photoMarks as unknown as Record<string, Record<"h" | "v", [string, number, number][]>>)[id]?.[o].map(([m, x, y]) => (
+              <span key={m} data-mark={m} style={{ left: `${x}%`, top: `${y}%` }}>
+                <b>{marks[m as MarkId]}</b>
+              </span>
+            ))}
+          </div>
+        ))
+      )}
     </div>
   );
 }

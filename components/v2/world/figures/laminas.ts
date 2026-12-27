@@ -1,4 +1,4 @@
-import { Group } from "three";
+import { Group, Vector3 } from "three";
 import { Parts, steel } from "../solid";
 import type { Make } from "../types";
 import { HEX, rng, smooth } from "../util";
@@ -63,6 +63,18 @@ export const laminas: Make = (n, low) => {
     const s = Math.floor(r() * (sheets - 1));
     return { s, x: (r() - 0.5) * w * 0.84, z: (r() - 0.5) * d * 0.72, f: r(), v: 0.05 + r() * 0.05, dir: r() > 0.5 ? 1 : -1 };
   });
+  // el ion del rótulo se queda dentro, a la vista
+  Object.assign(ion[0], { s: sheets - 2, x: 1.2, z: d * 0.34 });
+  const at = new Vector3();
+  /** Dónde está un ion: va y viene entre dos láminas, con paradas. */
+  const place = (k: number, t: number) => {
+    const o = ion[k];
+    const u = (o.f + t * o.v * 0.35) % 1;
+    const g = k ? smooth(0, 0.42, u) - smooth(0.5, 0.92, u) : 1;
+    const x = k ? o.x + (o.dir > 0 ? 4.6 : -1.5) * (1 - g) : o.x + Math.sin(t * 0.3) * 0.5;
+    return at.set(x, (lift(level[o.s], x, o.z) + lift(level[o.s + 1], x, o.z)) / 2, o.z);
+  };
+  const edge = atoms.reduce((a, q) => (q[1] > 0 && q[0] - q[2] < a[0] - a[2] ? q : a), atoms[0]);
   const A = Math.min(atoms.length, n - ions);
   return {
     group,
@@ -70,6 +82,10 @@ export const laminas: Make = (n, low) => {
     solids: (t) => {
       mat.u.uT.value = t;
     },
+    marks: [
+      { id: "carbono", from: 1.8, at: (_t, o) => o.set(edge[0], edge[1] + 0.1, edge[2]) },
+      { id: "sodio", from: 2.1, at: (t, o) => o.copy(place(0, t)) },
+    ],
     beads: (t, _e, { p, c }) => {
       for (let i = 0; i < n - ions; i++) {
         const q = atoms[i % A];
@@ -77,14 +93,9 @@ export const laminas: Make = (n, low) => {
         c.set([0, 0.5, 0], i * 3);
       }
       for (let k = 0; k < ions; k++) {
-        const o = ion[k];
         const i = n - ions + k;
-        // va y viene entre dos láminas, con paradas
-        const u = (o.f + t * o.v * 0.35) % 1;
-        const g = smooth(0, 0.42, u) - smooth(0.5, 0.92, u);
-        const x = o.x + (o.dir > 0 ? 4.6 : -1.5) * (1 - g);
-        const y = (lift(level[o.s], x, o.z) + lift(level[o.s + 1], x, o.z)) / 2;
-        p.set([x, y, o.z, 0.115], i * 4);
+        place(k, t);
+        p.set([at.x, at.y, at.z, 0.115], i * 4);
         c.set([1, 1, 0.22], i * 3);
       }
     },

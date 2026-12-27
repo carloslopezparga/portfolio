@@ -48,13 +48,14 @@ export class Post {
     private r: WebGLRenderer,
     samples: number,
     levels: number,
-    fine: boolean,
+    /** oclusión de contacto y desenfoque de lo que no está en foco */
+    public fine: boolean,
   ) {
     this.n = levels;
     const opt = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false } as const;
-    const depth = new DepthTexture(4, 4, UnsignedIntType);
-    depth.minFilter = depth.magFilter = NearestFilter;
-    this.main = new WebGLRenderTarget(4, 4, { ...opt, depthBuffer: true, samples, depthTexture: depth });
+    const depth = fine ? new DepthTexture(4, 4, UnsignedIntType) : null;
+    if (depth) depth.minFilter = depth.magFilter = NearestFilter;
+    this.main = new WebGLRenderTarget(4, 4, { ...opt, depthBuffer: true, samples, ...(depth ? { depthTexture: depth } : {}) });
     this.flat = new WebGLRenderTarget(4, 4, opt);
     for (let i = 0; i < levels; i++) this.levels.push(new WebGLRenderTarget(4, 4, opt));
     for (let i = 0; i < levels - 1; i++) this.ups.push(new WebGLRenderTarget(4, 4, opt));
@@ -133,6 +134,13 @@ export class Post {
     this.scene.add(this.tri);
   }
 
+  /** Para equipos que no llegan: sin oclusión ni desenfoque. No tiene vuelta. */
+  simplify() {
+    this.fine = false;
+    this.comp.uniforms.uAO.value = 0;
+    this.out.uniforms.uDof.value = 0;
+  }
+
   /** Dónde está el foco (distancia), cuánto fondo tiene la figura y dónde cae la luz del fondo (en pantalla, 0 a 1). */
   set(focus: number, range: number, lx: number, ly: number) {
     this.out.uniforms.uFocus.value = focus;
@@ -168,7 +176,7 @@ export class Post {
     r.setRenderTarget(this.main);
     r.clear();
     r.render(scene, camera);
-    if (this.occ && this.ao) {
+    if (this.fine && this.occ && this.ao) {
       this.occ.uniforms.PI.value.copy(camera.projectionMatrixInverse);
       this.occ.uniforms.S.value = camera.projectionMatrix.elements[5] * 0.5;
       this.pass(this.occ, this.ao);

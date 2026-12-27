@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/content/types";
 import { openMenu, openPalette, preloadPalette } from "@/lib/palette";
+import { versionPath } from "@/lib/site";
 import { Glyph } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
@@ -40,7 +41,8 @@ export function Header({ lang, initials, nav, cv, labels }: HeaderProps) {
   }, []);
 
   const other: Locale = lang === "en" ? "es" : "en";
-  const otherHref = other === "en" ? "/" : "/es";
+  // "/" and "/es" while this version is the front page; its own path when it is not (lib/site.ts)
+  const otherHref = versionPath("v1", other);
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4">

@@ -1,9 +1,9 @@
-import { BoxGeometry, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector2, WebGLRenderer } from "three";
+import { BoxGeometry, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer } from "three";
 import { Beads } from "./beads";
 import { FIGURES, type FigureId } from "./figures";
 import { Post } from "./post";
 import { depthCue } from "./solid";
-import { STATIONS } from "../stops";
+import { type MarkId, STATIONS } from "../stops";
 import { figureOf, FOV, mix, resolve, type View } from "./stations";
 import type { Figure, Tier } from "./types";
 import { smooth } from "./util";
@@ -16,6 +16,7 @@ export interface WorldOptions {
 }
 const ORDER = [...new Set(STATIONS.map(figureOf))];
 const ZERO = new Vector2();
+const V = new Vector3();
 
 /**
  * Un solo objeto que se reorganiza. Hay una cámara, un juego de bolas de acero y siete figuras; el scroll dice en qué parada
@@ -52,7 +53,10 @@ export class World {
   running = false;
   /** último gesto de quien visita: sin gestos, baja a la mitad de fotogramas */
   touched = 0;
-  onQuality?: (what: "dpr" | "still") => void;
+  onQuality?: (what: "fine" | "dpr" | "still") => void;
+  /** rótulos de la figura en escena: sitio en pantalla (0 a 1) y opacidad */
+  onMark?: (id: MarkId, x: number, y: number, show: number) => void;
+  private fresh = 0;
 
   constructor(private o: WorldOptions) {
     const low = o.tier === "low";
@@ -234,7 +238,22 @@ export class World {
       if (this.hasPointer) this.stir(dt);
       this.beads.step(dt);
     }
+    if (this.onMark) this.label(t);
     this.post.render(this.scene, this.camera, t);
+  }
+
+  /** Coloca los rótulos: solo los de la figura en escena, cuando ya está formada y la cámara está cerca de su parada. */
+  private label(t: number) {
+    const near = 1 - smooth(0.16, 0.42, Math.abs(this.u - Math.round(this.u)));
+    for (const [id, f] of this.built)
+      for (const m of f.marks ?? []) {
+        const show = id === this.now ? near * smooth(0, 0.6, this.e - (m.from ?? 1)) : 0;
+        if (show) {
+          m.at(t, V);
+          V.project(this.camera);
+        }
+        this.onMark!(m.id, V.x * 0.5 + 0.5, 0.5 - V.y * 0.5, show);
+      }
   }
 
   /** El puntero remueve las bolas, como en la versión anterior: solo cuando se mueve, y según lo deprisa que vaya. */
@@ -249,6 +268,7 @@ export class World {
   start() {
     if (this.running) return;
     this.running = true;
+    this.fresh = performance.now();
     this.last = this.touched = performance.now();
     const loop = (now: number) => {
       if (!this.running) return;
@@ -261,11 +281,16 @@ export class World {
       if (Math.abs(this.target - this.u) < 0.0004) this.u = this.target;
       else this.touched = now;
       this.frame(dt);
-      // si el equipo no llega, primero baja la resolución y después se queda en imagen fija
-      this.slow = ms > 34 && ms < 400 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
-      if (this.slow > 45) {
+      // si el equipo no llega: primero sin oclusión ni desenfoque, después con menos resolución y al final imagen fija.
+      // El primer segundo no cuenta: aún se están subiendo piezas a la gráfica.
+      // Ir a 30 por segundo no es ir mal: es lo que da un iPhone en ahorro de batería y lo que hace esta página en reposo.
+      this.slow = now - this.fresh > 1000 && ms > 40 && ms < 400 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
+      if (this.slow > 40) {
         this.slow = 0;
-        if (this.dpr > 0.8) {
+        if (this.post.fine) {
+          this.post.simplify();
+          this.onQuality?.("fine");
+        } else if (this.dpr > 0.8) {
           this.resize(this.w, this.h, Math.max(0.75, this.dpr * 0.78));
           this.onQuality?.("dpr");
         } else this.onQuality?.("still");

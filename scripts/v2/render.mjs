@@ -5,7 +5,7 @@
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs foto <parada[,parada]> <WxH> <carpeta> → una por parada, para mirar
- *   node scripts/v2/render.mjs og                                     → public/v2/og.jpg
+ *   node scripts/v2/render.mjs og                                     → public/v2/og-{en,es}.jpg
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
  * HEX='{"signal":"#ffffff"}' prueba otro color sin tocar el código (components/v2/world/util.ts).
@@ -44,6 +44,7 @@ Object.assign(HEX, ${process.env.HEX || "{}"});
 window.boot = (w, h, tier) => { const canvas = document.querySelector("canvas"); canvas.style.cssText = "display:block;width:"+w+"px;height:"+h+"px";
   const W = new World({ canvas, tier, capture: true }); W.resize(w, h, 1); window.W = W; };
 window.at = (id, t) => { const W = window.W; W.u = W.target = STATIONS.indexOf(id); W.still(t); };
+window.marks = () => { const W = window.W, o = []; W.onMark = (id, x, y, s) => s > 0.5 && o.push([id, +(x * 100).toFixed(2), +(y * 100).toFixed(2)]); W.frame(0); W.onMark = undefined; return o; };
 window.step = (dt, u) => { if (u !== undefined) window.W.u = window.W.target = u; window.W.frame(dt); };
 `;
 
@@ -78,28 +79,39 @@ if (cmd === "fotos") {
   const ids = a[0] ? a[0].split(",") : STATIONS;
   const out = path.join(ROOT, "public/v2/figuras");
   fs.mkdirSync(out, { recursive: true });
+  // los rótulos de cada foto (% del ancho y del alto), para components/v2/Stage.tsx
+  const MARKS = path.join(ROOT, "components/v2/marks.json");
+  const marks = fs.existsSync(MARKS) ? JSON.parse(fs.readFileSync(MARKS, "utf8")) : {};
   for (const [k, w, h, q] of [["h", 1920, 1200, 80], ["v", 828, 1792, 78]]) {
     const { p, close } = await open(w, h);
     for (const id of ids) {
       await p.evaluate(([i, t]) => window.at(i, t), [id, AT[id]]);
+      const m = await p.evaluate(() => window.marks());
+      if (m.length) (marks[id] ??= {})[k] = m;
       const f = path.join(out, `${id}-${k}.webp`);
       await sharp(await grab(p)).webp({ quality: q, effort: 6, smartSubsample: true }).toFile(f);
       console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
+      // la portada es lo primero que se descarga: también en pequeño, para portátiles
+      if (id === "portada" && k === "h") await sharp(f).resize(1280).webp({ quality: 78, effort: 6, smartSubsample: true }).toFile(f.replace(".webp", "-1280.webp"));
     }
     await close();
   }
+  fs.writeFileSync(MARKS, JSON.stringify(marks) + "\n");
 } else if (cmd === "og") {
   // la portada con el nombre y el titular encima, en la misma letra que la web
   const { p, close } = await open(1200, 630);
   await p.evaluate((t) => { window.at("portada", t); const v = window.W.views[0]; Object.assign(v, { sy: 0.2, d: v.d * 0.98 }); window.W.still(t); }, AT.portada);
   const bg = (await grab(p, "image/png")).toString("base64");
   const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
-  await p.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
-    body{margin:0;width:1200px;height:630px;background:url(data:image/png;base64,${bg});color:#eef2f7;font-family:P;box-sizing:border-box;padding:56px 64px}p{margin:0 0 20px;font:500 27px/1.2 P}h1{margin:0;font:400 58px/1.08 P;letter-spacing:-.03em;max-width:17em}</style><p>Carlos López Parga</p><h1>I turn manual operations into automated systems.</h1>`);
-  await p.evaluate(() => document.fonts.ready);
-  await sharp(await p.screenshot()).jpeg({ quality: 88, mozjpeg: true }).toFile(path.join(ROOT, "public/v2/og.jpg"));
+  for (const [lang, title] of [["en", "I turn manual operations into automated systems."], ["es", "Convierto operaciones manuales en sistemas automatizados."]]) {
+    await p.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
+      body{margin:0;width:1200px;height:630px;background:url(data:image/png;base64,${bg});color:#eef2f7;font-family:P;box-sizing:border-box;padding:56px 64px}p{margin:0 0 20px;font:500 27px/1.2 P}h1{margin:0;font:400 58px/1.08 P;letter-spacing:-.03em;max-width:17em;text-wrap:balance}</style><p>Carlos López Parga</p><h1>${title}</h1>`);
+    await p.evaluate(() => document.fonts.ready);
+    const f = path.join(ROOT, `public/v2/og-${lang}.jpg`);
+    await sharp(await p.screenshot()).jpeg({ quality: 88, mozjpeg: true }).toFile(f);
+    console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
+  }
   await close();
-  console.log("public/v2/og.jpg", Math.round(fs.statSync(path.join(ROOT, "public/v2/og.jpg")).size / 1024) + " KB");
 } else if (cmd === "foto") {
   const [ids, size, out] = a;
   const [w, h] = size.split("x").map(Number);

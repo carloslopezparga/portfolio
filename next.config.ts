@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
         { source: versionPath("v1", "en"), destination: "/en" },
         { source: versionPath("v2", "en"), destination: "/v2/en" },
         { source: versionPath("v2", "es"), destination: "/v2/es" },
+        { source: "/es/v2/:rest+", destination: "/v2/es/:rest+" },
         ...(SITE_VERSION === "v2" ? [{ source: versionPath("v1", "es"), destination: "/es" }] : []),
         { source: "/paletas", destination: "/es/paletas" },
       ],

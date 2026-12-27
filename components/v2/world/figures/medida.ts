@@ -67,6 +67,10 @@ export const medida: Make = (n, low) => {
     solids: (t) => {
       mat.u.uT.value = t;
     },
+    marks: [
+      { id: "antes", from: 1.2, at: (_t, o) => o.set(ax, base + TALL + 0.42, 0) },
+      { id: "despues", from: 3.4, at: (_t, o) => o.set(bx, base + TALL * 0.2 + 0.5, W / 2) },
+    ],
     beads: (t, e, { p, c }) => {
       // al llegar, las dos miden lo mismo; después la segunda se vacía de arriba abajo
       const fall = smooth(1.5, 3.6, e);
