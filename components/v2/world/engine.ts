@@ -1,4 +1,4 @@
-import { BoxGeometry, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, type Object3D, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer } from "three";
+import { DirectionalLight, Group, HemisphereLight, type Material, Mesh, NoToneMapping, type Object3D, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
 import { Beads } from "./beads";
 import { FIGURES, type FigureId } from "./figures";
 import { Post } from "./post";
@@ -74,7 +74,6 @@ export class World {
     this.beads = new Beads(low ? 3600 : 9600, !low);
     this.post = new Post(r, low ? 2 : 4, low ? 5 : 6, !low);
 
-    this.scene.environmentIntensity = 1.05;
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
     const c = this.key.shadow.camera;
@@ -88,35 +87,6 @@ export class World {
     this.key.position.set(-9, 13, 13);
     this.rig.add(this.key, this.key.target, new HemisphereLight(0x8fb0d6, 0x0a111c, 0.5));
     this.scene.add(this.rig, this.beads.mesh);
-  }
-
-  /** Plató de producto para los reflejos: paneles de luz neutra sobre azul oscuro. Nada de colores. */
-  private studio() {
-    const s = new Scene();
-    const geo = new SphereGeometry(60, 24, 16);
-    s.add(new Mesh(geo, new MeshBasicMaterial({ side: 1, color: 0x0c1624 })));
-    const box = new BoxGeometry(1, 1, 1);
-    const panel = (hex: number, k: number, x: number, y: number, z: number, w: number, h: number, d: number) => {
-      const m = new Mesh(box, new MeshBasicMaterial({ color: hex }));
-      m.material.color.multiplyScalar(k);
-      m.position.set(x, y, z);
-      m.scale.set(w, h, d);
-      m.lookAt(0, 0, 0);
-      s.add(m);
-    };
-    panel(0xffffff, 7, -20, 20, 16, 22, 13, 0.5);
-    panel(0xf2f7ff, 6, 6, 30, -4, 34, 4, 0.5);
-    panel(0xd4e6ff, 5.5, 30, 3, -10, 4, 26, 0.5);
-    panel(0xdce9ff, 1.7, 24, -4, 24, 12, 3, 0.5);
-    // pantalla ancha de frente: la que se ve en las caras planas
-    panel(0xe8f0fa, 0.85, 6, 12, 40, 60, 22, 0.5);
-    panel(0x9fb8d8, 0.8, -26, -10, 14, 14, 8, 0.5);
-    const pm = new PMREMGenerator(this.renderer);
-    const t = pm.fromScene(s, 0.012).texture;
-    pm.dispose();
-    geo.dispose();
-    box.dispose();
-    return t;
   }
 
   /** Prepara una figura (si no lo está). Devuelve true cuando ha hecho trabajo. */
@@ -163,8 +133,6 @@ export class World {
    */
   async warm(where?: () => number) {
     await rest();
-    this.scene.environment ??= this.studio();
-    await this.idle();
     this.now = figureOf(STATIONS[Math.round(this.u)]);
     this.build(this.now);
     const f = this.built.get(this.now)!;
@@ -198,7 +166,6 @@ export class World {
 
   /** Deja la figura actual entera y quieta en un instante: primer fotograma e imágenes. */
   still(t: number, e = 6) {
-    this.scene.environment ??= this.studio();
     this.time = t;
     this.e = e;
     const s = STATIONS[Math.round(this.u)];
@@ -382,7 +349,6 @@ export class World {
       m.geometry?.dispose?.();
       (m.material as Material | undefined)?.dispose?.();
     });
-    this.scene.environment?.dispose();
     this.beads.dispose();
     this.post.dispose();
     this.renderer.dispose();
