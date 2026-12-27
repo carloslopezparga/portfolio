@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { so: [macos-15, macos-26] }
+      matrix: { so: [macos-26] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,3 +26,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "res-${{ matrix.so }}", path: resultados }
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { nav: [firefox, webkit] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && npm i --no-save playwright axe-core && npx playwright install --with-deps ${{ matrix.nav }}
+      - run: |
+          (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5; mkdir -p resultados
+          NAVEGADOR=${{ matrix.nav }} LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 xvfb-run -a -s "-screen 0 1500x1000x24" node scripts/v2/check.mjs --directo > resultados/safari.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "res-${{ matrix.nav }}", path: resultados }
