@@ -335,11 +335,32 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .facts dt { font-size: 14px; line-height: 1.4; }
   .stage picture img { object-position: 50% 66%; }
 }
-/* apaisado bajo (móvil tumbado): el texto manda */
+/* móvil corto (iPhone SE): la figura baja un poco para no meterse debajo de los botones */
+@media (max-height: 620px) and (max-aspect-ratio: 95/100) {
+  .hero { padding-top: calc(var(--hd) + 16px); }
+  .hero-in { gap: 10px; min-height: calc(100svh - var(--hd) - 16px); }
+  .hero-side { gap: 4px; font-size: 16px; line-height: 1.42; }
+  .stage picture img { object-position: 50% 54%; }
+  .contact { min-height: 142svh; }
+  .contact::before { height: 98svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.82) 82%, transparent); }
+}
+/* ventana muy baja (móvil tumbado, zoom del 200 %): el texto a la izquierda sobre su velo y la figura asoma a la derecha */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  .hero { min-height: 0; }
-  .hero-in { padding-bottom: 40svh; }
+  .hero { position: relative; min-height: 0; padding-top: calc(var(--hd) + 16px); }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(var(--navy-rgb) / 0.96), rgb(var(--navy-rgb) / 0.92) 46%, rgb(var(--navy-rgb) / 0.5) 57%, transparent 70%); }
+  .hero-in { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; min-height: calc(100svh - var(--hd) - 16px); padding-bottom: 20px; }
+  .hero-in > * { max-width: min(50vw - var(--gut) * 0.5, 520px); }
+  .hero h1 { font-size: clamp(25px, min(4.2vw, 8.4svh), 40px); line-height: 1.08; }
+  .hero-side { gap: 5px; padding: 0; font-size: 15.5px; line-height: 1.42; }
+  .hero-side .acts { gap: 10px; margin-top: 8px; }
+  .hero-side .btn, .hero-side .btn-2 { padding: 0 14px; }
+  .head p, .contact .lead { max-width: min(30em, 48vw); }
   .act { min-height: 170svh; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 560px) {
+  .head p, .contact .lead { max-width: none; }
+  .hero::before { background: rgb(var(--navy-rgb) / 0.93); }
+  .hero-in > * { max-width: none; }
 }
 
 /* ---------------------------------------------------------------- menos movimiento, alto contraste, impresión */
