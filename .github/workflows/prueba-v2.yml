@@ -12,21 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run build
+      - run: npm ci && npm run build
       - run: |
-          mkdir -p /tmp/t && cd /tmp/t && npm init -y >/dev/null && npm i playwright selenium-webdriver
-      - run: |
-          (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5
-          mkdir -p resultados
-          system_profiler SPDisplaysDataType | head -30 > resultados/gpu.txt || true
-          cp scripts/prueba/*.mjs /tmp/t/
-          (cd /tmp/t && OUT=$GITHUB_WORKSPACE/resultados node pw.mjs) 2>&1 | tee resultados/playwright.txt || true
-          sudo safaridriver --enable || true
-          (cd /tmp/t && OUT=$GITHUB_WORKSPACE/resultados node safari.mjs) 2>&1 | tee resultados/safari.txt || true
-          D=$(xcrun simctl list devices available | grep -m1 'iPhone 16 (' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 25
-          (cd /tmp/t && UDID=$D OUT=$GITHUB_WORKSPACE/resultados node safari.mjs ios) 2>&1 | tee resultados/ios.txt || true
-          (cd resultados && for f in *.png; do sips -Z 1500 $f >/dev/null; done) || true
+          set +e
+          (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5; mkdir -p resultados; export OUT=$PWD/resultados
+          node scripts/prueba/piloto.mjs safari "screencapture -x %" & P=$!; sleep 2; open -a Safari "http://localhost:3200/es/v2?3d=alta"; sleep 3
+          osascript -e 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 1000}'
+          wait $P
+          osascript -e 'quit app "Safari"'
+          D=$(xcrun simctl list devices available | grep -m1 'iPhone 16 (' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 40
+          node scripts/prueba/piloto.mjs iphone "xcrun simctl io $D screenshot %" & P=$!; sleep 2; xcrun simctl openurl $D "http://localhost:3200/es/v2"; wait $P
+          xcrun simctl io $D screenshot resultados/iphone-estado.png
+          for f in resultados/*.png; do sips -Z 1500 "$f" >/dev/null; done
+          true
       - run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git switch -c resultados-tmp; git add -f resultados; git commit -m "resultados de la prueba en mac [skip ci]" ; git push -f origin HEAD:refs/heads/claude/prueba-v2-mac-resultados
+          git switch -c resultados-tmp; git add -f resultados; git commit -m "resultados de la prueba en mac [skip ci]"; git push -f origin HEAD:refs/heads/claude/prueba-v2-mac-resultados
