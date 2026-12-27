@@ -16,13 +16,10 @@ jobs:
       - run: |
           set +e
           (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5; mkdir -p resultados; export OUT=$PWD/resultados
-          node scripts/prueba/piloto.mjs safari "screencapture -x %" & P=$!; sleep 2; open -a Safari "http://localhost:3200/es/v2?3d=alta"; sleep 3
-          osascript -e 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 1000}'
-          wait $P
-          osascript -e 'quit app "Safari"'
+          sw_vers > resultados/mac.txt
+          node scripts/prueba/diagnostico.mjs safari "screencapture -x %" & P=$!; sleep 2; open -a Safari "http://localhost:3200/_v/0"; wait $P
           D=$(xcrun simctl list devices available | grep -m1 'iPhone 16 (' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 40
-          node scripts/prueba/piloto.mjs iphone "xcrun simctl io $D screenshot %" & P=$!; sleep 2; xcrun simctl openurl $D "http://localhost:3200/es/v2"; wait $P
-          xcrun simctl io $D screenshot resultados/iphone-estado.png
+          node scripts/prueba/diagnostico.mjs iphone "xcrun simctl io $D screenshot %" & P=$!; sleep 2; xcrun simctl openurl $D "http://localhost:3200/_v/0"; wait $P
           for f in resultados/*.png; do sips -Z 1500 "$f" >/dev/null; done
           true
       - run: |
