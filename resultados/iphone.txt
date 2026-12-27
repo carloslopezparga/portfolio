@@ -1,0 +1,52 @@
+abierto
+abre la página a los 3 s
+primer contacto a los 27 s
+{"paso":"/es/v2?3d=ligera","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","directo":true,"tarda":7939,"nivel":"low","gpu":"Apple GPU","float":true,"half":true,"ventana":"393x659@3","oscuro":false}
+portada viaje 17/44 quieto 26/58 ms directo true calidad completa
+portada LIENZO 628x1185 máx 241 media 30.7
+foto spawnSync /bin/sh ETIMEDOUT
+detecto viaje 20/55 quieto 17/26 ms directo true calidad completa
+detecto LIENZO 628x1185 máx 235 media 34.4
+foto spawnSync /bin/sh ETIMEDOUT
+automatizo viaje 20/38 quieto 19/41 ms directo true calidad completa
+automatizo LIENZO 628x1185 máx 242 media 32.0
+mido viaje 17/26 quieto 17/21 ms directo true calidad completa
+mido LIENZO 628x1185 máx 234 media 35.1
+prophero viaje 17/137 quieto 17/24 ms directo true calidad completa
+prophero LIENZO 628x1185 máx 225 media 28.7
+foto spawnSync /bin/sh ETIMEDOUT
+motionforge viaje 22/104 quieto 17/28 ms directo true calidad completa
+motionforge LIENZO 628x1185 máx 152 media 26.8
+quant viaje 17/25 quieto 17/24 ms directo true calidad completa
+quant LIENZO 628x1185 máx 236 media 27.1
+oleacarb viaje 17/24 quieto 17/33 ms directo true calidad completa
+oleacarb LIENZO 628x1185 máx 231 media 31.2
+contacto viaje 17/25 quieto 17/21 ms directo true calidad completa
+contacto LIENZO 628x1185 máx 218 media 26.7
+pierde la gráfica: directo false
+la recupera: true en 102 ms
+recuperado LIENZO 628x1185 máx 218 media 26.8
+segunda pérdida: directo false
+segunda FOTO contacto-v.webp cargada true
+fin del paso ligera directo false calidad completa
+{"paso":"/es/v2","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","directo":true,"tarda":611,"nivel":"low","gpu":"Apple GPU","float":true,"half":true,"ventana":"393x659@3","oscuro":false}
+portada viaje 17/31 quieto 17/30 ms directo true calidad completa
+portada LIENZO 628x1185 máx 241 media 30.5
+mido viaje 19/57 quieto 17/32 ms directo true calidad completa
+mido LIENZO 628x1185 máx 229 media 35.1
+induforum viaje 17/25 quieto 17/21 ms directo true calidad completa
+induforum LIENZO 628x1185 máx 227 media 27.7
+quant viaje 18/38 quieto 17/27 ms directo true calidad completa
+quant LIENZO 628x1185 máx 227 media 27.1
+contacto viaje 17/41 quieto 17/27 ms directo true calidad completa
+contacto LIENZO 628x1185 máx 211 media 26.8
+fin del paso normal directo true calidad completa
+{"paso":"/v2","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","directo":true,"tarda":475,"nivel":"low","gpu":"Apple GPU","float":true,"half":true,"ventana":"393x659@3","oscuro":false}
+portada viaje 17/28 quieto 16/23 ms directo true calidad completa
+portada LIENZO 628x1185 máx 241 media 30.7
+mido viaje 17/32 quieto 17/22 ms directo true calidad completa
+mido LIENZO 628x1185 máx 232 media 35.0
+contacto viaje 18/34 quieto 17/30 ms directo true calidad completa
+contacto LIENZO 628x1185 máx 224 media 26.7
+fin del paso ingles directo true calidad completa
+FIN

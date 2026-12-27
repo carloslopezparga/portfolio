@@ -1,0 +1,51 @@
+bien  axe /es/v2 1440px 
+bien  axe /es/v2 1440px, agente abierto 
+bien  axe /es/v2 390px 
+bien  axe /es/v2 390px, menú abierto 
+bien  axe /v2 1440px 
+bien  axe /v2 1440px, agente abierto 
+bien  axe /v2 390px 
+bien  axe /v2 390px, menú abierto 
+bien  ancho 320px 
+bien  ancho 360px 
+bien  ancho 390px 
+bien  ancho 768px 
+bien  ancho 820px 
+bien  ancho 1024px 
+bien  ancho 1280px 
+bien  ancho 1920px 
+bien  contraste AA a 1440px (212 textos) 
+bien  contraste AA a 390px (204 textos) 
+bien  el agente devuelve el foco al cerrarse 
+bien  teclado /es/v2: 40 de 40 elementos, con el foco a la vista 
+bien  teclado /v2: 40 de 40 elementos, con el foco a la vista 
+bien  axe sistema en claro 1440px 
+bien  axe sistema en claro 390px 
+bien  axe sistema en oscuro 1440px 
+bien  axe sistema en oscuro 390px 
+bien  mismo aspecto en claro y en oscuro a 1440px 
+bien  mismo aspecto en claro y en oscuro a 390px 
+bien  axe colores forzados 1440px 
+bien  con colores forzados no se monta el 3D 
+bien  fotos sin WebGL a 1280px: 12 paradas, 12 fotos 
+bien  fotos sin WebGL a 390px: 12 paradas, 12 fotos 
+bien  fotos con movimiento reducido a 1280px: 12 paradas, 12 fotos 
+bien  fotos con movimiento reducido a 390px: 12 paradas, 12 fotos 
+bien  fotos con ahorro de datos a 1280px: 12 paradas, 12 fotos 
+bien  fotos con ahorro de datos a 390px: 12 paradas, 12 fotos 
+bien  fotos si el 3D no se descarga a 1280px: 12 paradas, 12 fotos 
+bien  fotos si el 3D no se descarga a 390px: 12 paradas, 12 fotos 
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForSelector: Timeout 90000ms exceeded.
+Call log:
+  - waiting for locator('.stage[data-live]') to be visible
+
+    at /home/runner/work/portfolio/portfolio/scripts/v2/check.mjs:259:13 {
+  log: [ "  - waiting for locator('.stage[data-live]') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
