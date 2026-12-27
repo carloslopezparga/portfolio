@@ -25,6 +25,8 @@ jobs:
           (cd /tmp/t && OUT=$GITHUB_WORKSPACE/resultados node pw.mjs) 2>&1 | tee resultados/playwright.txt || true
           sudo safaridriver --enable || true
           (cd /tmp/t && OUT=$GITHUB_WORKSPACE/resultados node safari.mjs) 2>&1 | tee resultados/safari.txt || true
+          xcrun simctl list devices available | grep iPhone | head -5 | tee resultados/ios.txt; D=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 20
+          (cd /tmp/t && OUT=$GITHUB_WORKSPACE/resultados timeout 600 node safari.mjs ios) 2>&1 | tee -a resultados/ios.txt || true
       - run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
           git switch -c resultados-tmp; git add -f resultados; git commit -m "resultados de la prueba en mac [skip ci]" ; git push -f origin HEAD:refs/heads/claude/prueba-v2-mac-resultados
