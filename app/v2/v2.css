@@ -338,6 +338,13 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 @media (forced-colors: active) {
   .stage { display: none; }
   .btn, .btn-2, .hd-cv { border: 1px solid ButtonText; }
+  .hd { background: Canvas; }
+  /* sin figuras no hace falta el hueco que ocupaban */
+  .hero, .act { min-height: 0; }
+  .hero { gap: 6svh; }
+  .act { padding-block: 9svh; }
+  .hd-nav a[aria-current] { text-decoration: underline; }
+  .act-text { position: static; width: auto; max-width: 46em; }
 }
 @media (prefers-contrast: more) {
   :root { --ink-2: #dbe4ee; --rule: rgb(206 220 238 / 0.5); --paper-2: #2b3645; --paper-rule: #8b97a6; }

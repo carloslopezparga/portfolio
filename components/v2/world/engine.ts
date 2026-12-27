@@ -37,7 +37,9 @@ export class World {
   private dpr = 1;
   private raf = 0;
   private last = 0;
-  private slow = 0;
+  /** milisegundos perdidos en fotogramas lentos, y cuántos han sido */
+  private debt = 0;
+  private late = 0;
   private ray = new Raycaster();
   private p = new Vector2();
   private ps = new Vector2();
@@ -269,6 +271,7 @@ export class World {
     if (this.running) return;
     this.running = true;
     this.fresh = performance.now();
+    this.debt = this.late = 0;
     this.last = this.touched = performance.now();
     const loop = (now: number) => {
       if (!this.running) return;
@@ -281,23 +284,39 @@ export class World {
       if (Math.abs(this.target - this.u) < 0.0004) this.u = this.target;
       else this.touched = now;
       this.frame(dt);
-      // si el equipo no llega: primero sin oclusión ni desenfoque, después con menos resolución y al final imagen fija.
-      // El primer segundo no cuenta: aún se están subiendo piezas a la gráfica.
-      // Ir a 30 por segundo no es ir mal: es lo que da un iPhone en ahorro de batería y lo que hace esta página en reposo.
-      this.slow = now - this.fresh > 1000 && ms > 40 && ms < 400 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
-      if (this.slow > 40) {
-        this.slow = 0;
-        if (this.post.fine) {
-          this.post.simplify();
-          this.onQuality?.("fine");
-        } else if (this.dpr > 0.8) {
-          this.resize(this.w, this.h, Math.max(0.75, this.dpr * 0.78));
-          this.onQuality?.("dpr");
-        } else this.onQuality?.("still");
-      }
+      this.budget(now, ms);
     };
     this.raf = requestAnimationFrame(loop);
   }
+
+  /**
+   * Si el equipo no llega: primero sin oclusión ni desenfoque, después con menos resolución y al final imagen fija.
+   * Se cuenta el tiempo perdido, no los fotogramas: así el equipo más lento es el que antes pasa a las fotos, y si va a
+   * menos de 9 por segundo no pasa por los escalones intermedios, que no lo iban a arreglar.
+   * El primer segundo no cuenta: aún se están subiendo piezas a la gráfica.
+   * Ir a 30 por segundo no es ir mal: es lo que da un iPhone en ahorro de batería y lo que hace esta página en reposo.
+   */
+  private budget(now: number, ms: number) {
+    if (now - this.fresh < 1000) return;
+    if (ms <= 40) {
+      this.debt = Math.max(0, this.debt - ms * 0.5);
+      if (!this.debt) this.late = 0;
+      return;
+    }
+    this.debt += Math.min(ms, 1000);
+    // un tirón suelto, por largo que sea, no dice nada del equipo
+    if (++this.late < 4 || this.debt < 1600) return;
+    const hopeless = this.debt / this.late > 110;
+    this.debt = this.late = 0;
+    if (!hopeless && this.post.fine) {
+      this.post.simplify();
+      this.onQuality?.("fine");
+    } else if (!hopeless && this.dpr > 0.8) {
+      this.resize(this.w, this.h, Math.max(0.75, this.dpr * 0.78));
+      this.onQuality?.("dpr");
+    } else this.onQuality?.("still");
+  }
+
   stop() {
     this.running = false;
     cancelAnimationFrame(this.raf);

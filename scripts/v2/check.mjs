@@ -1,12 +1,13 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado y, con
- * --directo, que el 3D pase por todas las paradas sin errores. Sale con código 1 si algo falla.
+ * --directo, que el 3D pase por todas las paradas sin errores y que, cuando no puede ir, queden las fotos. Sale con
+ * código 1 si algo falla.
  *
  *   npm i --no-save playwright axe-core      (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * CHROME=/ruta/chrome para usar un navegador ya instalado.
+ * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox o NAVEGADOR=webkit para probar en otro motor.
  */
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -23,7 +24,8 @@ const need = (n, f = (r) => r(n)) => {
   }
   throw new Error(`Falta ${n}: npm i --no-save playwright axe-core`);
 };
-const { chromium } = need("playwright");
+const kind = process.env.NAVEGADOR || "chromium"; // o firefox, o webkit
+const browser = need("playwright")[kind];
 const sharp = need("sharp");
 const axe = fs.readFileSync(need("axe-core", (r) => r.resolve("axe-core/axe.min.js")), "utf8");
 const args = process.argv.slice(2);
@@ -35,9 +37,11 @@ const say = (ok, what, more = "") => {
   if (!ok) bad++;
   console.log(ok ? "bien " : "FALLA", what, more);
 };
-const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=" + (process.env.ANGLE || "swiftshader"), "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const b = await browser.launch(kind === "chromium" ? { executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=" + (process.env.ANGLE || "swiftshader"), "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
+/** Firefox no sabe imitar un móvil: se queda con el ancho. */
+const phone = (w) => (w < 500 ? { hasTouch: true, ...(kind === "firefox" ? {} : { isMobile: true }) } : {});
 const open = async (url, w, h, o = {}) => {
-  const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", isMobile: w < 500, hasTouch: w < 500, ...o });
+  const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
@@ -48,9 +52,9 @@ const open = async (url, w, h, o = {}) => {
 };
 
 // 1. axe, con el agente y el menú abiertos
-const scan = async (p, what) => {
+const scan = async (p, what, rules = {}) => {
   await p.evaluate(axe);
-  const v = await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0].target.join(" ")}`)));
+  const v = await p.evaluate((rules) => window.axe.run(document, { resultTypes: ["violations"], rules }).then((r) => r.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0].target.join(" ")}`)), rules);
   say(!v.length, `axe ${what}`, v.join(" | "));
 };
 for (const u of paths)
@@ -139,7 +143,160 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await c.close();
 }
 
-// 5. el 3D en directo, por todas las paradas
+// 5. con el tabulador se llega a todo, siempre se ve dónde se está y no se queda atrapado
+for (const u of paths) {
+  const { p, c } = await open(u + "?foto", 1440, 900);
+  const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("dialog:not([open])")).length);
+  const seen = new Set();
+  const lost = [];
+  for (let i = 0; i < total + 12; i++) {
+    await p.keyboard.press("Tab");
+    await p.waitForTimeout(30);
+    const f = await p.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return null;
+      e.dataset.n ??= String((window.__n = (window.__n ?? 0) + 1));
+      const s = getComputedStyle(e);
+      const r = e.getBoundingClientRect();
+      const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 1) || s.boxShadow !== "none";
+      const inside = r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      return { n: e.dataset.n, ok: ring && inside, t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30) };
+    });
+    if (!f) continue;
+    if (!f.ok && !seen.has(f.n)) lost.push(f.t);
+    seen.add(f.n);
+  }
+  say(seen.size >= total && !lost.length, `teclado ${u}: ${seen.size} de ${total} elementos, con el foco a la vista`, lost.slice(0, 5).join(" | "));
+  await c.close();
+}
+
+// 6. con el sistema en claro o en oscuro se ve igual (la v2 tiene un solo diseño) y con colores forzados se sigue leyendo
+{
+  const shots = [];
+  for (const colorScheme of ["light", "dark"])
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const { p, c } = await open(paths[0] + "?foto", w, h, { colorScheme });
+      await scan(p, `sistema en ${colorScheme === "light" ? "claro" : "oscuro"} ${w}px`);
+      const parts = [];
+      for (const y of [0, 0.3, 0.75]) {
+        await p.evaluate((y) => window.scrollTo(0, document.documentElement.scrollHeight * y), y);
+        await p.waitForTimeout(500);
+        parts.push(await sharp(await p.screenshot()).removeAlpha().raw().toBuffer());
+      }
+      shots.push(Buffer.concat(parts));
+      await c.close();
+    }
+  for (const [i, w] of [[0, 1440], [1, 390]]) {
+    let far = 0;
+    for (let k = 0; k < shots[i].length; k++) if (Math.abs(shots[i][k] - shots[i + 2][k]) > 6) far++;
+    say(far / shots[i].length < 0.001, `mismo aspecto en claro y en oscuro a ${w}px`, far ? `${((far / shots[i].length) * 100).toFixed(3)} % distinto` : "");
+  }
+  const { p, c } = await open(paths[0], 1440, 900, { forcedColors: "active", colorScheme: "light", reducedMotion: "no-preference" });
+  // los colores los pone el sistema; axe mira los de la hoja de estilos y se equivoca
+  await scan(p, "colores forzados 1440px", { "color-contrast": { enabled: false } });
+  say(await p.evaluate(() => !document.querySelector(".stage[data-live]")), "con colores forzados no se monta el 3D");
+  await c.close();
+}
+
+// 7. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores
+const fake = (o) => {
+  const get = HTMLCanvasElement.prototype.getContext;
+  if (o.sin) HTMLCanvasElement.prototype.getContext = function (t, a) { return /webgl/.test(t) ? null : get.call(this, t, a); };
+  else {
+    // que la gráfica por software de este navegador pase por una de verdad
+    HTMLCanvasElement.prototype.getContext = function (t, a) { return get.call(this, t, a && { ...a, failIfMajorPerformanceCaveat: false }); };
+    const q = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (k) { const v = q.call(this, k); return typeof v === "string" && /swiftshader|llvmpipe/i.test(v) ? "Tarjeta de prueba" : v; };
+  }
+  if (o.ahorro) Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+  if (o.freno) (function f() { requestAnimationFrame(f); const t = performance.now(); while (performance.now() - t < o.freno); })();
+};
+const photos = async (p) => {
+  const n = await p.evaluate(() => document.querySelectorAll("[data-stop]").length);
+  const wrong = [];
+  const srcs = new Set();
+  for (let i = 0; i < n; i++) {
+    await p.evaluate((i) => window.scrollTo({ top: document.querySelectorAll("[data-stop]")[i].getBoundingClientRect().top + scrollY, behavior: "instant" }), i);
+    await p.waitForTimeout(450);
+    const r = await p.evaluate(() => [...document.querySelectorAll(".stage img[data-on]")].map((e) => [e.currentSrc.split("/").pop(), e.complete && e.naturalWidth > 0, getComputedStyle(e).opacity]));
+    if (r.length !== 1 || !r[0][1]) wrong.push(`parada ${i}: ${JSON.stringify(r)}`);
+    else srcs.add(r[0][0]);
+  }
+  if (await p.evaluate(() => !!document.querySelector(".stage[data-live]"))) wrong.push("sigue en directo");
+  return { n, wrong, kinds: srcs.size };
+};
+if (args.includes("--directo")) {
+  const cases = [
+    ["sin WebGL", { sin: true }, {}],
+    ["con movimiento reducido", {}, { reducedMotion: "reduce" }],
+    ["con ahorro de datos", { ahorro: true }, {}],
+    ["si el 3D no se descarga", { corta: true }, {}],
+  ];
+  for (const [what, o, ctx] of cases)
+    for (const [w, h] of [[1280, 800], [390, 780]]) {
+      const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "no-preference", ...phone(w), ...ctx });
+      const p = await c.newPage();
+      const errs = [];
+      p.on("pageerror", (e) => errs.push(e.message));
+      await p.addInitScript(fake, o);
+      let shut = false;
+      if (o.corta) await p.route(/_next\/static\/chunks\//, (r) => (shut ? r.abort() : r.continue()));
+      await p.goto(BASE + paths[0], { waitUntil: "domcontentloaded" });
+      shut = true;
+      await p.waitForLoadState("load");
+      await p.waitForTimeout(2500);
+      const r = await photos(p);
+      say(!r.wrong.length && !errs.length && r.kinds >= 9, `fotos ${what} a ${w}px: ${r.n} paradas, ${r.kinds} fotos`, [...r.wrong, ...errs].slice(0, 3).join(" | "));
+      await c.close();
+    }
+
+  // un equipo que no llega pasa a las fotos en pocos segundos y no lo vuelve a intentar en la misma visita
+  for (const freno of [60, 160, 450]) {
+    const c = await b.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: "no-preference" });
+    const p = await c.newPage();
+    await p.addInitScript(fake, { freno });
+    await p.goto(BASE + paths[0]);
+    await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+    const t = Date.now();
+    const out = await p.waitForSelector(".stage:not([data-live])", { timeout: 30000 }).then(() => (Date.now() - t) / 1000, () => null);
+    say(out !== null && out < 12, `a ${freno} ms o más por fotograma pasa a las fotos`, out === null ? "no se rinde" : `en ${out.toFixed(1)} s`);
+    if (out !== null && freno === 60) {
+      await p.goto(BASE + paths[1]);
+      await p.waitForTimeout(5000);
+      say(await p.evaluate(() => !document.querySelector(".stage[data-live]")), "y al cambiar de idioma sigue en fotos");
+    }
+    await c.close();
+  }
+
+  // si el sistema le quita la gráfica, la recupera una vez; a la segunda, fotos
+  {
+    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 640, 420, { reducedMotion: "no-preference" });
+    const drop = () => p.evaluate(() => document.querySelector(".stage canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+    await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+    await drop();
+    await p.waitForSelector(".stage:not([data-live])", { timeout: 5000 }).catch(() => {});
+    const back = await p.waitForSelector(".stage[data-live]", { timeout: 60000 }).then(() => true, () => false);
+    say(back, "tras perder la gráfica, el 3D vuelve");
+    if (back) await drop();
+    await p.waitForTimeout(6000);
+    say(await p.evaluate(() => !document.querySelector(".stage[data-live]")) && !errs.length, "si la pierde otra vez, fotos", errs.slice(0, 2).join(" | "));
+    await c.close();
+  }
+
+  // sin JavaScript se lee todo
+  {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
+    const p = await c.newPage();
+    await p.goto(BASE + paths[0]);
+    const texts = await p.locator("main h1, main h2, main h3").all();
+    let hid = 0;
+    for (const t of texts) if (!(await t.isVisible())) hid++;
+    say(texts.length > 20 && !hid, `sin JavaScript se ven los ${texts.length} títulos`, hid ? `${hid} ocultos` : "");
+    await c.close();
+  }
+}
+
+// 8. el 3D en directo, por todas las paradas
 if (args.includes("--directo"))
   for (const [w, h] of [[900, 560], [390, 780]]) {
     const { p, c, errs } = await open(paths[0] + "?3d", w, h, { reducedMotion: "no-preference" });
