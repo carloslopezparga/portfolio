@@ -1,0 +1,30 @@
+name: prueba temporal v2 en mac
+on:
+  push:
+    branches: [claude/prueba-v2-mac]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          mkdir -p /tmp/t && cd /tmp/t && npm init -y >/dev/null && npm i playwright selenium-webdriver
+          npx playwright install webkit chromium
+      - run: |
+          (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5
+          mkdir -p resultados
+          system_profiler SPDisplaysDataType | head -30 > resultados/gpu.txt || true
+          cp scripts/prueba/*.mjs /tmp/t/
+          (cd /tmp/t && OUT=$GITHUB_WORKSPACE/resultados node pw.mjs) 2>&1 | tee resultados/playwright.txt || true
+          sudo safaridriver --enable || true
+          (cd /tmp/t && OUT=$GITHUB_WORKSPACE/resultados node safari.mjs) 2>&1 | tee resultados/safari.txt || true
+      - run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git switch -c resultados-tmp; git add -f resultados; git commit -m "resultados de la prueba en mac [skip ci]" ; git push -f origin HEAD:refs/heads/claude/prueba-v2-mac-resultados

@@ -1,0 +1,4 @@
+import { Builder } from "selenium-webdriver"; import fs from "node:fs"; import { MEDIR } from "./medir.mjs"; const O = process.env.OUT;
+const d = await new Builder().forBrowser("safari").build(); await d.manage().setTimeouts({ script: 120000, pageLoad: 60000 }); await d.manage().window().setRect({ width: 1440, height: 980, x: 0, y: 0 });
+await d.get("http://localhost:3100/es/v2"); console.log(await d.executeScript("return navigator.userAgent")); console.log(JSON.stringify(await d.executeScript(MEDIR), null, 1));
+for (const [k, s] of [["portada", "#top"], ["mido", "#method .act:nth-of-type(3)"], ["prophero", '[data-target-id="prophero"]'], ["contacto", "#contact"]]) { await d.executeScript("const e=document.querySelector(arguments[0]);window.scrollTo(0,arguments[0]==='#top'?0:e.getBoundingClientRect().top+scrollY)", s); await d.sleep(5200); fs.writeFileSync(`${O}/safari-${k}.png`, await d.takeScreenshot(), "base64"); } await d.quit();
