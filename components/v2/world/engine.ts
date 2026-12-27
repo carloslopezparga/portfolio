@@ -117,6 +117,8 @@ export class World {
     f.group.visible = false;
     this.scene.add(f.group);
     this.built.set(id, f);
+    // que el programa de su material esté listo antes de que haga falta
+    if (this.running) this.renderer.compile(f.group, this.camera, this.scene);
     return true;
   }
   /** La siguiente figura que falta, empezando por las cercanas. */

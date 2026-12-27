@@ -11,7 +11,7 @@ export const TRAIN = [
   { z: 18, x: 0, y: 0, from: 0, ang: -0.32 },
   { z: 22, x: 0, y: 0, from: 2, ang: -1.52 },
 ].map((g) => ({ ...g, r: (g.z * M) / 2, w: 0, a: 0 }));
-TRAIN.forEach((g, i) => {
+TRAIN.forEach((g) => {
   if (g.from === undefined) {
     g.w = 0.2;
     return;
@@ -22,7 +22,6 @@ TRAIN.forEach((g, i) => {
   g.w = (-p.w * p.z) / g.z;
   // el diente de uno entra en el hueco del otro
   g.a = g.ang! + Math.PI + ((g.ang! - p.a) * p.z - Math.PI) / g.z;
-  void i;
 });
 const DEEP = 0.42;
 
@@ -80,7 +79,6 @@ export const engranajes: Make = (n, low) => {
     const face = { c: i === 3 ? HEX.steelDark : HEX.steel, rough: 0.36, turned: true };
     parts.add(new ExtrudeGeometry(s, { depth: DEEP - 0.08, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelOffset: -0.03, bevelSegments: seg, curveSegments: low ? 10 : 18 }).translate(0, 0, -DEEP / 2 + 0.04), face);
     // cubo central, aro de señal y tornillos
-    const cyl = (r: number, h: number, z: number, f: object, sg = low ? 28 : 48) => parts.add(new CylinderGeometry(r, r, h, sg).rotateX(Math.PI / 2).translate(0, 0, z), f);
     const hub = new Shape();
     hub.absarc(0, 0, 0.5, 0, Math.PI * 2, false);
     const hb = new Path();
@@ -93,7 +91,6 @@ export const engranajes: Make = (n, low) => {
       const a = (k / bolts) * Math.PI * 2;
       parts.add(new CylinderGeometry(0.036, 0.036, 0.04, 6).rotateX(Math.PI / 2).translate(Math.cos(a) * 0.4, Math.sin(a) * 0.4, DEEP / 2 + 0.13), { c: HEX.steelDark, rough: 0.3 });
     }
-    void cyl;
     const m = steel();
     const g = new Group();
     g.position.set(t.x, t.y, 0);
@@ -153,7 +150,6 @@ export const engranajes: Make = (n, low) => {
       rad[i] = 0.0105;
     }
   });
-  const used = i;
   for (; i < n; i++) {
     const w = Math.floor(r() * 4);
     wheel[i] = w;
@@ -161,7 +157,6 @@ export const engranajes: Make = (n, low) => {
     pos.set([Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0], i * 3);
     rad[i] = 0;
   }
-  void used;
 
   const live = [0, 0, 0, 0];
   const turnOf = (w: number, t: number) => TRAIN[w].a + TRAIN[w].w * t;

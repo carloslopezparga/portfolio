@@ -2,7 +2,7 @@ import { Group, Matrix4, SphereGeometry, TorusGeometry, CylinderGeometry, Vector
 import { LAND, LAND_H, LAND_W } from "../land";
 import { Parts, steel } from "../solid";
 import type { Make } from "../types";
-import { HEX, smooth } from "../util";
+import { smooth } from "../util";
 
 const R = 2.7;
 const TILT = 0.38;
@@ -123,4 +123,3 @@ export const globo: Make = (n, low) => {
     },
   };
 };
-void HEX;

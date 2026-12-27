@@ -1,4 +1,4 @@
-import { AddEquation, BufferAttribute, Color, CustomBlending, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, type PerspectiveCamera, Vector3 } from "three";
+import { AddEquation, BufferAttribute, Color, CustomBlending, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector3 } from "three";
 import { depthCue } from "./solid";
 import { col, HEX, rng } from "./util";
 
@@ -232,4 +232,3 @@ export class Beads {
     this.mesh.material.dispose();
   }
 }
-export type { PerspectiveCamera };
