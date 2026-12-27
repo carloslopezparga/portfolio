@@ -50,7 +50,7 @@ const SHOTS: Record<StationId, Shot> = {
   motionforge: { fig: "calma", c: [0, -1, 0], w: 16, h: 9, yaw: 0, pitch: 0.16, l: [0, 1, 0.1, 1], p: [0, 1, 0.1, 1], pw: 9 },
   quant: { fig: "superficie", c: [0, -0.1, 0], w: 12.4, h: 7, yaw: -0.62, pitch: 0.42, l: R, p: T },
   oleacarb: { fig: "laminas", c: [0, 0, 0], w: 9, h: 6.2, yaw: -0.5, pitch: 0.17, l: R, p: T },
-  contacto: { fig: "globo", c: [0, 0, 0], w: 7.8, h: 7.6, yaw: 0, pitch: 0.1, l: [0.5, 1, 0.1, 0.92], p: [0, 1, 0.6, 0.965], pw: 7.2 },
+  contacto: { fig: "globo", c: [0, 0, 0], w: 7.8, h: 7.6, yaw: 0, pitch: 0.1, l: [0.5, 1, 0.1, 0.92], p: [0, 1, 0.655, 0.985], pw: 7.2 },
 };
 
 /** Encuadre ya resuelto para un tamaño de pantalla. */

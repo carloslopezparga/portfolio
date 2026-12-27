@@ -80,6 +80,13 @@ export const superficie: Make = (n, low) => {
     }
     return a;
   });
+  // la superficie no cambia: sus puntos se calculan una vez
+  const sheet = new Float32Array(rows * cols * 3);
+  for (let i = 0; i < rows * cols; i++) {
+    const x = lerp(-HX, HX, (i % cols) / (cols - 1));
+    const z = lerp(-HZ, HZ, Math.floor(i / cols) / (rows - 1));
+    sheet.set([x, yOf(x, z), z], i * 3);
+  }
   const LOOP = 9;
   const trail = n - rows * cols;
   return {
@@ -99,12 +106,16 @@ export const superficie: Make = (n, low) => {
       const f = clamp01((run % 1) * 1.18);
       const zNow = lerp(-HZ, HZ, f);
       for (let i = 0; i < rows * cols; i++) {
-        const x = lerp(-HX, HX, (i % cols) / (cols - 1));
-        const z = lerp(-HZ, HZ, Math.floor(i / cols) / (rows - 1));
-        const y = yOf(x, z);
-        const near = smooth(0.34, 0, Math.abs(z - zNow));
-        p.set([x, y + 0.012, z, 0.021 + near * 0.012], i * 4);
-        c.set([near * 0.55, 0.4 + (y / TALL + 0.5) * 0.45 + near * 0.3, near * 0.12], i * 3);
+        const j = i * 4;
+        const q = i * 3;
+        const near = smooth(0.34, 0, Math.abs(sheet[q + 2] - zNow));
+        p[j] = sheet[q];
+        p[j + 1] = sheet[q + 1] + 0.012;
+        p[j + 2] = sheet[q + 2];
+        p[j + 3] = 0.021 + near * 0.012;
+        c[q] = near * 0.55;
+        c[q + 1] = 0.4 + (sheet[q + 1] / TALL + 0.5) * 0.45 + near * 0.3;
+        c[q + 2] = near * 0.12;
       }
       for (let k = 0; k < trail; k++) {
         const i = rows * cols + k;
