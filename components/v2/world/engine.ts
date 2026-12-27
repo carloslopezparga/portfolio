@@ -283,7 +283,8 @@ export class World {
       this.frame(dt);
       // si el equipo no llega: primero sin oclusión ni desenfoque, después con menos resolución y al final imagen fija.
       // El primer segundo no cuenta: aún se están subiendo piezas a la gráfica.
-      this.slow = now - this.fresh > 1000 && ms > 30 && ms < 400 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
+      // Ir a 30 por segundo no es ir mal: es lo que da un iPhone en ahorro de batería y lo que hace esta página en reposo.
+      this.slow = now - this.fresh > 1000 && ms > 40 && ms < 400 ? this.slow + 1 : Math.max(0, this.slow - 0.5);
       if (this.slow > 40) {
         this.slow = 0;
         if (this.post.fine) {
