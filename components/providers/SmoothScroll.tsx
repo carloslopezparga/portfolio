@@ -27,8 +27,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     let cancelled = false;
     let instance: Lenis | null = null;
     idle(async () => {
-      const { default: LenisCtor } = await import("lenis");
-      if (cancelled) return;
+      // si no se descarga, queda el scroll del navegador
+      const LenisCtor = (await import("lenis").catch(() => null))?.default;
+      if (cancelled || !LenisCtor) return;
       instance = new LenisCtor({
         autoRaf: true,
         lerp: 0.12,

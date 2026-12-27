@@ -36,11 +36,11 @@ Los resultados, el resto de proyectos, la formación, las herramientas y el volu
 - `components/v2/world/`: el motor. `engine.ts` (cámara y cambio de figura), `beads.ts` (9.600 bolas en escritorio y 3.600 en el móvil, cada una un cuadrado que se ilumina como esfera, con muelle y empuje del puntero), `solid.ts` (acero mecanizado), `post.ts` (oclusión, foco, brillo y curva de película), `stations.ts` (encuadres) y `figures/`.
 - Sin dependencias nuevas: three.js ya estaba.
 
-**Carga.** Primero sale una foto de la figura, que va en el HTML. El 3D (unos 165 KB comprimidos) se descarga después, cuando el navegador está libre. Se quedan las fotos, y no se descarga nada más, si no hay WebGL2, si la gráfica es por software, con ahorro de datos o con movimiento reducido. Si el equipo no llega, baja la resolución y después pasa a las fotos. Bajo las secciones de papel el 3D se para.
+**Carga.** Primero sale una foto de la figura, que va en el HTML. El 3D (unos 165 KB comprimidos) se descarga después, cuando el navegador está libre. Se quedan las fotos, y no se descarga nada más, si no hay WebGL2, si la gráfica es por software, con ahorro de datos o con movimiento reducido. Si el equipo no llega, baja la resolución y después pasa a las fotos; si va a menos de 9 fotogramas por segundo, pasa directamente, en unos 3 segundos, y en esa visita no lo vuelve a intentar. Si el sistema le quita la gráfica a la página, el 3D se vuelve a montar una vez. Con los colores forzados del sistema no hay figuras. Bajo las secciones de papel el 3D se para.
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles, desbordes y teclado; con `--directo`, además, el 3D por todas las paradas.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles, desbordes, teclado y sistema en claro, en oscuro y con colores forzados; con `--directo`, además, el 3D por todas las paradas y todos los casos en los que tienen que quedar las fotos. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 

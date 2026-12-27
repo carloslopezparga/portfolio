@@ -26,8 +26,8 @@ export const v2 = {
     langShort: { en: "ES", es: "EN" },
     cv: { en: "Download CV", es: "Descargar CV" },
     agent: { en: "Ask about Carlos", es: "Pregunta por Carlos" },
-    pause: { en: "Stop the 3D animation", es: "Parar la animación 3D" },
-    resume: { en: "Play the 3D animation", es: "Reanudar la animación 3D" },
+    pause: { en: "Stop the animations", es: "Parar las animaciones" },
+    resume: { en: "Play the animations", es: "Reanudar las animaciones" },
     other: { en: "Previous version", es: "Versión anterior" },
   },
   stops: {
