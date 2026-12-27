@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { so: [macos-15, macos-14, macos-26] }
+      matrix: { so: [macos-15, macos-26] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
