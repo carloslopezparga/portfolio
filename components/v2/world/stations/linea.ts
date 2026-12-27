@@ -231,7 +231,7 @@ export const linea = (shadowMat: Material): Builder => (env) => {
 
     beam.position.y = LINE_Y + 0.05 + (0.5 + 0.5 * Math.sin(t * 2.6)) * 2.0;
     beam.position.x = AX + Math.sin(t * 1.3) * 0.22;
-    const goal = on && e > TASK.measure ? 0.16 : 0.62 + Math.sin(t * 0.7) * 0.1;
+    const goal = on && e > TASK.measure ? 0.93 : 0.62 + Math.sin(t * 0.7) * 0.1;
     nv += (goal - nv) * 0.06;
     nd.rotation.z = Math.PI * (1.22 - (1 - nv) * 1.44) - Math.PI / 2;
   };

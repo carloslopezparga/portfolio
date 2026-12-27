@@ -44,7 +44,9 @@ const nextConfig: NextConfig = {
     };
   },
   async redirects() {
-    return [{ source: "/en", destination: "/", permanent: true }];
+    // the front page's own path (/v1 or /v2) goes to the front page, so shared links survive a change of SITE_VERSION
+    const own = (["en", "es"] as const).map((lang) => ({ source: `${lang === "es" ? "/es" : ""}/${SITE_VERSION}`, destination: versionPath(SITE_VERSION, lang), permanent: false }));
+    return [{ source: "/en", destination: "/", permanent: true }, ...own];
   },
   // Until launch, every response carries noindex (robots.ts and metadata do the same).
   // The palette samples keep it after launch too: they are internal.

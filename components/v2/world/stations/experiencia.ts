@@ -303,16 +303,16 @@ export const classy = (shadowMat: Material): Builder => (env) => {
   for (let i = 0; i < COLS; i++) k.box(S * 0.92, 0.1, S * 0.6, x0 + i * S, 0.3, z0 - S, { c: "#5a6b8f", r: 0.6, b: 0.02, sh: false });
   for (let j = 0; j < ROWS; j++) k.box(S * 0.6, 0.1, S * 0.92, x0 - S, 0.3, z0 + j * S, { c: "#5a6b8f", r: 0.6, b: 0.02, sh: false });
 
-  // antes y después
-  const bx = 7.0;
-  k.box(1.25, 5.2, 1.25, bx - 0.1, 0.3, -3.6, { c: "#8d93a3", r: 0.7, p: P.concrete, sh: false });
-  k.box(1.25, 1.04, 1.25, bx - 0.1, 0.3, -1.6, { c: HEX.orange, r: 0.4, e: 1.0, sh: false });
-  k.box(1.5, 0.06, 1.5, bx - 0.1, 5.5, -3.6, { c: "#c3c9d6", r: 0.6, sh: false });
-  papers(k, bx - 0.2, 5.56, -3.6, 8, 71, 1.1);
-  k.box(1.5, 0.05, 1.5, bx - 0.1, 1.34, -1.6, { c: "#ffd2a0", e: 1.8, sh: false });
+  // antes y después: 100 y 20
+  const bz = -4.5;
+  k.box(1.2, 5.2, 1.1, 0.7, 0.3, bz, { c: "#9aa1b2", r: 0.7, p: P.concrete, sh: false });
+  k.box(1.42, 0.07, 1.3, 0.7, 5.5, bz, { c: "#c3c9d6", r: 0.6, sh: false });
+  papers(k, 0.65, 5.57, bz, 7, 71, 1.0);
+  k.box(1.2, 1.04, 1.1, 2.5, 0.3, bz, { c: HEX.orange, r: 0.4, e: 1.0, sh: false });
+  k.box(1.42, 0.06, 1.3, 2.5, 1.34, bz, { c: "#ffd2a0", e: 1.8, sh: false });
   // sobres por pagar y pagados
   for (let i = 0; i < 3; i++) papers(k, -6.6 + i * 1.3, 0.3, -4.7, 6 + i * 3, 80 + i, 0.95);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 5 - i; j++) k.box(0.95, 0.08, 0.62, 3.0 + i * 1.15, 0.3 + j * 0.085, -4.6, { c: "#f2e8d8", r: 0.85, b: 0.01, sh: false });
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 5 - i; j++) k.box(0.95, 0.08, 0.62, 4.3 + i * 1.15, 0.3 + j * 0.085, -4.6, { c: "#f2e8d8", r: 0.85, b: 0.01, sh: false });
 
   const tile = new Kit();
   tile.box(S * 0.92, 0.16, S * 0.92, 0, -0.08, 0, { c: "#ffffff", r: 0.55, e: 0.14, b: 0.03, sh: false });
@@ -326,11 +326,11 @@ export const classy = (shadowMat: Material): Builder => (env) => {
   for (let i = 0; i < T; i++) tiles.setColorAt(i, manual[i]);
   lamps.push(
     { x: -5, y: 4.2, z: 0.5, c: HEX.lamp, i: 24, r: 9 }, { x: 1.5, y: 4.2, z: 0.5, c: HEX.lamp, i: 24, r: 9 },
-    { x: 6.6, y: 3, z: 0.4, c: HEX.orange, i: 12, r: 6 }, { x: 0, y: 2.6, z: -5.6, c: "#ff5a4a", i: 12, r: 9 },
+    { x: 2.0, y: 2.6, z: -2.6, c: "#ffc890", i: 13, r: 5.5 }, { x: 0, y: 2.6, z: -5.6, c: "#ff5a4a", i: 12, r: 9 },
   );
   for (const x of [-5, 1.5]) {
-    k.bar([x, 0.3, -5.2], [x, 5.4, -5.2], 0.06, { c: HEX.steelDark, r: 0.4, m: 0.7 });
-    k.bar([x, 5.4, -5.2], [x, 5.2, 0.4], 0.05, { c: HEX.steelDark, r: 0.4, m: 0.7 });
+    k.bar([x + (x > 0 ? 2.4 : 0), 0.3, -5.2], [x + (x > 0 ? 2.4 : 0), 5.4, -5.2], 0.06, { c: HEX.steelDark, r: 0.4, m: 0.7 });
+    k.bar([x + (x > 0 ? 2.4 : 0), 5.4, -5.2], [x, 5.2, 0.4], 0.05, { c: HEX.steelDark, r: 0.4, m: 0.7 });
     k.cyl(0.55, 0.12, 0.38, x, 4.75, 0.5, { c: "#33203a", r: 0.4, m: 0.5, sh: false, seg: 26 });
     k.cyl(0.44, 0.44, 0.03, x, 4.72, 0.5, { c: "#ffd9a6", e: 11, sh: false, seg: 22 });
   }
