@@ -25,7 +25,7 @@ export function sign(k: Kit, text: string, x: number, y: number, z: number, size
         else if (op === "Q") path.quadraticCurveTo(p[0], p[1], p[2], p[3]);
         else if (op === "C") path.bezierCurveTo(p[0], p[1], p[2], p[3], p[4], p[5]);
       }
-      const shapes: Shape[] = path.toShapes(false);
+      const shapes: Shape[] = path.toShapes();
       const geo = new ExtrudeGeometry(shapes, { depth, bevelEnabled: false, curveSegments: 5 });
       // separa el frente (encendido) del canto (metal)
       const pos = geo.attributes.position;

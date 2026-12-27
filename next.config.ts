@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { LAUNCHED } from "./lib/site";
+import { LAUNCHED, SITE_VERSION, versionPath } from "./lib/site";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -28,10 +28,15 @@ const nextConfig: NextConfig = {
   },
   // English lives at "/", Spanish at "/es". Internally both render app/[lang].
   // /paletas (the internal palette samples) is Spanish only.
+  // The site has two complete versions with their own root layout: app/[lang] (v1) and app/v2/[lang] (v2, the 3D model).
+  // SITE_VERSION (lib/site.ts) says which one answers at "/" and "/es"; the other one stays at its own path.
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/", destination: "/en" },
+        { source: versionPath("v1", "en"), destination: "/en" },
+        { source: versionPath("v2", "en"), destination: "/v2/en" },
+        { source: versionPath("v2", "es"), destination: "/v2/es" },
+        ...(SITE_VERSION === "v2" ? [{ source: versionPath("v1", "es"), destination: "/es" }] : []),
         { source: "/paletas", destination: "/es/paletas" },
       ],
       afterFiles: [],
@@ -45,7 +50,9 @@ const nextConfig: NextConfig = {
   // The palette samples keep it after launch too: they are internal.
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
-    if (LAUNCHED) return ["/paletas", "/:lang/paletas"].map((source) => ({ source, headers: noindex }));
+    // …and so does the version of the site that is not the front page.
+    const other = SITE_VERSION === "v1" ? "v2" : "v1";
+    if (LAUNCHED) return ["/paletas", "/:lang/paletas", versionPath(other, "en"), versionPath(other, "es")].map((source) => ({ source, headers: noindex }));
     return [{ source: "/:path*", headers: noindex }];
   },
 };

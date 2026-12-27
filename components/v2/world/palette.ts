@@ -37,9 +37,9 @@ export const SKY = {
   zenith: ["#02040c", "#12385e"],
   mid: ["#07112a", "#6d9db8"],
   horizon: ["#1f4468", "#ff9c54"],
-  haze: ["#1a3a59", "#c4825c"],
+  haze: ["#1a3a59", "#f7b487"],
   key: ["#9fc0ff", "#ffb37a"],
-  fog: ["#081428", "#3f5a70"],
+  fog: ["#081428", "#a98f80"],
 } as const;
 
 /** Azar con semilla: la misma maqueta en cada visita y en cada render. */

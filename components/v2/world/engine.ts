@@ -31,7 +31,7 @@ import {
 } from "three";
 import { Kit, P } from "./kit";
 import { buildLine } from "./line";
-import { clamp01, col, HEX, lerp, rng, SKY, smooth } from "./palette";
+import { clamp01, col, lerp, rng, SKY, smooth } from "./palette";
 import { Post } from "./post";
 import { mix, resolve, STATIONS, type StationId, type View, X } from "./shots";
 import { BUILDERS } from "./stations";
@@ -70,7 +70,7 @@ export class World {
   private line: ReturnType<typeof buildLine>;
   private refl: WebGLRenderTarget | null = null;
   private mirror = new PerspectiveCamera();
-  private views: View[] = [];
+  views: View[] = [];
   private w = 2;
   private h = 2;
   private dpr = 1;
