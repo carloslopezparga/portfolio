@@ -5,29 +5,12 @@ on:
 permissions:
   contents: read
 jobs:
-  linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix: { nav: [firefox, webkit] }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci && npm run build && npm i --no-save playwright axe-core && npx playwright install --with-deps ${{ matrix.nav }}
-      - run: |
-          (npx next start -p 3100 > /tmp/srv.log 2>&1 &) ; sleep 5; mkdir -p resultados
-          NAVEGADOR=${{ matrix.nav }} LIBGL_ALWAYS_SOFTWARE=1 timeout 2100 xvfb-run -a -s "-screen 0 1500x1000x24" node scripts/v2/check.mjs --directo > resultados/safari.txt 2>&1 || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "res-${{ matrix.nav }}", path: resultados }
   ab:
-    runs-on: macos-15
+    runs-on: ${{ matrix.so }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { que: [mac, iphone] }
+      matrix: { que: [mac, iphone], so: [macos-15, macos-26] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -42,10 +25,10 @@ jobs:
             node scripts/prueba/ab.mjs safari "open -a Safari http://localhost:3200/_hola" 600 "?3d=alta"; osascript -e 'quit app "Safari"' & sleep 5; pkill Safari
             node scripts/prueba/ab.mjs chrome "open -na 'Google Chrome' --args --no-first-run --no-default-browser-check http://localhost:3200/_hola" 600 "?3d=alta"
           else
-            D=$(xcrun simctl list devices available | grep -m1 'iPhone 16 (' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 60
+            D=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[67] \(' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 60
             node scripts/prueba/ab.mjs iphone "xcrun simctl openurl $D http://localhost:3200/_hola" 1300 ""
           fi
           cat resultados/*.txt > resultados/safari.todo; mv resultados/safari.todo resultados/safari.txt; true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "res-${{ matrix.que }}", path: resultados }
+        with: { name: "res-${{ matrix.que }}-${{ matrix.so }}", path: resultados }
