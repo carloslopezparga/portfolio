@@ -1,4 +1,4 @@
-import { BoxGeometry, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer } from "three";
+import { BoxGeometry, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, type Object3D, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer } from "three";
 import { Beads } from "./beads";
 import { FIGURES, type FigureId } from "./figures";
 import { Post } from "./post";
@@ -17,6 +17,8 @@ export interface WorldOptions {
 const ORDER = [...new Set(STATIONS.map(figureOf))];
 const ZERO = new Vector2();
 const V = new Vector3();
+/** Devuelve el hilo a la página un momento. */
+const rest = (ms = 0) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * Un solo objeto que se reorganiza. Hay una cámara, un juego de bolas de acero y siete figuras; el scroll dice en qué parada
@@ -59,6 +61,8 @@ export class World {
   /** rótulos de la figura en escena: sitio en pantalla (0 a 1) y opacidad */
   onMark?: (id: MarkId, x: number, y: number, show: number) => void;
   private fresh = 0;
+  private gone = false;
+  private screen = true;
 
   constructor(private o: WorldOptions) {
     const low = o.tier === "low";
@@ -70,7 +74,6 @@ export class World {
     this.beads = new Beads(low ? 3600 : 9600, !low);
     this.post = new Post(r, low ? 2 : 4, low ? 5 : 6, !low);
 
-    this.scene.environment = this.studio();
     this.scene.environmentIntensity = 1.05;
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
@@ -123,30 +126,79 @@ export class World {
     f.group.visible = false;
     this.scene.add(f.group);
     this.built.set(id, f);
-    // que el programa de su material esté listo antes de que haga falta
-    if (this.running) this.renderer.compile(f.group, this.camera, this.scene);
     return true;
   }
-  /** La siguiente figura que falta, empezando por las cercanas. */
-  buildNext(): boolean {
+  /**
+   * La siguiente figura que falta, empezando por las cercanas, con sus programas ya estrenados: si no, el primer fotograma
+   * en que aparece da un tirón. Devuelve si quedan más.
+   */
+  async buildNext(): Promise<boolean> {
     const i = ORDER.indexOf(this.now);
     const left = ORDER.filter((id) => !this.built.has(id)).sort((a, b) => Math.abs(ORDER.indexOf(a) - i) - Math.abs(ORDER.indexOf(b) - i));
-    if (left.length) this.build(left[0]);
+    if (!left.length) return false;
+    this.build(left[0]);
+    const g = this.built.get(left[0])!.group;
+    await this.renderer.compileAsync(g, this.camera, this.scene).catch(() => {});
+    if (this.gone) return false;
+    const seen = this.scene.children.filter((o) => o !== this.rig && o.visible);
+    const culled: Object3D[] = [];
+    seen.forEach((o) => (o.visible = false));
+    g.traverse((o) => {
+      if (o.frustumCulled) culled.push(o);
+      o.frustumCulled = false;
+    });
+    g.visible = true;
+    this.post.prime(this.scene, this.camera);
+    g.visible = false;
+    culled.forEach((o) => (o.frustumCulled = true));
+    seen.forEach((o) => (o.visible = true));
+    await this.idle();
     return left.length > 1;
   }
 
-  /** Compila los programas sin parar el hilo principal. */
-  async warm() {
+  /**
+   * Prepara el primer fotograma sin parar la página: a trozos, y dejando paso entre uno y otro a quien esté leyendo.
+   * where dice en qué punto del recorrido está quien lee, que habrá seguido bajando mientras tanto.
+   * Antes de llamarla hay que dar el tamaño (resize): cambiarlo con trabajo pendiente en la gráfica obliga a esperar a que acabe.
+   */
+  async warm(where?: () => number) {
+    await rest();
+    this.scene.environment ??= this.studio();
+    await this.idle();
     this.now = figureOf(STATIONS[Math.round(this.u)]);
     this.build(this.now);
     const f = this.built.get(this.now)!;
     f.group.visible = true;
+    await rest();
     await this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
+    await this.idle();
+    if (this.gone) return;
+    // el primer fotograma, a escondidas: es el que estrena todos los programas
+    this.screen = false;
     this.still(this.time);
+    this.screen = true;
+    await this.idle();
+    if (this.gone) return;
+    if (where) this.u = this.target = where();
+    this.still(this.time);
+  }
+
+  /** Espera a que la gráfica acabe lo que tiene pendiente, sin parar la página (y como mucho 5 segundos). */
+  private async idle() {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const s = this.gone ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!s) return;
+    gl.flush();
+    for (let i = 0; i < 300 && !this.gone && !gl.isContextLost(); i++) {
+      await rest(16);
+      if (gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED) break;
+    }
+    gl.deleteSync(s);
   }
 
   /** Deja la figura actual entera y quieta en un instante: primer fotograma e imágenes. */
   still(t: number, e = 6) {
+    this.scene.environment ??= this.studio();
     this.time = t;
     this.e = e;
     const s = STATIONS[Math.round(this.u)];
@@ -241,7 +293,7 @@ export class World {
       this.beads.step(dt);
     }
     if (this.onMark) this.label(t);
-    this.post.render(this.scene, this.camera, t);
+    this.post.render(this.scene, this.camera, t, this.screen);
   }
 
   /** Coloca los rótulos: solo los de la figura en escena, cuando ya está formada y la cámara está cerca de su parada. */
@@ -323,6 +375,7 @@ export class World {
   }
 
   dispose() {
+    this.gone = true;
     this.stop();
     this.scene.traverse((o) => {
       const m = o as Mesh;

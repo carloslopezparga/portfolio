@@ -171,7 +171,8 @@ export class Post {
     this.r.render(this.scene, this.cam);
   }
 
-  render(scene: Scene, camera: PerspectiveCamera, time: number) {
+  /** Con screen a false hace todo el trabajo menos enseñarlo: para que la gráfica se prepare sin que la página espere. */
+  render(scene: Scene, camera: PerspectiveCamera, time: number, screen = true) {
     const r = this.r;
     r.setRenderTarget(this.main);
     r.clear();
@@ -216,7 +217,18 @@ export class Post {
     u.b1.value = this.levels[0].texture;
     u.b2.value = this.levels[1].texture;
     u.uTime.value = time;
-    this.pass(this.out, null);
+    this.pass(this.out, screen ? null : this.levels[this.n - 1]);
+  }
+
+  /** Dibuja la escena en una esquina de 2 × 2 píxeles que nadie ve: la gráfica prepara lo que le falta con el mismo formato que usará luego. */
+  prime(scene: Scene, camera: PerspectiveCamera) {
+    this.main.scissor.set(0, 0, 2, 2);
+    this.main.scissorTest = true;
+    this.r.setRenderTarget(this.main);
+    this.r.render(scene, camera);
+    this.main.scissor.set(0, 0, this.main.width, this.main.height);
+    this.main.scissorTest = false;
+    this.r.setRenderTarget(null);
   }
 
   dispose() {
