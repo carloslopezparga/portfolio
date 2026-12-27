@@ -10,6 +10,10 @@ Sections: hero (with the AI chip, a point cloud that goes on to form gears in ex
 
 The points' physics (how the cursor stirs them, the spring that brings them back, the drift) is tuned in `lib/particle-config.ts`; open the site with `?tune=1` for a panel of sliders and a button that copies the values.
 
+## Two versions
+
+The site has two complete, independent versions. The one described above (v1, the point cloud) is the front page. **v2**, the sober, corporate evolution of the same idea (the dots become steel beads that rebuild one 3D object section by section), is at `/v2` and `/es/v2`. `SITE_VERSION` in [`lib/site.ts`](lib/site.ts) says which one answers at `/`; switching either way is that one word. How v2 works: [`docs/v2/README.md`](docs/v2/README.md). How to go back: [`docs/v2/VOLVER-ATRAS.md`](docs/v2/VOLVER-ATRAS.md).
+
 ## Run it
 
 Node 20.9 or later (`npm run check:agent` needs 22.18 or later).

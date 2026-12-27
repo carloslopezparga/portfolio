@@ -532,6 +532,20 @@ Sin dependencias nuevas, mismo canvas y misma física de partículas. Capturas e
 - **Presupuesto de puntos:** mismo número de puntos; el paso inicial baja para que las aristas fuertes queden densas. Polvo: 1.372 de 6.000 en escritorio (antes 1.503) y 293 de 2.500 en el móvil (antes 358).
 - **Comprobado** (build de producción local, Chromium sin GPU): `tsc`, `lint` y `build` sin errores ni errores de shader; capturas a 1440 y 390.
 
+### v2, versión ejecutiva (27-12-2026, rama `claude/v2-ejecutiva`)
+
+Evolución completa de la v1, en paralelo y sin tocarla. Detalle en `docs/v2/README.md`; cómo volver, en `docs/v2/VOLVER-ATRAS.md`.
+
+- **Dirección corregida por Carlos (27-12, 13:11 y 13:12):** serio, ejecutivo y corporativo; el 3D parte del de la v1 y lo lleva mucho más lejos; nada de edificios ni colorines. La primera propuesta («Turno de noche», una maqueta industrial) se descartó sin fusionar; queda en la rama `claude/v2-turno-de-noche`.
+- **La portada sigue siendo la v1.** La v2 vive en `/v2` y `/es/v2` con su propio layout raíz (`app/v2/[lang]`). Ponerla de portada es cambiar `SITE_VERSION` en `lib/site.ts`; lo decide Carlos.
+- **Un solo objeto 3D que se reorganiza:** los puntos de la v1 son ahora bolas de acero con luz y profundidad. La red (los mismos 17 nodos de `lib/chip-cloud.ts`), los engranajes y la esfera vuelven, hechos piezas. Cada figura dice algo de su sección; donde no hace falta, no hay figura.
+- **Paleta:** azul noche, acero y un acento. Secciones de papel claro para lo que se lee como un informe. Una familia, IBM Plex Sans. Sin botones de colores: blanco sobre azul.
+- **La cifra de las columnas es real:** la de «después» mide exactamente el 20 % de la de «antes» (el ciclo de pagos de Classy bajó un 80 %).
+- **Sin dependencias nuevas.** El motor es three.js a pelo.
+- **Disponibilidad:** la v2 dice «Busco prácticas para 2027» y no repite lo de tiempo completo desde 2028, que está pendiente de Carlos.
+- **DANA:** 97, como la web y LinkedIn.
+- **MotionForge:** siete formatos (comprobado en su repo); la v1 decía seis. En la v2 se abre por el más sobrio, la vista explosionada.
+
 ### Coherencia con el CV y LinkedIn (21-12-2026, rama `claude/coherencia-cv-linkedin`; revisar)
 
 Comparado campo a campo con el CV de `public/cv/` (02-12-2026) y con LinkedIn (leído el 21-12). Solo datos que ya están en uno de los dos o que Carlos ha dado; nada inventado.

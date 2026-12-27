@@ -251,13 +251,13 @@ export const profile: Profile = {
       highlights: {
         en: [
           "One timeline, two outputs: the web plays it, Remotion renders it frame by frame.",
-          "Six formats defined as data, each with its own scene, camera, lighting and parameters.",
+          "Seven formats defined as data, each with its own scene, camera, lighting and parameters.",
           "Voice-over with Qwen3-TTS on Modal, and captions timed word by word with Whisper.cpp.",
           "Ships a Claude Code skill with the architecture rules and a quality checklist.",
         ],
         es: [
           "Una timeline, dos salidas: la web la reproduce y Remotion la renderiza fotograma a fotograma.",
-          "Seis formatos definidos como datos, cada uno con su escena, cámara, luz y parámetros.",
+          "Siete formatos definidos como datos, cada uno con su escena, cámara, luz y parámetros.",
           "Locución con Qwen3-TTS en Modal y subtítulos sincronizados palabra a palabra con Whisper.cpp.",
           "Incluye una skill de Claude Code con las reglas de arquitectura y una checklist de calidad.",
         ],
@@ -300,6 +300,11 @@ export const profile: Profile = {
             id: "revelado",
             name: { en: "Reveal", es: "Revelado" },
             text: { en: "A forged core and its rings come together, then the headline.", es: "Un núcleo forjado y sus anillos se ensamblan, y después aparece el titular." },
+          },
+          {
+            id: "pasos",
+            name: { en: "Step by step", es: "Paso a paso" },
+            text: { en: "Floating steps come out of a concrete wall, one per stage, and the goal lights up at the top (sample text).", es: "Unos peldaños flotantes salen de un muro de hormigón, uno por paso, y arriba se enciende la meta (textos de ejemplo)." },
           },
         ],
       },

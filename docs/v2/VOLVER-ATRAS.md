@@ -1,0 +1,48 @@
+# Volver a la versión anterior
+
+El portfolio de siempre (v1, las partículas) **no se ha borrado ni movido**. Hay tres formas de volver a él, de menos a más drástica.
+
+## 1. La portada sigue siendo la v1
+
+Mientras `SITE_VERSION` valga `"v1"` en [`lib/site.ts`](../../lib/site.ts), `/` y `/es` enseñan la v1. La v2 solo se ve en `/v2` y `/es/v2`. No hay nada que deshacer.
+
+## 2. Si la v2 ya es la portada: un paso
+
+En `lib/site.ts`, cambia esta palabra y despliega:
+
+```ts
+export const SITE_VERSION: "v1" | "v2" = "v1";
+```
+
+La v1 vuelve a `/` y `/es`, y la v2 pasa a `/v2` y `/es/v2`. No se pierde nada de ninguna. Los enlaces a la ruta propia de la portada (`/v1` o `/v2`) redirigen solos a la portada, así que lo que se haya compartido sigue funcionando.
+
+Sin tocar código, todavía más rápido: Vercel → Deployments → el despliegue anterior → **Instant Rollback**.
+
+## 3. Volver al repositorio tal como estaba el 27-12-2026
+
+La rama [`respaldo/portfolio-v1`](https://github.com/carloslopezparga/portfolio/tree/respaldo/portfolio-v1) es una copia exacta de `main` antes de fusionar #30, #31 y la v2 (commit `8a42e6b`). **No la borres ni trabajes sobre ella.**
+
+Para dejar `main` con ese contenido, en una PR y sin reescribir el historial:
+
+```bash
+git fetch origin
+git switch -c volver-a-v1 origin/main
+git restore --source=origin/respaldo/portfolio-v1 --staged --worktree .
+git commit -m "Vuelve al portfolio v1 (respaldo del 27-12-2026)"
+git push -u origin volver-a-v1
+```
+
+## Qué toca la v2 de lo que ya había
+
+| Archivo | Cambio |
+| --- | --- |
+| `lib/site.ts` | `SITE_VERSION` y `versionPath` |
+| `next.config.ts` | las rutas de cada versión, la redirección de la ruta propia de la portada y el `noindex` de la que no lo es |
+| `content/profile.ts` | MotionForge tiene siete formatos, no seis (se añade «Paso a paso») |
+| `public/media/projects/motionforge/formats/` | el clip de ese formato |
+
+Todo lo demás es nuevo y vive aparte: `app/v2/`, `components/v2/`, `content/v2.ts`, `public/v2/`, `scripts/v2/` y `docs/v2/`.
+
+## Y la propuesta anterior de v2
+
+«Turno de noche», la maqueta industrial que Carlos descartó, no llegó a `main`. Está entera, con sus muestras, en la rama [`claude/v2-turno-de-noche`](https://github.com/carloslopezparga/portfolio/tree/claude/v2-turno-de-noche).
