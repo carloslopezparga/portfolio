@@ -31,7 +31,15 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
     opener.current = document.activeElement as HTMLElement;
     menu.current?.close();
     setAsking(true);
-    if (!Ask) void import("./Ask").then((m) => setAsk(() => m.default));
+    if (Ask) return;
+    import("./Ask").then(
+      (m) => setAsk(() => m.default),
+      () => {
+        // sin red: el botón no se queda mudo, lleva al correo
+        setAsking(false);
+        document.getElementById("contact")?.scrollIntoView();
+      },
+    );
   };
 
   useEffect(() => {
@@ -159,7 +167,7 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
   );
 }
 
-/** WCAG 2.2.2: parar el 3D. Va en el pie y, para teclado, al principio de la página. */
+/** WCAG 2.2.2: parar lo que se mueve (el 3D, si lo hay, y el vídeo de MotionForge). Va en el pie y, para teclado, al principio de la página. */
 export function MotionButton({ pause, resume, className }: { pause: string; resume: string; className?: string }) {
   const reduced = useReducedMotion();
   return (

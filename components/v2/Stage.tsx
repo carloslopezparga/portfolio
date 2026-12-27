@@ -18,6 +18,21 @@ const portraitNow = () => window.innerWidth / window.innerHeight < 0.95;
 /** ?3d fuerza el 3D en directo (?3d=alta o ?3d=ligera, además, su nivel) y ?foto las fotos: para revisarlo en cualquier equipo. */
 const forced = () => /[?&]3d\b/.test(window.location.search);
 
+/** Si este equipo ya no pudo con el 3D, en esta visita no se vuelve a intentar (al cambiar de idioma, por ejemplo). */
+const KEY = "v2:fotos";
+const gave = () => {
+  try {
+    return !forced() && sessionStorage.getItem(KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const remember = () => {
+  try {
+    sessionStorage.setItem(KEY, "1");
+  } catch {}
+};
+
 /** Qué gráfica hay: ninguna que sirva, una integrada (menos píxeles) o una dedicada. */
 function gpu(): "no" | "integrada" | "dedicada" {
   try {
@@ -50,6 +65,8 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   const live3d = useRef<boolean | null>(null);
   const [shown, setShown] = useState<{ id: StationId; portrait: boolean } | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
+  /** el sistema puede quitarle la gráfica a la página (el iPhone lo hace en segundo plano): se vuelve a montar una vez */
+  const [round, setRound] = useState(0);
 
   // qué foto toca: siempre, haya 3D o no
   useEffect(() => {
@@ -95,7 +112,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     const el = canvas.current;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!el || reduced || gaveUp || conn?.saveData || /[?&]foto\b/.test(window.location.search)) {
+    if (!el || reduced || gaveUp || gave() || conn?.saveData || matchMedia("(forced-colors: active)").matches || /[?&]foto\b/.test(window.location.search)) {
       live3d.current = !!conn?.saveData; // con ahorro de datos, nada por adelantado
       return;
     }
@@ -109,15 +126,16 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       const card = dead ? "no" : gpu();
       live3d.current = card !== "no";
       if (card === "no") return;
-      const { World } = await import("./world/engine");
+      const engine = await import("./world/engine").catch(() => null);
       if (dead) return;
+      if (!engine) return setGaveUp(true); // sin red, o la web se ha actualizado mientras se leía
       const nav = navigator as Navigator & { deviceMemory?: number };
       const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
       const level = /[?&]3d=(alta|ligera)\b/.exec(window.location.search)?.[1];
       const low = level ? level === "ligera" : touch || window.innerWidth < 820 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
       let w: World;
       try {
-        w = new World({ canvas: el, tier: low ? "low" : "high" });
+        w = new engine.World({ canvas: el, tier: low ? "low" : "high" });
       } catch {
         return setGaveUp(true);
       }
@@ -166,7 +184,9 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       };
       w.onQuality = (q) => {
         box.current?.setAttribute("data-quality", q);
-        if (q === "still" && !forced()) setGaveUp(true);
+        if (q !== "still" || forced()) return;
+        remember();
+        setGaveUp(true);
       };
       const on = (target: Window | Document, type: string, fn: EventListener, o?: AddEventListenerOptions) => {
         target.addEventListener(type, fn, o);
@@ -190,7 +210,18 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       on(window, "pagehide", () => w.stop());
       el.addEventListener("webglcontextlost", (e) => {
         e.preventDefault();
-        setGaveUp(true);
+        if (dead) return; // la suelta la propia página al desmontar
+        if (round) return setGaveUp(true);
+        const again = () => {
+          if (document.hidden) return;
+          document.removeEventListener("visibilitychange", again);
+          setRound(1);
+        };
+        w.stop();
+        setLive(false); // mientras tanto, la foto
+        document.addEventListener("visibilitychange", again);
+        off.push(() => document.removeEventListener("visibilitychange", again));
+        again();
       });
       ready = true;
       go();
@@ -211,7 +242,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       setLive(false);
       world?.dispose();
     };
-  }, [reduced, gaveUp]);
+  }, [reduced, gaveUp, round]);
 
   const id = shown?.id ?? "portada";
   return (
@@ -224,7 +255,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img key={shown.id} src={poster(shown.id, shown.portrait)} alt="" width={shown.portrait ? 828 : 1920} height={shown.portrait ? 1792 : 1200} data-on="" />
       ) : null}
-      <canvas ref={canvas} key={reduced || gaveUp ? "off" : "on"} />
+      <canvas ref={canvas} key={reduced || gaveUp ? "off" : `on${round}`} />
       {live ? (
         <div className="marks">
           {(Object.keys(MARKS) as MarkId[]).map((m) => (
