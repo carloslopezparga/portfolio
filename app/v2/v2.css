@@ -318,7 +318,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .cv .when { grid-row: auto; line-height: 1.4; }
   .tools tr:not(.dom), .tools tr:not(.dom) th, .tools td { display: block; width: auto; border: 0; padding: 0; }
   .tools tr:not(.dom) { padding: 10px 0; border-bottom: 1px solid var(--rule); }
-  .contact { min-height: 134svh; padding-top: calc(var(--hd) + 9svh); }
+  .contact { min-height: 122svh; padding-top: calc(var(--hd) + 9svh); }
   .contact::before { inset: 0 0 auto; height: 78svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.7) 70%, transparent); }
   .contact footer { display: grid; }
   .ask { inset: auto 12px 12px; width: auto; }
