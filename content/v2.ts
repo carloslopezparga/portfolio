@@ -193,6 +193,10 @@ export const v2 = {
     book: { en: "Book 15 minutes", es: "Reservar 15 minutos" },
     offclock: { en: "Outside work: drums, DJing, golf and sailing.", es: "Fuera del trabajo: batería, DJ, golf y vela." },
   },
+  notFound: {
+    title: { en: "This page does not exist", es: "Esta página no existe" },
+    home: { en: "Go to the portfolio", es: "Ir al portfolio" },
+  },
   agent: {
     title: { en: "Ask about Carlos", es: "Pregunta por Carlos" },
     note: { en: "An AI agent, not Carlos. It only knows what is on this page and in the CV.", es: "Es un agente de IA, no Carlos. Solo sabe lo que hay en esta página y en el CV." },
