@@ -138,7 +138,7 @@ export class World {
     if (!left.length) return false;
     this.build(left[0]);
     const g = this.built.get(left[0])!.group;
-    await this.renderer.compileAsync(g, this.camera, this.scene).catch(() => {});
+    await this.post.compile(g, this.camera, this.scene);
     if (this.gone) return false;
     const seen = this.scene.children.filter((o) => o !== this.rig && o.visible);
     const culled: Object3D[] = [];
@@ -170,7 +170,7 @@ export class World {
     const f = this.built.get(this.now)!;
     f.group.visible = true;
     await rest();
-    await this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
+    await this.post.compile(this.scene, this.camera, this.scene, true);
     await this.idle();
     if (this.gone) return;
     // el primer fotograma, a escondidas: es el que estrena todos los programas
