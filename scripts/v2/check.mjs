@@ -7,7 +7,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox o NAVEGADOR=webkit para probar en otro motor.
+ * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -37,7 +37,7 @@ const say = (ok, what, more = "") => {
   if (!ok) bad++;
   console.log(ok ? "bien " : "FALLA", what, more);
 };
-const b = await browser.launch(kind === "chromium" ? { executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=" + (process.env.ANGLE || "swiftshader"), "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : {});
+const b = await browser.launch(kind === "chromium" ? { executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=" + (process.env.ANGLE || "swiftshader"), "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : { headless: !(kind === "firefox" && process.env.DISPLAY) }); // Firefox en Linux solo tiene WebGL con pantalla (xvfb-run)
 /** Firefox no sabe imitar un móvil: se queda con el ancho. */
 const phone = (w) => (w < 500 ? { hasTouch: true, ...(kind === "firefox" ? {} : { isMobile: true }) } : {});
 const open = async (url, w, h, o = {}) => {
@@ -225,6 +225,12 @@ const photos = async (p) => {
   if (await p.evaluate(() => !!document.querySelector(".stage[data-live]"))) wrong.push("sigue en directo");
   return { n, wrong, kinds: srcs.size };
 };
+const gl = await b.newPage().then(async (p) => {
+  const ok = await p.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+  await p.close();
+  return ok;
+});
+if (args.includes("--directo") && !gl) say(false, "este navegador no tiene WebGL2 aquí: el 3D en directo no se puede probar");
 if (args.includes("--directo")) {
   const cases = [
     ["sin WebGL", { sin: true }, {}],
@@ -251,7 +257,7 @@ if (args.includes("--directo")) {
     }
 
   // un equipo que no llega pasa a las fotos en pocos segundos y no lo vuelve a intentar en la misma visita
-  for (const freno of [60, 160, 450]) {
+  for (const freno of gl ? [60, 160, 450] : []) {
     const c = await b.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: "no-preference" });
     const p = await c.newPage();
     await p.addInitScript(fake, { freno });
@@ -269,7 +275,7 @@ if (args.includes("--directo")) {
   }
 
   // si el sistema le quita la gráfica, la recupera una vez; a la segunda, fotos
-  {
+  if (gl) {
     const { p, c, errs } = await open(paths[0] + "?3d=ligera", 640, 420, { reducedMotion: "no-preference" });
     const drop = () => p.evaluate(() => document.querySelector(".stage canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
     await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
@@ -297,7 +303,7 @@ if (args.includes("--directo")) {
 }
 
 // 8. el 3D en directo, por todas las paradas
-if (args.includes("--directo"))
+if (args.includes("--directo") && gl)
   for (const [w, h] of [[900, 560], [390, 780]]) {
     const { p, c, errs } = await open(paths[0] + "?3d", w, h, { reducedMotion: "no-preference" });
     await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
