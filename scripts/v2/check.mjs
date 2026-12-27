@@ -245,13 +245,16 @@ if (args.includes("--directo")) {
       const errs = [];
       p.on("pageerror", (e) => errs.push(e.message));
       await p.addInitScript(fake, o);
-      let shut = false;
-      if (o.corta) await p.route(/_next\/static\/chunks\//, (r) => (shut ? r.abort() : r.continue()));
-      await p.goto(BASE + paths[0], { waitUntil: "domcontentloaded" });
-      shut = true;
-      await p.waitForLoadState("load");
+      let cut = 0;
+      if (o.corta) {
+        // pasa lo que pide el HTML; lo que la página se baja después, no
+        const html = await (await fetch(BASE + paths[0])).text();
+        await p.route(/_next\/static\/chunks\//, (r) => (html.includes(r.request().url().split("/").pop().split("?")[0]) ? r.continue() : (cut++, r.abort())));
+      }
+      await p.goto(BASE + paths[0]);
       await p.waitForTimeout(2500);
       const r = await photos(p);
+      if (o.corta && !cut) r.wrong.push("no se ha cortado ninguna descarga");
       say(!r.wrong.length && !errs.length && r.kinds >= 9, `fotos ${what} a ${w}px: ${r.n} paradas, ${r.kinds} fotos`, [...r.wrong, ...errs].slice(0, 3).join(" | "));
       await c.close();
     }
