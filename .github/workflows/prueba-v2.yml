@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  ab:
+  frio:
     runs-on: ${{ matrix.so }}
     timeout-minutes: 60
     strategy:
@@ -17,16 +17,17 @@ jobs:
         with: { ref: main, path: .viejo }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: mv .viejo ../viejo && npm ci && npm run build && cd ../viejo && npm ci && npm run build
+      - run: |
+          mv .viejo ../viejo; for d in . ../viejo; do (cd $d && npm ci && for i in 1 2 3; do npm run build && break; sleep 20; done) || exit 1; done
       - run: |
           set +e
           (npx next start -p 3100 > /tmp/a.log 2>&1 &) ; (cd ../viejo && npx next start -p 3101 > /tmp/b.log 2>&1 &) ; sleep 8; mkdir -p resultados; export OUT=$PWD/resultados
           if [ "${{ matrix.que }}" = mac ]; then
-            node scripts/prueba/ab.mjs safari "open -a Safari http://localhost:3200/_hola" 600 "?3d=alta"; osascript -e 'quit app "Safari"' & sleep 5; pkill Safari
-            node scripts/prueba/ab.mjs chrome "open -na 'Google Chrome' --args --no-first-run --no-default-browser-check http://localhost:3200/_hola" 600 "?3d=alta"
+            node scripts/prueba/frio.mjs chrome "?3d=alta" PNNPPNNP; pkill -9 "Google Chrome"
+            node scripts/prueba/frio.mjs safari "?3d=alta" PNNPPNNP
           else
-            D=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[67] \(' | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 60
-            node scripts/prueba/ab.mjs iphone "xcrun simctl openurl $D http://localhost:3200/_hola" 1300 ""
+            export UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[67] \(' | grep -oE '[0-9A-F-]{36}')
+            node scripts/prueba/frio.mjs iphone "?3d=ligera" PNNP
           fi
           cat resultados/*.txt > resultados/safari.todo; mv resultados/safari.todo resultados/safari.txt; true
       - uses: actions/upload-artifact@v4
