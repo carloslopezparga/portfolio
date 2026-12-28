@@ -56,8 +56,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-prophero` | con los veintitrés proyectos, antes de rehacer «En un minuto» con un poco de todo (#51) |
 | `respaldo/portfolio-2026-12-28-minuto-nuevo` | con «En un minuto» nuevo, antes de los cambios del lector de ofertas (#52) |
 | `respaldo/portfolio-2026-12-28-ofertas` | con el lector de ofertas nuevo, antes del repaso de accesibilidad y móvil (#53) |
-| `respaldo/portfolio-2026-12-28-dedo` | con lo que se toca más grande, antes de la prueba de los dos idiomas (#54) |
-| `respaldo/portfolio-2026-12-28-idiomas` | con la prueba de los dos idiomas, antes del repaso de demos y textos (#55) |
+| `respaldo/portfolio-2026-12-28-dedo` | con lo que se toca más grande, antes de la prueba de los dos idiomas y del repaso de demos y textos (#54) |
 
 ## Qué toca la v2 de lo que ya había
 

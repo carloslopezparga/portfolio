@@ -1273,7 +1273,7 @@ if (live && gl)
 // 11. un paseo con el 3D en directo: de la portada a un proyecto, por todos los demás, atrás y a una sección de la portada
 if (live && gl)
   await part("paseo", async () => {
-    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1200, 700, { reducedMotion: "no-preference" });
+    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1280, 720, { reducedMotion: "no-preference" });
     await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
     // el mismo lienzo durante todo el paseo: si se desmontara, las bolas no podrían volar de una página a otra
     await p.evaluate(() => (window.__lienzo = document.querySelector(".stage canvas")));
