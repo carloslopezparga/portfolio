@@ -46,6 +46,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-proyectos` | con las 19 páginas de proyecto, antes de las piezas interactivas (#41) |
 | `respaldo/portfolio-2026-12-28-piezas` | con las piezas, antes de las capturas y del agente por proyecto (#42) |
 | `respaldo/portfolio-2026-12-28-capturas` | con las capturas, antes de las páginas por puesto, las notas y el CV en una página (#43) |
+| `respaldo/portfolio-2026-12-28-puestos` | con las páginas por puesto, las notas y el CV, antes de la página de las cifras (#44) |
 
 ## Qué toca la v2 de lo que ya había
 

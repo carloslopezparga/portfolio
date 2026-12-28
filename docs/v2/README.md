@@ -42,11 +42,15 @@ Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya e
 
 No tiene textos propios. Sale de `content/profile.ts` y de las fichas; los proyectos que lleva se eligen en `content/v2.ts` (`cv.works`).
 
+## Las cifras, con su fuente
+
+`/es/v2/cifras` y `/v2/figures`: todas las cifras de la web en un sitio, con de dónde sale cada una. Se llega desde el tercer paso de «Cómo trabajo». Las de los proyectos se leen de `figures` y `source` en sus fichas; las del trabajo, del perfil, con su fuente en `content/v2.ts` (`figures`). Sirve también para repasarlas de una vez antes de enseñar la web: si una cambia, se cambia en su ficha y aquí sale sola.
+
 ## Las notas
 
 `/es/v2/notas/<nota>` y `/v2/notes/<nota>`: una decisión de un proyecto, contada entera, con sus datos y una pieza para tocar. Salen en la portada, en la página de su proyecto y en la de los puestos a los que les interesan (`read` en `content/roles.ts`).
 
-Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, `node scripts/v2/render.mjs og nota-<id>`.
+Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, `node scripts/v2/render.mjs og nota-<id>`. Si la figura de otro proyecto cuenta mejor de qué va, `figure`.
 
 ## Reglas
 
@@ -67,7 +71,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, las cifras, las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 
