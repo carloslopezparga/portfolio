@@ -70,7 +70,12 @@ const phone = (w) => (w < 500 ? { hasTouch: true, ...(kind === "firefox" ? {} : 
 /** Next deja la página anterior montada y oculta: `__v` busca solo en la que se ve. */
 const context = async (o) => {
   const c = await b.newContext(o);
-  if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
+  if (o.javaScriptEnabled !== false)
+    await c.addInitScript(() => {
+      window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length);
+      // si lo de dentro no cae justo encima de su caja: mal encogido, no se ve nada
+      window.__off = (box, inner) => ["left", "top", "width", "height"].some((k) => Math.abs(box.getBoundingClientRect()[k] - inner.getBoundingClientRect()[k]) > 2.5);
+    });
   return c;
 };
 /** La página con todos los proyectos y, en su orden, las de cada uno. */
@@ -436,6 +441,34 @@ await part("aspecto", async () => {
       say(!wrong.length, `colores del sistema, en ${colorScheme === "light" ? "claro" : "oscuro"}`, wrong.join(" | "));
       await c.close();
     }
+  // sin 3D, la foto de una parada aguanta debajo hasta que entra la siguiente: si no, en cada cambio asomaría la de la portada
+  {
+    const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
+    const r = await p.evaluate(async () => {
+      const go = (id) => scrollTo({ top: id ? document.getElementById(id).getBoundingClientRect().top + scrollY : 0, behavior: "instant" });
+      const all = () => [...document.querySelectorAll(".stage > img")];
+      const on = (id) => all().find((e) => e.dataset.on !== undefined && e.src.includes(`/${id}-`));
+      const until = async (f) => {
+        for (const t = performance.now(); !f() && performance.now() - t < 5000; ) await new Promise(requestAnimationFrame);
+        return !!f();
+      };
+      go("prophero");
+      const alone = await until(() => on("prophero") && all().length === 1 && getComputedStyle(on("prophero")).opacity === "1");
+      const was = on("prophero");
+      // se mira en el momento en que entra: en un equipo cargado, un fotograma después ya podría haberse quitado
+      const entry = new Promise((ok) => {
+        setTimeout(ok, 5000, false);
+        new MutationObserver(() => on("lalala") && ok(!!was?.isConnected && all().at(-1) === on("lalala"))).observe(document.querySelector(".stage"), { childList: true });
+      });
+      go("lalala");
+      const under = await entry;
+      const again = await until(() => all().length === 1);
+      go();
+      return { alone, under, again, clean: await until(() => !all().length) };
+    });
+    await c.close();
+    say(Object.values(r).every(Boolean), "las fotos entran encima de la anterior", JSON.stringify(r));
+  }
   // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
   {
     const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
@@ -866,8 +899,8 @@ await part("dossier", async () => {
             n: leaves.length,
             names: leaves.slice(1, -1).map((a) => a.querySelector("h3").textContent),
             index: [...document.querySelectorAll(".a4-index li")].map((l) => l.textContent),
-            // no se sale nada, y lo de dentro, ya encogido, mide lo mismo que la hoja
-            over: leaves.filter((a) => Math.abs(a.firstElementChild.getBoundingClientRect().height - a.getBoundingClientRect().height) > 2.5 || a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
+            // no se sale nada, y lo de dentro, ya encogido, cae justo encima de su hoja
+            over: leaves.filter((a) => __off(a, a.firstElementChild) || a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
             // el pie de la última línea no puede pisar el texto
             tight: leaves.filter((a) => a.querySelector(".a4-foot") && a.querySelector(".a4-foot").getBoundingClientRect().top < a.querySelector(".a4-foot").previousElementSibling.getBoundingClientRect().bottom - 1).map((a) => a.querySelector("h3").textContent),
             lost: [...document.querySelectorAll(".a4 img")].filter((im) => !im.naturalWidth).map((im) => im.src),
@@ -1105,7 +1138,7 @@ await part("tarjeta", async () => {
         seen.add(url);
       }
       if (seen.size !== (await doors.count())) wrong.push("dos opciones abren lo mismo");
-      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1 || Math.abs(d.getBoundingClientRect().height - d.parentElement.getBoundingClientRect().height) > 1.5), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
+      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1 || __off(d.parentElement, d)), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
       if (x.wide > 0) wrong.push(`a ${w}px se sale ${x.wide}px`);
       if (x.over) wrong.push(`a ${w}px no cabe en la tarjeta`);
       const card = await fetch(BASE + x.vcf);

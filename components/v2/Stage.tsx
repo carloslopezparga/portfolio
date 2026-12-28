@@ -39,6 +39,15 @@ const remember = () => {
   } catch {}
 };
 
+/** Una foto en su parada. La primera de la página ya está puesta, en el HTML (Poster): al volver a ella solo se retiran las demás. */
+interface Shot {
+  id: string;
+  first: boolean;
+  portrait: boolean;
+  /** para no confundir dos pasos por la misma parada */
+  n: number;
+}
+
 /** Qué gráfica hay: ninguna que sirva, una integrada (menos píxeles) o una dedicada. */
 function gpu(): "no" | "integrada" | "dedicada" {
   try {
@@ -70,7 +79,9 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   const [live, setLive] = useState(false);
   /** ¿se está quedando en fotos? (null: aún no se sabe) */
   const live3d = useRef<boolean | null>(null);
-  const [shown, setShown] = useState<{ id: string; first: boolean; portrait: boolean } | null>(null);
+  /** Las fotos, de abajo arriba: la de antes aguanta debajo mientras entra la nueva. Sin ella, en cada cambio asomaría la de la portada. */
+  const [shots, setShots] = useState<Shot[]>([]);
+  const shown = shots.at(-1) ?? null;
   const [gaveUp, setGaveUp] = useState(false);
   /** el sistema puede quitarle la gráfica a la página (el iPhone lo hace en segundo plano): se vuelve a montar una vez */
   const [round, setRound] = useState(0);
@@ -79,12 +90,13 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     let raf = 0;
     let prev = -1;
+    let count = 0;
     let foot = inPage("[data-foot]").at(0);
     let lift = 0;
     const read = () => {
       raf = 0;
       const n = track.ids.length;
-      if (!n) return setShown(null); // una página sin figuras
+      if (!n) return setShots([]); // una página sin figuras
       const u = track.at(window.scrollY);
       // el pie, al entrar, empuja la figura hacia arriba en vez de taparla
       if (foot && (lift || u > n - 2)) {
@@ -98,10 +110,14 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       if (under !== box.current!.hasAttribute("data-under")) box.current!.toggleAttribute("data-under", under);
       if (near !== prev) {
         prev = near;
-        setShown({ id: track.ids[near], first: near === 0, portrait: portraitNow() });
+        const next: Shot = { id: track.ids[near], first: near === 0, portrait: portraitNow(), n: ++count };
+        setShots((s) => {
+          const last = s.at(-1);
+          return last && last.id === next.id && last.first === next.first && last.portrait === next.portrait ? s : [...s.slice(-2), next];
+        });
         // en modo foto, la siguiente se va trayendo para que no parpadee
-        const next = track.ids[near + 1];
-        if (next && live3d.current === false) new Image().src = poster(next, portraitNow());
+        const after = track.ids[near + 1];
+        if (after && live3d.current === false) new Image().src = poster(after, portraitNow());
       }
     };
     const ask = () => {
@@ -128,6 +144,13 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       track.stop();
     };
   }, []);
+
+  // las de debajo se quitan cuando la nueva ya ha entrado
+  useEffect(() => {
+    if (shots.length < 2) return;
+    const t = window.setTimeout(() => setShots((s) => s.slice(-1)), 800);
+    return () => window.clearTimeout(t);
+  }, [shots]);
 
   // el 3D en directo
   useEffect(() => {
@@ -290,10 +313,14 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
 
   return (
     <div className="stage" aria-hidden="true" data-live={live ? "" : undefined} ref={box}>
-      {!live && shown && !shown.first ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={shown.id} src={poster(shown.id, shown.portrait)} alt="" width={shown.portrait ? 828 : 1920} height={shown.portrait ? 1792 : 1200} data-on="" />
-      ) : null}
+      {live
+        ? null
+        : shots
+            .filter((s) => !s.first)
+            .map((s) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={s.n} src={poster(s.id, s.portrait)} alt="" width={s.portrait ? 828 : 1920} height={s.portrait ? 1792 : 1200} data-on={s === shown ? "" : undefined} data-out={shown?.first ? "" : undefined} />
+            ))}
       <canvas ref={canvas} key={reduced || gaveUp ? "off" : `on${round}`} />
       {live ? (
         <div className="marks">
