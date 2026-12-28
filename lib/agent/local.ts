@@ -1,11 +1,12 @@
 import { minute } from "@/content/minute";
 import { profile } from "@/content/profile";
 import { STATES, works } from "@/content/projects";
+import { interview, questions } from "@/content/questions";
 import type { Locale } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
 import { read } from "@/lib/fit";
-import { cardPath, dossierPath, figuresPath, minutePath, workPath } from "@/lib/site";
+import { cardPath, dossierPath, figuresPath, minutePath, questionsPath, workPath } from "@/lib/site";
 import type { UIAction } from "@/lib/ui-bus";
 import { experience, facts } from "@/lib/works";
 
@@ -93,6 +94,10 @@ export function localAnswer(question: string, lang: Locale, ready: Ready[]): Loc
   if (has(/\bcv\b|curricul|\bresume\b/)) return prepared("cv");
   if (has(/\bpdf\b|dossier|descarg|download|imprimi|\bprint\b/)) return { text: `[${v2.dossier.title[lang]}](${dossierPath(lang)}). ${v2.dossier.lead[lang]}` };
   if (has(/contact|\bcorreo de|su correo|\be-?mail\b(?! autopilot)|escribirle|hablar con (el|carlos)|reach him|get in touch|linkedin/)) return { text: t.contact, go: { type: "scroll_to", sectionId: "contact" } };
+
+  // lo que se pregunta en una entrevista: contesta él, y se dice que es él
+  const own = questions.find((x) => x.ask.test(q));
+  if (own) return { text: `${interview.says[lang].replace("{x}", own.short[lang])} [${interview.whole[lang]}](${questionsPath(lang)}#${own.id}).` };
 
   const at = Object.entries(JOBS).filter(([, word]) => says(q, word)).map(([id]) => experience.find((e) => e.id === id)!);
   if (at.length === 1 && at[0].id === "prophero") return prepared("prophero");

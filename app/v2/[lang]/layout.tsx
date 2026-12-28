@@ -15,7 +15,7 @@ import { roles } from "@/content/roles";
 import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
+import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, questionsPath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
 import { experience } from "@/lib/works";
 import { sans } from "../fonts";
 
@@ -102,6 +102,7 @@ function twins(lang: "en" | "es"): Record<string, [here: string, other: string]>
     ["dossier", [dossierPath(lang), dossierPath(flip)]],
     ["lab", [labPath(lang), labPath(flip)]],
     ["minute", [minutePath(lang), minutePath(flip)]],
+    ["questions", [questionsPath(lang), questionsPath(flip)]],
     ["card", [cardPath(lang), cardPath(flip)]],
     ["figures", [figuresPath(lang), figuresPath(flip)]],
     ["fit", [fitPath(lang), fitPath(flip)]],

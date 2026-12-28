@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -36,9 +36,9 @@ const axe = fs.readFileSync(
 );
 const args = process.argv.slice(2);
 const BASE = args.find((a) => a.startsWith("http")) ?? "http://localhost:3100";
-/** La v2 en español y en inglés, donde diga lib/site.ts: cambia cuando es la portada. */
-const { versionPath } = await import("../../lib/site.ts");
-const paths = JSON.parse(process.env.RUTAS ?? JSON.stringify([versionPath("v2", "es"), versionPath("v2", "en")]));
+/** La v2 en español y en inglés: su sitio cambia cuando es la portada (lib/site.ts). */
+const front = /SITE_VERSION[^=]*=\s*"v2"/.test(fs.readFileSync(path.join(ROOT, "lib/site.ts"), "utf8"));
+const paths = JSON.parse(process.env.RUTAS ?? (front ? '["/es","/"]' : '["/es/v2","/v2"]'));
 const only = process.env.SOLO?.split(",");
 /** Una parte del repaso: si se cae, cuenta como fallo y se sigue con la siguiente. */
 const part = async (name, run) => {
@@ -82,6 +82,7 @@ const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`)
 const DOSS = paths.map((h) => `${h === "/" ? "" : h}/dossier`);
 const LAB = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "try" : "probar"}`);
 const MINUTE = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "minute" : "minuto"}`);
+const QUESTIONS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "questions" : "preguntas"}`);
 const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
@@ -120,7 +121,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -507,6 +508,25 @@ for (const [name, [es, en]] of [
       say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
     }
   });
+
+// 8 a bis. las preguntas de una entrevista: el índice y las respuestas casan, y desde ahí se abre el agente
+await part("preguntas", async () => {
+  for (const [i, u] of QUESTIONS.entries()) {
+    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i, 0)), ...(await linked(u, QUESTIONS[1 - i]))];
+    const { p, c, errs } = await open(u + "?foto", ...DESK);
+    const x = await p.evaluate(() => ({ to: [...document.querySelectorAll(".faq nav.row a")].map((a) => a.hash.slice(1)), at: [...document.querySelectorAll(".faq section.row[id]")].map((e) => e.id), lead: document.querySelector(".open .lead").textContent }));
+    if (x.to.length < 8 || x.to.join() !== x.at.join()) wrong.push("el índice y las respuestas no son las mismas");
+    if (!x.lead.startsWith(`${x.at.length} `)) wrong.push(`dice «${x.lead}» y hay ${x.at.length}`);
+    await p.locator(".faq nav.row a").nth(2).click();
+    await p.waitForTimeout(500);
+    if (!(await p.evaluate((id) => Math.abs(document.getElementById(id).getBoundingClientRect().top) < 140, x.to[2]))) wrong.push("el índice no lleva a su respuesta");
+    await p.locator(".asks button").click();
+    await p.waitForSelector(".ask", { timeout: 6000 }).catch(() => wrong.push("el botón no abre el agente"));
+    wrong.push(...errs);
+    await c.close();
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
 
 // 8 b. el CV: sin figuras ni 3D que descargar, legible, y en papel son dos hojas
 await part("cv", async () => {

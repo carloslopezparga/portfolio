@@ -15,12 +15,13 @@ import { pieces } from "@/content/pieces";
 import { Years } from "@/components/v2/Years";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
+import { interview } from "@/content/questions";
 import { roles } from "@/content/roles";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { cvPath, dossierPath, fitPath, figuresPath, labPath, minutePath, notePath, rolePath, workPath } from "@/lib/site";
+import { cvPath, dossierPath, fitPath, figuresPath, labPath, minutePath, notePath, questionsPath, rolePath, workPath } from "@/lib/site";
 import { experience, facts, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -117,6 +118,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
             </ul>
             <p>
               <Link href={fitPath(lang)}>{t(v2.fit.link)}</Link>
+              <Link href={questionsPath(lang)}>{t(interview.title)}</Link>
               <Link href={dossierPath(lang)}>{t(v2.dossier.title)}</Link>
             </p>
           </nav>

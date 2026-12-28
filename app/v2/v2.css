@@ -459,6 +459,11 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .tiles dt { font-size: 15px; line-height: 1.4; color: var(--ink-2); }
 .tiles dd { margin-top: 4px; font-size: clamp(28px, 2.7vw, 40px); font-weight: 300; line-height: 1.12; letter-spacing: -0.025em; }
 .tiles dd small { margin-top: 4px; font-weight: 400; letter-spacing: 0; }
+/* las preguntas de una entrevista: respuestas cortas, más juntas que en un proyecto */
+.faq .row + .row { margin-top: clamp(40px, 6.4svh, 68px); }
+.faq nav.row + .row { margin-top: clamp(72px, 12svh, 128px); }
+.faq .index a { padding: 13px 0; }
+.faq .index li:first-child a { padding-top: 0; }
 .say-big { font-size: clamp(22px, 2vw, 29px); font-weight: 300; line-height: 1.32; letter-spacing: -0.015em; text-wrap: pretty; }
 .sheet-box { min-height: 470px; display: grid; align-content: start; gap: 16px; }
 .sheet { padding: clamp(20px, 2.4vw, 36px); background: var(--paper); color: var(--paper-ink); --ink-2: var(--paper-2); --rule: var(--paper-rule); --signal: var(--paper-signal); border-radius: 2px; }

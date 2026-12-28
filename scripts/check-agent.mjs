@@ -31,7 +31,7 @@ const { asPage, asRole, asSite, idsFor } = await import("../lib/agent/site.ts");
 const { works } = await import("../content/projects/index.ts");
 const { roles } = await import("../content/roles.ts");
 const { notes } = await import("../content/notes.ts");
-const { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, rolePath } = await import("../lib/site.ts");
+const { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, questionsPath, rolePath, SITE_VERSION, workPath } = await import("../lib/site.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
 const { localAnswer } = await import("../lib/agent/local.ts");
 
@@ -139,7 +139,7 @@ check(`v2: the ${works.length} project cards are in the facts, with their id, st
 });
 
 check("v2: the CV, the dossier, the card, the demos, the figures, the fit page, every kind of job and every note are in the facts, with their address in both languages", () => {
-  const list = [[cvPath("en"), cvPath("es")], [dossierPath("en"), dossierPath("es")], [cardPath("en"), cardPath("es")], [labPath("en"), labPath("es")], [minutePath("en"), minutePath("es")], [figuresPath("en"), figuresPath("es")], [fitPath("en"), fitPath("es")], ...roles.map((r) => [rolePath("en", r.slug.en), rolePath("es", r.slug.es)]), ...notes.map((n) => [notePath("en", n.slug.en), notePath("es", n.slug.es)])];
+  const list = [[cvPath("en"), cvPath("es")], [dossierPath("en"), dossierPath("es")], [cardPath("en"), cardPath("es")], [labPath("en"), labPath("es")], [minutePath("en"), minutePath("es")], [questionsPath("en"), questionsPath("es")], [figuresPath("en"), figuresPath("es")], [fitPath("en"), fitPath("es")], ...roles.map((r) => [rolePath("en", r.slug.en), rolePath("es", r.slug.es)]), ...notes.map((n) => [notePath("en", n.slug.en), notePath("es", n.slug.es)])];
   for (const path of list.flat()) assert.ok(facts2.includes(path), `missing ${path}`);
   assert.ok(!systemPrompt("v1").includes(cvPath("es")), "v1 is told about pages it does not link to");
 });
@@ -173,7 +173,9 @@ check("the DANA task force is 97 volunteers and PropHero's internal platform is 
 
 // Without the AI (no key, over the cap, no network) v2 answers from the site's own data.
 const ready = ["prophero", "automated", "first", "cv", "fit", "when", "languages"].map((id) => ({ id, a: `<${id}>` }));
-const asked = (q, lang) => localAnswer(q, lang, ready)?.text ?? null;
+/** Con la v2 de portada las direcciones van sin «v2»: aquí se comparan siempre con él. */
+const canon = (x) => (SITE_VERSION === "v2" ? x?.replace(/\]\(\/es\/(?!v2\/)/g, "](/es/v2/").replace(/\]\(\/(?!es\/|v2\/|cv\/)/g, "](/v2/") : x);
+const asked = (q, lang) => canon(localAnswer(q, lang, ready)?.text) ?? null;
 
 check("without AI: projects, companies, tools and facts are found by the way people ask for them", () => {
   for (const [lang, q, want] of [
@@ -207,6 +209,11 @@ check("without AI: projects, companies, tools and facts are found by the way peo
     ["es", "¿Por qué contratarle?", /^−80\u00a0% en el ciclo de pagos.*\(\/es\/v2\/cifras\)\.$/],
     ["en", "what are his strengths?", /^−80% in the payment cycle.*\(\/v2\/figures\)\.$/],
     ["es", "¿cómo trabaja?", /^Detecto\. /],
+    ["es", "¿Programa él o la IA?", /El código, un agente.*\(\/es\/v2\/preguntas#ia\)\.$/],
+    ["en", "What are his weaknesses?", /Java, SAP.*\(\/v2\/questions#falta\)\.$/],
+    ["es", "¿Cuándo se ha equivocado?", /#errores\)\.$/],
+    ["es", "¿por qué no hay capturas de PropHero?", /#capturas\)\.$/],
+    ["es", "¿qué aficiones tiene?", /#fuera\)\.$/],
     ["es", "¿puede trabajar en remoto?", /^<when>$/],
   ]) {
     const a = asked(q, lang);
@@ -224,10 +231,10 @@ check("without AI: what is not on the site gets no guess, and private matters ge
 });
 
 check("without AI: every link goes to a project that exists", () => {
-  const known = new Set(works.flatMap((w) => [`/v2/projects/${w.id}`, `/es/v2/proyectos/${w.id}`]));
+  const known = new Set(works.flatMap((w) => [workPath("en", w.id), workPath("es", w.id)]));
   for (const lang of ["en", "es"])
     for (const w of works) {
-      const a = asked(`¿${w.name[lang]}?`, lang);
+      const a = localAnswer(`¿${w.name[lang]}?`, lang, ready)?.text;
       assert.ok(a?.includes(`/${w.id})`), `${w.id}: ${a}`);
       for (const [, href] of a.matchAll(/\]\(([^)]+)\)/g)) assert.ok(known.has(href), href);
     }
