@@ -1,0 +1,31 @@
+name: prueba temporal v2 en otros navegadores
+on:
+  push:
+    branches: [claude/prueba-v2-mac]
+permissions:
+  contents: read
+jobs:
+  paseo:
+    runs-on: macos-15
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { que: [mac, iphone] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && for i in 1 2 3; do npm run build && break; sleep 20; done
+      - run: |
+          set +e
+          (npx next start -p 3100 > /tmp/a.log 2>&1 &) ; sleep 8; mkdir -p resultados; export OUT=$PWD/resultados
+          if [ "${{ matrix.que }}" = mac ]; then
+            node scripts/prueba/paseo.mjs safari "?3d=alta" 19; pkill -9 Safari; sleep 2
+            node scripts/prueba/paseo.mjs chrome "?3d=alta" 19
+          else
+            export UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[67] \(' | grep -oE '[0-9A-F-]{36}')
+            MAX=900 node scripts/prueba/paseo.mjs iphone "?3d=ligera" 12
+          fi; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "res-${{ matrix.que }}", path: resultados }
