@@ -830,7 +830,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .a4 b, .a4 dt { font-weight: 600; }
 /* la cabecera se queda con el sitio que sobre, hasta un límite: así ninguna hoja queda a medias */
 .a4-in > .a4-top { flex: 1 0 calc(62 * var(--u)); max-height: calc(96 * var(--u)); }
-.a4-top { position: relative; display: flex; align-items: center; padding: 0 calc(16 * var(--u)); background: #080d16; color: #eef2f7; }
+.a4-top { position: relative; display: flex; align-items: center; padding: calc(4.5 * var(--u)) calc(16 * var(--u)); background: #080d16; color: #eef2f7; }
 .a4-top img { position: absolute; right: 0; top: 0; width: calc(112 * var(--u)); height: 100%; object-fit: contain; }
 .a4-top > div { position: relative; width: calc(82 * var(--u)); }
 .a4-top[data-shot] > div { width: calc(74 * var(--u)); }
