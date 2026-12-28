@@ -59,7 +59,7 @@ export const profile: Profile = {
       id: "prophero",
       company: "PropHero",
       brand: { logo: "prophero", monogram: "PH", color: "#2050F6", tile: "fill" },
-      // Title as on LinkedIn and the CV. The bullets sum up the six cards of content/projects with place: "prophero": generic on purpose, no internal names or figures.
+      // Title as on LinkedIn and the CV; the bullets follow the CV (02-12-2026), which is already public in public/cv/.
       role: { en: "Tech Operations Intern", es: "Tech Operations Intern" },
       context: { en: "Proptech", es: "Proptech" },
       location: { en: "Madrid", es: "Madrid" },
@@ -76,16 +76,15 @@ export const profile: Profile = {
           es: "Acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
         },
         {
-          en: "In production: the weekly project report, drafted from Airtable notes, reviewed and emailed every Monday; and a tracker that shows what each launch still needs.",
-          es: "En producción: el informe semanal de proyectos, que se redacta con las notas de Airtable, pasa por revisión y sale solo cada lunes; y un tracker que dice qué le falta a cada lanzamiento.",
+          en: "In production: a tool that drafts the weekly project-status report from Airtable notes, gets it reviewed and emails it every Monday, replacing a report compiled by hand.",
+          es: "En producción: una herramienta que redacta el informe semanal de estado de proyectos a partir de las notas de Airtable, lo pasa a revisión y lo envía cada lunes, en lugar del informe que se hacía a mano.",
         },
         {
-          en: "Being validated with their users: a revenue dashboard that matches the team's figures with Finance's, revenue recomputed from each contract, a partner pipeline and an AI-drafted brief for leadership.",
-          es: "En validación con sus usuarios: un cuadro de ingresos que cruza las cifras del equipo con las de Finanzas, los ingresos recalculados según contrato, un embudo de captación y un resumen para dirección redactado con IA.",
+          en: "In review with their users: a revenue dashboard synced with the new-build team's master spreadsheet, to reconcile figures with Finance, and a launch-readiness tracker for property projects.",
+          es: "En revisión con sus usuarios: un dashboard de revenue sincronizado con la hoja maestra del equipo de obra nueva, para cuadrar cifras con Finanzas, y un tracker de readiness de lanzamientos de proyectos.",
         },
       ],
-      // The first three were already running after the first month (CV, 02-12-2026); the count is content/projects with place: "prophero".
-      metrics: [{ value: 6, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
+      metrics: [{ value: 3, label: { en: "internal tools in the first month", es: "herramientas internas el primer mes" } }],
       skills: ["nextjs", "supabase", "claude-code", { label: "Cursor", brand: "cursor" }, { label: "Airtable" }, "automation"],
       featured: true,
     },

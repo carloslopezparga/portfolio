@@ -25,6 +25,7 @@ export interface GalleryCopy {
   all: string;
   filter: string;
   search: string;
+  searchShort: string;
   view: string;
   gallery: string;
   list: string;
@@ -69,7 +70,7 @@ export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: s
           {chip("", t.all, tiles.length)}
           {filters.map((f) => chip(f.id, f.label, tiles.filter((x) => x.tags.includes(f.id)).length))}
         </div>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} enterKeyHint="search" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchShort} aria-label={t.search} enterKeyHint="search" />
         <div className="chips gal-view" role="group" aria-label={t.view}>
           <button type="button" aria-pressed={!list} onClick={() => move(() => setList(false))}>
             {t.gallery}

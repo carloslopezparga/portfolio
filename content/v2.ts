@@ -2,7 +2,7 @@
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
  * los de cada proyecto, en su ficha de content/projects/.
  */
-import type { L } from "./types";
+import type { Experience, L } from "./types";
 
 export const v2 = {
   meta: {
@@ -89,6 +89,30 @@ export const v2 = {
     title: { en: "Experience", es: "Experiencia" },
     intro: { en: "Operations first, then the technology that makes them run on their own.", es: "Primero las operaciones; después, la tecnología que hace que funcionen solas." },
   },
+  /**
+   * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
+   * que la v2 sea la portada, esto pasa al perfil. Lo de PropHero resume sus fichas de content/projects: a propósito en
+   * genérico, sin nombres internos ni cifras de la empresa. El 6 es cuántas hay.
+   */
+  jobs: {
+    prophero: {
+      bullets: [
+        {
+          en: "I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
+          es: "Acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
+        },
+        {
+          en: "In production: the weekly project report, which drafts itself from the team's notes, and a tracker that shows what each launch still needs.",
+          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo, y un tracker que dice qué le falta a cada lanzamiento.",
+        },
+        {
+          en: "Being validated with their users: a revenue dashboard that matches the team's figures with Finance's, revenue worked out from each contract, a partner pipeline and a brief for leadership.",
+          es: "En validación con sus usuarios: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos calculados según contrato, un embudo de captación y un resumen para dirección.",
+        },
+      ],
+      metrics: [{ value: 6, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
+    },
+  } satisfies Record<string, Partial<Experience>>,
   /** La galería de la portada. */
   projects: {
     title: { en: "Projects", es: "Proyectos" },
@@ -99,6 +123,7 @@ export const v2 = {
     all: { en: "All", es: "Todos" },
     filter: { en: "Filter projects", es: "Filtrar proyectos" },
     search: { en: "Search by topic or tool", es: "Buscar por tema o herramienta" },
+    searchShort: { en: "Search", es: "Buscar" },
     view: { en: "View", es: "Vista" },
     gallery: { en: "Gallery", es: "Galería" },
     list: { en: "List", es: "Lista" },

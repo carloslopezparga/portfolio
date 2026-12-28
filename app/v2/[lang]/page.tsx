@@ -16,7 +16,7 @@ import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { CV_URL, LAUNCHED, versionPath, workPath } from "@/lib/site";
 import { today } from "@/lib/today";
-import { filters, tiles } from "@/lib/works";
+import { experience, filters, tiles } from "@/lib/works";
 
 type Lang = "en" | "es";
 /** Cada trabajo y su engranaje. */
@@ -51,7 +51,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   const year = new Date(await today()).getUTCFullYear();
   const t = <T,>(x: L<T>) => x[lang];
   const p = profile;
-  const job = (id: string) => p.experience.find((e) => e.id === id)!;
+  const job = (id: string) => experience.find((e) => e.id === id)!;
   const booking = bookingUrl();
   const upm = p.education.find((e) => e.id === "upm")!;
   const school = p.education.find((e) => e.id === "retamar")!;
@@ -114,7 +114,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           <Gallery
             tiles={tiles(lang)}
             filters={filters(lang)}
-            t={{ all: t(P.all), filter: t(P.filter), search: t(P.search), view: t(P.view), gallery: t(P.gallery), list: t(P.list), count: t(P.count), none: t(P.none), clear: t(P.clear), cols: { project: t(P.cols.project), before: t(P.cols.before), now: t(P.cols.now), state: t(P.cols.state) } }}
+            t={{ all: t(P.all), filter: t(P.filter), search: t(P.search), searchShort: t(P.searchShort), view: t(P.view), gallery: t(P.gallery), list: t(P.list), count: t(P.count), none: t(P.none), clear: t(P.clear), cols: { project: t(P.cols.project), before: t(P.cols.before), now: t(P.cols.now), state: t(P.cols.state) } }}
           />
         </section>
 
@@ -138,6 +138,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         {JOBS.map(([id, stop]) => {
           const e = job(id);
           const mine = made(id);
+          // con muchos proyectos enlazados, la lista ya cuenta lo que dirían los demás puntos
+          const points = e.bullets.filter(has).slice(0, mine.length > 2 ? 1 : undefined);
           return (
             <Act key={id} stop={stop} nav="experience" target={e.id}>
               <h3 className="name">{e.company}</h3>
@@ -149,11 +151,15 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 </span>
               </p>
               <Figures items={e.metrics} lang={lang} />
-              <ul className="pts">
-                {e.bullets.filter(has).map((b) => (
-                  <li key={(b as L).en}>{t(b as L)}</li>
-                ))}
-              </ul>
+              {points.length === 1 ? (
+                <p className="pt">{t(points[0] as L)}</p>
+              ) : (
+                <ul className="pts">
+                  {points.map((b) => (
+                    <li key={(b as L).en}>{t(b as L)}</li>
+                  ))}
+                </ul>
+              )}
               {mine.length ? (
                 <div className="made">
                   <h4>{t(P.here)}</h4>

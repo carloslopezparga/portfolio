@@ -18,7 +18,8 @@ export function PageIn() {
     return () => void (document.documentElement.dataset.turn = "");
   }, []);
   useEffect(() => {
-    // el desplazamiento suave venía de otra página: que se quede donde está esta
+    // el desplazamiento suave venía de otra página, con otro largo: que mida esta y se quede donde está
+    lenis?.resize();
     lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
   }, [lenis]);
   return null;

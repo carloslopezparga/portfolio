@@ -372,7 +372,8 @@ export class World {
     const loop = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
-      const ms = now - this.last;
+      // el primer fotograma puede llevar una hora anterior a la de arranque
+      const ms = Math.max(0, now - this.last);
       if (now - this.touched > 12000 && ms < 30) return;
       this.last = now;
       const dt = Math.min(0.05, ms / 1000);

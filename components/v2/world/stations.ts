@@ -63,15 +63,15 @@ const SHOTS: Record<string, Shot> = {
   "quant-vol-stack": work("superficie", { c: [0, -0.1, 0], w: 12.4, h: 7, yaw: -0.62, pitch: 0.42, cover: { w: 11.6, h: 6.4 } }),
   oleacarb: work("laminas", { w: 9, h: 6.2, yaw: -0.5, pitch: 0.17, cover: { w: 8.6 } }),
   "job-hunt-copilot": work("girasol", { c: [0, 0.35, 0], w: 9.4, h: 6, yaw: -0.3, pitch: 0.4 }),
-  "handover-demo": work("portal", { c: [0.1, 0, 0], w: 9.6, h: 5, yaw: -0.5, pitch: 0.24, cover: { c: [0, 0, 0], w: 11.6, h: 5.4 } }),
-  "cooling-agent": work("racks", { c: [0, -0.4, 0], w: 9.6, h: 6.6, yaw: -0.62, pitch: 0.44 }),
+  "handover-demo": work("portal", { c: [0.1, 0, 0], w: 9.6, h: 5, yaw: -0.5, pitch: 0.24, cover: { c: [-0.2, 0, 0], w: 12.7, h: 5.4 } }),
+  "cooling-agent": work("racks", { c: [0, -0.4, 0], w: 9.6, h: 6.6, yaw: -0.62, pitch: 0.44, cover: { c: [0, -0.6, 0], w: 10.6, h: 7.4 } }),
   "mail-autopilot": work("sobre", { c: [0, 0.3, 0], w: 7.4, h: 6.9, yaw: -0.36, pitch: 0.12 }),
   portfolio: work("capas", { w: 7.8, h: 5.6, yaw: -0.82, pitch: 0.2 }),
   "github-profile": work("imagen", { c: [0, -0.2, 0], w: 8.4, h: 6.8, yaw: -0.34, pitch: 0.1 }),
-  "office-3d": work("oficina", { c: [0, -0.75, 0], w: 10, h: 6, yaw: -0.56, pitch: 0.52 }),
+  "office-3d": work("oficina", { c: [0, -0.75, 0], w: 10, h: 6, yaw: -0.56, pitch: 0.52, cover: { w: 11.3 } }),
   "cs50-ai": work("red", { c: [-0.75, 0, 0], w: 9.4, h: 6, yaw: -0.8, pitch: 0.16 }),
   "payout-system": work("medida", { c: [0.1, -0.1, 0], w: 7.8, h: 6.6, pitch: 0.2 }),
-  "machined-part": work("pieza", { c: [0.2, -0.3, 0], w: 10.2, h: 4.8, yaw: -0.3, pitch: 0.24, cover: { w: 9.9 } }),
+  "machined-part": work("pieza", { c: [0.2, -0.3, 0], w: 10.2, h: 4.8, yaw: -0.3, pitch: 0.24, cover: { w: 10.9 } }),
 };
 /** Un proyecto nuevo sin figura propia sale con la de reserva. */
 const SPARE = work("orden");

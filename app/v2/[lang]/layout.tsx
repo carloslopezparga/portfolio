@@ -13,6 +13,7 @@ import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { robotsMeta, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
+import { experience } from "@/lib/works";
 import { sans } from "../fonts";
 
 /**
@@ -76,7 +77,7 @@ function person(lang: "en" | "es") {
 /** Respuestas preparadas del agente: salen de los datos, sin IA. Cada una lleva al sitio del que habla. */
 function ready(lang: "en" | "es"): ReadyAnswer[] {
   const t = (x: L) => x[lang];
-  const job = profile.experience.find((e) => e.id === "prophero")!;
+  const job = experience.find((e) => e.id === "prophero")!;
   const mf = work("motionforge")!;
   const done = works.filter((w) => w.fields.includes("automation") && ["live", "done", "open"].includes(w.state)).slice(0, 4);
   return [

@@ -16,14 +16,18 @@ const idle = (cb: () => void, timeout = 1200) => {
 };
 const portraitNow = () => window.innerWidth / window.innerHeight < 0.95;
 
-/** ?3d fuerza el 3D en directo (?3d=alta o ?3d=ligera, además, su nivel) y ?foto las fotos: para revisarlo en cualquier equipo. */
-const forced = () => /[?&]3d\b/.test(window.location.search);
+/**
+ * ?3d fuerza el 3D en directo (?3d=alta o ?3d=ligera, además, su nivel) y ?foto las fotos: para revisarlo en cualquier equipo.
+ * Se lee al entrar y vale para toda la visita, aunque al cambiar de página la dirección ya no lo lleve.
+ */
+const ENTRY = typeof window === "undefined" ? "" : window.location.search;
+const FORCED = /[?&]3d\b/.test(ENTRY);
 
 /** Si este equipo ya no pudo con el 3D, en esta visita no se vuelve a intentar (al cambiar de idioma, por ejemplo). */
 const KEY = "v2:fotos";
 const gave = () => {
   try {
-    return !forced() && sessionStorage.getItem(KEY) === "1";
+    return !FORCED && sessionStorage.getItem(KEY) === "1";
   } catch {
     return false;
   }
@@ -38,13 +42,13 @@ const remember = () => {
 function gpu(): "no" | "integrada" | "dedicada" {
   try {
     const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: !forced() });
+    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: !FORCED });
     // el iPhone solo tiene la de media precisión, que es la que usa el motor
     if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return "no";
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
     gl.getExtension("WEBGL_lose_context")?.loseContext();
-    if (/swiftshader|llvmpipe|basic render|software/i.test(name)) return forced() ? "dedicada" : "no";
+    if (/swiftshader|llvmpipe|basic render|software/i.test(name)) return FORCED ? "dedicada" : "no";
     return /intel|iris|uhd|mali|adreno|powervr|radeon\(tm\) graphics|vega \d/i.test(name) ? "integrada" : "dedicada";
   } catch {
     return "no";
@@ -125,7 +129,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     const el = canvas.current;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!el || reduced || gaveUp || gave() || conn?.saveData || matchMedia("(forced-colors: active)").matches || /[?&]foto\b/.test(window.location.search)) {
+    if (!el || reduced || gaveUp || gave() || conn?.saveData || matchMedia("(forced-colors: active)").matches || /[?&]foto\b/.test(ENTRY)) {
       live3d.current = !!conn?.saveData; // con ahorro de datos, nada por adelantado
       return;
     }
@@ -147,7 +151,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       if (!engine) return setGaveUp(true); // sin red, o la web se ha actualizado mientras se leía
       const nav = navigator as Navigator & { deviceMemory?: number };
       const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
-      const level = /[?&]3d=(alta|ligera)\b/.exec(window.location.search)?.[1];
+      const level = /[?&]3d=(alta|ligera)\b/.exec(ENTRY)?.[1];
       const low = level ? level === "ligera" : touch || window.innerWidth < 820 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
       let w: World;
       try {
@@ -201,7 +205,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       };
       w.onQuality = (q) => {
         box.current?.setAttribute("data-quality", q);
-        if (q !== "still" || forced()) return;
+        if (q !== "still" || FORCED) return;
         remember();
         setGaveUp(true);
       };
