@@ -1608,7 +1608,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .vitae .row, .vitae .row + .row { display: grid; grid-template-columns: 82pt 1fr; gap: 0 14pt; margin: 11pt 0 0; padding: 7pt 0 0; border-top: 0.5pt solid #999; }
   .vitae .row#education { break-before: page; margin: 0; border: 0; }
   .vitae .row > h2, .vitae .row > div > h2 { margin: 0; padding: 0; border: 0; font-size: 11pt; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
-  .vitae .cv article, .vitae .cv article:first-child { gap: 1pt 10pt; padding: 0 0 7pt; border: 0; break-inside: avoid; }
+  .vitae .cv article, .vitae .cv article:first-child { gap: 1pt 10pt; padding: 0 0 5.5pt; border: 0; break-inside: avoid; }
   .vitae .cv h3 { font-size: 10.5pt; font-weight: 600; letter-spacing: 0; }
   .vitae .cv .when { font-size: 9pt; line-height: 1.5; }
   .vitae .cv article > div { grid-column: 1 / -1; gap: 2pt; max-width: none; font-size: 9.5pt; line-height: 1.42; }
@@ -1616,7 +1616,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .vitae .pts li { padding-left: 10pt; }
   .vitae .pts li::before { width: 5pt; }
   .vitae .index li { break-inside: avoid; }
-  .vitae .index a, .vitae .index li:first-child a { grid-template-columns: 92pt 1fr; padding: 0 0 4pt; font-size: 9.5pt; line-height: 1.42; }
+  .vitae .index a, .vitae .index li:first-child a { grid-template-columns: 92pt 1fr; padding: 0 0 3pt; font-size: 9.5pt; line-height: 1.42; }
   .vitae .index b { font-size: 9.5pt; line-height: 1.42; }
   .vitae .kit > div, .vitae .kit > div:first-child { grid-template-columns: 92pt 1fr; gap: 0 10pt; padding: 0 0 3pt; border: 0; font-size: 9.5pt; line-height: 1.42; break-inside: avoid; }
   .vitae .kit dt { font-weight: 600; }

@@ -136,12 +136,12 @@ export const v2 = {
           es: "Soy el puente entre Operaciones y Tecnología: acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
         },
         {
-          en: "In production: the weekly project report, which drafts itself from the team's notes, a tracker that shows what each launch still needs, and the queue of projects waiting to go into renovation.",
-          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo; un tracker que dice qué le falta a cada lanzamiento, y la cola de los que esperan para entrar en obra.",
+          en: "In production: the weekly project report, which drafts itself from the team's notes, a tracker that shows what each launch still needs, and the renovation queue.",
+          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo; un tracker que dice qué le falta a cada lanzamiento, y la cola de entrada en obra.",
         },
         {
-          en: "Being validated with their users: a revenue dashboard that matches the team's figures with Finance's, revenue worked out from each contract, the dates each client is given, a partner pipeline and a brief for leadership.",
-          es: "En validación con sus usuarios: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos calculados según contrato, los plazos que se dan a cada cliente, un embudo de captación y un resumen para dirección.",
+          en: "Being validated: a revenue dashboard that matches the team's figures with Finance's, revenue by contract, the dates each client is given, a partner pipeline and a leadership brief.",
+          es: "En validación: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos según contrato, los plazos de cada cliente, la captación y un resumen para dirección.",
         },
       ],
       metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
