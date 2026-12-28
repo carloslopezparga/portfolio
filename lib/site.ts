@@ -31,6 +31,8 @@ export const rolePath = inner("for", "para");
 export const notePath = inner("notes", "notas");
 /** Las páginas sueltas: una dirección por idioma */
 const single = (en: string, es: string) => (lang: "en" | "es") => `${versionPath("v2", lang) === "/" ? "" : versionPath("v2", lang)}/${lang === "en" ? en : es}`;
+/** Todos los proyectos. Con ?tema=<filtro> o ?con=<palabra>, ya filtrados. */
+export const worksPath = single("projects", "proyectos");
 /** El CV en una página */
 export const cvPath = single("cv", "cv");
 /** Todas las cifras, con su fuente */

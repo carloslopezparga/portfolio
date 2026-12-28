@@ -11,7 +11,7 @@ import { works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
-import { cvPath, minutePath, versionPath, workPath } from "@/lib/site";
+import { cvPath, minutePath, workPath, worksPath } from "@/lib/site";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -39,7 +39,6 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = <T,>(x: L<T>) => x[lang];
-  const home = versionPath("v2", lang);
   const last = scenes.length - 1;
 
   return (
@@ -67,7 +66,7 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
                     <a className="btn" href={`mailto:${profile.email}`}>
                       {t(v2.work.write)}
                     </a>
-                    <Link className="btn-2" href={`${home}#projects`}>
+                    <Link className="btn-2" href={worksPath(lang)}>
                       {t(v2.hero.work).replace("{n}", String(works.length))}
                     </Link>
                     <Link className="btn-2" href={cvPath(lang)}>

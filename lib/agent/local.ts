@@ -7,7 +7,7 @@ import type { Locale } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
 import { read } from "@/lib/fit";
-import { cardPath, dossierPath, figuresPath, minutePath, problemsPath, questionsPath, workPath } from "@/lib/site";
+import { cardPath, dossierPath, figuresPath, minutePath, problemsPath, questionsPath, workPath, worksPath } from "@/lib/site";
 import type { UIAction } from "@/lib/ui-bus";
 import { experience, facts } from "@/lib/works";
 
@@ -160,8 +160,8 @@ export function localAnswer(question: string, lang: Locale, ready: Ready[]): Loc
   if (has(/estudi|carrera|universidad|\bgrado\b|degree|universit|\bstud(y|ies|ied)|matricula|intercambio|exchange|erasmus/)) return { text: `${record(lang).degree}. ${v2.education.honours[lang]} ${v2.education.exchange[lang]}`, go: { type: "scroll_to", sectionId: "education" } };
   if (has(/que ha automatizado|what has he automated/)) return prepared("automated");
   if (has(/(mejor|primer|first|best|start).*(proyecto|project)|(proyecto|project).*(primero|first|mejor|best)/)) return prepared("first");
-  if (has(/proyecto|project/)) return { text: t.projects(works.length, join(works.slice(0, 4).map((w) => link(w.id, lang)), t.y)), go: { type: "scroll_to", sectionId: "projects" } };
-  if (has(/quien es|who is|sobre (el|carlos)|about (him|carlos)|hablame de|a que se dedica|what does he do|resum(en|e)|summar|sum (him|it) up|un minuto|one minute/)) return { text: `${profile.summary[lang]} [${minute.link[lang]}](${minutePath(lang)}).` };
+  if (has(/proyecto|project/)) return { text: `${t.projects(works.length, join(works.slice(0, 4).map((w) => link(w.id, lang)), t.y))} [${v2.projects.see[lang].replace("{n}", String(works.length))}](${worksPath(lang)}).`, go: { type: "scroll_to", sectionId: "projects" } };
+  if (has(/quien es|who is|sobre (el|carlos)|about (him|carlos)|hablame de|a que se dedica|what does he do|resum(en|e)|summar|sum (him|it) up|un minuto|one minute/)) return { text: `${profile.summary[lang]} [${minute.link[lang]}](${minutePath(lang)}).`, go: { type: "scroll_to", sectionId: "profile" } };
   if (has(/^\W*(hola|buenas|buenos dias|hey|hi|hello)\b.{0,20}$/)) return { text: t.hello };
   return null;
 }

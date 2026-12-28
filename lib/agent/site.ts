@@ -18,7 +18,7 @@ const PROJECTS = new Set<string>([...profile.projects.map((p) => p.id), "this-si
 const IDS: Record<Site, { sections: string[]; targets: string[]; projects: string[] }> = {
   v1: registry,
   v2: {
-    sections: ["top", "projects", "method", "experience", "education", "skills", "volunteering", "contact"],
+    sections: ["top", "profile", "experience", "education", "method", "projects", "skills", "volunteering", "contact"],
     // in v2 a project is a page (open_project), not an element to outline
     targets: registry.targets.filter((t) => !PROJECTS.has(t)),
     projects: workIds,

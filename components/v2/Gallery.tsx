@@ -1,27 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useDeferredValue, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { getPrefs } from "@/lib/prefs";
-import { Cover } from "./Cover";
 import { spans } from "./rows";
+import { type Tile, TileItem } from "./Tile";
 
-export interface Tile {
-  id: string;
-  href: string;
-  name: string;
-  line: string;
-  where: string;
-  state: string;
-  on: boolean;
-  before: string;
-  now: string;
-  /** filtros en los que sale */
-  tags: string[];
-  /** todo lo que se puede buscar, sin acentos y en minúsculas */
-  text: string;
-}
 export interface GalleryCopy {
   all: string;
   filter: string;
@@ -69,18 +54,6 @@ export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: s
     return tiles.filter((x) => (!tag || x.tags.includes(tag)) && words.every((w) => x.text.includes(w)));
   }, [tiles, tag, q]);
   const cols = spans(shown.length);
-
-  // «y 7 más», en la tabla de herramientas, trae a la galería con esa herramienta en el buscador; la cifra de PropHero, con su filtro
-  useEffect(() => {
-    const click = (e: MouseEvent) => {
-      const a = (e.target as Element).closest?.<HTMLElement>("[data-find], [data-only]");
-      if (!a) return;
-      setTag(a.dataset.only ?? "");
-      setQuery(a.dataset.find ?? "");
-    };
-    document.addEventListener("click", click);
-    return () => document.removeEventListener("click", click);
-  }, []);
 
   /** Cambia lo que se ve dejando que las piezas viajen a su sitio nuevo, donde el navegador sabe. */
   const move = (change: () => void) => {
@@ -159,17 +132,7 @@ export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: s
       ) : (
         <ul className="wall">
           {shown.map((x, i) => (
-            <li key={x.id} data-span={cols[i]} style={{ viewTransitionName: `p-${x.id}` }}>
-              <Link href={x.href} data-figure={x.id}>
-                <Cover id={x.id} sizes={cols[i] === 6 ? "(max-width: 820px) 92vw, 46vw" : cols[i] === 4 ? "(max-width: 820px) 45vw, 30vw" : "(max-width: 820px) 45vw, 22vw"} />
-                <h3>{x.name}</h3>
-                <p>{x.line}</p>
-                <p className="meta">
-                  <span className={x.on ? "st on" : "st"}>{x.state}</span>
-                  <span>{x.where}</span>
-                </p>
-              </Link>
-            </li>
+            <TileItem key={x.id} x={x} span={cols[i]} style={{ viewTransitionName: `p-${x.id}` }} />
           ))}
         </ul>
       )}

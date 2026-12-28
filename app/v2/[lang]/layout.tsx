@@ -15,7 +15,7 @@ import { roles } from "@/content/roles";
 import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
+import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath, worksPath } from "@/lib/site";
 import { experience } from "@/lib/works";
 import { sans } from "../fonts";
 
@@ -98,6 +98,7 @@ function ready(lang: "en" | "es"): ReadyAnswer[] {
 function twins(lang: "en" | "es"): Record<string, [here: string, other: string]> {
   const flip = lang === "en" ? "es" : "en";
   return Object.fromEntries([
+    ["projects", [worksPath(lang), worksPath(flip)]],
     ["cv", [cvPath(lang), cvPath(flip)]],
     ["dossier", [dossierPath(lang), dossierPath(flip)]],
     ["lab", [labPath(lang), labPath(flip)]],
@@ -120,13 +121,14 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
   const S = v2.stops;
   const nav = [
     { id: "top", label: S.top[lang] },
-    { id: "projects", label: S.projects[lang], main: true },
-    { id: "method", label: S.method[lang] },
+    { id: "profile", label: S.profile[lang], main: true },
     { id: "experience", label: S.experience[lang], main: true },
-    { id: "notes", label: S.notes[lang] },
     { id: "education", label: S.education[lang], main: true },
+    { id: "method", label: S.method[lang] },
+    { id: "projects", label: S.projects[lang], main: true },
     { id: "skills", label: S.skills[lang], main: true },
     { id: "volunteering", label: S.volunteering[lang] },
+    { id: "notes", label: S.notes[lang] },
     { id: "contact", label: S.contact[lang], main: true },
   ];
   return (
