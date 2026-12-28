@@ -5,31 +5,27 @@ on:
 permissions:
   contents: read
 jobs:
-  frio:
-    runs-on: ${{ matrix.so }}
-    timeout-minutes: 60
+  paseo:
+    runs-on: macos-15
+    timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { que: [mac, iphone], so: [macos-15, macos-26] }
+      matrix: { que: [mac, iphone] }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { ref: main, path: .viejo }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: |
-          mv .viejo ../viejo; for d in . ../viejo; do (cd $d && npm ci && for i in 1 2 3; do npm run build && break; sleep 20; done) || exit 1; done
+      - run: npm ci && for i in 1 2 3; do npm run build && break; sleep 20; done
       - run: |
           set +e
-          (npx next start -p 3100 > /tmp/a.log 2>&1 &) ; (cd ../viejo && npx next start -p 3101 > /tmp/b.log 2>&1 &) ; sleep 8; mkdir -p resultados; export OUT=$PWD/resultados
+          (npx next start -p 3100 > /tmp/a.log 2>&1 &) ; sleep 8; mkdir -p resultados; export OUT=$PWD/resultados
           if [ "${{ matrix.que }}" = mac ]; then
-            node scripts/prueba/frio.mjs chrome "?3d=alta" PNNPPNNP; pkill -9 "Google Chrome"
-            node scripts/prueba/frio.mjs safari "?3d=alta" PNNPPNNP
+            node scripts/prueba/paseo.mjs safari "?3d=alta" 19; pkill -9 Safari; sleep 2
+            node scripts/prueba/paseo.mjs chrome "?3d=alta" 19
           else
             export UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[67] \(' | grep -oE '[0-9A-F-]{36}')
-            node scripts/prueba/frio.mjs iphone "?3d=ligera" PNNP
-          fi
-          cat resultados/*.txt > resultados/safari.todo; mv resultados/safari.todo resultados/safari.txt; true
+            MAX=900 node scripts/prueba/paseo.mjs iphone "?3d=ligera" 12
+          fi; true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "res-${{ matrix.que }}-${{ matrix.so }}", path: resultados }
+        with: { name: "res-${{ matrix.que }}", path: resultados }
