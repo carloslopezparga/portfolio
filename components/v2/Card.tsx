@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalSt
 import { qrPath } from "@/lib/qr";
 import { Pick } from "./demos/kit";
 import { PrintButton } from "./PrintButton";
+import { CARD, useShrink } from "./shrink";
 
 interface Props {
   name: string;
@@ -24,6 +25,7 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
   const [id, setId] = useState(doors[0].id);
   const [ok, setOk] = useState(false);
   const wait = useRef(0);
+  const [box, fit] = useShrink<HTMLDivElement>(".face", CARD);
   const door = doors.find((d) => d.id === id)!;
   const code = useMemo(() => qrPath(door.url), [door.url]);
   const shares = useSyncExternalStore(never, () => typeof navigator.share === "function", () => false);
@@ -112,7 +114,7 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
         </p>
         <p className="fine">{t.how}</p>
       </div>
-      <div className="try-out faces">
+      <div className="try-out faces" ref={box} {...fit}>
         <figure>
           {front}
           <figcaption>{t.front}</figcaption>
