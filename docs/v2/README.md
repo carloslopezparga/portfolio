@@ -51,7 +51,7 @@ Sin la IA (sin `ANTHROPIC_API_KEY`, pasado el tope del día o sin red) no se que
 
 ## En un minuto
 
-`/es/v2/minuto` y `/v2/minute`: lo más fuerte, en nueve escenas que pasan solas, cada una con su figura y una frase. Es para quien no va a leer más, y para dejarlo puesto en una feria: a pantalla completa se quitan de en medio la cabecera y los mandos, y al acabar vuelve a empezar.
+`/es/v2/minuto` y `/v2/minute`: la portada en nueve escenas que pasan solas, cada una con su figura y una frase. Lleva un poco de todo: quién es, cada trabajo con un ejemplo de lo que hizo en él, los estudios con otro, el método y el contacto. Es para quien no va a leer más, y para dejarlo puesto en una feria: a pantalla completa se quitan de en medio la cabecera y los mandos, y al acabar vuelve a empezar.
 
 ![Ocho de las nueve escenas](muestras/minuto.jpg)
 

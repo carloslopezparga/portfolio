@@ -853,12 +853,15 @@ await part("minuto", async () => {
       await p.waitForFunction((t) => !t.includes(document.querySelector(".player > button").textContent), [play, stop], { timeout: 9000 }).catch(() => wrong.push("al acabar no ofrece verla otra vez"));
       await main.click();
       if (!(await reach(0))) wrong.push("no vuelve a empezar");
-      for (const href of await p.evaluate(() => [...document.querySelectorAll(".scene a[href^='/']")].map((a) => a.getAttribute("href")))) if (!(await exists(href.split("#")[0]))) wrong.push(`${href} no existe`);
+      for (const href of await p.evaluate(() => [...document.querySelectorAll(".scene a[href^='/']")].map((a) => a.getAttribute("href")))) {
+        const [to, part] = href.split("#");
+        if (!(await exists(to)) || (part && !(await (await fetch(BASE + to)).text()).includes(`id="${part}"`))) wrong.push(`${href} no existe`);
+      }
       await p.evaluate(axe);
       wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
       await c.close();
     }
-    for (const [w, h] of [DESK, HAND, [375, 553], [844, 390], [320, 256]]) wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w} × ${h}: ${t}`));
+    for (const [w, h] of [DESK, HAND, [375, 553], [667, 375], [844, 390], [320, 256]]) wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w} × ${h}: ${t}`));
     // con menos movimiento no se mueve sola, y con el zoom al máximo los mandos no tapan el texto
     const calm = await open(u, 320, 256);
     await calm.p.waitForTimeout(1200);

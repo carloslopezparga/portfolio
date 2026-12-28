@@ -11,7 +11,7 @@ import { works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
-import { cvPath, minutePath, workPath, worksPath } from "@/lib/site";
+import { cvPath, minutePath, versionPath, workPath, worksPath } from "@/lib/site";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -58,6 +58,13 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
                   <p className="acts">
                     <Link className="btn-2" href={workPath(lang, s.work)} data-figure={s.work}>
                       {t(minute.see)}
+                    </Link>
+                  </p>
+                ) : null}
+                {s.part ? (
+                  <p className="acts">
+                    <Link className="btn-2" href={`${versionPath("v2", lang)}#${s.part.id}`}>
+                      {t(s.part.label)}
                     </Link>
                   </p>
                 ) : null}
