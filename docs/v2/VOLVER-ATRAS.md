@@ -53,6 +53,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-preguntas` | con las preguntas, antes de la página de los problemas (#48) |
 | `respaldo/portfolio-2026-12-28-problemas` | con la galería entera en la portada, antes de repartirla en perfil, trayectoria, formación, método y una ventana de proyectos (#49) |
 | `respaldo/portfolio-2026-12-28-estructura` | con la portada nueva, antes de los tres proyectos de PropHero que faltaban (#50) |
+| `respaldo/portfolio-2026-12-28-prophero` | con los veintitrés proyectos, antes de rehacer «En un minuto» con un poco de todo (#51) |
 
 ## Qué toca la v2 de lo que ya había
 

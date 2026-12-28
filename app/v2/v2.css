@@ -1119,6 +1119,14 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .scene[data-stop="portada"] h2 { width: auto; }
 .scene[data-stop="portada"] .scene-in > div { width: auto; padding-top: 0.5em; font-size: 18px; }
 .scene[data-stop="contacto"] h2 { font-size: clamp(52px, 7.4vw, 112px); letter-spacing: -0.04em; line-height: 1; }
+/* y el método, igual: el proceso entero otra vez, de lado a lado. En vertical va como las demás */
+@media (min-width: 761px) and (min-aspect-ratio: 95/100) {
+  .scene[data-stop="metodo"] .scene-in { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); align-content: start; gap: 32px clamp(32px, 6vw, 112px); padding-top: calc(var(--hd) + clamp(24px, 5.6svh, 64px)); }
+  /* el velo, solo arriba: mientras la figura anterior se va, el titular ya se lee */
+  .scene[data-stop="metodo"] .scene-in::before { inset: 0 auto auto 50%; height: 56svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.92) 72%, transparent); -webkit-mask: none; mask: none; }
+  .scene[data-stop="metodo"] h2 { width: min(100%, 6em); }
+  .scene[data-stop="metodo"] .scene-in > div { width: auto; align-content: start; padding-top: 0.5em; font-size: 18px; }
+}
 /* un triángulo de «reproducir», en la portada */
 .minute-link { gap: 9px; }
 .minute-link::before { content: ""; width: 9px; height: 11px; background: var(--signal); clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -1248,13 +1256,16 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .trio ol { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .trio li + li { padding-top: 24px; border-top: 1px solid var(--rule); }
   .scene-in { align-content: end; gap: 14px; padding: calc(var(--hd) + 26px) var(--gut) calc(86px + env(safe-area-inset-bottom)); }
-  .scene-in::before { inset: 43svh auto 0 50%; -webkit-mask: none; mask: none; background: linear-gradient(transparent, rgb(var(--navy-rgb) / 0.92) 9svh, rgb(var(--navy-rgb) / 0.95)); }
+  /* el velo empieza donde empiece el texto, ocupe lo que ocupe */
+  .scene-in::before { position: static; grid-area: 1 / 1 / 3 / 2; place-self: stretch; width: auto; margin: -11svh calc(var(--gut) * -1) calc(-86px - env(safe-area-inset-bottom)); -webkit-mask: none; mask: none; background: linear-gradient(transparent, rgb(var(--navy-rgb) / 0.92) 9svh, rgb(var(--navy-rgb) / 0.95)); }
+  .scene h2 { grid-area: 1 / 1; }
+  .scene-in > div { grid-area: 2 / 1; }
   .scene h2 { width: auto; font-size: min(9.4vw, 5svh); line-height: 1.07; }
   .scene-in > div, .scene[data-stop="portada"] .scene-in > div { width: auto; max-width: 34em; gap: 16px; padding: 0; font-size: 17px; }
   .scene[data-stop="portada"] .scene-in { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: calc(var(--hd) + 26px); }
   .scene[data-stop="portada"] h2 { font-size: min(10vw, 5.4svh); }
   .scene[data-stop="contacto"] .scene-in { align-content: start; }
-  .scene[data-stop="contacto"] .scene-in::before { inset: 0 auto auto 50%; height: 56svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.9) 76%, transparent); }
+  .scene[data-stop="contacto"] .scene-in::before { position: absolute; inset: 0 auto auto 50%; width: 100vw; height: 56svh; margin: 0 0 0 -50vw; background: linear-gradient(rgb(var(--navy-rgb) / 0.9) 76%, transparent); }
   .scene .acts { gap: 10px; }
   .scene .btn, .scene .btn-2 { padding: 0 16px; }
   .player { grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; padding-block: 6px max(6px, env(safe-area-inset-bottom)); }
@@ -1447,7 +1458,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
 @media (max-height: 340px) {
   .scene, .scene:last-of-type { min-height: 0; }
   .scene-in { position: relative; min-height: 0; align-content: start; padding-block: calc(var(--hd) + 20px) 40px; }
-  .scene-in::before, .scene[data-stop] .scene-in::before { display: block; inset: 0 auto 0 50%; background: rgb(var(--navy-rgb) / 0.93); -webkit-mask: none; mask: none; }
+  .scene-in::before, .scene[data-stop] .scene-in::before { display: block; position: absolute; inset: 0 auto 0 50%; width: 100vw; height: auto; margin: 0 0 0 -50vw; background: rgb(var(--navy-rgb) / 0.93); -webkit-mask: none; mask: none; }
   .player { position: static; background: var(--navy); }
 }
 /* ahí el enlace al minuto va al pie, suelto: que no caiga encima de los botones */
