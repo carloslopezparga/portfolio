@@ -321,8 +321,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .big-shot-bar button { min-height: 44px; padding: 0 14px; background: none; border: 0; font-weight: 500; }
 .big-shot-bar button:hover { text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 0.3em; }
 .big-shot-bar button:last-child { margin-right: -14px; }
-.big-shot-view { display: grid; place-items: center; overflow: auto; overscroll-behavior: contain; }
-.big-shot-view img { display: block; width: auto; height: auto; max-width: calc(100vw - var(--gut) * 2); max-height: calc(100dvh - 148px); }
+.big-shot-view { container-type: size; display: grid; place-items: center; overflow: auto; overscroll-behavior: contain; }
+.big-shot-view img { display: block; width: auto; height: auto; max-width: calc(100cqw - var(--gut) * 2); max-height: 100cqh; }
 .big-shot-cap { max-width: 56em; margin: 0 auto; padding: 16px var(--gut) 24px; color: var(--ink-2); text-align: center; text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- la pieza interactiva de cada proyecto: una pantalla dentro del papel */
@@ -719,8 +719,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .shots .opts::-webkit-scrollbar { display: none; }
   .shots .opts button, .shots .opts button[aria-pressed="true"] { flex: none; padding: 0; border: 0; font-size: 16px; }
   .shots .opts button::before { inset: auto 0 0; width: auto; height: 2px; transform: scaleX(0); transform-origin: left; }
+  .shots .opts button[aria-pressed="true"]::before { transform: none; }
   .big-shot-view { place-items: center start; }
-  .big-shot-view img { max-width: none; max-height: none; height: min(66dvh, 100%); }
+  .big-shot-view img { max-width: none; max-height: none; height: min(62dvh, 100cqh); }
   .big-shot-bar p b { display: block; }
   .try { grid-template-columns: minmax(0, 1fr); margin-inline: calc(var(--gut) * -1); padding-inline: var(--gut); border-radius: 0; }
   .sheet dl > div { grid-template-columns: 1fr; }
@@ -761,6 +762,11 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .contact::before { inset: 0 0 auto; height: 78svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.7) 70%, transparent); }
   [data-foot] { display: grid; }
   .ask { inset: auto 12px 12px; width: auto; }
+}
+/* móvil tumbado: la captura, lo más grande que quepa */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .big-shot-bar { padding-block: 4px; }
+  .big-shot-cap { display: none; }
 }
 /* móviles estrechos: cuatro columnas caben si el estado va debajo de su bola */
 @media (max-width: 400px) {

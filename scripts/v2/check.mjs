@@ -374,6 +374,58 @@ await part("proyectos", async () => {
 });
 
 // 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
+// las capturas: todas se cargan, se eligen, se abren a pantalla completa, caben y se cierran con Escape
+await part("capturas", async () => {
+  let n = 0;
+  for (const u of [...ES, EN[0]])
+    for (const [w, h] of [
+      [1280, 800],
+      [390, 780],
+      [844, 390],
+    ]) {
+      const { p, c, errs } = await open(u + "?foto", w, h);
+      const box = p.locator(".shots");
+      if (await box.count()) {
+        n++;
+        const wrong = [];
+        const all = await box.locator(".opts button").count();
+        const loaded = async (q) => p.waitForFunction((q) => [...document.querySelectorAll(q)].some((i) => i.complete && i.naturalWidth && i.alt), q, { timeout: 6000 }).then(() => true, () => false);
+        await box.scrollIntoViewIfNeeded();
+        for (let i = 0; i < Math.max(1, all); i++) {
+          if (all) await box.locator(".opts button").nth(i).click();
+          if (!(await loaded(".shot img[data-on]"))) wrong.push(`la ${i + 1} no carga`);
+        }
+        await box.locator(".shot").click();
+        if (!(await loaded(".big-shot[open] img"))) wrong.push("a pantalla completa no carga");
+        const fit = async () =>
+          p.evaluate(() => {
+            const r = (q) => document.querySelector(q).getBoundingClientRect();
+            const i = r(".big-shot-view img");
+            const cap = r(".big-shot-cap");
+            const top = r(".big-shot-bar").bottom - 1;
+            const end = (cap.height ? cap.top : innerHeight) + 1;
+            return i.top >= top && i.bottom <= end && i.left >= -1 && i.height > 200 ? "" : `mal puesta: ${[i.top, i.bottom, i.left, top, end].map(Math.round)}`;
+          });
+        wrong.push(await fit());
+        if (all) {
+          const name = () => p.locator("#big-shot").innerText();
+          const was = await name();
+          await p.keyboard.press("ArrowRight");
+          if ((await name()) === was) wrong.push("las flechas no cambian de captura");
+          await loaded(".big-shot[open] img");
+          wrong.push(await fit());
+        }
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(150);
+        if (await p.evaluate(() => document.querySelector(".big-shot").open || document.activeElement.className !== "shot")) wrong.push("Escape no la cierra o el foco no vuelve");
+        const bad = [...wrong.filter(Boolean), ...errs];
+        say(!bad.length, `capturas de ${u} a ${w}px: ${all || 1}`, bad.join(" | "));
+      }
+      await c.close();
+    }
+  say(process.env.IDS || n > 12, `${n} repasos de capturas`);
+});
+
 await part("piezas", async () => {
   for (const u of [...ES, ...EN]) {
     const wrong = [];
