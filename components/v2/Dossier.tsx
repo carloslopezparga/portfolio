@@ -157,7 +157,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
               {chosen.map((l, i) => (
                 <li key={l.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/v2/papel/${l.id}.jpg`} alt="" width={960} height={720} decoding="async" />
+                  <img src={`/v2/papel/${l.id}.jpg`} alt="" width={960} height={720} fetchPriority="low" decoding="async" />
                   <span>{i + 2}</span> <b>{l.name}</b>
                 </li>
               ))}

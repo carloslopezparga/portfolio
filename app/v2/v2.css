@@ -1460,8 +1460,10 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .mats a { padding-block: 9px; margin-block: -9px; }
   .under a { padding-block: 10px; }
   .card dd a { padding-block: 11px; margin-block: -11px; }
-  .reach a, .backs a, .ledge h3 a, .cure-at a, .seen a, .tools td > span:only-child > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  .reach a, .backs a, .ledge h3 a, .cure-at a, .seen a, .entry h4 a, .why dt a, .vitae h3 a, .seen-in dd a, .made .made-all, .tools td > span:only-child > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
   .years a, .stt { min-height: 44px; }
+  .entry-try { margin-top: 2px; }
+  .entry-try a { display: inline-block; padding-block: 11px; }
 }
 /* móvil tumbado: la captura, lo más grande que quepa */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
