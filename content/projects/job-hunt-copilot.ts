@@ -9,6 +9,7 @@ export const shortlist: Work = {
   fields: ["automation", "ai"],
   state: "open",
   from: "2026-10",
+  pain: { area: "repeat", es: "Hay que leer cientos de documentos para quedarse con unos pocos.", en: "Someone reads hundreds of documents to find the few that matter." },
   before: { es: "Decenas de tableros de empleo, mirados uno a uno.", en: "Dozens of job boards, checked one by one." },
   now: { es: "Más de 6.400 ofertas leídas y ordenadas. Postularme lo sigo haciendo yo.", en: "Over 6,400 postings read and ranked. I still do the applying." },
   problem: {

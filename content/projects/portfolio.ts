@@ -9,6 +9,7 @@ export const thisSite: Work = {
   fields: ["web", "ai"],
   state: "building",
   from: "2026-10",
+  pain: { area: "explain", es: "Quien entra en nuestra web se va con las mismas preguntas.", en: "People leave our website with the same questions they came with." },
   before: { es: "Un CV no contesta preguntas, y abrir repositorios lleva tiempo.", en: "A CV answers no questions, and opening repositories takes time." },
   now: { es: "Se puede preguntar, tocar cada proyecto y ver cómo funciona.", en: "You can ask, try every project and see how it works." },
   problem: {

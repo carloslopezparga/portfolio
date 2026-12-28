@@ -242,6 +242,11 @@ export const v2 = {
     ],
   },
   /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
+  /** Las frases, en content/quotes.ts. */
+  quotes: {
+    title: { en: "What people I have worked with say", es: "Lo que dicen quienes han trabajado conmigo" },
+    translated: { en: "Translated from Spanish", es: "Traducido del inglés" },
+  },
   figures: {
     title: { en: "The figures, and where they come from", es: "Las cifras, y de dónde salen" },
     short: { en: "All the figures, with their source", es: "Todas las cifras, con su fuente" },
@@ -351,6 +356,7 @@ export const v2 = {
     /** {x}: el nombre del proyecto */
     subject: { en: "About {x}", es: "Sobre {x}" },
     print: { en: "Save this page as a PDF", es: "Guardar esta ficha en PDF" },
+    pains: { en: "Other problems like this", es: "Otros problemas parecidos" },
     links: { site: { en: "Website", es: "Web" }, demo: { en: "Open the demo", es: "Abrir la demo" }, film: { en: "Watch the film", es: "Ver el vídeo" }, code: { en: "Code", es: "Código" } },
   },
   /** Rótulos sobre las figuras. Son un apoyo visual: el texto de la sección ya lo cuenta. */

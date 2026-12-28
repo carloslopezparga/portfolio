@@ -464,6 +464,47 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .faq nav.row + .row { margin-top: clamp(72px, 12svh, 128px); }
 .faq .index a { padding: 13px 0; }
 .faq .index li:first-child a { padding-top: 0; }
+/* lo que dicen otros */
+.quotes { display: grid; gap: clamp(36px, 6svh, 64px); }
+.quotes figure { margin: 0; }
+.quotes blockquote { margin: 0; font-size: clamp(23px, 2.2vw, 34px); font-weight: 300; line-height: 1.3; letter-spacing: -0.015em; text-wrap: pretty; quotes: "“" "”"; }
+.quotes blockquote:lang(es) { quotes: "«" "»"; }
+.quotes blockquote p::before { content: open-quote; }
+.quotes blockquote p::after { content: close-quote; }
+.quotes figcaption { margin-top: 14px; color: var(--ink-2); }
+.quotes figcaption b, .quotes figcaption a { font-weight: 500; color: var(--paper-ink); }
+/* los problemas: cada uno marcado es una bola, y la barra de abajo las cuenta */
+.pains .row + .row { margin-top: clamp(56px, 9svh, 100px); }
+.pains + .row { margin-top: clamp(64px, 11svh, 120px); }
+.pains li { padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.pains li:first-child { padding-top: 0; }
+.pain { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 18px; cursor: pointer; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.25; letter-spacing: -0.015em; text-wrap: pretty; }
+.pain input { position: absolute; top: 0; left: 0; width: 26px; height: 26px; margin: 0; opacity: 0; cursor: pointer; scroll-margin-block: calc(var(--hd) + 24px) 160px; }
+.pain i { position: relative; width: 26px; height: 26px; margin-top: calc((1.25em - 26px) / 2); border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-2); transition: box-shadow 0.2s; }
+.pain i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 5%, #cfd8e3 22%, #8492a5 54%, #39465a 82%, #5f6e83 100%); scale: 0; transition: scale 0.4s var(--out); }
+.pain input:checked + i::after { scale: 1.02; }
+.pain input:focus-visible + i { outline: 2px solid var(--signal); outline-offset: 3px; }
+@media (hover: hover) { .pain:hover i { box-shadow: inset 0 0 0 2px var(--signal); } }
+.cure { display: grid; gap: 6px; margin: 10px 0 0 44px; font-size: 17.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.row .cure a { scroll-margin-block: calc(var(--hd) + 24px) 160px; font-weight: 500; color: var(--paper-ink); text-decoration-color: var(--rule); transition: text-decoration-color 0.2s; }
+.row .cure a:hover { text-decoration-color: var(--signal); }
+.cure-at { display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 16px; }
+.tally { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; margin-top: clamp(40px, 7svh, 72px); padding: 16px 24px; border-radius: 3px; background: var(--navy-2); color: #eef2f7; --signal: #8accec; --ink-2: #b6c1cf; }
+/* pegada abajo, salvo en una pantalla tan baja (o con tanto zoom) que taparía lo que se lee */
+@media (min-height: 480px), (min-height: 340px) and (min-width: 761px) {
+  .tally[data-on] { position: sticky; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 3; box-shadow: 0 10px 36px rgb(8 13 22 / 0.3); }
+}
+.tally p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 18px; }
+.tally .acts { align-items: center; gap: 6px 24px; }
+.tally-balls { display: flex; gap: 4px; }
+.tally-balls i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 5%, #cfd8e3 22%, #8492a5 54%, #39465a 82%, #5f6e83 100%); animation: ball 0.4s var(--out); }
+@keyframes ball { from { scale: 0; } }
+@media (max-width: 760px) {
+  .tally { padding: 14px 18px 8px; gap: 4px 14px; }
+  .tally:not([data-on]) { padding-block: 16px; }
+  .tally .acts { display: contents; }
+  .tally-balls { display: none; }
+}
 .say-big { font-size: clamp(22px, 2vw, 29px); font-weight: 300; line-height: 1.32; letter-spacing: -0.015em; text-wrap: pretty; }
 .sheet-box { min-height: 470px; display: grid; align-content: start; gap: 16px; }
 .sheet { padding: clamp(20px, 2.4vw, 36px); background: var(--paper); color: var(--paper-ink); --ink-2: var(--paper-2); --rule: var(--paper-rule); --signal: var(--paper-signal); border-radius: 2px; }
@@ -688,6 +729,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .only-print { display: none; }
 .asks .acts { margin-top: 4px; }
 .asks .btn-ink { margin: 0; min-height: 48px; text-decoration: none; }
+.asks .acts { align-items: center; gap: 12px 14px; }
+.asks .btn-line + .btn-txt { margin-inline-start: 8px; }
+@media (max-width: 760px) { .asks .btn-line + .btn-txt { margin: 0; } }
 .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: none; border: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--paper-ink); font-size: 16px; font-weight: 500; transition: background-color 0.2s; }
 .btn-line:hover { background: #e4e9ee; }
 
@@ -1322,7 +1366,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   html:not([data-motion="full"]) *, html:not([data-motion="full"]) *::before, html:not([data-motion="full"]) *::after { animation: none !important; transition: none !important; }
 }
 @media (forced-colors: active) {
-  .stage { display: none; }
+  .stage, .poster { display: none; }
   .btn, .btn-2, .hd-cv { border: 1px solid ButtonText; }
   .hd { background: Canvas; }
   /* sin figuras no hace falta el hueco que ocupaban */
@@ -1330,6 +1374,14 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .hero { gap: 6svh; }
   .act { padding-block: 9svh; }
   .hd-nav a[aria-current] { text-decoration: underline; }
+  /* las demos y la barra se quedan con sus colores, que ya contrastan: sin ellos se pierden las bolas, los mandos y las gráficas */
+  .try, .tally { forced-color-adjust: none; }
+  .years-row i, .years-row i::before, .years-row i::after, .steps ol::after, .path li::after, .pain i::after { forced-color-adjust: none; }
+  .pain i { border: 1.5px solid ButtonText; }
+  .pain i::after { inset: -1.5px; }
+  /* lo elegido va marcado con una raya, que es un fondo */
+  button[aria-pressed]::before, button[aria-pressed]::after, .hd-nav a::after, .hire a::before, .facts > div::before, .wall h3::before { background: Highlight; }
+  .minute-link::before { background: LinkText; }
   .act-text { position: static; width: auto; max-width: 46em; }
   .scene, .scene:last-of-type { min-height: 0; }
   .scene-in { position: static; min-height: 0; padding-block: 9svh; }

@@ -50,6 +50,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-dossier` | con el dossier, las demos y la tarjeta, antes del repaso de las transiciones y del móvil (#45) |
 | `respaldo/portfolio-2026-12-28-repaso` | con ese repaso, antes de «En un minuto» y de los dos robots de GitHub, el que hace las imágenes y el que lo comprueba todo (#46) |
 | `respaldo/portfolio-2026-12-28-minuto` | con todo eso, antes de las preguntas de entrevista (#47) |
+| `respaldo/portfolio-2026-12-28-preguntas` | con las preguntas, antes de la página de los problemas (#48) |
 
 ## Qué toca la v2 de lo que ya había
 

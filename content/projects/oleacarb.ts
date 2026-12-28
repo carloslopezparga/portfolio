@@ -10,6 +10,7 @@ export const oleacarb: Work = {
   state: "done",
   from: "2026-09",
   to: "2026-12",
+  pain: { area: "decide", es: "Tenemos un residuo y no sabemos si aprovecharlo saldría a cuenta.", en: "We have a waste stream and do not know whether using it would pay off." },
   before: { es: "Una memoria de ingeniería que solo se podía leer.", en: "An engineering report you could only read." },
   now: { es: "Una web en la que se puede recorrer la planta y mover sus cuentas.", en: "A website where you can walk through the plant and move its numbers." },
   problem: {

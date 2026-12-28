@@ -7,12 +7,14 @@ import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
 import { Portrait } from "@/components/v2/Portrait";
 import { Poster } from "@/components/v2/Poster";
+import { Quotes } from "@/components/v2/Quotes";
 import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
 import { minute } from "@/content/minute";
 import { notes } from "@/content/notes";
 import { pieces } from "@/content/pieces";
 import { Years } from "@/components/v2/Years";
+import { problems } from "@/content/problems";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
 import { interview } from "@/content/questions";
@@ -21,7 +23,7 @@ import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { cvPath, dossierPath, fitPath, figuresPath, labPath, minutePath, notePath, questionsPath, rolePath, workPath } from "@/lib/site";
+import { cvPath, dossierPath, fitPath, figuresPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, workPath } from "@/lib/site";
 import { experience, facts, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -66,6 +68,12 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
     { ...four.honours, href: "#education" },
   ];
   const P = v2.projects;
+  /** a dónde sigue cada paso del método */
+  const further: Record<(typeof v2.method.steps)[number]["id"], { href: string; label: L }> = {
+    detecto: { href: problemsPath(lang), label: problems.short },
+    automatizo: { href: labPath(lang), label: v2.lab.name },
+    mido: { href: figuresPath(lang), label: v2.figures.short },
+  };
 
   return (
     <>
@@ -154,11 +162,9 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                   </Fragment>
                 ))}
               </p>
-              {s.id === "mido" ? (
-                <p className="seen">
-                  <Link href={figuresPath(lang)}>{t(v2.figures.short)}</Link>
-                </p>
-              ) : null}
+              <p className="seen">
+                <Link href={further[s.id].href}>{t(further[s.id].label)}</Link>
+              </p>
             </Act>
           ))}
         </div>
@@ -214,6 +220,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
 
         <div className="paper" data-cover="">
           <div className="wrap">
+            <Quotes lang={lang} />
+
             <section className="row" id="notes" data-nav="notes">
               <div>
                 <h2>{t(v2.notes.title)}</h2>

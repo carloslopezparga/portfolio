@@ -1,12 +1,14 @@
 import { profile, refLabels } from "@/content/profile";
 import { notes } from "@/content/notes";
 import { FIELDS, STATES, works } from "@/content/projects";
+import { solved } from "@/content/problems";
 import { questions } from "@/content/questions";
+import { quotes } from "@/content/quotes";
 import { roles } from "@/content/roles";
 import { has, isTodo, type DateISO } from "@/content/types";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric, isSkill } from "@/lib/metrics";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, questionsPath, rolePath } from "@/lib/site";
+import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath } from "@/lib/site";
 import { experience, stackLabel } from "@/lib/works";
 import { idsFor, type Site } from "./site";
 import { bookingEnabled } from "./tools";
@@ -41,6 +43,7 @@ function pages() {
     `- His CV on one page: ${cvPath("en")} · ${cvPath("es")} (the PDF is only in English)`,
     `- The highlights in one minute, nine scenes that play by themselves: ${minutePath("en")} · ${minutePath("es")}`,
     `- What an interviewer would ask him, answered by him (${questions.map((x) => `${x.q.en} ${x.short.en}`).join(" ")}): ${questionsPath("en")} · ${questionsPath("es")}`,
+    `- His projects by the problem they solve, to tick the ones that sound familiar and write to him with them. When a visitor describes a problem like one of these, point to its project: ${solved.map((w) => `[${w.id}] ${w.pain.en}`).join(" ")} ${problemsPath("en")} · ${problemsPath("es")}`,
     `- A PDF with the projects the visitor picks, one sheet each (or the set for a kind of job): ${dossierPath("en")} · ${dossierPath("es")}`,
     `- Every interactive demo on the site, one for each project and note: ${labPath("en")} · ${labPath("es")}`,
     `- His card, to save his contact or show a QR code: ${cardPath("en")} · ${cardPath("es")}`,
@@ -114,6 +117,7 @@ function facts(site: Site) {
     lines.push(`- [${l.id}] ${l.title.en}${when}: ${l.description.en}${l.metric ? ` (${formatMetric(l.metric, "en")} ${l.metric.label.en})` : ""}`);
   }
   lines.push(`Off the clock: ${p.offTheClock.map((h) => h.label.en).join(", ")}.`);
+  if (site === "v2" && quotes.length) lines.push("\n## What people who have worked with him say (word for word or not at all)", ...quotes.map((q) => `- "${q.text.en}" ${q.who}, ${q.role.en}.`));
   if (site === "v2") lines.push("\n## Other pages (address in English · in Spanish)", ...pages());
   if (site === "v1") lines.push(`\n[this-site] This website itself was built with Next.js, TypeScript, LLM APIs and Claude Code. The hero shows a 3D neural network running forward passes, as decoration.`);
   return lines.join("\n");

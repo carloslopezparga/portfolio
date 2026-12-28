@@ -13,6 +13,7 @@ export const plantilla: Work = {
   where: { es: "Proyecto propio", en: "Own project" },
   fields: ["automation"],
   state: "building",
+  pain: { area: "repeat", es: "El problema, como lo contaría una empresa que lo tenga.", en: "The problem, the way a company that has it would put it." },
   before: { es: "Qué pasaba antes.", en: "What happened before." },
   now: { es: "Qué pasa ahora.", en: "What happens now." },
   problem: { es: "Qué había que resolver y por qué importaba.", en: "What had to be solved, and why it mattered." },

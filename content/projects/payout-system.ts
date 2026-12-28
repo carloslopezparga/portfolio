@@ -9,10 +9,11 @@ export const payoutSystem: Work = {
   fields: ["automation"],
   state: "done",
   when: { es: "Entre 2024 y 2025", en: "Between 2024 and 2025" },
+  pain: { area: "money", es: "Pagamos a mucha gente, cada uno con su acuerdo, y se calcula a mano.", en: "We pay a lot of people, each on their own deal, and work it out by hand." },
   before: { es: "Cada pago se liquidaba a mano.", en: "Every payout was settled by hand." },
   now: { es: "El sistema los calcula y el ciclo de pagos dura un 80\u00a0% menos.", en: "The system works them out and the payment cycle is 80% shorter." },
   problem: {
-    es: "Después de cada evento hay que pagar a mucha gente, cada una con su acuerdo. Hacer esas cuentas a mano es lento, y un error se nota enseguida: es el dinero de otra persona.",
+    es: "Después de cada evento hay que pagar a mucha gente, cada uno con su acuerdo. Hacer esas cuentas a mano es lento, y un error se nota enseguida: es el dinero de otra persona.",
     en: "After every event many people have to be paid, each with their own deal. Doing those sums by hand is slow, and a mistake shows right away: it is someone else's money.",
   },
   built: [

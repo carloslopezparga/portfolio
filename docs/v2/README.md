@@ -42,6 +42,8 @@ Se para en cuanto alguien mueve la página. Con la barra de abajo o las flechas 
 
 Las escenas están en `content/minute.ts` y no dicen nada que no esté ya en una ficha o en el perfil. Cada una se queda lo que se tarda en leerla, así que una frase más larga alarga el minuto.
 
+También sale en vídeo, para una red o para una pantalla sin conexión: `node scripts/v2/pelicula.mjs <es|en> <h|v> <salida.mp4>`, tumbado (1920 × 1080) o de pie (1080 × 1920). Se vuelve a grabar cuando cambien los textos. No lleva sonido.
+
 ## Una página para cada tipo de puesto
 
 `/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
@@ -53,6 +55,12 @@ Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya e
 `/es/v2/preguntas` y `/v2/questions`: once preguntas de entrevista, contestadas en primera persona. Arriba, cada una en una línea; debajo, la respuesta entera, con enlaces a donde se ve. Cada una tiene su dirección (`#errores`, `#ia`), para mandar solo esa.
 
 Están en `content/questions.ts`. Como las notas, van con el nombre de Carlos: **no se publica ninguna que él no haya leído**, y no cuentan nada que no esté ya en una ficha, en una nota o en el perfil. El agente usa las mismas: con la IA apagada contesta con la respuesta corta, dice que es de Carlos y enlaza a la entera.
+
+## Los proyectos, por el problema que resuelven
+
+`/es/v2/problemas` y `/v2/problems`: los mismos proyectos, contados por quien tiene el problema («Cada semana alguien pierde una mañana escribiendo el informe»). Quien lee marca los que le suenan y la barra de abajo le escribe el correo con ellos o le lleva a sus fichas en PDF. Lo marcado va en la dirección (`?tengo=weekly-report.payout-system`), así que se puede mandar ya marcado.
+
+La frase de cada uno es `pain`, en la ficha del proyecto: sin ella, no sale. Los grupos y los rótulos están en `content/problems.ts`. Con la IA apagada, el agente también tira de ahí: a quien le cuenta un problema suyo le enseña el proyecto que resuelve uno parecido (`TROUBLE`, en `lib/agent/local.ts`).
 
 ## ¿Encajo en tu oferta?
 
@@ -129,6 +137,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 ## Cambiar algo
 
+- **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en `content/quotes.ts`. Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las notas; mientras no haya, no se nota que falta.
 - **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola junto a la presentación, en el ordenador, y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
 - Después de tocar una figura, rehacer sus imágenes: `npm run proyecto <proyecto>`, o `node scripts/v2/render.mjs fotos <parada>` si es de la portada. El resto de comandos, en la cabecera del script.
@@ -139,7 +148,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 En [`muestras/`](muestras/):
 
-- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier, la tarjeta, las preguntas de entrevista y «En un minuto».
+- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier, la tarjeta, las preguntas de entrevista, los proyectos por problema y «En un minuto».
 - `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
