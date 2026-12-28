@@ -1057,7 +1057,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 560px) {
   .head > p, .contact .lead { max-width: none; }
   .years { width: min(100%, 560px); }
-  .hero::before, .head::before { background: rgb(var(--navy-rgb) / 0.93); }
+  .hero::before { background: rgb(var(--navy-rgb) / 0.93); }
+  /* el velo se va apagando al final: que «hoy» no caiga ahí */
+  .head { padding-bottom: 110px; }
   .hero-in > * { max-width: none; }
 }
 
