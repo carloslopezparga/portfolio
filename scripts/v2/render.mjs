@@ -4,10 +4,10 @@
  *
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
- *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp y <proyecto>-og.jpg
+ *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
- *   node scripts/v2/render.mjs og                                     → public/v2/og-{en,es}.jpg
+ *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai]        → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
  * HEX='{"signal":"#ffffff"}' prueba otro color sin tocar el código (components/v2/world/util.ts).
@@ -34,13 +34,13 @@ const esbuild = need("esbuild");
 const { chromium } = need("playwright");
 const sharp = need("sharp");
 
-/** Las paradas de la portada y los proyectos, leídos del propio código. */
+/** Las paradas de la portada, los proyectos y los puestos, leídos del propio código. */
 async function lists() {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
-  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { workIds } from "./content/projects";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
   return import(out);
 }
-const { HOME, workIds } = await lists();
+const { HOME, works, workIds, roles } = await lists();
 const STATIONS = [...HOME, ...workIds];
 /** el segundo en el que cada figura se lee mejor (las demás, a los 8) */
 const AT = { portada: 12, detecto: 18.6, automatizo: 12, mido: 9, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
@@ -119,22 +119,17 @@ if (cmd === "fotos") {
   fs.mkdirSync(out, { recursive: true });
   const kb = (f) => Math.round(fs.statSync(f).size / 1024);
   const ids = a[0] ? a[0].split(",") : workIds;
-  for (const [w, h, og] of [[1280, 960, false], [1200, 630, true]]) {
-    const { p, close } = await open(w, h);
-    for (const id of ids) {
-      await p.evaluate(([i, t, area]) => window.at(i, t, area), [id, when(id), og ? [0.2, 0.8, 0.08, 0.92] : COVER]);
-      await p.evaluate((c) => window.flat(c), NAVY);
-      const f = path.join(out, id);
-      if (og) await sharp(await grab(p)).jpeg({ quality: 84, mozjpeg: true }).toFile(f + "-og.jpg");
-      else {
-        const img = await grab(p);
-        await sharp(img).webp({ quality: 82, effort: 6, smartSubsample: true }).toFile(f + ".webp");
-        await sharp(img).resize(640).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(f + "-640.webp");
-      }
-      console.log(id, og ? `og ${kb(f + "-og.jpg")} KB` : `${kb(f + ".webp")} y ${kb(f + "-640.webp")} KB`);
-    }
-    await close();
+  const { p, close } = await open(1280, 960);
+  for (const id of ids) {
+    await p.evaluate(([i, t, area]) => window.at(i, t, area), [id, when(id), COVER]);
+    await p.evaluate((c) => window.flat(c), NAVY);
+    const f = path.join(out, id);
+    const img = await grab(p);
+    await sharp(img).webp({ quality: 82, effort: 6, smartSubsample: true }).toFile(f + ".webp");
+    await sharp(img).resize(640).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(f + "-640.webp");
+    console.log(id, `${kb(f + ".webp")} y ${kb(f + "-640.webp")} KB`);
   }
+  await close();
 } else if (cmd === "giros") {
   // empieza en la misma imagen que la portada y la cámara rodea la figura mientras trabaja
   const [W, H, FPS, N] = [720, 540, 30, 84];
@@ -160,18 +155,33 @@ if (cmd === "fotos") {
   fs.rmSync(tmp, { recursive: true, force: true });
   await close();
 } else if (cmd === "og") {
-  // la portada con el nombre y el titular encima, en la misma letra que la web
-  const { p, close } = await open(1200, 630);
-  await p.evaluate(async (t) => { await window.at("portada", t); const v = window.W.views[0]; Object.assign(v, { sy: 0.2, d: v.d * 0.98 }); window.W.still(t); }, AT.portada);
-  const bg = (await grab(p, "image/png")).toString("base64");
+  // lo que se ve al compartir un enlace: la figura a la derecha y, encima, de qué va la página, en la misma letra que la web
+  const text = (x, lang) => (typeof x === "string" ? x : x[lang]);
+  const cards = [
+    { id: "portada", stop: "portada", title: { en: "I turn manual operations into automated systems.", es: "Convierto operaciones manuales en sistemas automatizados." } },
+    ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
+    ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
+  ].filter((c) => !a[0] || a[0].split(",").includes(c.id));
+  const out = path.join(ROOT, "public/v2/og");
+  fs.mkdirSync(out, { recursive: true });
   const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
-  for (const [lang, title] of [["en", "I turn manual operations into automated systems."], ["es", "Convierto operaciones manuales en sistemas automatizados."]]) {
-    await p.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
-      body{margin:0;width:1200px;height:630px;background:url(data:image/png;base64,${bg});color:#eef2f7;font-family:P;box-sizing:border-box;padding:56px 64px}p{margin:0 0 20px;font:500 27px/1.2 P}h1{margin:0;font:400 58px/1.08 P;letter-spacing:-.03em;max-width:17em;text-wrap:balance}</style><p>Carlos López Parga</p><h1>${title}</h1>`);
-    await p.evaluate(() => document.fonts.ready);
-    const f = path.join(ROOT, `public/v2/og-${lang}.jpg`);
-    await sharp(await p.screenshot()).jpeg({ quality: 88, mozjpeg: true }).toFile(f);
-    console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
+  const { p, close } = await open(1200, 630);
+  const page = await p.context().browser().newPage({ viewport: { width: 1200, height: 630 } });
+  for (const c of cards) {
+    const front = c.id === "portada";
+    await p.evaluate(([i, t, area]) => window.at(i, t, area), [c.stop, when(c.stop), front ? undefined : [0.47, 0.98, 0.1, 0.9]]);
+    if (front) await p.evaluate((t) => (Object.assign(window.W.views[0], { sy: 0.2, d: window.W.views[0].d * 0.98 }), window.W.still(t)), when(c.stop));
+    const bg = (await grab(p, "image/png")).toString("base64");
+    for (const lang of ["en", "es"]) {
+      await page.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
+      body{margin:0;width:1200px;height:630px;background:${front ? "" : "linear-gradient(90deg,#080d16 0 26%,#080d16cc 40%,transparent 58%),"}url(data:image/png;base64,${bg});color:#eef2f7;font-family:P;box-sizing:border-box;padding:56px 64px}
+      p{margin:0;font:500 27px/1.2 P}h1{margin:${front ? "20px" : "150px"} 0 0;font:400 ${front ? 58 : 64}px/1.06 P;letter-spacing:-.03em;max-width:${front ? "17em" : "7.6em"};text-wrap:balance}h1+p{margin-top:24px;max-width:17em;font:400 28px/1.4 P;color:#b6c1cf;text-wrap:pretty}</style>
+      <p>Carlos López Parga</p><h1>${text(c.title, lang)}</h1>${c.line ? `<p>${text(c.line, lang)}</p>` : ""}`);
+      await page.evaluate(() => document.fonts.ready);
+      const f = path.join(out, `${c.id}-${lang}.jpg`);
+      await sharp(await page.screenshot()).jpeg({ quality: 86, mozjpeg: true }).toFile(f);
+      console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
+    }
   }
   await close();
 } else if (cmd === "foto") {

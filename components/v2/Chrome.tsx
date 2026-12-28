@@ -19,21 +19,23 @@ export interface ChromeProps {
   nav: { id: string; label: string; main?: boolean }[];
   t: Record<"main" | "menu" | "close" | "home" | "lang" | "langShort" | "cv" | "agent", string>;
   answers: ReadyAnswer[];
+  /** cada página por puesto y la misma en el otro idioma */
+  roles: Record<string, string>;
 }
 
 /**
  * Cabecera, menú y panel del agente. Vive en el layout, así que la conversación sigue abierta al cambiar de página. También
  * ejecuta lo que pide el agente (ir a una sección, resaltar, abrir un proyecto), aunque esté en otra página.
  */
-export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
+export function Chrome({ lang, name, nav, t, answers, roles }: ChromeProps) {
   const lenis = useLenis();
   const router = useRouter();
   const seg = useSelectedLayoutSegments();
   const work = seg[0] === "projects" ? seg[1] : undefined;
-  /** en la portada, las secciones son anclas; en un proyecto, enlaces a la portada */
+  /** en la portada, las secciones son anclas; en las demás páginas, enlaces a la portada */
   const home = seg.length ? versionPath("v2", lang) : "";
   const flip = lang === "en" ? "es" : "en";
-  const other = work ? workPath(flip, work) : versionPath("v2", flip);
+  const other = work ? workPath(flip, work) : ((seg[0] === "roles" && roles[seg[1]]) || versionPath("v2", flip));
   const page = useSyncExternalStore(pages.subscribe, pages.get, () => 0);
   const [active, setActive] = useState("top");
   const [Ask, setAsk] = useState<AskC | null>(null);
@@ -138,7 +140,8 @@ export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
     </>
   );
   const item = (id: string, label: string, mark = false) =>
-    home ? (
+    // las páginas por puesto acaban en su propio contacto
+    home && !(id === "contact" && seg[0] === "roles") ? (
       <Link key={id} href={id === "top" ? home : `${home}#${id}`} aria-current={mark && active === id ? "true" : undefined} onClick={() => menu.current?.close()}>
         {label}
       </Link>

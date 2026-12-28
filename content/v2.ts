@@ -118,6 +118,19 @@ export const v2 = {
       metrics: [{ value: 6, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
     },
   } satisfies Record<string, Partial<Experience>>,
+  /** Las páginas por puesto (content/roles.ts) y su lista en la portada. */
+  roles: {
+    title: { en: "If you are hiring for", es: "Si buscas a alguien para" },
+    proof: { en: "Three proofs", es: "Tres pruebas" },
+    back: { en: "What backs it up", es: "Qué lo respalda" },
+    stack: { en: "What I use", es: "Con qué trabajo" },
+    more: { en: "More projects", es: "Más proyectos" },
+    other: { en: "Hiring for something else?", es: "¿Buscas otra cosa?" },
+    write: { en: "Write to me", es: "Escríbeme" },
+    print: { en: "Save as PDF", es: "Guardar en PDF" },
+    /** {x}: el nombre del puesto */
+    subject: { en: "Opportunity: {x}", es: "Oportunidad: {x}" },
+  },
   /** La galería de la portada. */
   projects: {
     title: { en: "Projects", es: "Proyectos" },

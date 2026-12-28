@@ -1,13 +1,13 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * las páginas de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
+ * las páginas por puesto, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
  * errores, y que, cuando no puede ir, queden las fotos. Sale con código 1 si algo falla.
  *
  *   npm i --no-save playwright axe-core      (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,puestos,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -326,51 +326,83 @@ await part("galeria", async () => {
   }
 });
 
+/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas y contraste. */
+const inner = async (u, sizes, deep) => {
+  const wrong = [];
+  for (const [w, h] of sizes) {
+    const { p, c, errs } = await open(u + "?foto", w, h);
+    wrong.push(...errs);
+    await p.evaluate(axe);
+    wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+    const x = await p.evaluate(() => ({
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      photo: document.querySelector(".poster img")?.naturalWidth > 0,
+      desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
+      og: document.querySelector("meta[property='og:image']")?.content,
+      robots: document.querySelector("meta[name=robots]")?.content,
+    }));
+    if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
+    if (!x.photo) wrong.push("sin foto");
+    if (x.desc < 30) wrong.push("sin descripción");
+    if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
+    if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
+    // dos paradas, la suya y la del final, y al llegar abajo se ve la foto de la segunda
+    const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
+    if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
+    await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await p.waitForTimeout(450);
+    if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura que toca");
+    wrong.push(...errs.filter((e) => !wrong.includes(e)));
+    await c.close();
+    if (deep) {
+      const { low } = await contrast(u, w, h);
+      wrong.push(...low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+  }
+  return wrong;
+};
+const DESK = [1440, 900];
+const HAND = [390, 844];
+
 // 8. las páginas de los proyectos, todas y en los dos idiomas
 await part("proyectos", async () => {
   for (const [i, u] of [...ES, ...EN].entries()) {
-    const wrong = [];
-    const sizes =
-      i < ES.length
-        ? [
-            [1440, 900],
-            [390, 844],
-          ]
-        : [[1440, 900]];
-    for (const [w, h] of sizes) {
-      const { p, c, errs } = await open(u + "?foto", w, h);
-      wrong.push(...errs);
-      await p.evaluate(axe);
-      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
-      const x = await p.evaluate(() => ({
-        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        photo: document.querySelector(".poster img")?.naturalWidth > 0,
-        desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
-        og: document.querySelector("meta[property='og:image']")?.content,
-        robots: document.querySelector("meta[name=robots]")?.content,
-      }));
-      if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
-      if (!x.photo) wrong.push("sin foto");
-      if (x.desc < 30) wrong.push("sin descripción");
-      if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
-      if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
-      // dos paradas, la suya y la del siguiente, y al final se ve la foto del siguiente
-      const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
-      if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
-      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-      await p.waitForTimeout(450);
-      if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura del siguiente");
-      wrong.push(...errs.filter((e) => !wrong.includes(e)));
-      await c.close();
-      if (i < ES.length) {
-        const { low } = await contrast(u, w, h);
-        wrong.push(...low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
-      }
-    }
+    const wrong = await inner(u, i < ES.length ? [DESK, HAND] : [DESK], i < ES.length);
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
   const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
   say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
+});
+
+// 8 a. las páginas por puesto: lo mismo, y que todo a lo que enlazan exista y el botón de idioma lleve a su gemela
+await part("puestos", async () => {
+  const list = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="hire"')[1].split("</nav>")[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
+  const [es, en] = [await list(paths[0]), await list(paths[1])];
+  say(es.length === en.length && es.length > 3, `${es.length} puestos, los mismos en los dos idiomas`);
+  const known = new Map();
+  /** existe la página y, si lleva ancla, algo con ese id */
+  const exists = async (href) => {
+    const [page, id] = href.split("#");
+    if (!known.has(page)) known.set(page, await fetch(BASE + page).then(async (r) => (r.ok ? r.text() : null)));
+    const html = known.get(page);
+    return html !== null && (!id || html.includes(`id="${id}"`));
+  };
+  for (const [i, u] of [...es, ...en].entries()) {
+    const wrong = await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length);
+    const { p, c } = await open(u + "?foto", ...DESK);
+    const x = await p.evaluate(async () => {
+      for (const im of document.querySelectorAll("main img")) {
+        im.loading = "eager";
+        await im.decode().catch(() => {});
+      }
+      return { links: [...document.querySelectorAll('main a[href^="/"]')].map((a) => a.getAttribute("href")), lost: [...document.querySelectorAll("main img")].filter((im) => !im.naturalWidth).map((im) => im.src), other: document.querySelector(".hd-lang").getAttribute("href") };
+    });
+    if (x.lost.length) wrong.push(`imágenes que faltan: ${x.lost.join(", ")}`);
+    for (const href of new Set(x.links)) if (!(await exists(href))) wrong.push(`no existe ${href}`);
+    if (x.other !== [...en, ...es][i]) wrong.push(`el otro idioma lleva a ${x.other}`);
+    await c.close();
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
 });
 
 // 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto

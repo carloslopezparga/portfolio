@@ -45,6 +45,11 @@ export const thisSite: Work = {
       text: { es: "La versión anterior sigue entera. Cambiar de una a otra es cambiar una palabra.", en: "The previous version is still there, complete. Switching between them means changing one word." },
     },
   ],
+  figures: [
+    { value: 9600, label: { es: "bolas de acero, las mismas en todas las figuras", en: "steel beads, the same ones in every figure" } },
+    { value: 300, suffix: "+", label: { es: "pruebas en tres navegadores antes de cada cambio", en: "tests in three browsers before every change" } },
+  ],
+  source: { es: "En un ordenador; en el móvil son 3.600 bolas. Pruebas a diciembre de 2026.", en: "On a computer; on a phone there are 3,600 beads. Tests as of December 2026." },
   stack: ["nextjs", { label: "TypeScript" }, { label: "three.js" }, { label: "GLSL" }, "llm-apis", { label: "Playwright" }, "claude-code"],
   links: [{ kind: "code", url: "https://github.com/carloslopezparga/portfolio" }],
   figure: { es: "Una página despiezada: el texto delante, la interfaz en medio y el 3D detrás.", en: "A page taken apart: text in front, interface in the middle and 3D behind." },

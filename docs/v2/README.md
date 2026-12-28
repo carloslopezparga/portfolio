@@ -30,6 +30,12 @@ El agente sabe en qué página está quien pregunta: en la de un proyecto, sus r
 
 **Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
 
+## Una página para cada tipo de puesto
+
+`/es/v2/para/<puesto>` y `/v2/for/<puesto>`: operaciones, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
+
+Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Después de tocar un nombre o una línea, `node scripts/v2/render.mjs og puesto-<id>` rehace la imagen que sale al compartir el enlace.
+
 ## Reglas
 
 - **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace.

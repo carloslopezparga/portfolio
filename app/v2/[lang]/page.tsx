@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
-import { MotionButton } from "@/components/v2/Chrome";
-import { CopyEmail } from "@/components/v2/CopyEmail";
+import { Contact } from "@/components/v2/Contact";
 import { Demo } from "@/components/v2/demos";
 import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
@@ -10,13 +9,12 @@ import { Poster } from "@/components/v2/Poster";
 import type { HOME } from "@/components/v2/stops";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
+import { roles } from "@/content/roles";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
-import { bookingUrl } from "@/lib/booking";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, LAUNCHED, versionPath, workPath } from "@/lib/site";
-import { today } from "@/lib/today";
+import { CV_URL, rolePath, workPath } from "@/lib/site";
 import { experience, filters, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -49,19 +47,11 @@ function Act({ stop, nav, target, children }: { stop: (typeof HOME)[number]; nav
 export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const year = new Date(await today()).getUTCFullYear();
   const t = <T,>(x: L<T>) => x[lang];
   const p = profile;
   const job = (id: string) => experience.find((e) => e.id === id)!;
-  const booking = bookingUrl();
   const upm = p.education.find((e) => e.id === "upm")!;
   const school = p.education.find((e) => e.id === "retamar")!;
-  const link = (href: string, label: string) => (
-    <a href={href} target="_blank" rel="noreferrer">
-      {label}
-      <span aria-hidden="true"> ↗</span>
-    </a>
-  );
   const metric = (id: string, i = 0) => formatMetric(job(id).metrics![i], lang);
   // cada cifra lleva a donde se explica
   const facts: { n: string; text: string; href: string; only?: string }[] = [
@@ -109,6 +99,18 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         </section>
 
         <section className="show" id="projects" data-nav="projects" data-target-id="projects" data-cover="">
+          <nav className="hire" aria-labelledby="hire">
+            <h2 id="hire">{t(v2.roles.title)}</h2>
+            <ul>
+              {roles.map((r) => (
+                <li key={r.id}>
+                  <Link href={rolePath(lang, r.slug[lang])}>
+                    <b>{t(r.name)}</b> <span>{t(r.line)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <header>
             <h2>{t(P.title)}</h2>
             <p>{t(P.intro)}</p>
@@ -321,39 +323,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           </div>
         </div>
 
-        <section className="contact" id="contact" data-stop="contacto" data-nav="contact">
-          <div className="contact-in">
-            <h2 className="big">{t(v2.contact.title)}</h2>
-            <p className="lead">{t(v2.contact.text)}</p>
-            <a href={`mailto:${p.email}`} className="mail">
-              {p.email}
-            </a>
-            <div className="acts">
-              <CopyEmail email={p.email} copy={t(v2.contact.copy)} copied={t(v2.contact.copied)} />
-              {booking ? (
-                <a href={booking} target="_blank" rel="noreferrer" className="btn-2" data-target-id="booking">
-                  {t(v2.contact.book)}
-                </a>
-              ) : null}
-              <a href={CV_URL} download className="btn-2">
-                {t(N.cv)}
-              </a>
-            </div>
-            <p className="links">
-              {link(p.links.linkedin, "LinkedIn")}
-              {link(p.links.github, "GitHub")}
-            </p>
-          </div>
-          <footer data-foot="">
-            <p>
-              © {year} {p.name}. {t(v2.contact.offclock)}
-            </p>
-            <p>
-              <MotionButton pause={t(N.pause)} resume={t(N.resume)} />
-              {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(N.other)}</a>}
-            </p>
-          </footer>
-        </section>
+        <Contact lang={lang} />
       </main>
       <PageIn />
     </>

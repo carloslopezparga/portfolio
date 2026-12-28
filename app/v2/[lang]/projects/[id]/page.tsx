@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/project
   const title = `${w.name[lang]}. ${profile.name}`;
   const description = w.line[lang];
   const url = workPath(lang, id);
-  const images = [{ url: `/v2/portadas/${id}-og.jpg`, width: 1200, height: 630, alt: w.figure[lang] }];
+  const images = [{ url: `/v2/og/${id}-${lang}.jpg`, width: 1200, height: 630, alt: w.figure[lang] }];
   return {
     title,
     description,

@@ -24,6 +24,12 @@ export function workPath(lang: "en" | "es", id: string): string {
   return `${base === "/" ? "" : base}/${lang === "en" ? "projects" : "proyectos"}/${id}`;
 }
 
+/** La página para un tipo de puesto (content/roles.ts): /v2/for/<slug> en inglés y /es/v2/para/<slug> en español. */
+export function rolePath(lang: "en" | "es", slug: string): string {
+  const base = versionPath("v2", lang);
+  return `${base === "/" ? "" : base}/${lang === "en" ? "for" : "para"}/${slug}`;
+}
+
 /** Carlos's own CV (English only), uploaded to public/cv/. Every CV button and the agent's download_cv point here. */
 export const CV_URL = "/cv/CV_Carlos_Lopez_Parga.pdf";
 
