@@ -20,6 +20,10 @@ export const githubProfile: Work = {
       es: "Un estudio de fotografía en Python: una paleta, una luz, una lente y las piezas con las que se monta todo. Cada proyecto tiene su máquina, que hace lo que hace el proyecto. Blender las renderiza y GitHub Actions pone los ordenadores.",
       en: "A photo studio in Python: one palette, one light, one lens and the parts everything is built from. Each project has its machine, which does what the project does. Blender renders them and GitHub Actions provides the computers.",
     },
+    {
+      es: "Cinco de las máquinas se abren también en el navegador: se giran, se para el tiempo y cada pieza cuenta qué hace.",
+      en: "Five of the machines also open in the browser: turn them, stop time, and each part says what it does.",
+    },
   ],
   steps: [
     { name: { es: "Se escribe la máquina", en: "Write the machine" }, text: { es: "Un archivo por escena, sin modelar a mano ni descargar nada.", en: "One file per scene, with no hand modelling and no downloads." } },
@@ -44,6 +48,7 @@ export const githubProfile: Work = {
   ],
   stack: ["python", { label: "Blender" }, { label: "GitHub Actions" }, { label: "AVIF" }, "claude-code"],
   links: [
+    { kind: "demo", url: { es: "https://motionforge-gamma.vercel.app/taller", en: "https://motionforge-gamma.vercel.app/workshop" } },
     { kind: "site", url: "https://github.com/carloslopezparga" },
     { kind: "code", url: "https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender" },
   ],

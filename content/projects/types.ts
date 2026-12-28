@@ -66,7 +66,8 @@ export interface Work {
   limits?: L;
   next?: L;
   stack: StackRef[];
-  links?: { kind: "site" | "demo" | "film" | "code"; url: string }[];
+  /** `url`: una dirección, o una por idioma. */
+  links?: { kind: "site" | "demo" | "film" | "code"; url: string | L }[];
   /** Capturas: solo de lo que ya es público. */
   shots?: Shot[];
   /** Qué representa la figura de acero. */

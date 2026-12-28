@@ -47,7 +47,10 @@ export const shortlist: Work = {
     { value: 7, label: { es: "criterios con peso", en: "weighted criteria" } },
   ],
   stack: ["python", { label: "SQLite" }, { label: "Telegram" }, { label: "Typer" }, { label: "Jinja2" }, { label: "pytest" }, { label: "GitHub Actions" }, "claude-code"],
-  links: [{ kind: "code", url: "https://github.com/carloslopezparga/job-hunt-copilot" }],
+  links: [
+    { kind: "demo", url: { es: "https://motionforge-gamma.vercel.app/taller/job-hunt-copilot#informe", en: "https://motionforge-gamma.vercel.app/workshop/job-hunt-copilot#informe" } },
+    { kind: "code", url: "https://github.com/carloslopezparga/job-hunt-copilot" },
+  ],
   shots: [
     { id: "lista", name: { es: "Ofertas y candidatura", en: "Postings and application" }, text: { es: "Las ofertas con su nota y, debajo, el CV y la carta que prepara para una de ellas. El candidato y las empresas son inventados.", en: "The postings with their scores and, below, the CV and the letter it prepares for one of them. The candidate and the companies are made up." } },
   ],

@@ -106,7 +106,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             {w.links ? (
               <p className="acts">
                 {w.links.map((l, i) => (
-                  <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className={i ? "btn-2" : "btn"}>
+                  <a key={l.kind} href={typeof l.url === "string" ? l.url : t(l.url)} target="_blank" rel="noreferrer" className={i ? "btn-2" : "btn"}>
                     {t(c.links[l.kind])}
                     <span aria-hidden="true">&nbsp;↗</span>
                   </a>

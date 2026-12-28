@@ -24,7 +24,7 @@ function cards() {
       w.limits ? `Limits: ${w.limits.en}` : "",
       w.next ? `Next: ${w.next.en}` : "",
       `Made with: ${w.stack.map((x) => stackLabel(x, "en")).join(", ")}.`,
-      w.links ? `Links: ${w.links.map((l) => `${l.kind} ${l.url}`).join(", ")}.` : "",
+      w.links ? `Links: ${w.links.map((l) => `${l.kind} ${typeof l.url === "string" ? l.url : l.url.en}`).join(", ")}.` : "",
     ]
       .filter(Boolean)
       .join(" ");
