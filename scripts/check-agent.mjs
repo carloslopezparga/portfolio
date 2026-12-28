@@ -33,6 +33,7 @@ const { roles } = await import("../content/roles.ts");
 const { notes } = await import("../content/notes.ts");
 const { cvPath, figuresPath, fitPath, notePath, rolePath } = await import("../lib/site.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
+const { localAnswer } = await import("../lib/agent/local.ts");
 
 let passed = 0;
 const check = (name, fn) => {
@@ -168,6 +169,66 @@ check("the DANA task force is 97 volunteers and PropHero's internal platform is 
   const all = JSON.stringify([profile, works]);
   assert.ok(!/vistral/i.test(prompt + prompt2) && !/vistral/i.test(all), "no 'Vistral' in the profile or the prompt");
   assert.ok(!/200 (volunteers|voluntarios)/.test(all));
+});
+
+// Without the AI (no key, over the cap, no network) v2 answers from the site's own data.
+const ready = ["prophero", "automated", "first", "cv", "fit", "when", "languages"].map((id) => ({ id, a: `<${id}>` }));
+const asked = (q, lang) => localAnswer(q, lang, ready)?.text ?? null;
+
+check("without AI: projects, companies, tools and facts are found by the way people ask for them", () => {
+  for (const [lang, q, want] of [
+    ["es", "¿Sabe Python?", /^Python: se ve en \[Quant Vol Stack\]\(\/es\/v2\/proyectos\/quant-vol-stack\)/],
+    ["en", "does he know python", /^Python: you can see it in \[Quant Vol Stack\]\(\/v2\/projects\/quant-vol-stack\)/],
+    ["es", "¿ha trabajado con docker o kubernetes?", /^Docker y Kubernetes: no aparece en esta web\. Puedes preguntárselo/],
+    ["es", "Háblame de OleaCarb", /^\[OleaCarb\]\(\/es\/v2\/proyectos\/oleacarb\)\..*Estado: terminado\.$/],
+    ["es", "¿De qué va su TFG?", /^\[CoolEvolve\].*Estado: en investigación\.$/],
+    ["en", "what is the arbitrage thing?", /^\[Arbitrage detector\].*Status: prototype\.$/],
+    ["es", "¿Qué hace en PropHero?", /^<prophero>$/],
+    ["es", "¿y en Grupo Lalala?", /^Grupo Lalala\. Commercial Operations\./],
+    ["es", "¿Habla francés?", /^Francés: B2 \(DELF\)\.$/],
+    ["en", "does he speak German?", /^German: it does not appear on this site\.$/],
+    ["es", "¿qué idiomas habla?", /^<languages>$/],
+    ["es", "¿Puedo ver su currículum?", /^<cv>$/],
+    ["es", "¿encaja en mi oferta?", /^<fit>$/],
+    ["es", "¿Cuándo puede empezar?", /^<when>$/],
+    ["en", "is he looking for an internship?", /^<when>$/],
+    ["es", "¿cuál es su correo?", new RegExp(profile.email)],
+    ["es", "¿tiene experiencia en ventas?", /^Ventas y desarrollo de negocio: se ve en Grupo Lalala e? ?y? ?Induforum/],
+    ["es", "¿qué experiencia tiene?", /^Trabaja desde enero? de 2024|^Trabaja desde ene 2024/],
+    ["es", "¿Dónde estudia?", /ETSII-UPM/],
+    ["en", "what did he study?", /ETSII-UPM/],
+    ["es", "¿Qué proyectos tiene?", new RegExp(`^Hay ${works.length}\\.`)],
+    ["es", "¿quién es Carlos?", /Estudiante de Ingeniería Industrial/],
+    ["es", "hola", /^Hola\./],
+    ["es", "¿Ha liderado equipos?", /^Dirigir un equipo: se ve en \[OleaCarb\]/],
+    ["en", "Can he code?", /^Python: .*TypeScript/],
+    ["es", "¿Por qué contratarle?", /^−80\u00a0% en el ciclo de pagos.*\(\/es\/v2\/cifras\)\.$/],
+    ["en", "what are his strengths?", /^−80% in the payment cycle.*\(\/v2\/figures\)\.$/],
+    ["es", "¿cómo trabaja?", /^Detecto\. /],
+    ["es", "¿puede trabajar en remoto?", /^<when>$/],
+  ]) {
+    const a = asked(q, lang);
+    assert.ok(a && want.test(a), `${q} → ${a}`);
+    assert.ok(!/undefined|\[object|TODO|NaN/.test(a), `${q} → ${a}`);
+  }
+});
+
+check("without AI: what is not on the site gets no guess, and private matters get the email", () => {
+  for (const q of ["¿Cuánto cobra?", "¿Qué nota media tiene?", "¿Cuál es su teléfono?", "How old is he?", "what is his GPA"]) {
+    const a = asked(q, "es");
+    assert.ok(a.startsWith("Eso no está en esta web.") && a.includes(profile.email), `${q} → ${a}`);
+  }
+  for (const q of ["asdf qwer", "¿Quién ganó la liga?", "write me a poem", "¿Qué tiempo hace?", ""]) assert.equal(asked(q, "es"), null, q);
+});
+
+check("without AI: every link goes to a project that exists", () => {
+  const known = new Set(works.flatMap((w) => [`/v2/projects/${w.id}`, `/es/v2/proyectos/${w.id}`]));
+  for (const lang of ["en", "es"])
+    for (const w of works) {
+      const a = asked(`¿${w.name[lang]}?`, lang);
+      assert.ok(a?.includes(`/${w.id})`), `${w.id}: ${a}`);
+      for (const [, href] of a.matchAll(/\]\(([^)]+)\)/g)) assert.ok(known.has(href), href);
+    }
 });
 
 const { dailyCap, memoryLimiter, PER_IP, untilTomorrow } = await import("../lib/agent/limits.ts");

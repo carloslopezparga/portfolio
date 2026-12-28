@@ -273,7 +273,22 @@ await part("agente", async () => {
     await p.waitForFunction(() => /su CV/.test(document.querySelector(".ask .it")?.textContent ?? ""));
     const got = await p.evaluate(() => ({ text: document.querySelector(".ask .it p").textContent, links: [...document.querySelectorAll(".ask .it a")].map((a) => a.getAttribute("href")) }));
     say(!/[[\]]/.test(got.text) && got.links.join() === [NUMBERS[0], ES[0]].join() && sent?.site === "v2", `agente a ${w}px: enlaza solo a páginas que existen y no enseña corchetes`, JSON.stringify(got).slice(0, 220));
-    await p.locator(".ask-ready button", { hasText: "CV" }).click();
+    // con la IA apagada contesta con los datos de la web, no vuelve a llamar y, si no lo sabe, lo dice
+    await p.unroute("**/api/chat");
+    let calls = 0;
+    await p.route("**/api/chat", (r) => (calls++, r.fulfill({ status: 503, contentType: "application/json", body: '{"error":"offline"}' })));
+    const type = async (q) => {
+      const n = await p.locator(".ask .it").count();
+      await p.fill(".ask input", q);
+      await p.keyboard.press("Enter");
+      await p.waitForFunction((n) => document.querySelectorAll(".ask .it").length > n && !/Pensando/.test([...document.querySelectorAll(".ask .it")].at(-1).textContent), n);
+      return p.evaluate(() => ({ text: [...document.querySelectorAll(".ask .it")].at(-1).textContent, links: [...document.querySelectorAll(".ask .it")].at(-1).querySelectorAll("a").length }));
+    };
+    const [py, sql, no] = [await type("¿Sabe Python?"), await type("¿y SQL?"), await type("asdf qwer")];
+    say(/^Python: se ve en/.test(py.text) && py.links > 2 && /sin IA/.test(py.text) && /^SQL/.test(sql.text) && calls === 1 && /apagada/.test(no.text) && no.links === 1, `agente a ${w}px: sin IA contesta con los datos de la web`, `${py.text.slice(0, 90)} · ${calls} llamadas · ${no.text.slice(0, 60)}`);
+    errs.splice(0, errs.length, ...errs.filter((e) => !/503/.test(e)));
+    say((await p.locator(".ask-ready button").count()) === 3, `agente a ${w}px: con la conversación empezada deja sitio a las respuestas`);
+    await type("¿Puedo ver su CV?");
     await p.locator(".ask .it a").last().click();
     await p.waitForURL("**" + CV[0]);
     await p.waitForTimeout(400);

@@ -327,6 +327,7 @@ export const v2 = {
     ready: { en: "Prepared answers", es: "Respuestas preparadas" },
     readyTag: { en: "Prepared answer, from the CV", es: "Respuesta preparada, del CV" },
     readyCard: { en: "Prepared answer, from this page", es: "Respuesta preparada, de esta página" },
+    readyData: { en: "Taken from this site's data, without AI", es: "Sacada de los datos de esta web, sin IA" },
     /** {x}: un proyecto o Carlos */
     about: { en: "About {x}", es: "Sobre {x}" },
     work: {
@@ -342,7 +343,7 @@ export const v2 = {
     },
     placeholder: { en: "Or write your own question", es: "O escribe tu pregunta" },
     send: { en: "Send", es: "Enviar" },
-    offline: { en: "The live agent is off right now. The prepared answers still work, or write to", es: "El agente en directo está apagado ahora mismo. Las respuestas preparadas sí funcionan, o escribe a" },
+    offline: { en: "I cannot answer that without the AI, which is off right now. Try the questions below, or the name of a project or a tool, or write to", es: "Eso no lo sé contestar sin la IA, que ahora está apagada. Prueba con las preguntas de abajo o con el nombre de un proyecto o una herramienta, o escribe a" },
     rate: { en: "Too many questions for now. Try again in a few minutes.", es: "Demasiadas preguntas por ahora. Prueba dentro de unos minutos." },
     error: { en: "That answer did not arrive. Try again, or write to", es: "Esa respuesta no ha llegado. Prueba otra vez o escribe a" },
     refusal: { en: "I can't help with that one, but I can tell you about his work.", es: "Con eso no puedo ayudarte, pero sí contarte sobre su trabajo." },

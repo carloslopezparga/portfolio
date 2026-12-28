@@ -49,7 +49,7 @@ npm run check:palettes  # checks the six palettes of /paletas (tokens, generated
 - **What a job posting can ask for (v2's «Do I fit your opening?»):** `content/fit.ts`: each topic, the words postings use for it and where it shows on the site. After editing it, `npm run check:fit`.
 - **CV:** `public/cv/CV_Carlos_Lopez_Parga.pdf` (English). Every «Download CV» button and the agent's `download_cv` tool download this file. To update it, upload a new PDF with the same name. v2 also has the CV as a page, in both languages, built from the profile (`/v2/cv`, `/es/v2/cv`).
 - **Interface copy:** buttons, labels and agent messages are in `lib/copy.ts`.
-- **Agent instructions:** built from the profile in `lib/agent/system-prompt.ts`.
+- **Agent instructions:** built from the profile in `lib/agent/system-prompt.ts`. When the AI is off or cannot be reached, v2 answers from the site's own data (`lib/agent/local.ts`) and says so.
 
 ## Logos, photos and demos
 

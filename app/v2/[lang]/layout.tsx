@@ -84,13 +84,13 @@ function ready(lang: "en" | "es"): ReadyAnswer[] {
   const mf = work("motionforge")!;
   const done = works.filter((w) => w.fields.includes("automation") && ["live", "done", "open"].includes(w.state)).slice(0, 4);
   return [
-    { q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: [job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" "), go: { type: "highlight", targetId: "prophero" } },
-    { q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
-    { q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
-    { q: t({ en: "Can I see his CV?", es: "¿Puedo ver su CV?" }), a: t({ en: `Yes, [on one page](${cvPath("en")}). You can download the PDF from there too.`, es: `Sí, [en una página y en español](${cvPath("es")}). Desde ahí se descarga también el PDF, que está en inglés.` }) },
-    { q: t({ en: "Does he fit my opening?", es: "¿Encaja en mi oferta?" }), a: t({ en: `[Paste it here](${fitPath("en")}) and you will see what it asks for, where he has done it and what is missing. The posting stays in your browser.`, es: `[Pégala aquí](${fitPath("es")}) y verás qué pide, dónde lo ha hecho y qué le falta. La oferta no sale de tu navegador.` }) },
-    { q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
-    { q: t({ en: "Which languages does he speak?", es: "¿Qué idiomas habla?" }), a: `${profile.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
+    { id: "prophero", q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: [job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" "), go: { type: "highlight", targetId: "prophero" } },
+    { id: "automated", q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
+    { id: "first", q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
+    { id: "cv", q: t({ en: "Can I see his CV?", es: "¿Puedo ver su CV?" }), a: t({ en: `Yes, [on one page](${cvPath("en")}). You can download the PDF from there too.`, es: `Sí, [en una página y en español](${cvPath("es")}). Desde ahí se descarga también el PDF, que está en inglés.` }) },
+    { id: "fit", q: t({ en: "Does he fit my opening?", es: "¿Encaja en mi oferta?" }), a: t({ en: `[Paste it here](${fitPath("en")}) and you will see what it asks for, where he has done it and what is missing. The posting stays in your browser.`, es: `[Pégala aquí](${fitPath("es")}) y verás qué pide, dónde lo ha hecho y qué le falta. La oferta no sale de tu navegador.` }) },
+    { id: "when", q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
+    { id: "languages", q: t({ en: "Which languages does he speak?", es: "¿Qué idiomas habla?" }), a: `${profile.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
   ];
 }
 

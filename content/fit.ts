@@ -125,6 +125,7 @@ export const asks: Ask[] = [
   { id: "airtable", name: { es: "Airtable", en: "Airtable" }, words: "airtable", uses: ["Airtable"] },
 
   // ---- programar
+  { id: "coding", name: { es: "Programar", en: "Programming" }, words: "programming, programacion, programar, coding", works: ["quant-vol-stack", "motionforge", "job-hunt-copilot", "github-profile"], unless: ["python", "typescript", "react", "web-apps", "ai-coding", "java", "cpp", "dotnet", "go-rust", "c"] },
   { id: "react", name: { es: "React y Next.js", en: "React and Next.js" }, words: "react, react.js, reactjs, next.js, nextjs, front-end, frontend, tailwind*", works: ["motionforge", "portfolio"], uses: ["nextjs", "React Three Fiber"] },
   { id: "typescript", name: { es: "TypeScript y JavaScript", en: "TypeScript and JavaScript" }, words: "typescript, javascript, node.js, nodejs", exact: "JS, TS", uses: ["TypeScript", "Node.js"] },
   { id: "svelte", name: { es: "Svelte y Astro", en: "Svelte and Astro" }, words: "svelte*, astro", uses: ["Svelte", "Astro"] },
@@ -184,7 +185,7 @@ export const asks: Ask[] = [
   {
     id: "lead",
     name: { es: "Dirigir un equipo", en: "Leading a team" },
-    words: "leadership, liderazgo, liderar*, team lead*, lead a team, leading teams, leading a team, gestion de equipo*, gestionar equipo*, dirigir equipo*, people management, team management",
+    words: "leadership, liderazgo, lidera*, led a team, led teams, team lead*, lead a team, leading teams, leading a team, gestion de equipo*, gestionar equipo*, dirigir equipo*, dirigido equipo*, dirigido un equipo, people management, team management",
     works: ["oleacarb"],
     volunteering: ["dana"],
   },

@@ -7,17 +7,20 @@ import { work, works } from "@/content/projects";
 import { type Role, roleBySlug } from "@/content/roles";
 import { LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { localAnswer } from "@/lib/agent/local";
 import { MAX_MESSAGES, MAX_QUESTION } from "@/lib/agent/request";
 import { workPath } from "@/lib/site";
 import { dispatchUI, type UIAction } from "@/lib/ui-bus";
 import { stackLabel } from "@/lib/works";
 
 export interface ReadyAnswer {
+  /** con qué nombre la busca el agente cuando contesta sin la IA (lib/agent/local.ts) */
+  id: string;
   q: string;
   a: string;
   go?: UIAction;
 }
-type Turn = { who: "you"; text: string } | { who: "it"; text: string; ready?: "cv" | "card"; busy?: boolean; fail?: "offline" | "rate" | "error" | "refusal" };
+type Turn = { who: "you"; text: string } | { who: "it"; text: string; ready?: "cv" | "card" | "data"; busy?: boolean; fail?: "offline" | "rate" | "error" | "refusal" };
 
 /** En una respuesta, [palabras](dirección) es un enlace. */
 const LINK = /\[([^\]]+)\]\(([^)\s]*)\)/;
@@ -50,13 +53,13 @@ function about(id: string, lang: "en" | "es"): { name: string; list: ReadyAnswer
   const w = work(id);
   if (!w) return null;
   const q = v2.agent.work;
-  const list: (ReadyAnswer | null)[] = [
+  const list: (Omit<ReadyAnswer, "id"> | null)[] = [
     { q: q.why[lang], a: `${w.problem[lang]} ${w.now[lang]}` },
     w.role ? { q: q.part[lang], a: w.role[lang] } : null,
     w.limits ? { q: q.limits[lang], a: `${w.limits[lang]}${w.next ? ` ${w.next[lang]}` : ""}` } : null,
     { q: q.stack[lang], a: `${w.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
   ];
-  return { name: w.name[lang], list: list.filter((x) => x !== null) };
+  return { name: w.name[lang], list: list.filter((x) => x !== null).map((x) => ({ id: x.q, ...x })) };
 }
 
 /** Y de un tipo de puesto, con lo que dice su página. */
@@ -65,9 +68,9 @@ function fits(r: Role, lang: "en" | "es"): { name: string; list: ReadyAnswer[] }
   return {
     name: r.name[lang],
     list: [
-      { q: q.done[lang], a: r.proof.map((p) => `${p.work.name[lang]}: ${p.text[lang]}`).join(" ") },
-      { q: q.back[lang], a: r.back.map((b) => b.text[lang]).join(" ") },
-      { q: q.stack[lang], a: `${r.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
+      { id: "done", q: q.done[lang], a: r.proof.map((p) => `${p.work.name[lang]}: ${p.text[lang]}`).join(" ") },
+      { id: "back", q: q.back[lang], a: r.back.map((b) => b.text[lang]).join(" ") },
+      { id: "stack", q: q.stack[lang], a: `${r.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
     ],
   };
 }
@@ -75,12 +78,14 @@ function fits(r: Role, lang: "en" | "es"): { name: string; list: ReadyAnswer[] }
 /**
  * El panel del agente. Las preguntas de arriba tienen respuesta preparada (sale de los datos, sin IA y sin gastar nada): en la
  * página de un proyecto (`page`) o de un puesto (`role`), primero las suyas. Lo que se escribe va a /api/chat, el mismo agente que la v1. La
- * conversación no se guarda en ningún sitio.
+ * conversación no se guarda en ningún sitio. Si la IA no contesta, se busca en los datos de la web (lib/agent/local.ts).
  */
 export default function Ask({ lang, answers, pages, page, role, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; pages: string[]; page?: string; role?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
+  /** la IA está apagada: no hace falta volver a llamar en esta visita */
+  const off = useRef(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,11 +94,17 @@ export default function Ask({ lang, answers, pages, page, role, onClose }: { lan
   const here = page ? about(page, lang) : job ? fits(job, lang) : null;
   // las que ya se han hecho se quitan de la lista: dejan sitio a las respuestas
   const asked = new Set(turns.map((t) => (t.who === "you" ? t.text : "")));
+  // y con la conversación empezada solo quedan tres
+  let room = turns.length ? 3 : Infinity;
   const groups = [
     { from: "card" as const, name: here?.name ?? "", list: here?.list ?? [] },
     { from: "cv" as const, name: "Carlos", list: here ? answers.slice(0, 2) : answers },
   ]
-    .map((g) => ({ ...g, list: g.list.filter((r) => !asked.has(r.q)) }))
+    .map((g) => {
+      const list = g.list.filter((r) => !asked.has(r.q)).slice(0, room);
+      room -= list.length;
+      return { ...g, list };
+    })
     .filter((g) => g.list.length);
 
   useEffect(() => {
@@ -137,9 +148,19 @@ export default function Ask({ lang, answers, pages, page, role, onClose }: { lan
     setTurns((t) => [...t, { who: "you", text: q }, { who: "it", text: "", busy: true }]);
     const patch = (f: (t: Extract<Turn, { who: "it" }>) => Turn) => setTurns((t) => [...t.slice(0, -1), f(t[t.length - 1] as Extract<Turn, { who: "it" }>)]);
     const ctl = (abort.current = new AbortController());
+    /** sin IA: lo que se sepa con los datos de la web y, si no, por qué no hay respuesta */
+    const own = (fail: "offline" | "rate" | "error") => {
+      const a = localAnswer(q, lang, answers);
+      patch((t) => (a && !t.text ? { ...t, text: a.text, busy: false, ready: "data" } : { ...t, busy: false, fail }));
+      if (a?.go) window.setTimeout(() => dispatchUI(a.go!), 500);
+    };
     try {
+      if (off.current) return own("offline");
       const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang, site: "v2", page, role: job?.id }), signal: ctl.signal });
-      if (!res.ok || !res.body) return patch((t) => ({ ...t, busy: false, fail: res.status === 503 ? "offline" : res.status === 429 ? "rate" : "error" }));
+      if (!res.ok || !res.body) {
+        off.current = res.status === 503;
+        return own(res.status === 503 ? "offline" : res.status === 429 ? "rate" : "error");
+      }
       const rd = res.body.getReader();
       const dec = new TextDecoder();
       let buf = "";
@@ -159,7 +180,7 @@ export default function Ask({ lang, answers, pages, page, role, onClose }: { lan
       }
       patch((t) => ({ ...t, busy: false }));
     } catch {
-      if (!ctl.signal.aborted) patch((t) => ({ ...t, busy: false, fail: "error" }));
+      if (!ctl.signal.aborted) own("error");
     } finally {
       setBusy(false);
     }
@@ -189,7 +210,7 @@ export default function Ask({ lang, answers, pages, page, role, onClose }: { lan
             <div key={i} className="it" aria-live={i === turns.length - 1 && !t.busy ? "polite" : "off"}>
               {t.text ? <Answer text={t.text} pages={pages} onGo={left} /> : null}
               {t.busy && !t.text ? <p className="dim">{c.thinking[lang]}…</p> : null}
-              {t.ready ? <p className="dim">{(t.ready === "card" ? c.readyCard : c.readyTag)[lang]}</p> : null}
+              {t.ready ? <p className="dim">{(t.ready === "card" ? c.readyCard : t.ready === "data" ? c.readyData : c.readyTag)[lang]}</p> : null}
               {t.fail === "offline" || t.fail === "error" ? (
                 <p>
                   {c[t.fail][lang]} {mail}.

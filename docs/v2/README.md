@@ -28,6 +28,8 @@ Las páginas de lo que es público enseñan **capturas de verdad** (`Shots.tsx`,
 
 El agente sabe en qué página está quien pregunta: en la de un proyecto, sus respuestas preparadas son sobre ese proyecto.
 
+Sin la IA (sin `ANTHROPIC_API_KEY`, pasado el tope del día o sin red) no se queda mudo: busca la respuesta en los datos de la web (`lib/agent/local.ts`). Conoce los proyectos y las empresas por su nombre, las herramientas y los temas de `content/fit.ts`, los idiomas, los estudios y las preguntas típicas de una entrevista, y dice siempre que contesta sin IA. Lo que no sabe, no lo adivina.
+
 **Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
 
 ## Una página para cada tipo de puesto
