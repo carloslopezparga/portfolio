@@ -1249,7 +1249,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
 /* ---------------------------------------------------------------- los textos entran y salen con el scroll, donde el navegador sabe */
 /* el «1s» no es un tiempo: con un recorrido de scroll significa «todo el tramo». Sin él, al compactar el CSS se convierte en 0s y el texto desaparece de golpe */
 @supports (animation-timeline: view()) {
-  html:not([data-motion="reduce"]) .act .act-text { animation: txt 1s linear both, bye 1s linear both; animation-timeline: --act; animation-range: entry 12% entry 62%, exit 34% exit 62%; }
+  html:not([data-motion="reduce"]) .act .act-text { animation: txt 1s linear both, bye 1s linear both; animation-timeline: --act; animation-range: entry 12% entry 62%, exit 48% exit 74%; }
   html:not([data-motion="reduce"]) .act { view-timeline: --act; }
   html:not([data-motion="reduce"]) .scene-in { animation: txt 1s linear both, bye 1s linear both; animation-timeline: --scene; animation-range: entry 46% entry 90%, exit 8% exit 48%; }
   html:not([data-motion="reduce"]) .scene:last-of-type .scene-in { animation-name: txt, none; }

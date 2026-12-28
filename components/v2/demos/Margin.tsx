@@ -117,7 +117,8 @@ export default function Margin({ lang }: DemoProps) {
 
   const H = 290;
   const B = H - 28;
-  const at = Array.from({ length: 81 }, (_, i) => Math.round((e.cap * i) / 80));
+  // un punto por cada persona de staff: entre dos, el salto de su sueldo se vería como dientes de sierra
+  const at = Array.from({ length: e.cap / PER + 1 }, (_, i) => i * PER);
   const all = at.map((x) => profit(e, x));
   const step = [1000, 2000, 5000, 10000, 20000].find((s) => (Math.max(...all, 0) - Math.min(...all, 0)) / s <= 6) ?? 50000;
   const top = Math.ceil(Math.max(...all, step) / step) * step;
