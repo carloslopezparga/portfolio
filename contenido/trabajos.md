@@ -60,6 +60,7 @@ Negocio con patrocinadores y marcas; estandaricé procesos entre formatos de eve
 - **Dónde:** Madrid
 - **Cómo:** Híbrido | Hybrid
 - **Empezó:** octubre de 2026
+- **Demo:** reach
 - **50+** empresas al año | **50+** employers a year
 
 Llevo las carteras de empresas de IA/Tecnología y Logística de la feria de empleo de la escuela, organizada por alumnos, desde el primer contacto hasta la participación confirmada.

@@ -187,7 +187,7 @@ check("el perfil: un correo mal escrito, un idioma sin nivel y un apartado que f
 
 check("un trabajo: el que sigue no lleva fin, y uno nuevo avisa de lo que falta en el código", () => {
   const bien = suyo("trabajos");
-  const saben = { trabajos: ["prophero", "grupo-lalala", "induforum", "classy-night-society"], demos: ["margin"] };
+  const saben = { trabajos: ["prophero", "grupo-lalala", "induforum", "classy-night-society"], demos: ["margin", "reach"] };
   const lee1 = (t) => con2((a, x) => trabajos("trabajos.md", x, a, saben), t);
   const r = lee1(bien);
   assert.deepEqual(r.fallos, []);
