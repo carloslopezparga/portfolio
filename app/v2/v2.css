@@ -1203,7 +1203,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .hero-side .acts { gap: 10px; margin-top: 10px; }
   .hero-side .btn, .hero-side .btn-2 { padding: 0 16px; }
   /* debajo de la figura, al pie de la primera pantalla */
-  .hero-in { position: relative; }
+  .hero-in { position: relative; padding-bottom: 68px; }
   .minute-link { position: absolute; left: var(--gut); bottom: 14px; padding: 0 14px 0 12px; margin-left: -12px; background: rgb(var(--navy-rgb) / 0.86); }
   .facts { background: var(--navy); }
   .facts > div { padding: 18px 16px 20px 0; }
@@ -1427,6 +1427,10 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .scene-in { position: relative; min-height: 0; align-content: start; padding-block: calc(var(--hd) + 20px) 40px; }
   .scene-in::before, .scene[data-stop] .scene-in::before { display: block; inset: 0 auto 0 50%; background: rgb(var(--navy-rgb) / 0.93); -webkit-mask: none; mask: none; }
   .player { position: static; background: var(--navy); }
+}
+/* ahí el enlace al minuto va al pie, suelto: que no caiga encima de los botones */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 760px) {
+  .hero-in { padding-bottom: 68px; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 560px) {
   .head > p, .contact .lead { max-width: none; }
