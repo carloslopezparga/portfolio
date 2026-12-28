@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, num, Panel, scale, useWidth } from "./kit";
 
 /** reports/holdout.md de quant-vol-stack: rendimiento por dólar de cada regla, en %. `study` es la segunda mitad del estudio. */
@@ -12,7 +13,7 @@ const RULES = [
 
 const T = {
   es: {
-    title: "Tres reglas, antes y después",
+    title: pieces.edge.es,
     lead: "Lo que ganaba cada una por cada 100 dólares ficticios en el estudio. Ahora toca probarlas donde no se eligieron.",
     test: "Probarlas en siete días nuevos",
     back: "Volver al estudio",
@@ -25,7 +26,7 @@ const T = {
     row: (n: string, a: string, b: string) => `${n}: ${a} en el estudio y ${b} en días nuevos.`,
   },
   en: {
-    title: "Three rules, before and after",
+    title: pieces.edge.en,
     lead: "What each one made per 100 fake dollars in the study. Now they have to work where nobody picked them.",
     test: "Try them on seven new days",
     back: "Back to the study",

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, Panel } from "./kit";
 
 /** Qué correo sale el lunes según lo que pase antes. */
 type Step = readonly [text: string, state?: "off" | "hot"];
 const T = {
   es: {
-    title: "¿Qué pasa si…?",
+    title: pieces.paths.es,
     lead: "Elige qué se tuerce y mira qué recibe quien lee el correo.",
     list: "Qué pasa",
     steps: ["La nota", "El resumen", "La revisión", "El lunes"],
@@ -21,7 +22,7 @@ const T = {
     ] satisfies { name: string; out: string; s: Step[] }[],
   },
   en: {
-    title: "What happens if…?",
+    title: pieces.paths.en,
     lead: "Pick what goes wrong and see what the reader gets.",
     list: "What happens",
     steps: ["The note", "The summary", "The review", "Monday"],

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { pieces } from "@/content/pieces";
 import { getPrefs } from "@/lib/prefs";
 import { type DemoProps, num, Panel, Pick } from "./kit";
 
@@ -9,7 +10,7 @@ const N = 1400;
 type Mode = "word" | "rows" | "loose";
 const T = {
   es: {
-    title: "Pídeles una palabra",
+    title: pieces.beads.es,
     lead: "Son siempre las mismas bolas. No aparece ni desaparece ninguna: solo cambian de sitio.",
     word: "Tu palabra",
     first: "Orden",
@@ -21,7 +22,7 @@ const T = {
     alt: (w: string) => `Bolas de acero que forman: ${w}`,
   },
   en: {
-    title: "Ask them for a word",
+    title: pieces.beads.en,
     lead: "They are always the same beads. None appears or disappears: they only change places.",
     word: "Your word",
     first: "Order",

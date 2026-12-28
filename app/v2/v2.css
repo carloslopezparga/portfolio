@@ -216,6 +216,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .show > header { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px 64px; align-items: end; padding-block: clamp(72px, 13svh, 128px) clamp(28px, 5svh, 52px); }
 .show h2 { font-size: clamp(44px, 6.4vw, 96px); letter-spacing: -0.035em; line-height: 1; }
 .show > header p { font-size: 19px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.show > header p a { color: var(--ink); white-space: nowrap; text-decoration-color: rgb(206 220 238 / 0.45); transition: text-decoration-color 0.2s; }
+.show > header p a:hover { text-decoration-color: var(--signal); }
 /* por dónde empezar, según a quién se busque */
 .hire { padding-top: clamp(44px, 8svh, 84px); }
 .show .hire h2 { font-size: clamp(23px, 2vw, 30px); line-height: 1.2; letter-spacing: -0.018em; }
@@ -889,6 +891,34 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 @media (max-width: 760px) {
   .a4-top h3 a::after { content: ""; position: fixed; inset: 0; }
 }
+/* ---------------------------------------------------------------- todas las piezas, de una en una */
+.lab { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 8.8fr); gap: 28px clamp(28px, 3.4vw, 56px); scroll-margin-top: calc(var(--hd) + 24px); }
+.lab-list > label { display: none; }
+.lab-list > label span, .lab-from, .lab-next { font-size: 16px; color: var(--ink-2); }
+.lab .opts button { font-size: 16px; min-height: 42px; }
+.lab .opts button:hover, .lab .opts button[aria-pressed="true"] { color: var(--paper-ink); }
+.lab-from { min-height: 1.6em; }
+.lab-from a, .lab-next .btn-txt { color: var(--paper-ink); font-weight: 500; }
+.lab-from a { text-decoration-color: var(--paper-2); }
+.lab-piece { min-height: min(620px, 80svh); margin-top: 14px; }
+.lab .try { grid-template-columns: minmax(0, 1fr); margin: 0; }
+@media (min-width: 1000px) {
+  .lab .try-side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 44px; }
+  .lab .try-side > :not(.rng) { grid-column: 1 / -1; }
+}
+.lab-next { margin-top: 10px; }
+@media (min-width: 761px) and (min-height: 600px) {
+  .lab-list { position: sticky; top: calc(var(--hd) + 24px); align-self: start; }
+  .lab .opts { max-height: calc(100svh - var(--hd) - 48px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--paper-rule) transparent; padding-right: 10px; }
+}
+@media (max-width: 760px) {
+  .lab { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .lab .opts { display: none; }
+  .lab-list > label { display: grid; gap: 6px; }
+  .lab-list select { width: 100%; min-height: 50px; padding: 0 40px 0 14px; -webkit-appearance: none; appearance: none; border: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--paper-ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230e1723' stroke-width='1.6'%3E%3Cpath d='m1 1.4 5 5 5-5'/%3E%3C/svg%3E") calc(100% - 16px) center no-repeat; color: var(--paper-ink); font: inherit; font-size: 17px; }
+  .lab .try { margin-inline: calc(var(--gut) * -1); }
+}
+
 /* ---------------------------------------------------------------- la tarjeta: 85 × 55 mm, a escala en pantalla e igual en papel */
 .kard { margin-top: 0; }
 .kard .try-side { gap: 22px; }

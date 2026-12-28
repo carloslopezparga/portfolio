@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, Checks, type DemoProps, Panel } from "./kit";
 
 /** Las reglas con las que un cambio del agente entra en la web: las de este repositorio (docs/v2/VOLVER-ATRAS.md y scripts/v2/check.mjs). */
 const T = {
   es: {
-    title: "¿Entra o no entra?",
+    title: pieces.merge.es,
     lead: "Así se decide si un cambio del agente llega a la web. Marca y desmarca.",
     list: "El cambio",
     tests: "Pasa las pruebas en los tres navegadores",
@@ -32,7 +33,7 @@ const T = {
     note: "Son las reglas reales de este repositorio.",
   },
   en: {
-    title: "Does it go in?",
+    title: pieces.merge.en,
     lead: "This is how a change by the agent gets into the site, or not. Tick and untick.",
     list: "The change",
     tests: "Passes the tests in the three browsers",

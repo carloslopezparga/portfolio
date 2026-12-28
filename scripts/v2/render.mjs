@@ -9,7 +9,7 @@
  *   node scripts/v2/render.mjs tarjeta                                → public/v2/papel/tarjeta.jpg: el anverso de la tarjeta
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
- *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,probar,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
  *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
@@ -190,6 +190,7 @@ if (cmd === "fotos") {
     ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
     { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
     { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
+    { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "One interactive piece for each.", es: "Cada uno, con una pieza interactiva." } },
     { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
   ].filter((c) => !a[0] || a[0].split(",").includes(c.id));
   const out = path.join(ROOT, "public/v2/og");

@@ -10,6 +10,7 @@ import { Poster } from "@/components/v2/Poster";
 import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
 import { notes } from "@/content/notes";
+import { pieces } from "@/content/pieces";
 import { Years } from "@/components/v2/Years";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
@@ -18,7 +19,7 @@ import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { cvPath, dossierPath, fitPath, figuresPath, notePath, rolePath, workPath } from "@/lib/site";
+import { cvPath, dossierPath, fitPath, figuresPath, labPath, notePath, rolePath, workPath } from "@/lib/site";
 import { experience, facts, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -117,7 +118,10 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           </nav>
           <header>
             <h2>{t(P.title)}</h2>
-            <p>{t(P.intro)}</p>
+            <p>
+              {t(P.intro)}{" "}
+              <Link href={labPath(lang)}>{t(v2.lab.all).replace("{n}", String(Object.keys(pieces).length))}</Link>
+            </p>
           </header>
           <Gallery
             tiles={tiles(lang)}

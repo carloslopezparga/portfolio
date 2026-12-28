@@ -1,6 +1,7 @@
 "use client";
 
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, Panel, Pick } from "./kit";
 
 /** Lo que hace la primera capa de una red convolucional: pasar un filtro de 3 × 3 por la imagen y quedarse con lo que resalta. */
@@ -107,7 +108,7 @@ function Dots({ data, n, hot, label, onPaint }: { data: Float32Array; n: number;
 
 const T = {
   es: {
-    title: "Lo que ve la primera capa",
+    title: pieces.classify.es,
     lead: "Una red no mira la señal entera: pasa filtros pequeños. Elige señal y filtro, o dibuja encima.",
     sign: "Señal",
     signs: [["warn", "Peligro"], ["ban", "Prohibido"], ["turn", "Giro"]] as const,
@@ -128,7 +129,7 @@ const T = {
     alt: { a: "Señal dibujada con bolas", b: "Resultado del filtro", c: "Resultado reducido a la mitad" },
   },
   en: {
-    title: "What the first layer sees",
+    title: pieces.classify.en,
     lead: "A network does not look at the whole sign: it slides small filters over it. Pick a sign and a filter, or draw on top.",
     sign: "Sign",
     signs: [["warn", "Warning"], ["ban", "No entry"], ["turn", "Turn"]] as const,

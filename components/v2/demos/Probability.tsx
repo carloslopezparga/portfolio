@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, num, Panel, path, pct, Pick, Range, scale, Tiles, useWidth } from "./kit";
 import { npdf, nsf, tpdf, tsf } from "./stats";
 
@@ -16,7 +17,7 @@ const EDGE = 0.03;
 
 const T = {
   es: {
-    title: "Ponle precio a un mercado",
+    title: pieces.probability.es,
     lead: "Bitcoin abrió a un precio y quedan unos minutos. ¿Cerrará por encima? Mueve la situación y compara con lo que pide el mercado.",
     left: "Quedan",
     mins: (n: number) => (n === 1 ? "1 minuto" : `${n} minutos`),
@@ -45,7 +46,7 @@ const T = {
     note: "La fórmula y los parámetros son los del repositorio. Que aquí salga ventaja no quiere decir que la haya: con las reglas congeladas, en 10.752 mercados nuevos fue del 0,0 %. No es asesoramiento financiero.",
   },
   en: {
-    title: "Put a price on a market",
+    title: pieces.probability.en,
     lead: "Bitcoin opened at a price and there are a few minutes left. Will it close above it? Change the situation and compare it with what the market asks.",
     left: "Time left",
     mins: (n: number) => (n === 1 ? "1 minute" : `${n} minutes`),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, Checks, type DemoProps, MADE_UP, Panel, path, pct, Range, scale, Tiles, useWidth } from "./kit";
 
 /** Un lanzamiento con sus puntos: qué falta, qué va tarde y si eso para la salida. Las semanas se cuentan hacia atrás desde el día de salida. */
@@ -18,7 +19,7 @@ const WEEKS = 12;
 
 const T = {
   es: {
-    title: "¿Llega a su fecha?",
+    title: pieces.readiness.es,
     lead: "Marca lo que esté hecho y acerca el día de la salida. El color no lo pone nadie: sale de las reglas.",
     when: "Faltan para la salida",
     weeks: (n: number) => (n === 0 ? "es hoy" : n === 1 ? "1 semana" : `${n} semanas`),
@@ -38,7 +39,7 @@ const T = {
     axis: "semanas antes de la salida",
   },
   en: {
-    title: "Will it make its date?",
+    title: pieces.readiness.en,
     lead: "Tick what is done and bring the launch closer. Nobody sets the colour: it comes out of the rules.",
     when: "Time to launch",
     weeks: (n: number) => (n === 0 ? "it is today" : n === 1 ? "1 week" : `${n} weeks`),

@@ -39,6 +39,8 @@ export const figuresPath = single("figures", "cifras");
 export const fitPath = single("fit", "encaje");
 /** Los proyectos en un PDF. Con ?puesto=<id> o ?fichas=<id>.<id>, ya elegidos. */
 export const dossierPath = single("dossier", "dossier");
+/** Todas las piezas interactivas. Con ?pieza=<id>, una de ellas. */
+export const labPath = single("try", "probar");
 /** La tarjeta, y el contacto que se guarda en la agenda */
 export const cardPath = single("card", "tarjeta");
 export const vcardPath = single("contact.vcf", "contacto.vcf");

@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { createStore } from "@/lib/ui-bus";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { setSearch, useSearch } from "@/lib/search";
 import { Pick } from "./demos/kit";
 
 /** Una hoja ya hecha en el servidor: aquí solo se decide si sale, en qué sitio y con qué número. */
@@ -30,15 +30,10 @@ interface Props {
 }
 
 const OWN = "own";
-/**
- * Lo elegido vive en la dirección, y así el enlace lo lleva: ?puesto=ai, o ?fichas=motionforge.oleacarb si se ha marcado a mano.
- * `turn` avisa de que ha cambiado.
- */
-const turn = createStore(0);
-const asked = () => window.location.search;
 
 export default function Dossier({ leaves, last, presets, person, date, t }: Props) {
-  const url = useSyncExternalStore(turn.subscribe, asked, () => "");
+  // en la dirección, ?puesto=ai, o ?fichas=motionforge.oleacarb si se ha marcado a mano
+  const url = useSearch();
   const { pick, ids } = useMemo(() => {
     const q = new URLSearchParams(url);
     const set = presets.find((p) => p.id === q.get("puesto")) ?? presets[0];
@@ -52,10 +47,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
   const wait = useRef(0);
   useEffect(() => () => window.clearTimeout(wait.current), []);
 
-  const choose = (id: string, list: string[]) => {
-    window.history.replaceState(null, "", window.location.pathname + (id === OWN ? `?fichas=${list.join(".")}` : id === presets[0].id ? "" : `?puesto=${id}`));
-    turn.set((n) => n + 1);
-  };
+  const choose = (id: string, list: string[]) => setSearch(id === OWN ? `?fichas=${list.join(".")}` : id === presets[0].id ? "" : `?puesto=${id}`);
   const mark = (id: string, on: boolean) => choose(OWN, on ? [...ids, id] : ids.filter((x) => x !== id));
   // las imágenes tienen que estar antes de imprimir; si ya están, sin esperar: Safari solo imprime en respuesta a un toque
   const save = () => {

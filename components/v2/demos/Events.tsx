@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, Panel } from "./kit";
 
 /** Lo que avisa un agente, lo que se tira antes de enseñarlo y cómo queda la oficina. */
@@ -24,7 +25,7 @@ const FEED: { desk: number; state: State; keep: [string, string][]; drop: [strin
 
 const T = {
   es: {
-    title: "¿Quién te espera?",
+    title: pieces.events.es,
     lead: "Cada aviso de un agente pasa por aquí. Púlsalo y mira qué se queda, qué se tira y qué cambia en la oficina.",
     next: "Llega otro aviso",
     again: "Empezar otra vez",
@@ -41,7 +42,7 @@ const T = {
     start: "Aún no ha llegado ningún aviso.",
   },
   en: {
-    title: "Who is waiting for you?",
+    title: pieces.events.en,
     lead: "Every notice from an agent goes through here. Press the button and see what stays, what is thrown away and what changes in the office.",
     next: "Another notice arrives",
     again: "Start again",

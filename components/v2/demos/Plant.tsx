@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, num, Panel, path, pct, per, Pick, Range, scale, Tiles, useWidth } from "./kit";
 import { type MCConfig, runBatch } from "./oleacarb/montecarlo";
 import { minPrice, simulate, YEARS } from "./oleacarb/sim";
@@ -15,7 +16,7 @@ const RUNS = 1000;
 
 const T = {
   es: {
-    title: "¿Sale a cuenta la planta?",
+    title: pieces.plant.es,
     lead: "El modelo económico de la memoria, en directo. Mueve lo que nadie puede asegurar.",
     price: "Precio del hard carbon",
     yield: "Carbonizado que da el hueso",
@@ -45,7 +46,7 @@ const T = {
     note: "Es el mismo código que usa la web del proyecto. Cifras de estudio, en euros constantes de 2026, no de una planta en marcha.",
   },
   en: {
-    title: "Does the plant pay off?",
+    title: pieces.plant.en,
     lead: "The report's economic model, live. Move the things nobody can be sure of.",
     price: "Price of hard carbon",
     yield: "Char obtained from the olive pits",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, Checks, type DemoProps, Panel } from "./kit";
 
 /** La ficha que no deja firmar si falta algo, y el traspaso que se crea al firmar. */
@@ -16,7 +17,7 @@ type Stage = "form" | "signed" | "accepted" | "back";
 
 const T = {
   es: {
-    title: "Intenta firmar",
+    title: pieces.gate.es,
     lead: "Faltan dos datos. Prueba a firmar sin ellos, y después con el modo piloto.",
     pilot: "Modo piloto",
     pilotHint: "avisa, pero deja seguir",
@@ -42,7 +43,7 @@ const T = {
     note: "Ejemplo con datos inventados. La demo completa se abre desde el botón de arriba.",
   },
   en: {
-    title: "Try to sign",
+    title: pieces.gate.en,
     lead: "Two details are missing. Try to sign without them, and then in pilot mode.",
     pilot: "Pilot mode",
     pilotHint: "warns, but lets you go on",

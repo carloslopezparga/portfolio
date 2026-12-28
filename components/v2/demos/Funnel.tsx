@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, type DemoProps, MADE_UP, Panel, Pick } from "./kit";
 
 /** Un embudo en el que cada contacto es una bola: se ve cuántos hay en cada etapa y a cuáles les falta el siguiente paso. */
@@ -25,7 +26,7 @@ const COUNT = [
 
 const T = {
   es: {
-    title: "Dónde se atasca",
+    title: pieces.funnel.es,
     lead: "Cada bola es un contacto. Elige una zona y busca los que nadie está moviendo.",
     zone: "Zona",
     all: "Todas",
@@ -39,7 +40,7 @@ const T = {
     allZones: "Todas las zonas",
   },
   en: {
-    title: "Where it gets stuck",
+    title: pieces.funnel.en,
     lead: "Every bead is a contact. Pick an area and look for the ones nobody is moving.",
     zone: "Area",
     all: "All",

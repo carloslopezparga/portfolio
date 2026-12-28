@@ -178,6 +178,21 @@ export const v2 = {
     record: { en: "Background", es: "Trayectoria" },
     tools: { en: "What I work with", es: "Con qué trabajo" },
   },
+  /** Todas las piezas interactivas, juntas. Sus títulos y su orden, en content/pieces.ts. */
+  lab: {
+    title: { en: "Projects you can try", es: "Proyectos que se pueden probar" },
+    lead: { en: "One piece for every project and every note. Move the controls and see what changes; if the data is made up, it says so.", es: "Una pieza por cada proyecto y cada nota. Mueve los mandos y mira qué cambia; si los datos son inventados, lo dice." },
+    /** en el pie y en el menú */
+    name: { en: "Try the demos", es: "Demos para probar" },
+    /** desde la galería y desde la pieza de la portada; {n}: cuántas hay */
+    all: { en: "Try all {n}", es: "Probar las {n}" },
+    ui: {
+      pick: { en: "Pick one", es: "Elige una" },
+      work: { en: "From the project", es: "Del proyecto" },
+      note: { en: "From the note", es: "De la nota" },
+      next: { en: "Next:", es: "La siguiente:" },
+    },
+  },
   /** La tarjeta: el contacto para guardarlo, un código que abre la página que se elija y diez tarjetas por hoja, para imprimir. */
   card: {
     title: { en: "My card", es: "Mi tarjeta" },

@@ -13,7 +13,7 @@ The site has two complete, independent versions that share the same content.
 | | Where | What it is |
 | --- | --- | --- |
 | **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
-| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 20 projects, each with its own page and something to try; one page for each kind of job; a page that reads a job posting and says where I fit; a dossier that turns the projects you pick into a PDF, one sheet each; a card with a QR code; short notes; the CV on one page; and an agent that also answers with the AI off |
+| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 20 projects, each with its own page and something to try, and one page with all 25 demos; one page for each kind of job; a page that reads a job posting and says where I fit; a dossier that turns the projects you pick into a PDF, one sheet each; a card with a QR code; short notes; the CV on one page; and an agent that also answers with the AI off |
 
 [![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
 

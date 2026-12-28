@@ -58,6 +58,12 @@ Lo elegido va en la dirección, así que se puede mandar ya montado: `?puesto=<i
 
 Las hojas (`components/v2/Leaf.tsx`) salen de las fichas y del perfil, sin textos propios. Todo en ellas se mide en milímetros de papel, y por eso en pantalla se ven a escala. La cabecera crece o encoge con lo que ocupe el texto, pero una ficha muy larga podría no caber: lo dice `SOLO=dossier node scripts/v2/check.mjs`, que las mide todas en los dos idiomas.
 
+## Todas las demos, en un sitio
+
+`/es/v2/probar` y `/v2/try`: las 25 piezas interactivas de la web, las de los proyectos y las de las notas, de una en una. A la izquierda se eligen y a la derecha se tocan. `?pieza=<id>` abre una, para mandar el enlace: `/es/v2/probar?pieza=plant` va directo al simulador de OleaCarb. Solo se descarga la que se mira.
+
+Los títulos y el orden están en `content/pieces.ts`; de qué proyecto o de qué nota es cada una lo dicen sus fichas.
+
 ## La tarjeta
 
 `/es/v2/tarjeta` y `/v2/card`: guardar el contacto en la agenda (`contacto.vcf`, solo con lo que ya es público), un código QR que abre la página que se elija y diez tarjetas de 85 × 55 mm por hoja, a doble cara y con marcas de corte. En el móvil el código sale grande y la pantalla no se apaga, para enseñarlo en una feria o en un evento.
@@ -101,7 +107,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las demos, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 
@@ -113,7 +119,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 En [`muestras/`](muestras/):
 
-- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV y «¿Encajo en tu oferta?».
+- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier y la tarjeta.
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
 - `portada.mp4` y `medida.mp4`: dos figuras en movimiento.

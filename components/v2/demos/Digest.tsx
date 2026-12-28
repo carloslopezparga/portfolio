@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, type DemoProps, MADE_UP, Panel, Pick } from "./kit";
 
 /** Un día de correo y su resumen. El resumen agrupa por lo que hay que hacer, no por orden de llegada. */
@@ -20,7 +21,7 @@ const MAIL: { from: { es: string; en: string }; at: string; subject: { es: strin
 
 const T = {
   es: {
-    title: "Diez correos, un vistazo",
+    title: pieces.digest.es,
     lead: "La bandeja de un día y lo que queda después de pasar por el flujo.",
     view: "Ver",
     views: [["in", "La bandeja"], ["out", "El resumen"]] as const,
@@ -34,7 +35,7 @@ const T = {
     reply: "Las respuestas las escribes tú: el flujo solo lee.",
   },
   en: {
-    title: "Ten emails, one glance",
+    title: pieces.digest.en,
     lead: "One day's inbox, and what is left after it goes through the flow.",
     view: "Show",
     views: [["in", "The inbox"], ["out", "The digest"]] as const,

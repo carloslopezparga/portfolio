@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { profile } from "@/content/profile";
 import { type DemoProps, eur, num, Panel, pct, Range, Tiles } from "./kit";
 
 /** Cuánto cuesta un proceso hecho a mano. La parte que se ahorra se elige; se propone la del sistema de pagos, que es la medida. */
 const T = {
   es: {
-    title: "¿Cuánto cuesta hacerlo a mano?",
+    title: pieces.byhand.es,
     lead: "Pon los números de un proceso tuyo. El 80 % es lo que bajó el ciclo de pagos en Classy: aquí se puede cambiar.",
     times: "Veces al mes",
     items: "Casos cada vez",
@@ -31,7 +32,7 @@ const T = {
     note: "Una estimación con los números que pongas, no una promesa: cada proceso ahorra lo suyo.",
   },
   en: {
-    title: "What does doing it by hand cost?",
+    title: pieces.byhand.en,
     lead: "Enter the numbers of a process of yours. The 80% is how much the payment cycle at Classy shrank: you can change it here.",
     times: "Times a month",
     items: "Cases each time",

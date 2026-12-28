@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { pieces } from "@/content/pieces";
 import { profile } from "@/content/profile";
 import { useReducedMotion } from "@/lib/prefs";
 import { type DemoProps, Panel } from "./kit";
@@ -9,8 +10,8 @@ const show = profile.projects.find((p) => p.id === "motionforge")!.showcase;
 const ITEMS = show?.kind === "formats" ? show.items : [];
 
 const T = {
-  es: { title: "Siete formatos, el mismo código", lead: "Cada formato es un archivo de datos: escena, cámara, luz y textos. Elige uno.", label: "Formato", note: "Vídeos renderizados por MotionForge, con marcas y datos de ejemplo." },
-  en: { title: "Seven formats, the same code", lead: "Each format is a data file: scene, camera, light and text. Pick one.", label: "Format", note: "Films rendered by MotionForge, with sample brands and data." },
+  es: { title: pieces.formats.es, lead: "Cada formato es un archivo de datos: escena, cámara, luz y textos. Elige uno.", label: "Formato", note: "Vídeos renderizados por MotionForge, con marcas y datos de ejemplo." },
+  en: { title: pieces.formats.en, lead: "Each format is a data file: scene, camera, light and text. Pick one.", label: "Format", note: "Films rendered by MotionForge, with sample brands and data." },
 };
 
 /** Solo se descarga el vídeo que se ve, y solo corre cuando está a la vista. Son mudos. */
