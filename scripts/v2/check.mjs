@@ -1,14 +1,14 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * el CV, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
+ * el CV, el dossier, la tarjeta, las demos juntas, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
  * pase por todas las paradas y de una página a otra sin errores, y que, cuando no puede ir, queden las fotos. Sale con código 1
  * si algo falla.
  *
- *   npm i --no-save playwright axe-core      (no son dependencias de la web)
+ *   npm i --no-save playwright axe-core jsqr   (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -77,6 +77,9 @@ const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</ul
 const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
 const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
 const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
+const DOSS = paths.map((h) => `${h === "/" ? "" : h}/dossier`);
+const LAB = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "try" : "probar"}`);
+const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
@@ -114,7 +117,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -154,7 +157,9 @@ const contrast = async (u, w, h) => {
         r.selectNodeContents(n);
         // lo que en ese momento queda detrás de la barra de filtros no cuenta
         const seen = (q) => e.closest(".gal-bar") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar"));
-        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: e instanceof SVGElement ? s.fill : s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
+        // ni lo que queda fuera de una lista que se desplaza por dentro
+        const box = e.closest(".doss-list, .lab .opts")?.getBoundingClientRect();
+        for (const q of r.getClientRects()) if ((!box || (q.top >= box.top && q.bottom <= box.bottom)) && q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: e instanceof SVGElement ? s.fill : s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
       }
       return o;
     });
@@ -571,6 +576,163 @@ await part("encaje", async () => {
       await q.goto(BASE + u + "#pide=python.erp+.-de.-fr");
       await q.waitForFunction(() => document.querySelectorAll(".fit .balls i").length === 2, null, { timeout: 4000 }).catch(() => wrong.push("no lee el enlace"));
       if (await q.evaluate(() => document.querySelector(".fit textarea").value)) wrong.push("el enlace trae un texto");
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// el dossier: por puesto, a mano y por enlace; que ninguna hoja se salga del A4, en los dos idiomas, y que el PDF tenga las páginas que dice
+await part("dossier", async () => {
+  for (const [i, u] of DOSS.entries()) {
+    const wrong = await linked(u, DOSS[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      await p.evaluate(() => {
+        window.__copied = "";
+        window.__prints = 0;
+        window.print = () => void window.__prints++;
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const now = () =>
+        p.evaluate(async () => {
+          for (const im of document.querySelectorAll(".a4 img")) await im.decode().catch(() => {});
+          const leaves = [...document.querySelectorAll(".a4")];
+          return {
+            said: document.querySelector(".doss-out p").textContent,
+            n: leaves.length,
+            names: leaves.slice(1, -1).map((a) => a.querySelector("h3").textContent),
+            index: [...document.querySelectorAll(".a4-index li")].map((l) => l.textContent),
+            // no se sale nada, y lo de dentro, ya encogido, mide lo mismo que la hoja
+            over: leaves.filter((a) => Math.abs(a.firstElementChild.getBoundingClientRect().height - a.getBoundingClientRect().height) > 2.5 || a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
+            // el pie de la última línea no puede pisar el texto
+            tight: leaves.filter((a) => a.querySelector(".a4-foot") && a.querySelector(".a4-foot").getBoundingClientRect().top < a.querySelector(".a4-foot").previousElementSibling.getBoundingClientRect().bottom - 1).map((a) => a.querySelector("h3").textContent),
+            lost: [...document.querySelectorAll(".a4 img")].filter((im) => !im.naturalWidth).map((im) => im.src),
+            broken: /undefined(?! stages)|NaN|\[object/.test(document.querySelector(".doss").textContent),
+            wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        });
+      const right = (x, what) => {
+        const pages = Number(/(\d+) (?:páginas|pages)/.exec(x.said)?.[1]);
+        if (x.n !== pages || x.index.length !== x.n - 2) wrong.push(`${what}: dice ${x.said} y son ${x.n} hojas`);
+        if (x.over.length || x.tight.length) wrong.push(`${what}: no cabe ${[...new Set([...x.over, ...x.tight])].join(", ")}`);
+        if (x.lost.length || x.broken || x.wide > 0) wrong.push(`${what}: ${x.lost.length ? `faltan ${x.lost.join(", ")}` : x.broken ? "texto roto" : `se sale ${x.wide}px`}`);
+      };
+      right(await now(), "al entrar");
+      const tabs = p.locator(".doss .pick button");
+      for (let k = 1; k < (await tabs.count()) - 1; k++) {
+        await tabs.nth(k).click();
+        right(await now(), await tabs.nth(k).textContent());
+        if (!/^\?puesto=[a-z]+$/.test(new URL(p.url()).search)) wrong.push(`el enlace no guarda el puesto: ${p.url()}`);
+      }
+      // a mano: ninguno, dos en orden y todos
+      await tabs.last().click();
+      if ((await now()).n !== 1 || !(await p.locator(".doss-out .btn").isDisabled())) wrong.push("sin proyectos, deja guardar");
+      const boxes = p.locator(".doss-list input");
+      for (const k of [4, 1]) await boxes.nth(k).check();
+      let x = await now();
+      const names = await p.locator(".doss-list label").allTextContents();
+      if (x.names.join() !== [names[4], names[1]].join()) wrong.push(`el orden no es el de marcar: ${x.names.join(", ")}`);
+      await p.fill("#doss-to", "Zanahorias & Cía");
+      if (!/Zanahorias & Cía/.test(await p.locator(".a4-front").textContent())) wrong.push("la portada no lleva para quién es");
+      await p.locator(".doss-out .btn").click();
+      await p.waitForTimeout(100);
+      if ((await p.evaluate(() => window.__prints)) !== 1) wrong.push("«Guardar en PDF» no abre el diálogo");
+      await p.locator(".doss-out .btn-txt").click();
+      const link = await p.evaluate(() => window.__copied);
+      if (!/\?fichas=[a-z0-9-]+\.[a-z0-9-]+$/.test(link) || /anahoria/i.test(link)) wrong.push(`lo que copia: ${link}`);
+      for (let k = 0; k < (await boxes.count()); k++) await boxes.nth(k).check();
+      x = await now();
+      right(x, "con todos");
+      if (x.n !== names.length + 2) wrong.push(`con todos, ${x.n} hojas`);
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== x.n) wrong.push(`el PDF tiene ${n} páginas y son ${x.n} hojas`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      // por enlace
+      const q = await c.newPage();
+      await q.goto(link.replace(/^https?:\/\/[^/]+/, BASE));
+      await q.waitForFunction((y) => [...document.querySelectorAll(".a4 h3")].slice(1, -1).map((e) => e.textContent).join() === y, [names[4], names[1]].join(), { timeout: 4000 }).catch(() => wrong.push("no lee el enlace"));
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// todas las piezas juntas: cada una se abre con el título que dice la lista, lleva a su proyecto o a su nota y cabe; y el enlace abre la que pide
+await part("probar", async () => {
+  for (const [i, u] of LAB.entries()) {
+    const wrong = await linked(u, LAB[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      const list = await p.locator(".lab .opts button").allTextContents();
+      const homes = new Set();
+      for (const [k, name] of list.entries()) {
+        if (w > 500) await p.locator(".lab .opts button").nth(k).click();
+        else await p.locator(".lab select").selectOption({ label: name });
+        await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, name, { timeout: 5000 }).catch(() => wrong.push(`«${name}» no se abre`));
+        await p.waitForTimeout(120);
+        const x = await p.evaluate(() => ({ href: document.querySelector(".lab-from a").getAttribute("href"), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, broken: /undefined|NaN|\[object/.test(document.querySelector(".lab-piece").textContent) }));
+        if (x.wide > 0 || x.broken) wrong.push(`«${name}» a ${w}px: ${x.broken ? "texto roto" : `se sale ${x.wide}px`}`);
+        if (!(await exists(x.href))) wrong.push(`«${name}» lleva a ${x.href}, que no existe`);
+        homes.add(x.href);
+      }
+      if (homes.size !== list.length) wrong.push(`${list.length} piezas y ${homes.size} sitios`);
+      // de la última se vuelve a la primera, y la primera no ensucia la dirección
+      await p.locator(".lab-next button").click();
+      await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, list[0], { timeout: 5000 }).catch(() => wrong.push("la siguiente a la última no es la primera"));
+      if (new URL(p.url()).search) wrong.push(`la primera deja ${p.url()}`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      await p.goto(BASE + u + "?pieza=beads");
+      await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, list[2], { timeout: 5000 }).catch(() => wrong.push("no lee el enlace"));
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// la tarjeta: el código, leído con otro programa, abre la página elegida; el contacto que se guarda y las dos páginas para imprimir
+await part("tarjeta", async () => {
+  const jsqr = need("jsqr").default ?? need("jsqr");
+  const scan = async (el) => {
+    const { data, info } = await sharp(await el.screenshot()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    return jsqr(new Uint8ClampedArray(data), info.width, info.height)?.data;
+  };
+  for (const [i, u] of CARD.entries()) {
+    const wrong = await linked(u, CARD[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      await p.evaluate(() => {
+        window.__copied = "";
+        Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const doors = p.locator(".kard .pick button");
+      const seen = new Set();
+      for (let k = 0; k < (await doors.count()); k++) {
+        await doors.nth(k).click();
+        await p.waitForTimeout(80);
+        const url = await p.locator(".face-back p a").first().getAttribute("href");
+        const got = await scan(p.locator(w > 500 ? ".faces .qr" : ".kard-code .qr"));
+        if (got !== url) wrong.push(`a ${w}px, «${await doors.nth(k).textContent()}» se lee ${got} y es ${url}`);
+        if (!(await exists(new URL(url).pathname))) wrong.push(`el código abre ${url}, que no existe`);
+        seen.add(url);
+      }
+      if (seen.size !== (await doors.count())) wrong.push("dos opciones abren lo mismo");
+      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1 || Math.abs(d.getBoundingClientRect().height - d.parentElement.getBoundingClientRect().height) > 1.5), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
+      if (x.wide > 0) wrong.push(`a ${w}px se sale ${x.wide}px`);
+      if (x.over) wrong.push(`a ${w}px no cabe en la tarjeta`);
+      const card = await fetch(BASE + x.vcf);
+      const text = await card.text();
+      if (!/^text\/vcard/.test(card.headers.get("content-type")) || !/^BEGIN:VCARD\r\n[^]*\r\nEND:VCARD\r\n$/.test(text) || !/\r\nEMAIL[^:]*:\S+@\S+\r\n/.test(text) || /\r\n(TEL|ADR)/.test(text)) wrong.push(`el contacto: ${text.slice(0, 120)}`);
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== 2) wrong.push(`en papel son ${n} páginas`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
       await c.close();
       wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
     }

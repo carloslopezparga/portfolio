@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, num, Panel, Pick } from "./kit";
 
 /** Medianas de 4 cargas en macOS 15, navegador recién abierto y cachés vacías: antes y después de calcular los reflejos (PR #39). */
@@ -11,7 +12,7 @@ const DATA = {
 
 const T = {
   es: {
-    title: "Lo que cambió, medido",
+    title: pieces.stall.es,
     lead: "El mismo arranque, antes y después de calcular los reflejos.",
     in: "Navegador",
     rows: { longest: "Parón más largo", total: "Parones en total", live: "3D en marcha a los" },
@@ -22,7 +23,7 @@ const T = {
     note: "Medianas de cuatro cargas en un Mac virtual, con el navegador recién abierto y las cachés vacías. Sin gráfica de verdad, los tiempos son más largos que en un equipo normal.",
   },
   en: {
-    title: "What changed, measured",
+    title: pieces.stall.en,
     lead: "The same start, before and after computing the reflections.",
     in: "Browser",
     rows: { longest: "Longest stall", total: "Stalls in total", live: "3D running after" },

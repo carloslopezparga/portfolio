@@ -1,6 +1,6 @@
 # Los proyectos: añadir uno o ponerlo al día
 
-Cada proyecto es **un archivo**: `content/projects/<id>.ts`. De esa ficha salen solas la galería de la portada, los filtros, el buscador, la vista en lista, su página en los dos idiomas, el enlace desde el trabajo en que se hizo, el «siguiente proyecto», lo que contesta el agente y las pruebas de «¿Encajo en tu oferta?». No hay que tocar ninguna página.
+Cada proyecto es **un archivo**: `content/projects/<id>.ts`. De esa ficha salen solas la galería de la portada, los filtros, el buscador, la vista en lista, su página en los dos idiomas, el enlace desde el trabajo en que se hizo, el «siguiente proyecto», lo que contesta el agente, su hoja del dossier y las pruebas de «¿Encajo en tu oferta?». No hay que tocar ninguna página.
 
 ## Poner al día uno que ya está
 
@@ -23,10 +23,11 @@ Abrir su ficha y cambiar lo que haya cambiado. Lo normal son tres cosas:
    node scripts/v2/render.mjs giros <id>
    node scripts/v2/render.mjs og <id>
    ```
-6. Si pide tocarse, su pieza interactiva: un archivo en `components/v2/demos/`, su nombre en `DemoId` (`content/projects/types.ts`) y en `demos/index.tsx`, y `demo: "<nombre>"` en la ficha. Los mandos y las gráficas están en `demos/kit.tsx`. Es opcional.
+6. Si pide tocarse, su pieza interactiva: un archivo en `components/v2/demos/`, su nombre en `DemoId` (`content/projects/types.ts`) y en `demos/index.tsx`, su título en `content/pieces.ts` (con eso sale también en la página de todas las demos), y `demo: "<nombre>"` en la ficha. Los mandos y las gráficas están en `demos/kit.tsx`. Es opcional.
 7. Si tiene algo público que enseñar, sus capturas: `shots` en la ficha y la imagen con
    ```bash
    node scripts/v2/captura.mjs <id> <nombre> <dirección o imagen>
+   node scripts/v2/render.mjs papel <id>     # la primera es la que sale en su hoja del dossier
    ```
    Valen más que cualquier adjetivo. Si los datos son de ejemplo, el pie lo dice.
 8. Si es la mejor prueba de algo que piden las ofertas, ponerlo el primero en ese tema de [`content/fit.ts`](../../content/fit.ts) (`works`). Es opcional: las herramientas de `stack` ya cuentan solas.
@@ -34,7 +35,7 @@ Abrir su ficha y cambiar lo que haya cambiado. Lo normal son tres cosas:
    ```bash
    npm run check:agent && npm run check:fit
    npm run build && npx next start -p 3100
-   SOLO=ancho,galeria,proyectos,capturas,piezas node scripts/v2/check.mjs
+   SOLO=ancho,galeria,proyectos,dossier,probar,capturas,piezas node scripts/v2/check.mjs
    ```
 
 ## Qué hay que saber para escribir la ficha

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { fitPath } from "@/lib/site";
 import { type DemoProps, Panel, Range } from "./kit";
 
@@ -23,7 +24,7 @@ const JOBS: { id: number; name: { es: string; en: string }; where: { es: string;
 
 const T = {
   es: {
-    title: "Cambia lo que importa",
+    title: pieces.ranking.es,
     lead: "Cinco ofertas y siete criterios. Mueve un peso y la lista se vuelve a ordenar.",
     k: { role: "Puesto", contract: "Contrato", location: "Ubicación", skills: "Habilidades", sector: "Sector", dates: "Fechas", remote: "Teletrabajo" },
     reset: "Volver a los pesos del programa",
@@ -35,7 +36,7 @@ const T = {
     list: "Ofertas, de mejor a peor",
   },
   en: {
-    title: "Change what matters",
+    title: pieces.ranking.en,
     lead: "Five postings and seven criteria. Move a weight and the list sorts itself again.",
     k: { role: "Role", contract: "Contract", location: "Location", skills: "Skills", sector: "Sector", dates: "Dates", remote: "Remote work" },
     reset: "Back to the program's weights",

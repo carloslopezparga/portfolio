@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, eur, num, Panel, pct, Range, Tiles } from "./kit";
 import { readings, split } from "./odds";
 
@@ -9,7 +10,7 @@ const gap = (i: number) => split(READS[i], 100).sum < 1;
 
 const T = {
   es: {
-    title: "Busca el hueco",
+    title: pieces.arbitrage.es,
     lead: "Tres plataformas ponen precio a lo mismo y nunca a la vez. Pide lecturas hasta que las mejores cuotas sumen menos del 100\u00a0%.",
     one: "Otra lectura",
     until: "Leer hasta que haya hueco",
@@ -30,7 +31,7 @@ const T = {
     note: "Plataformas y cuotas inventadas. Un hueco de verdad dura poco, y la cuota puede cambiar antes de llegar. No es asesoramiento financiero ni una invitación a apostar.",
   },
   en: {
-    title: "Find the gap",
+    title: pieces.arbitrage.en,
     lead: "Three platforms price the same thing, and never at the same time. Ask for readings until the best odds add up to less than 100%.",
     one: "Another reading",
     until: "Read until there is a gap",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, eur, MADE_UP, num, Panel, Range } from "./kit";
 
 /** De una hoja de siete asuntos al correo de tres líneas: qué entra lo deciden dos reglas, no la IA. `null`: sin estimar, que no es cero. */
@@ -16,7 +17,7 @@ const ITEMS: { id: number; name: { es: string; en: string }; days: number; money
 
 const T = {
   es: {
-    title: "De siete asuntos a tres",
+    title: pieces.brief.es,
     lead: "Mueve las dos reglas y mira qué llega a dirección. La IA solo escribe lo que las reglas eligen.",
     near: "Es urgente si vence antes de",
     days: (n: number) => `${n} días`,
@@ -39,7 +40,7 @@ const T = {
     ok: (n: number) => `${n} de ${n} cifras y fechas del texto están en la hoja.`,
   },
   en: {
-    title: "From seven items to three",
+    title: pieces.brief.en,
     lead: "Move the two rules and see what reaches leadership. The AI only writes what the rules pick.",
     near: "Urgent if due within",
     days: (n: number) => `${n} days`,

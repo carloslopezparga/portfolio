@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, clamp, type DemoProps, num, Panel, path, pct, scale, Tiles, useWidth } from "./kit";
 
 /**
@@ -72,7 +73,7 @@ const next = (xs: One[], strict: boolean, n: number, seed: number) => {
 
 const T = {
   es: {
-    title: "Una generación detrás de otra",
+    title: pieces.evolve.es,
     lead: "Cada bola es un programa que enfría la misma sala el mismo día. Sobreviven los que gastan menos sin pasarse de temperatura.",
     one: "Siguiente generación",
     ten: "Diez de golpe",
@@ -101,7 +102,7 @@ const T = {
     iff: "si",
   },
   en: {
-    title: "One generation after another",
+    title: pieces.evolve.en,
     lead: "Every bead is a program cooling the same room on the same day. The ones that use least without overheating survive.",
     one: "Next generation",
     ten: "Ten at once",

@@ -1,13 +1,29 @@
 import { profile, refLabels } from "@/content/profile";
 import { FIELDS, PLACES, STATES, type Work, workIds, works } from "@/content/projects";
-import type { Experience, Locale, RefId, StackRef } from "@/content/types";
+import { type Experience, has, type Locale, type RefId, type StackRef } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { formatRange } from "./i18n";
+import { formatMetric } from "./metrics";
 import { versionPath, workPath } from "./site";
 
 export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" ? profile.stack.find((x) => x.id === s)!.label[lang] : s.label);
 
+/** Cuándo se hizo, tal como se lee en su ficha: un intervalo, un mes o nada si no se sabe. */
+export function dates(w: Work, lang: Locale) {
+  const month = (d: NonNullable<Work["from"]>) => formatRange(d, d, lang).split(" – ")[0];
+  return w.when ? w.when[lang] : w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : month(w.from)) : w.to ? month(w.to) : null;
+}
+
 /** Los puestos, con lo que la v2 cuenta de otra manera. */
 export const experience: Experience[] = profile.experience.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
+
+/** Las cuatro cifras de la portada, que son también las de la última hoja del dossier. Salen del perfil. */
+export function facts(lang: Locale): Record<keyof typeof v2.facts, { n: string; text: string }> {
+  const metric = (id: string) => formatMetric(experience.find((e) => e.id === id)!.metrics![0], lang);
+  const honours = profile.education.flatMap((e) => e.chips ?? []).filter((c) => has(c) && /Matrícula/.test(c.label.en)).length;
+  const n = { payouts: metric("classy-night-society"), tools: metric("prophero"), events: metric("grupo-lalala"), honours: String(honours) };
+  return { payouts: { n: n.payouts, text: v2.facts.payouts[lang] }, tools: { n: n.tools, text: v2.facts.tools[lang] }, events: { n: n.events, text: v2.facts.events[lang] }, honours: { n: n.honours, text: v2.facts.honours[lang] } };
+}
 
 /** Dónde está cada trabajo en la portada. */
 export const jobAt: Record<string, string> = { prophero: "prophero", "grupo-lalala": "lalala", induforum: "induforum", "classy-night-society": "classy" };

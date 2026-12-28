@@ -13,7 +13,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, fitPath, notePath, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { CV_URL, dossierPath, fitPath, notePath, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
@@ -165,7 +165,12 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
             ) : null}
 
             <section className="row">
-              <h2>{t(c.more)}</h2>
+              <div>
+                <h2>{t(c.more)}</h2>
+                <p className="under no-print">
+                  <Link href={`${dossierPath(lang)}?puesto=${r.id}`}>{t(v2.dossier.link)}</Link>
+                </p>
+              </div>
               <ul className="index">
                 {r.more.map((w) => (
                   <li key={w.id}>

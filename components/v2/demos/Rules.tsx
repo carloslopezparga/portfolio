@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, type DemoProps, eur, num, Panel, pct, Pick, Range } from "./kit";
 
 /** Un contrato escrito como reglas: la misma venta deja un ingreso distinto según lo que se firmó. Los dos contratos son inventados. */
@@ -32,7 +33,7 @@ const steps = (id: "a" | "b", { price, day, partner }: Input, lang: "es" | "en")
 
 const T = {
   es: {
-    title: "La misma venta, dos contratos",
+    title: pieces.rules.es,
     lead: "Cambia el contrato, el precio o las condiciones y mira de qué regla sale cada euro.",
     contract: "Contrato",
     price: "Precio de venta",
@@ -50,7 +51,7 @@ const T = {
     note: "Contratos y cifras inventados. El método es el de la herramienta: cada condición se escribe una vez y se aplica venta a venta.",
   },
   en: {
-    title: "The same sale, two contracts",
+    title: pieces.rules.en,
     lead: "Change the contract, the price or the terms and see which rule every euro comes from.",
     contract: "Contract",
     price: "Sale price",

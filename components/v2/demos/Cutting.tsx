@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, eur, num, Panel, path, per, Range, scale, Tiles, useWidth } from "./kit";
 
 /**
@@ -28,7 +29,7 @@ const calc = (V: number, f: number, hour: number) => {
 
 const T = {
   es: {
-    title: "A qué velocidad se corta",
+    title: pieces.cutting.es,
     lead: "Despacio se paga máquina; deprisa, herramienta. En medio hay una velocidad que cuesta menos.",
     speed: "Velocidad de corte",
     feed: "Avance",
@@ -49,7 +50,7 @@ const T = {
     note: "Valores de ejemplo para cilindrar una barra de 316L de 60 mm, no los del trabajo. La fórmula de la vida del filo es la de Taylor.",
   },
   en: {
-    title: "How fast to cut",
+    title: pieces.cutting.en,
     lead: "Go slowly and you pay for the machine; go fast and you pay for the tool. Somewhere in between there is a cheapest speed.",
     speed: "Cutting speed",
     feed: "Feed",

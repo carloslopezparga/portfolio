@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, Panel } from "./kit";
 
 /**
@@ -22,7 +23,7 @@ function guard(text: string, allowed: string) {
 
 const T = {
   es: {
-    title: "Intenta colarle un dato",
+    title: pieces.guard.es,
     lead: "El cuadro tiene la versión pulida. Cámbiala, o prueba con uno de estos.",
     tries: [
       ["Un número", " Eso ahorró un 40\u00a0% del tiempo del equipo."],
@@ -44,7 +45,7 @@ const T = {
     note: "La misma regla que el repositorio, con un candidato inventado. Lo que escribas no sale de tu navegador.",
   },
   en: {
-    title: "Try to sneak a fact past it",
+    title: pieces.guard.en,
     lead: "The box holds the polished version. Change it, or try one of these.",
     tries: [
       ["A number", " That saved 40% of the team's time."],

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, num, Panel, pct, Range, Tiles } from "./kit";
 import { H, Rays, W } from "./rays";
 
@@ -8,7 +9,7 @@ import { H, Rays, W } from "./rays";
 const TOP = 8;
 const T = {
   es: {
-    title: "Del ruido a la imagen",
+    title: pieces.noise.es,
     lead: "Esta imagen se está calculando ahora mismo en tu navegador, rayo a rayo, como lo hace Blender.",
     samples: "Muestras por píxel",
     ends: ["1", "256"] as [string, string],
@@ -23,7 +24,7 @@ const T = {
     note: "Un trazador de rayos de cien líneas escrito para esta página. Las imágenes del perfil las hace Blender.",
   },
   en: {
-    title: "From noise to image",
+    title: pieces.noise.en,
     lead: "This picture is being computed right now in your browser, ray by ray, the way Blender does it.",
     samples: "Samples per pixel",
     ends: ["1", "256"] as [string, string],

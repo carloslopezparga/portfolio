@@ -4,10 +4,9 @@ import type { Locale } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
 import { read } from "@/lib/fit";
-import { formatMetric } from "@/lib/metrics";
-import { figuresPath, workPath } from "@/lib/site";
+import { cardPath, dossierPath, figuresPath, workPath } from "@/lib/site";
 import type { UIAction } from "@/lib/ui-bus";
-import { experience } from "@/lib/works";
+import { experience, facts } from "@/lib/works";
 
 /**
  * El agente sin la IA: contesta con los datos de la web a lo que se puede contestar así (un proyecto o una empresa por su nombre,
@@ -47,7 +46,7 @@ const T = {
     ask: `Puedes preguntárselo a él: ${profile.email}.`,
     state: "Estado",
     private: "Eso no está en esta web.",
-    contact: `Su correo es ${profile.email}. Al final de la página están también su LinkedIn y su GitHub.`,
+    contact: `Su correo es ${profile.email}. Al final de la página están su LinkedIn y su GitHub, y en [su tarjeta](${cardPath("es")}) puedes guardar el contacto.`,
     since: (x: string) => `Trabaja desde ${x}, a la vez que estudia.`,
     projects: (n: number, x: string) => `Hay ${n}. Para empezar: ${x}.`,
     hello: "Hola. Pregunta por un proyecto, una herramienta, una empresa o su experiencia.",
@@ -60,18 +59,12 @@ const T = {
     ask: `You can ask him: ${profile.email}.`,
     state: "Status",
     private: "That is not on this site.",
-    contact: `His email is ${profile.email}. His LinkedIn and GitHub are at the bottom of the page.`,
+    contact: `His email is ${profile.email}. His LinkedIn and GitHub are at the bottom of the page, and you can save his contact from [his card](${cardPath("en")}).`,
     since: (x: string) => `He has been working since ${x}, alongside his degree.`,
     projects: (n: number, x: string) => `There are ${n}. To start with: ${x}.`,
     hello: "Hello. Ask about a project, a tool, a company or his experience.",
     y: "and",
   },
-};
-/** Las cuatro cifras de la portada, en frases */
-const facts = (lang: Locale) => {
-  const m = (id: string) => formatMetric(experience.find((e) => e.id === id)!.metrics![0], lang);
-  const f = v2.facts;
-  return [`${m("classy-night-society")} ${f.payouts[lang]}.`, `${m("prophero")} ${f.tools[lang]}.`, `${m("grupo-lalala")} ${f.events[lang]}.`, `${f.honours[lang]}.`];
 };
 const link = (id: string, lang: Locale) => `[${works.find((w) => w.id === id)!.name[lang]}](${workPath(lang, id)})`;
 const join = (x: string[], y: string) => (x.length > 1 ? `${x.slice(0, -1).join(", ")} ${y} ${x.at(-1)}` : (x[0] ?? ""));
@@ -97,6 +90,7 @@ export function localAnswer(question: string, lang: Locale, ready: Ready[]): Loc
   if (has(/salari|sueldo|\bcobra|\bpaid\b|telefono|\bmovil\b|\bphone|whatsapp|\bdireccion\b|\baddress\b|\bedad\b|how old|cuantos anos tiene\b(?!.*experien)|nota media|expediente|\bgpa\b|average grade|\bnovi[ao]\b|\bpareja\b|girlfriend|boyfriend|politic|religi/)) return { text: `${t.private} ${t.ask}` };
   if (has(/encaj|\bfit\b|\bvacante|(mi|nuestra|la|una) oferta|job posting|job description|\bopening\b/)) return prepared("fit");
   if (has(/\bcv\b|curricul|\bresume\b/)) return prepared("cv");
+  if (has(/\bpdf\b|dossier|descarg|download|imprimi|\bprint\b/)) return { text: `[${v2.dossier.title[lang]}](${dossierPath(lang)}). ${v2.dossier.lead[lang]}` };
   if (has(/contact|\bcorreo de|su correo|\be-?mail\b(?! autopilot)|escribirle|hablar con (el|carlos)|reach him|get in touch|linkedin/)) return { text: t.contact, go: { type: "scroll_to", sectionId: "contact" } };
 
   const at = Object.entries(JOBS).filter(([, word]) => says(q, word)).map(([id]) => experience.find((e) => e.id === id)!);
@@ -124,7 +118,7 @@ export function localAnswer(question: string, lang: Locale, ready: Ready[]): Loc
     return { text: `${text.join(" ")}${r.asks.slice(0, 3).every((h) => all.find((y) => y.id === h.id)!.level === "none") ? ` ${t.ask}` : ""}` };
   }
 
-  if (has(/contrat|\bhire\b|hiring|destaca|diferencia|stand out|fortaleza|punto fuerte|strength|logro|achiev|impact|lo mejor|\bbest\b(?!.*project)|cifras|figures|numbers/)) return { text: `${facts(lang).join(" ")} [${v2.figures.short[lang]}](${figuresPath(lang)}).` };
+  if (has(/contrat|\bhire\b|hiring|destaca|diferencia|stand out|fortaleza|punto fuerte|strength|logro|achiev|impact|lo mejor|\bbest\b(?!.*project)|cifras|figures|numbers/)) return { text: `${Object.values(facts(lang)).map((f) => `${f.n} ${f.text}.`).join(" ")} [${v2.figures.short[lang]}](${figuresPath(lang)}).` };
   if (has(/como trabaja|metodo|how does he work|method|approach|proceso de trabajo/)) return { text: v2.method.steps.map((s) => `${s.name[lang]}. ${s.lead[lang]}`).join(" "), go: { type: "scroll_to", sectionId: "method" } };
   if (has(/voluntari|volunteer|\bdana\b|sudafrica|south africa|banco de alimentos|food bank/)) return { text: `${join(profile.volunteering.map((v) => v.title[lang]), t.y)}.`, go: { type: "scroll_to", sectionId: "volunteering" } };
   if (has(/experien|donde (ha )?trabaj|where (has|does) he work|jobs?\b|empleos/)) return { text: `${t.since(record(lang).since)} ${join(experience.map((e) => e.company), t.y)}.`, go: { type: "scroll_to", sectionId: "experience" } };

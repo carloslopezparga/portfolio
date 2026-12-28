@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { Check, Checks, type DemoProps, MADE_UP, Panel, Pick } from "./kit";
 
 /** Una semana del informe: lo que hace la herramienta cada día y lo que acaba saliendo en el correo. */
@@ -34,7 +35,7 @@ const JOBS = [
 
 const T = {
   es: {
-    title: "Una semana en el informe",
+    title: pieces.report.es,
     lead: "Elige el día y mira qué hace la herramienta. Después, ponle problemas.",
     day: "Día",
     days: ["Jueves", "Viernes", "Domingo", "Lunes"],
@@ -56,7 +57,7 @@ const T = {
     note: "Nota original",
   },
   en: {
-    title: "One week in the report",
+    title: pieces.report.en,
     lead: "Pick a day and see what the tool does. Then make it harder.",
     day: "Day",
     days: ["Thursday", "Friday", "Sunday", "Monday"],

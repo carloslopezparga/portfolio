@@ -5,6 +5,7 @@ import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState 
 import { profile } from "@/content/profile";
 import type { Topic } from "@/lib/evidence";
 import { fromHash, type Hit, read, type Reading, toHash } from "@/lib/fit";
+import { dossierPath } from "@/lib/site";
 import { type Lang, Pick } from "./demos/kit";
 import { PrintButton } from "./PrintButton";
 
@@ -50,6 +51,7 @@ const T = {
     copy: "Copiar el resumen",
     share: "Copiar el enlace",
     print: "Imprimir o guardar",
+    match: "Los proyectos que encajan, en un PDF",
     copied: "Copiado",
     subject: "Una oferta",
     body: (a: string, c: string) => `Hola, Carlos:\n\nTe escribo por una oferta.${a ? ` De lo que pide, en tu web he visto: ${a}.` : ""}${c ? ` No he visto: ${c}.` : ""}\n\nLa oferta: `,
@@ -84,6 +86,7 @@ const T = {
     copy: "Copy the summary",
     share: "Copy the link",
     print: "Print or save",
+    match: "The projects that match, in a PDF",
     copied: "Copied",
     subject: "A job posting",
     body: (a: string, c: string) => `Hi Carlos,\n\nI am writing about a job posting.${a ? ` Of what it asks for, I have seen on your site: ${a}.` : ""}${c ? ` I have not seen: ${c}.` : ""}\n\nThe posting: `,
@@ -151,6 +154,12 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
   const quote = (h?: Hit) => h?.said.slice(0, 3).map((w) => (lang === "es" ? `«${w}»` : `“${w}”`)).join(", ");
   /** las palabras de la oferta y si solo las valora */
   const words = (h: Hit) => [quote(h), h.plus ? t.plus : ""].filter(Boolean).join(", ");
+  /** Los proyectos para el dossier: los que demuestran más cosas de las que pide. Lo que solo valora pesa la mitad. */
+  const best = () => {
+    const sum = new Map<string, number>();
+    for (const x of done) x.works.forEach((id, i) => sum.set(id, (sum.get(id) ?? 0) + (x.hit.plus ? 0.5 : 1) * (i < 3 ? 1.5 : 1)));
+    return [...sum].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id]) => id);
+  };
   const names = (x: Shown[]) => x.map((i) => i.name).join(", ");
   const speak = r.tongues.map((h) => ({ h, x: languages.find((l) => l.id === h.id)! }));
   const plain = () => {
@@ -159,6 +168,8 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
   };
   const url = () => `${window.location.origin}${window.location.pathname}${toHash(r)}`;
   const mail = `mailto:${profile.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body(names([...done, ...studied]), names(none)))}`;
+
+  const picks = best();
 
   return (
     <section className="try fit" aria-labelledby="fit-box">
@@ -284,6 +295,11 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {t.share}
             </Copy>
             <PrintButton className="btn-txt">{t.print}</PrintButton>
+            {picks.length ? (
+              <Link className="btn-txt" href={`${dossierPath(lang)}?fichas=${picks.join(".")}`}>
+                {t.match}
+              </Link>
+            ) : null}
           </p>
         ) : null}
       </div>

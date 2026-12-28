@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pieces } from "@/content/pieces";
 import { type DemoProps, eur, MADE_UP, Panel, Pick } from "./kit";
 
 /** Dos hojas con las mismas facturas. Los totales cuadran y aun así hay dos mal: por eso se cruza factura a factura. */
@@ -14,7 +15,7 @@ const BILLS = [
 
 const T = {
   es: {
-    title: "Dos hojas, las mismas facturas",
+    title: pieces.match.es,
     lead: "Compara primero los totales y después factura a factura. Pulsa un estado para corregirlo.",
     mode: "Comparar",
     modes: [["total", "Los totales"], ["bill", "Factura a factura"]] as const,
@@ -37,7 +38,7 @@ const T = {
     change: (id: string, where: string) => `${id}, ${where}: cambiar`,
   },
   en: {
-    title: "Two sheets, the same invoices",
+    title: pieces.match.en,
     lead: "Compare the totals first and then invoice by invoice. Press a status to correct it.",
     mode: "Compare",
     modes: [["total", "The totals"], ["bill", "Invoice by invoice"]] as const,

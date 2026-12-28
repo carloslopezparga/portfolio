@@ -13,10 +13,10 @@ import { profile } from "@/content/profile";
 import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
-import { formatRange, hasLocale, inLang } from "@/lib/i18n";
+import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { nextOf, others, stackLabel } from "@/lib/works";
+import { dates, nextOf, others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => works.map((w) => ({ lang, id: w.id })));
@@ -49,8 +49,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const after = nextOf(w);
   const told = notes.filter((n) => n.work === w.id);
   const home = versionPath("v2", lang);
-  const month = (d: NonNullable<typeof w.from>) => formatRange(d, d, lang).split(" – ")[0];
-  const when = w.when ? t(w.when) : w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : month(w.from)) : w.to ? month(w.to) : null;
+  const when = dates(w, lang);
 
   return (
     <>

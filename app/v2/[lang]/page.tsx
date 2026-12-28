@@ -10,6 +10,7 @@ import { Poster } from "@/components/v2/Poster";
 import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
 import { notes } from "@/content/notes";
+import { pieces } from "@/content/pieces";
 import { Years } from "@/components/v2/Years";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
@@ -18,8 +19,8 @@ import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { cvPath, figuresPath, fitPath, notePath, rolePath, workPath } from "@/lib/site";
-import { experience, filters, madeAt, tiles, uses } from "@/lib/works";
+import { cvPath, dossierPath, fitPath, figuresPath, labPath, notePath, rolePath, workPath } from "@/lib/site";
+import { experience, facts, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
 /** Cada trabajo y su engranaje. */
@@ -54,14 +55,13 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   const t = <T,>(x: L<T>) => x[lang];
   const p = profile;
   const job = (id: string) => experience.find((e) => e.id === id)!;
-  const upm = p.education.find((e) => e.id === "upm")!;
-  const metric = (id: string, i = 0) => formatMetric(job(id).metrics![i], lang);
   // cada cifra lleva a donde se explica
-  const facts: { n: string; text: string; href: string; only?: string }[] = [
-    { n: metric("classy-night-society"), text: t(v2.facts.payouts), href: workPath(lang, "payout-system") },
-    { n: metric("prophero"), text: t(v2.facts.tools), href: "#projects", only: "prophero" },
-    { n: metric("grupo-lalala"), text: t(v2.facts.events), href: "#lalala" },
-    { n: String((upm.chips ?? []).filter((c) => has(c) && /Matrícula/.test(c.label.en)).length), text: t(v2.facts.honours), href: "#education" },
+  const four = facts(lang);
+  const lead: { n: string; text: string; href: string; only?: string }[] = [
+    { ...four.payouts, href: workPath(lang, "payout-system") },
+    { ...four.tools, href: "#projects", only: "prophero" },
+    { ...four.events, href: "#lalala" },
+    { ...four.honours, href: "#education" },
   ];
   const P = v2.projects;
 
@@ -90,7 +90,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
             </div>
           </div>
           <dl className="facts" aria-label={t(v2.hero.facts)}>
-            {facts.map((f) => (
+            {lead.map((f) => (
               <div key={f.text}>
                 <dt>{f.href.startsWith("#") ? <a href={f.href} data-only={f.only}>{f.text}</a> : <Link href={f.href}>{f.text}</Link>}</dt>
                 <dd>{f.n}</dd>
@@ -113,11 +113,15 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
             </ul>
             <p>
               <Link href={fitPath(lang)}>{t(v2.fit.link)}</Link>
+              <Link href={dossierPath(lang)}>{t(v2.dossier.title)}</Link>
             </p>
           </nav>
           <header>
             <h2>{t(P.title)}</h2>
-            <p>{t(P.intro)}</p>
+            <p>
+              {t(P.intro)}{" "}
+              <Link href={labPath(lang)}>{t(v2.lab.all).replace("{n}", String(Object.keys(pieces).length))}</Link>
+            </p>
           </header>
           <Gallery
             tiles={tiles(lang)}
