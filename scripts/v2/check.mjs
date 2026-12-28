@@ -340,6 +340,22 @@ await part("aspecto", async () => {
     for (let k = 0; k < shots[i].length; k++) if (Math.abs(shots[i][k] - shots[i + 2][k]) > 6) far++;
     say(far / shots[i].length < 0.001, `mismo aspecto en claro y en oscuro a ${w}px`, far ? `${((far / shots[i].length) * 100).toFixed(3)} % distinto` : "");
   }
+  // con los colores del sistema (alto contraste de Windows): sin fotos detrás del texto, y lo elegido, las bolas y los mandos se siguen viendo
+  if (kind === "chromium")
+    for (const colorScheme of ["light", "dark"]) {
+      const { p, c } = await open(paths[0], 1280, 800, { forcedColors: "active", colorScheme });
+      const wrong = [];
+      if (!(await p.evaluate(() => matchMedia("(forced-colors: active)").matches))) wrong.push("no se ha activado");
+      if (await p.evaluate(() => __v(".poster, .stage").length)) wrong.push("queda la foto detrás del texto");
+      const paper = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      if ((await p.evaluate(() => getComputedStyle(__v('.chips [aria-pressed="true"]')[0], "::after").backgroundColor)) === paper) wrong.push("no se ve qué filtro está puesto");
+      if (!(await p.evaluate(() => __v(".try .balls i").every((e) => getComputedStyle(e).backgroundImage !== "none" || getComputedStyle(e).boxShadow !== "none")))) wrong.push("se pierden las bolas de la cuenta");
+      await p.goto(BASE + PAINS[0] + "?tengo=weekly-report", { waitUntil: "load" });
+      await p.waitForTimeout(500);
+      if ((await p.evaluate(() => getComputedStyle(__v(".pain input:checked + i")[0], "::after").backgroundImage)) === "none") wrong.push("no se ve qué problema está marcado");
+      say(!wrong.length, `colores del sistema, en ${colorScheme === "light" ? "claro" : "oscuro"}`, wrong.join(" | "));
+      await c.close();
+    }
   // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
   {
     const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });

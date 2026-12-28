@@ -1366,7 +1366,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   html:not([data-motion="full"]) *, html:not([data-motion="full"]) *::before, html:not([data-motion="full"]) *::after { animation: none !important; transition: none !important; }
 }
 @media (forced-colors: active) {
-  .stage { display: none; }
+  .stage, .poster { display: none; }
   .btn, .btn-2, .hd-cv { border: 1px solid ButtonText; }
   .hd { background: Canvas; }
   /* sin figuras no hace falta el hueco que ocupaban */
@@ -1374,6 +1374,14 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .hero { gap: 6svh; }
   .act { padding-block: 9svh; }
   .hd-nav a[aria-current] { text-decoration: underline; }
+  /* las demos y la barra se quedan con sus colores, que ya contrastan: sin ellos se pierden las bolas, los mandos y las gráficas */
+  .try, .tally { forced-color-adjust: none; }
+  .years-row i, .years-row i::before, .years-row i::after, .steps ol::after, .path li::after, .pain i::after { forced-color-adjust: none; }
+  .pain i { border: 1.5px solid ButtonText; }
+  .pain i::after { inset: -1.5px; }
+  /* lo elegido va marcado con una raya, que es un fondo */
+  button[aria-pressed]::before, button[aria-pressed]::after, .hd-nav a::after, .hire a::before, .facts > div::before, .wall h3::before { background: Highlight; }
+  .minute-link::before { background: LinkText; }
   .act-text { position: static; width: auto; max-width: 46em; }
   .scene, .scene:last-of-type { min-height: 0; }
   .scene-in { position: static; min-height: 0; padding-block: 9svh; }
