@@ -210,6 +210,15 @@ export const v2 = {
     note: { en: "An AI agent, not Carlos. It only knows what is on this site and in the CV.", es: "Es un agente de IA, no Carlos. Solo sabe lo que hay en esta web y en el CV." },
     ready: { en: "Prepared answers", es: "Respuestas preparadas" },
     readyTag: { en: "Prepared answer, from the CV", es: "Respuesta preparada, del CV" },
+    readyCard: { en: "Prepared answer, from the project's page", es: "Respuesta preparada, de la ficha del proyecto" },
+    /** {x}: un proyecto o Carlos */
+    about: { en: "About {x}", es: "Sobre {x}" },
+    work: {
+      why: { en: "What does it solve?", es: "¿Qué resuelve?" },
+      part: { en: "Which part did Carlos do?", es: "¿Qué parte hizo Carlos?" },
+      limits: { en: "What does it not do yet?", es: "¿Qué no hace todavía?" },
+      stack: { en: "What is it made with?", es: "¿Con qué está hecho?" },
+    },
     placeholder: { en: "Or write your own question", es: "O escribe tu pregunta" },
     send: { en: "Send", es: "Enviar" },
     offline: { en: "The live agent is off right now. The prepared answers still work, or write to", es: "El agente en directo está apagado ahora mismo. Las respuestas preparadas sí funcionan, o escribe a" },

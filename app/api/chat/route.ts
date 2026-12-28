@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { parseMessages, type ChatMessage } from "@/lib/agent/request";
-import { asSite, type Site } from "@/lib/agent/site";
+import { asPage, asSite, type Site } from "@/lib/agent/site";
 import { agentTools, validateAction } from "@/lib/agent/tools";
 import { systemPrompt } from "@/lib/agent/system-prompt";
 import { checkRateLimit } from "@/lib/ratelimit";
@@ -25,10 +25,13 @@ export async function POST(req: Request) {
 
   let messages: ChatMessage[] | null = null;
   let site: Site = "v1";
+  let page: string | null = null;
   try {
     const body: unknown = await req.json();
     messages = parseMessages(body);
-    site = asSite((body as { site?: unknown } | null)?.site);
+    const at = body as { site?: unknown; page?: unknown } | null;
+    site = asSite(at?.site);
+    page = asPage(site, at?.page);
   } catch {
     messages = null;
   }
@@ -46,6 +49,8 @@ export async function POST(req: Request) {
   const client = new Anthropic();
   const tools = agentTools(site);
   const system: Anthropic.TextBlockParam[] = [{ type: "text", text: systemPrompt(site), cache_control: { type: "ephemeral" } }];
+  // apart from the cached text, so that it stays the same for everyone
+  if (page) system.push({ type: "text", text: `The visitor is on the page of project [${page}] right now: "it" or "this project" means that one, and there is no need to open it.` });
   const convo: Anthropic.MessageParam[] = messages.map((m) => ({ role: m.role, content: m.content }));
   const encoder = new TextEncoder();
 

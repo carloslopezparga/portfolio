@@ -180,6 +180,7 @@ export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
         <Ask
           lang={lang}
           answers={answers}
+          page={work}
           onClose={() => {
             setAsking(false);
             opener.current?.focus({ preventScroll: true });
