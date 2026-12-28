@@ -7,6 +7,7 @@ export const oleacarb: Work = {
   place: "university",
   where: { es: "Proyecto de equipo que dirigí, ETSII-UPM", en: "Team project I led, ETSII-UPM" },
   fields: ["engineering", "web"],
+  leg: "plant",
   state: "done",
   from: "2026-09",
   to: "2026-12",

@@ -7,6 +7,7 @@ export const partnerPipeline: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["data"],
+  leg: "find",
   state: "review",
   from: "2026-12",
   pain: { area: "track", es: "Hay contactos esperando respuesta y no sabemos cuáles.", en: "There are contacts waiting for an answer and we do not know which ones." },

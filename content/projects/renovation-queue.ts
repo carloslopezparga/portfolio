@@ -7,6 +7,7 @@ export const renovationQueue: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["automation", "data"],
+  leg: "renovate",
   state: "live",
   from: "2026-12",
   pain: { area: "track", es: "Hay expedientes parados y nadie sabe desde cuándo.", en: "Some files are stuck and nobody can say for how long." },

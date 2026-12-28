@@ -59,6 +59,9 @@ export const works: Work[] = [
 /** Cuántos caben en la portada. Los demás, en su página. */
 export const SHOWN = 6;
 
+/** En marcha: en producción, en validación o listo para activar. Un piloto no cuenta. */
+export const isRunning = (w: Work) => ["live", "review", "ready"].includes(w.state);
+
 export const workIds = works.map((w) => w.id);
 export const work = (id: string) => works.find((w) => w.id === id);
 

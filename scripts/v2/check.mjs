@@ -77,6 +77,8 @@ const [ES, EN] = [some(await works(WORKS[0])), some(await works(WORKS[1]))];
 const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
 const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
 const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</ul>")));
+/** PropHero y la ETSII, enteros: se llega desde el perfil. */
+const STAGES = await Promise.all(paths.map((h) => listed(h, 'class="me-both"', "</div>")));
 const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
 const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
 const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
@@ -123,7 +125,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0], PAINS[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], ...STAGES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0], PAINS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1201, 1280, 1920]) {
@@ -585,6 +587,47 @@ for (const [name, [es, en]] of [
     }
   });
 
+// 8 a cero. una etapa entera (PropHero, la ETSII): el mapa y los tramos cuentan lo mismo, no falta ninguno de sus proyectos y se llega desde sus fichas
+await part("etapas", async () => {
+  const [es, en] = STAGES;
+  say(es.length === en.length && es.length > 1, `${es.length} etapas, en los dos idiomas`);
+  const N = { es: ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"], en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] };
+  for (const [i, u] of [...es, ...en].entries()) {
+    const spanish = i < es.length;
+    const wrong = [...(await inner(u, spanish ? [DESK, HAND] : [DESK], spanish, u.endsWith("/prophero") ? 2 : 1)), ...(await linked(u, [...en, ...es][i]))];
+    const { p, c, errs } = await open(u + "?foto", ...DESK);
+    const x = await p.evaluate(() => {
+      const said = (q) => [...document.querySelectorAll(q)].map((e) => e.textContent.trim());
+      return {
+        map: [...document.querySelectorAll(".way-map li")].map((e) => [e.querySelector("a").hash.slice(1), ...[...e.querySelectorAll("span")].map((s) => s.textContent)].join("|")),
+        legs: [...document.querySelectorAll(".leg")].map((e) => [e.id, ...[...e.querySelectorAll("h4")].map((s) => s.textContent.trim())].join("|")),
+        works: [...document.querySelectorAll(".leg h4 a")].map((a) => a.getAttribute("href")),
+        pdf: document.querySelector(".acts .btn").getAttribute("href").split("fichas=")[1]?.split("."),
+        pdfSays: said(".acts .btn")[0],
+        lead: said(".open .lead")[0],
+        states: said(".entry .st"),
+      };
+    });
+    const n = x.works.length;
+    if (!n || x.map.join() !== x.legs.join()) wrong.push(`el mapa y los tramos no dicen lo mismo: ${x.map.join(" / ")} y ${x.legs.join(" / ")}`);
+    if (x.pdf?.join() !== x.works.map((w) => w.split("/").pop()).join() || !x.pdfSays.includes(N[spanish ? "es" : "en"][n])) wrong.push(`«${x.pdfSays}» lleva ${x.pdf?.length} fichas y hay ${n}`);
+    if (u.endsWith("/prophero")) {
+      const all = (await (await fetch(BASE + WORKS[0])).text()).split('class="wall"')[1].match(/>(?:PropHero|En PropHero)[^<]*</g)?.length ?? 0;
+      const word = new RegExp(`^${N[spanish ? "es" : "en"][n]}\\b`, "i");
+      if (!word.test(x.lead) || (all && all !== n)) wrong.push(`dice «${x.lead}», hay ${n} y en la galería, ${all}`);
+    }
+    // desde el mapa se llega al tramo, y desde la ficha se vuelve a la etapa
+    await p.locator(".way-map a").last().click();
+    await p.waitForTimeout(900);
+    if (!(await p.evaluate(() => Math.abs(document.querySelector(".leg:last-of-type").getBoundingClientRect().top) < 160))) wrong.push("el mapa no lleva a su tramo");
+    const back = await (await fetch(BASE + x.works[0])).text();
+    if (!back.includes(`href="${u}"`)) wrong.push(`${x.works[0]} no lleva a su etapa`);
+    wrong.push(...errs);
+    await c.close();
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
 // 8 a bis. las preguntas de una entrevista: el índice y las respuestas casan, y desde ahí se abre el agente
 await part("preguntas", async () => {
   for (const [i, u] of QUESTIONS.entries()) {
@@ -860,7 +903,7 @@ await part("probar", async () => {
 // parte que no está. Los textos, uno a uno, en scripts/check-data.mjs
 await part("idiomas", async () => {
   const { p, c } = await open(paths[1], 800, 600);
-  const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
+  const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES, STAGES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
   for (const [es, en] of twins) {
     const wrong = await p.evaluate(
       async ([es, en]) => {

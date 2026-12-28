@@ -29,6 +29,8 @@ export const workPath = inner("projects", "proyectos");
 export const rolePath = inner("for", "para");
 /** Una nota (content/notes.ts) */
 export const notePath = inner("notes", "notas");
+/** Una etapa: PropHero, la ETSII (content/chapters.ts) */
+export const chapterPath = inner("background", "trayectoria");
 /** Las páginas sueltas: una dirección por idioma */
 const single = (en: string, es: string) => (lang: "en" | "es") => `${versionPath("v2", lang) === "/" ? "" : versionPath("v2", lang)}/${lang === "en" ? en : es}`;
 /** Todos los proyectos. Con ?tema=<filtro> o ?con=<palabra>, ya filtrados. */

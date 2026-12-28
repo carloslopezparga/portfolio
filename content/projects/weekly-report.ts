@@ -7,6 +7,7 @@ export const weeklyReport: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["automation", "ai"],
+  leg: "run",
   state: "live",
   from: "2026-11",
   pain: { area: "repeat", es: "Cada semana alguien pierde una mañana escribiendo el informe.", en: "Every week someone loses a morning writing the report." },

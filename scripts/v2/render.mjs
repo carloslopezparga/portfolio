@@ -44,10 +44,10 @@ const sharp = need("sharp");
 /** Las paradas de la portada, los proyectos, los puestos y las notas, leídos del propio código. */
 async function lists() {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
-  await esbuild.build({ stdin: { contents: `export { HOME, INNER } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  await esbuild.build({ stdin: { contents: `export { HOME, INNER } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { chapters, leadOf } from "./content/chapters"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
   return import(out);
 }
-const { HOME, INNER, works, workIds, roles, notes, v2, minute, interview, questions, problems, solved } = await lists();
+const { HOME, INNER, works, workIds, roles, chapters, leadOf, notes, v2, minute, interview, questions, problems, solved } = await lists();
 const STATIONS = [...HOME, ...INNER, ...workIds];
 /** el segundo en el que cada figura se lee mejor (las demás, a los 8) */
 const AT = { portada: 12, detecto: 18.6, automatizo: 12, metodo: 12, etsii: 7, estudios: 7, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
@@ -116,6 +116,7 @@ const CARDS = [
   ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
   ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
   ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
+  ...chapters.map((c) => ({ id: `etapa-${c.id}`, stop: c.stop, title: c.name, line: { en: leadOf(c, "en"), es: leadOf(c, "es") } })),
   { id: "proyectos", stop: "proyectos", title: v2.projects.title, line: v2.projects.meta },
   { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
   { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },

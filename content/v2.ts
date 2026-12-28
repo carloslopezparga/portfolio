@@ -2,11 +2,11 @@
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
  * los de cada proyecto, en su ficha de content/projects/.
  */
-import { works } from "./projects";
+import { isRunning, works } from "./projects";
 import type { Experience, L, Metric, RefId } from "./types";
 
-/** Los de PropHero que están en marcha: en producción, en validación o listos para activar. Un piloto no cuenta. */
-const RUNNING = works.filter((w) => w.place === "prophero" && ["live", "review", "ready"].includes(w.state)).length;
+/** Los de PropHero que están en marcha. */
+const RUNNING = works.filter((w) => w.place === "prophero" && isRunning(w)).length;
 
 export const v2 = {
   meta: {
@@ -344,7 +344,6 @@ export const v2 = {
     clear: { en: "Show them all", es: "Ver todos" },
     here: { en: "What I have built here", es: "Lo que he construido aquí" },
     /** en un puesto con muchos; {n}: los que no caben */
-    moreHere: { en: "and {n} more", es: "y {n} más" },
     /** la ventana de la portada: unos pocos, y de todo */
     few: { en: "To start with: tools a company works with, open source, research and engineering.", es: "Para empezar: herramientas con las que trabaja una empresa, código abierto, investigación e ingeniería." },
     /** {n}: cuántos hay */

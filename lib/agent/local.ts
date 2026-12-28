@@ -1,3 +1,4 @@
+import { story } from "@/content/chapters";
 import { minute } from "@/content/minute";
 import { problems, solved } from "@/content/problems";
 import { profile } from "@/content/profile";
@@ -9,7 +10,7 @@ import { languages, record, topics } from "@/lib/evidence";
 import { read } from "@/lib/fit";
 import { cardPath, dossierPath, figuresPath, minutePath, problemsPath, questionsPath, workPath, worksPath } from "@/lib/site";
 import type { UIAction } from "@/lib/ui-bus";
-import { experience, facts } from "@/lib/works";
+import { chapterAt, experience, facts } from "@/lib/works";
 
 /**
  * El agente sin la IA: contesta con los datos de la web a lo que se puede contestar así (un proyecto o una empresa por su nombre,
@@ -160,7 +161,7 @@ export function localAnswer(question: string, lang: Locale, ready: Ready[]): Loc
   if (has(/como trabaja|metodo|how does he work|method|approach|proceso de trabajo/)) return { text: v2.method.steps.map((s) => `${s.name[lang]}. ${s.lead[lang]}`).join(" "), go: { type: "scroll_to", sectionId: "method" } };
   if (has(/voluntari|volunteer|\bdana\b|sudafrica|south africa|banco de alimentos|food bank/)) return { text: `${join(profile.volunteering.map((v) => v.title[lang]), t.y)}.`, go: { type: "scroll_to", sectionId: "volunteering" } };
   if (has(/experien|donde (ha )?trabaj|where (has|does) he work|jobs?\b|empleos/)) return { text: `${t.since(record(lang).since)} ${join(experience.map((e) => e.company), t.y)}.`, go: { type: "scroll_to", sectionId: "experience" } };
-  if (has(/estudi|carrera|universidad|\bgrado\b|degree|universit|\bstud(y|ies|ied)|matricula|intercambio|exchange|erasmus/)) return { text: `${record(lang).degree}. ${v2.education.honours[lang]} ${v2.education.exchange[lang]}`, go: { type: "scroll_to", sectionId: "education" } };
+  if (has(/estudi|carrera|universidad|\bgrado\b|degree|universit|\bstud(y|ies|ied)|matricula|intercambio|exchange|erasmus/)) return { text: `${record(lang).degree}. ${v2.education.honours[lang]} ${v2.education.exchange[lang]} [${story.more.upm[lang]}](${chapterAt("upm", lang)}).`, go: { type: "scroll_to", sectionId: "education" } };
   if (has(/que ha automatizado|what has he automated/)) return prepared("automated");
   if (has(/(mejor|primer|first|best|start).*(proyecto|project)|(proyecto|project).*(primero|first|mejor|best)/)) return prepared("first");
   if (has(/proyecto|project/)) return { text: `${t.projects(works.length, join(works.slice(0, 4).map((w) => link(w.id, lang)), t.y))} [${v2.projects.see[lang].replace("{n}", String(works.length))}](${worksPath(lang)}).`, go: { type: "scroll_to", sectionId: "projects" } };

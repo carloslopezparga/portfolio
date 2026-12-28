@@ -7,6 +7,7 @@ export const revenueDashboard: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["data"],
+  leg: "collect",
   state: "review",
   from: "2026-11",
   pain: { area: "money", es: "Nuestra hoja dice una cosa y la de Finanzas, otra.", en: "Our spreadsheet says one thing and Finance's says another." },

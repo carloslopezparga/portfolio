@@ -10,14 +10,14 @@ import { Shots } from "@/components/v2/Shots";
 import { Foot } from "@/components/v2/Foot";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
-import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
+import { FIELDS, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { lastChange } from "@/lib/repo";
 import { notePath, problemsPath, SITE_URL, workPath, worksPath } from "@/lib/site";
-import { dates, nextOf, others, stackLabel } from "@/lib/works";
+import { chapterFor, dates, nextOf, others, stackLabel } from "@/lib/works";
 
 /** Con el selector que pide la versión de texto: sin él, el iPhone la pinta como un emoji. */
 const ARROW = "\u00a0\u2197\ufe0e";
@@ -52,6 +52,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const c = v2.work;
   const after = nextOf(w);
   const told = notes.filter((n) => n.work === w.id);
+  const whole = chapterFor(w, lang);
   const all = worksPath(lang);
   const when = dates(w, lang);
   const code = w.links?.find((l) => l.kind === "code")?.url;
@@ -80,7 +81,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <dl className="card">
               <div>
                 <dt>{t(c.where)}</dt>
-                <dd>{PLACES[w.place] ? <Link href={`${all}?tema=${w.place}`}>{t(w.where)}</Link> : t(w.where)}</dd>
+                <dd>{whole ? <Link href={whole}>{t(w.where)}</Link> : t(w.where)}</dd>
               </div>
               <div>
                 <dt>{t(c.state)}</dt>

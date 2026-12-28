@@ -1,3 +1,4 @@
+import { chapters } from "@/content/chapters";
 import { profile, refLabels } from "@/content/profile";
 import { notes } from "@/content/notes";
 import { FIELDS, STATES, works } from "@/content/projects";
@@ -8,7 +9,7 @@ import { roles } from "@/content/roles";
 import { has, isTodo, type DateISO } from "@/content/types";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric, isSkill } from "@/lib/metrics";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, worksPath } from "@/lib/site";
+import { cardPath, chapterPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, worksPath } from "@/lib/site";
 import { experience, stackLabel } from "@/lib/works";
 import { idsFor, type Site } from "./site";
 import { bookingEnabled } from "./tools";
@@ -50,6 +51,7 @@ function pages() {
     `- His card, to save his contact or show a QR code: ${cardPath("en")} · ${cardPath("es")}`,
     `- Every figure on the site, with its source: ${figuresPath("en")} · ${figuresPath("es")}`,
     `- Paste a job posting and see what it asks for, where he has done it and what is missing (it runs in the visitor's browser): ${fitPath("en")} · ${fitPath("es")}`,
+    ...chapters.map((c) => `- ${c.name.en}, told in full: ${c.path.legs.map((l) => `${l.name.en} (${l.ask.en})`).join(", ")}: ${chapterPath("en", c.slug.en)} · ${chapterPath("es", c.slug.es)}`),
     ...roles.map((r) => `- For people hiring for ${r.name.en} (${r.jobs.en}): ${rolePath("en", r.slug.en)} · ${rolePath("es", r.slug.es)}`),
     ...notes.map((n) => `- Note, "${n.title.en}". ${n.line.en} ${notePath("en", n.slug.en)} · ${notePath("es", n.slug.es)}`),
   ];

@@ -1,10 +1,11 @@
+import { chapters } from "@/content/chapters";
 import { profile, refLabels } from "@/content/profile";
 import { FIELDS, PLACES, STATES, type Work, workIds, works } from "@/content/projects";
 import { type Experience, has, type Locale, type RefId, type StackRef } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange } from "./i18n";
 import { formatMetric } from "./metrics";
-import { workPath, worksPath } from "./site";
+import { chapterPath, workPath, worksPath } from "./site";
 
 export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" ? profile.stack.find((x) => x.id === s)!.label[lang] : s.label);
 
@@ -30,6 +31,14 @@ export const jobAt: Record<string, string> = { prophero: "prophero", "grupo-lala
 
 /** Los proyectos hechos en cada trabajo. */
 export const madeAt = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
+
+/** La página de una etapa (content/chapters.ts), por el id de su puesto o de sus estudios. */
+export const chapterAt = (id: string, lang: Locale) => {
+  const c = chapters.find((x) => x.id === id);
+  return c ? chapterPath(lang, c.slug[lang]) : null;
+};
+/** La de un proyecto: la etapa que tiene un tramo para él. */
+export const chapterFor = (w: Work, lang: Locale) => chapterAt(chapters.find((c) => c.path.legs.some((l) => l.id === w.leg))?.id ?? "", lang);
 
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -59,6 +68,18 @@ export function uses(id: (typeof profile.stack)[number]["id"], lang: Locale) {
   const said = new Set<string>([...workIds, ...(list.some((w) => w.place === "prophero") ? ["prophero"] : []), ...(list.some((w) => w.place === "company") ? ["classy-night-society"] : []), "this-site"]);
   const refs = [...(v2.skills.extra[id] ?? []), ...profile.stack.find((s) => s.id === id)!.usedIn.map((u) => (typeof u === "string" ? u : (u as { id: RefId }).id))];
   return { find: id === "automation" ? FIELDS.automation[lang] : stackLabel(id, lang), works: list.map((w) => ({ id: w.id, name: w.name[lang], href: workPath(lang, w.id) })), others: refs.filter((r) => !said.has(r)).map((r) => (r === "giti" ? "ETSII-UPM" : refLabels[r][lang])) };
+}
+
+/** Con qué están hechos varios proyectos: cada cosa, y en cuántos. Primero lo que más se repite. */
+export function stackCount(list: Work[], lang: Locale) {
+  const seen = new Map<string, { ref: StackRef; label: string; n: number }>();
+  for (const ref of list.flatMap((w) => (w.plan ? [] : w.stack))) {
+    const label = stackLabel(ref, lang);
+    const x = seen.get(label);
+    if (x) x.n++;
+    else seen.set(label, { ref, label, n: 1 });
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n);
 }
 
 /** Todos los proyectos con una herramienta en el buscador, si la usa más de uno. */

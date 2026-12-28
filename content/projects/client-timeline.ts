@@ -7,6 +7,7 @@ export const clientTimeline: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["automation"],
+  leg: "sell",
   state: "review",
   from: "2026-12",
   pain: { area: "repeat", es: "Las fechas que damos a cada cliente se calculan a mano, una por una.", en: "The dates we give each client are worked out by hand, one by one." },
