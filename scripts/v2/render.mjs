@@ -5,6 +5,7 @@
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp y <proyecto>-og.jpg
+ *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
  *   node scripts/v2/render.mjs og                                     → public/v2/og-{en,es}.jpg
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
@@ -134,6 +135,28 @@ if (cmd === "fotos") {
     }
     await close();
   }
+} else if (cmd === "giros") {
+  // empieza en la misma imagen que la portada y la cámara rodea la figura mientras trabaja
+  const [W, H, FPS, N, TURN] = [720, 540, 30, 84, 0.5];
+  const ids = a[0] ? a[0].split(",") : workIds;
+  const { p, close } = await open(W, H);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "v2-giro-"));
+  for (const id of ids) {
+    await p.evaluate(([i, t, area]) => window.at(i, t, area), [id, when(id), COVER]);
+    await p.evaluate((c) => window.flat(c), NAVY);
+    await p.evaluate(() => (window.yaw0 = window.W.views[0].yaw));
+    for (let f = 0; f < N; f++) {
+      const k = f / (N - 1);
+      await p.evaluate(([dt, turn]) => ((window.W.views[0].yaw = window.yaw0 + turn), window.step(dt)), [f ? 1 / FPS : 0, TURN * k * k * (3 - 2 * k)]);
+      fs.writeFileSync(path.join(tmp, `${String(f).padStart(3, "0")}.png`), await grab(p));
+    }
+    const out = path.join(ROOT, "public/v2/portadas", id + ".mp4");
+    // aq-mode 3: los bits, a las zonas oscuras, que es donde se notarían los escalones
+    await new Promise((ok, no) => spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(tmp, "%03d.png"), "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "30", "-preset", "slower", "-aq-mode", "3", "-bf", "5", "-movflags", "+faststart", out], { stdio: "inherit" }).on("close", (c) => (c ? no(new Error("ffmpeg")) : ok())));
+    console.log(id, Math.round(fs.statSync(out).size / 1024), "KB");
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+  await close();
 } else if (cmd === "og") {
   // la portada con el nombre y el titular encima, en la misma letra que la web
   const { p, close } = await open(1200, 630);
@@ -181,4 +204,4 @@ if (cmd === "fotos") {
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("fotos | portadas | foto | og | video");
+} else console.log("fotos | portadas | giros | foto | og | video");

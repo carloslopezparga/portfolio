@@ -65,8 +65,8 @@ const context = async (o) => {
   if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
   return c;
 };
-/** Las páginas de los proyectos, tal como las enlaza la galería. */
-const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+/** Las páginas de los proyectos, en el orden de la galería. */
+const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
 const [ES, EN] = [await works(paths[0]), await works(paths[1])];
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });

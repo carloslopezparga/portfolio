@@ -47,7 +47,8 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const after = nextOf(w);
   const home = versionPath("v2", lang);
   const year = new Date(await today()).getUTCFullYear();
-  const when = w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : formatRange(w.from, w.from, lang).split(" – ")[0]) : w.to ? formatRange(w.to, w.to, lang).split(" – ")[0] : null;
+  const month = (d: NonNullable<typeof w.from>) => formatRange(d, d, lang).split(" – ")[0];
+  const when = w.when ? t(w.when) : w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : month(w.from)) : w.to ? month(w.to) : null;
 
   return (
     <>

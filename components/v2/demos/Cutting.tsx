@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { type DemoProps, eur, num, Panel, path, Range, scale, Tiles, useWidth } from "./kit";
+import { type DemoProps, eur, num, Panel, path, per, Range, scale, Tiles, useWidth } from "./kit";
 
 /**
  * La cuenta de un cilindrado: cortar más deprisa ahorra máquina y gasta filo. Tiempo de corte = π·D·L/(1000·V·f) por pasada;
@@ -99,7 +99,7 @@ export default function Cutting({ lang }: DemoProps) {
         <>
           <Range label={t.speed} value={V} min={40} max={260} step={2} onChange={setV} show={`${V} m/min`} />
           <Range label={t.feed} value={f} min={0.1} max={0.35} step={0.01} onChange={setF} show={`${num(lang, f, 2)} mm/${lang === "es" ? "vuelta" : "rev"}`} />
-          <Range label={t.hour} value={hour} min={20} max={120} step={5} onChange={setHour} show={`${eur(lang, hour)}/h`} />
+          <Range label={t.hour} value={hour} min={20} max={120} step={5} onChange={setHour} show={per(lang, hour, "h")} />
           <p>
             <button type="button" className="btn-txt" onClick={() => setV(best)} disabled={V === best}>
               {t.best}

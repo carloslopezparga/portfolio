@@ -12,7 +12,7 @@ const range = (s: DateISO | null, e: DateISO | null) => formatRange(s, e, "en");
 /** Every project card of v2 (content/projects) as plain text: each one has its own page. */
 function cards() {
   return works.map((w) => {
-    const when = w.from ? `, since ${formatMonth(w.from, "en")}` : w.to ? `, ${formatMonth(w.to, "en")}` : "";
+    const when = w.when ? `, ${w.when.en.toLowerCase()}` : w.from ? `, since ${formatMonth(w.from, "en")}` : w.to ? `, ${formatMonth(w.to, "en")}` : "";
     const list = (x: { name: { en: string }; text: { en: string } }[]) => x.map((p) => `${p.name.en}: ${p.text.en}`).join(" ");
     return [
       `- [${w.id}] ${w.name.en}. ${w.line.en} Where: ${w.where.en}${when}. Status: ${STATES[w.state].en}. Topics: ${w.fields.map((f) => FIELDS[f].en).join(", ")}.`,

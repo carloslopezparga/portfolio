@@ -8,8 +8,7 @@ export const payoutSystem: Work = {
   where: { es: "Classy Night Society", en: "Classy Night Society" },
   fields: ["automation"],
   state: "done",
-  from: "2024-01",
-  to: "2025-11",
+  when: { es: "Entre 2024 y 2025", en: "Between 2024 and 2025" },
   before: { es: "Cada pago se liquidaba a mano.", en: "Every payout was settled by hand." },
   now: { es: "El sistema los calcula y el ciclo de pagos dura un 80\u00a0% menos.", en: "The system works them out and the payment cycle is 80% shorter." },
   problem: {

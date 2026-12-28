@@ -33,6 +33,8 @@ export interface Work {
   /** Mes en que empezó y, si terminó, en que terminó. Si no se sabe, se deja fuera. */
   from?: DateISO;
   to?: DateISO;
+  /** En vez de las dos anteriores, si solo se sabe más o menos. */
+  when?: L;
   /** Antes y ahora, en una frase cada uno. En los de investigación, la pregunta y la respuesta (`ask`). */
   before: L;
   now: L;

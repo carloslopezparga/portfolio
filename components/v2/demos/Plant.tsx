@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type DemoProps, num, Panel, path, pct, Pick, Range, scale, Tiles, useWidth } from "./kit";
+import { type DemoProps, num, Panel, path, pct, per, Pick, Range, scale, Tiles, useWidth } from "./kit";
 import { type MCConfig, runBatch } from "./oleacarb/montecarlo";
 import { minPrice, simulate, YEARS } from "./oleacarb/sim";
 
@@ -48,9 +48,9 @@ const T = {
     title: "Does the plant pay off?",
     lead: "The report's economic model, live. Move the things nobody can be sure of.",
     price: "Price of hard carbon",
-    yield: "Char obtained from the pits",
+    yield: "Char obtained from the olive pits",
     capex: "Investment against the estimate",
-    bone: "Cost of the pits",
+    bone: "Cost of the olive pits",
     aid: "Investment grant",
     aids: [[0, "None"], [0.1, "10%"], [0.2, "20%"], [0.3, "30%"]] as const,
     reset: "Back to the report's case",
@@ -128,10 +128,10 @@ export default function Plant({ lang }: DemoProps) {
       note={t.note}
       controls={
         <>
-          <Range label={t.price} value={v.price_hc} min={4} max={11} step={0.1} onChange={set("price_hc")} show={`${num(lang, v.price_hc, 1)} €/kg`} />
+          <Range label={t.price} value={v.price_hc} min={4} max={11} step={0.1} onChange={set("price_hc")} show={per(lang, v.price_hc, "kg", 1)} />
           <Range label={t.yield} value={v.char_yield} min={0.2} max={0.38} step={0.005} onChange={set("char_yield")} show={pct(lang, v.char_yield, 1)} />
           <Range label={t.capex} value={v.capex_f} min={0.7} max={1.5} step={0.01} onChange={set("capex_f")} show={pct(lang, v.capex_f)} />
-          <Range label={t.bone} value={v.p_bone} min={100} max={230} onChange={set("p_bone")} show={`${v.p_bone} €/t`} />
+          <Range label={t.bone} value={v.p_bone} min={100} max={230} onChange={set("p_bone")} show={per(lang, v.p_bone, "t")} />
           <Pick label={t.aid} options={t.aids} value={v.aid_ier} onChange={set("aid_ier")} />
           <p>
             <button type="button" className="btn-txt" onClick={() => setV(REAL)} disabled={JSON.stringify(v) === JSON.stringify(REAL)}>
@@ -149,7 +149,7 @@ export default function Plant({ lang }: DemoProps) {
           { label: t.irr, value: Number.isFinite(r.irr) ? pct(lang, r.irr, 1) : "–" },
           { label: t.npv, value: M(r.npv) },
           { label: t.pay, value: Number.isFinite(r.pb) ? t.years(num(lang, r.pb, 1)) : t.never, sub: Number.isFinite(r.pb) ? t.from : undefined },
-          { label: t.min, value: `${num(lang, floor, 2)} €/kg`, sub: t.minSub },
+          { label: t.min, value: per(lang, floor, "kg", 2), sub: t.minSub },
         ]}
       />
       <div ref={box} className="plot">

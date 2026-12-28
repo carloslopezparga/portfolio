@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { MotionButton } from "@/components/v2/Chrome";
 import { CopyEmail } from "@/components/v2/CopyEmail";
+import { Demo } from "@/components/v2/demos";
 import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
@@ -305,6 +306,9 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 ))}
               </div>
             </section>
+
+            {/* antes de hablar, la cuenta de quien lee: la misma pieza que en el sistema de pagos */}
+            <Demo id="byhand" lang={lang} />
           </div>
         </div>
 

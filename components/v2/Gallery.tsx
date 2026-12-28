@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { getPrefs } from "@/lib/prefs";
+import { Cover } from "./Cover";
 import { spans } from "./rows";
 
 export interface Tile {
@@ -148,8 +149,7 @@ export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: s
           {shown.map((x, i) => (
             <li key={x.id} data-span={cols[i]} style={{ viewTransitionName: `p-${x.id}` }}>
               <Link href={x.href} data-figure={x.id}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/v2/portadas/${x.id}-640.webp`} srcSet={`/v2/portadas/${x.id}-640.webp 640w, /v2/portadas/${x.id}.webp 1280w`} sizes={cols[i] === 6 ? "(max-width: 760px) 92vw, 46vw" : cols[i] === 4 ? "(max-width: 760px) 45vw, 30vw" : "(max-width: 760px) 45vw, 22vw"} alt="" width={1280} height={960} loading="lazy" decoding="async" />
+                <Cover id={x.id} sizes={cols[i] === 6 ? "(max-width: 820px) 92vw, 46vw" : cols[i] === 4 ? "(max-width: 820px) 45vw, 30vw" : "(max-width: 820px) 45vw, 22vw"} />
                 <h3>{x.name}</h3>
                 <p>{x.line}</p>
                 <p className="meta">

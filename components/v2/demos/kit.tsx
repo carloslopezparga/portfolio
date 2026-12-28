@@ -11,6 +11,8 @@ export const num = (lang: Lang, n: number, d = 0) => (n < 0 && Number(n.toFixed(
 export const pct = (lang: Lang, x: number, d = 0) => `${num(lang, x * 100, d)}${lang === "es" ? "\u00a0%" : "%"}`;
 /** 12.400 € · €12,400 */
 export const eur = (lang: Lang, n: number, d = 0) => (lang === "es" ? `${num("es", n, d)}\u00a0€` : `${n < 0 ? "−" : ""}€${num("en", Math.abs(n), d)}`);
+/** 8,0 €/kg · €8.0/kg */
+export const per = (lang: Lang, n: number, unit: string, d = 0) => `${eur(lang, n, d)}/${unit}`;
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 export const MADE_UP = { es: "Ejemplo con datos inventados.", en: "An example with made-up data." };
