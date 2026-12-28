@@ -77,6 +77,8 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const [live, setLive] = useState(false);
+  /** el 3D ya ha entrado del todo: hasta entonces la foto sigue debajo, o en su lugar asomaría la de la portada */
+  const [covered, setCovered] = useState(false);
   /** ¿se está quedando en fotos? (null: aún no se sabe) */
   const live3d = useRef<boolean | null>(null);
   /** Las fotos, de abajo arriba: la de antes aguanta debajo mientras entra la nueva. Sin ella, en cada cambio asomaría la de la portada. */
@@ -164,6 +166,14 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
     let world: World | null = null;
     let track: Track | null = null;
     let ready = false;
+    let cover = 0;
+    const show = (on: boolean) => {
+      setLive(on);
+      liveStore.set(on);
+      window.clearTimeout(cover);
+      if (on) cover = window.setTimeout(() => setCovered(true), 1000);
+      else setCovered(false);
+    };
     /** la página a la que se está yendo, por si se cambia otra vez antes de llegar */
     let turn = 0;
     const off: (() => void)[] = [];
@@ -266,8 +276,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
           setRound(1);
         };
         w.stop();
-        setLive(false); // mientras tanto, la foto
-        liveStore.set(false);
+        show(false); // mientras tanto, la foto
         document.addEventListener("visibilitychange", again);
         off.push(() => document.removeEventListener("visibilitychange", again));
         again();
@@ -290,8 +299,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       }) as EventListener, { passive: true });
       ready = true;
       go();
-      setLive(true);
-      liveStore.set(true);
+      show(true);
       idle(next, 2500);
     };
 
@@ -305,15 +313,14 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       dead = true;
       off.forEach((f) => f());
       track?.stop();
-      setLive(false);
-      liveStore.set(false);
+      show(false);
       world?.dispose();
     };
   }, [reduced, gaveUp, round]);
 
   return (
     <div className="stage" aria-hidden="true" data-live={live ? "" : undefined} ref={box}>
-      {live
+      {covered
         ? null
         : shots
             .filter((s) => !s.first)

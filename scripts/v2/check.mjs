@@ -1429,6 +1429,24 @@ if (live)
 // 10. el 3D en directo, por todas las paradas de la portada
 if (live && gl)
   await part("directo", async () => {
+    // se llega a otra parada antes de que arranque: su foto aguanta debajo hasta que el 3D la tapa
+    {
+      const { p, c } = await open(paths[1] + "?foto", 900, 560, { reducedMotion: "no-preference" });
+      await p.addInitScript(() => {
+        new MutationObserver((_, o) => {
+          if (!document.querySelector(".stage")?.hasAttribute("data-live")) return;
+          o.disconnect();
+          window.__under = document.querySelector(".stage > img[data-on]")?.src ?? "nada";
+        }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-live"] });
+      });
+      await p.goto(BASE + paths[1] + "?3d=ligera#prophero");
+      await p.waitForFunction(() => window.__under, null, { timeout: 90000 }).catch(() => {});
+      const under = await p.evaluate(() => window.__under);
+      await p.waitForTimeout(2500);
+      const left = await p.evaluate(() => document.querySelectorAll(".stage > img").length);
+      say(/\/prophero-/.test(under) && !left, "al arrancar el 3D en otra parada, su foto está debajo y luego se quita", `${under}, y quedan ${left}`);
+      await c.close();
+    }
     for (const [w, h] of [
       [900, 560],
       [390, 780],
