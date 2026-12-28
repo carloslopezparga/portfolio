@@ -9,6 +9,7 @@ export const motionforge: Work = {
   fields: ["web"],
   state: "open",
   from: "2026-12",
+  pain: { area: "explain", es: "Lo que hacemos no se entiende con un párrafo y una foto.", en: "What we do does not come across in a paragraph and a photo." },
   before: { es: "La misma animación se hacía dos veces, en dos herramientas.", en: "The same animation was made twice, in two different tools." },
   now: { es: "Una sola línea de tiempo mueve la web y renderiza el vídeo.", en: "A single timeline drives the web page and renders the video." },
   problem: {

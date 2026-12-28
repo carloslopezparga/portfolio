@@ -13,6 +13,7 @@ export const quantVolStack: Work = {
     { es: "¿Son buenas las probabilidades?", en: "Are the probabilities good?" },
     { es: "¿Le ganan al precio de mercado?", en: "Do they beat the market price?" },
   ],
+  pain: { area: "decide", es: "El modelo sale ganador y no sabemos si es suerte.", en: "The model comes out ahead and we cannot tell whether it is luck." },
   before: { es: "Sí: entre un 6 y un 7\u00a0% mejores que las del modelo de referencia, en 1,51 millones de decisiones fuera de muestra.", en: "Yes: 6 to 7% better than the reference model's, over 1.51 million out-of-sample decisions." },
   now: { es: "No. Con las reglas congeladas, la ventaja desapareció en siete días nuevos.", en: "No. With the rules frozen, the edge vanished over seven new days." },
   problem: {

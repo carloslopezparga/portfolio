@@ -9,6 +9,7 @@ export const partnerPipeline: Work = {
   fields: ["data"],
   state: "review",
   from: "2026-12",
+  pain: { area: "track", es: "Hay contactos esperando respuesta y no sabemos cuáles.", en: "There are contacts waiting for an answer and we do not know which ones." },
   before: { es: "El seguimiento era una hoja de cálculo que había que saber leer.", en: "Tracking was a spreadsheet you had to know how to read." },
   now: { es: "El embudo, el mapa y las dos últimas semanas se ven de un vistazo.", en: "The funnel, the map and the last two weeks are clear at a glance." },
   problem: {

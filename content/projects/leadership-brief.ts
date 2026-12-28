@@ -9,6 +9,7 @@ export const leadershipBrief: Work = {
   fields: ["ai", "automation"],
   state: "ready",
   from: "2026-12",
+  pain: { area: "track", es: "Dirección pregunta cómo va y le mandamos una tabla enorme.", en: "Management asks how it is going and we send them a huge table." },
   before: { es: "El correo se escribía a mano a partir de la hoja.", en: "The email was written by hand from the sheet." },
   now: { es: "El borrador se prepara solo y una persona decide si sale.", en: "The draft prepares itself and a person decides whether it goes out." },
   problem: {

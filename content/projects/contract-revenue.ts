@@ -9,6 +9,7 @@ export const contractRevenue: Work = {
   fields: ["data", "automation"],
   state: "review",
   from: "2026-11",
+  pain: { area: "money", es: "Para comprobar una cifra hay que abrir el contrato y rehacer la cuenta.", en: "To check a figure, someone has to open the contract and redo the sum." },
   before: { es: "Comprobar una cifra era abrir el contrato y rehacer la cuenta.", en: "Checking a figure meant opening the contract and redoing the sum." },
   now: { es: "La cuenta se rehace sola cada hora y la diferencia queda a la vista.", en: "The sum redoes itself every hour and the difference is there to see." },
   problem: {

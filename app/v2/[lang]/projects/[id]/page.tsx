@@ -16,7 +16,7 @@ import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { lastChange } from "@/lib/repo";
-import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { notePath, problemsPath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { dates, nextOf, others, stackLabel } from "@/lib/works";
 
 /** Con el selector que pide la versión de texto: sin él, el iPhone la pinta como un emoji. */
@@ -250,6 +250,11 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                     {t(c.write)}
                   </a>
                   <PrintButton className="btn-line">{t(c.print)}</PrintButton>
+                  {w.pain ? (
+                    <Link href={`${problemsPath(lang)}?tengo=${w.id}`} className="btn-txt">
+                      {t(c.pains)}
+                    </Link>
+                  ) : null}
                 </p>
               </div>
             </section>

@@ -45,6 +45,8 @@ export const labPath = single("try", "probar");
 export const minutePath = single("minute", "minuto");
 /** Las preguntas de una entrevista (content/questions.ts). Cada una, en #<id>. */
 export const questionsPath = single("questions", "preguntas");
+/** Los proyectos, por el problema que resuelven (content/problems.ts). Con ?tengo=<id>.<id>, ya marcados. */
+export const problemsPath = single("problems", "problemas");
 /** La tarjeta, y el contacto que se guarda en la agenda */
 export const cardPath = single("card", "tarjeta");
 export const vcardPath = single("contact.vcf", "contacto.vcf");

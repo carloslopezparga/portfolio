@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -83,6 +83,7 @@ const DOSS = paths.map((h) => `${h === "/" ? "" : h}/dossier`);
 const LAB = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "try" : "probar"}`);
 const MINUTE = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "minute" : "minuto"}`);
 const QUESTIONS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "questions" : "preguntas"}`);
+const PAINS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "problems" : "problemas"}`);
 const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
@@ -339,6 +340,22 @@ await part("aspecto", async () => {
     for (let k = 0; k < shots[i].length; k++) if (Math.abs(shots[i][k] - shots[i + 2][k]) > 6) far++;
     say(far / shots[i].length < 0.001, `mismo aspecto en claro y en oscuro a ${w}px`, far ? `${((far / shots[i].length) * 100).toFixed(3)} % distinto` : "");
   }
+  // con los colores del sistema (alto contraste de Windows): sin fotos detrás del texto, y lo elegido, las bolas y los mandos se siguen viendo
+  if (kind === "chromium")
+    for (const colorScheme of ["light", "dark"]) {
+      const { p, c } = await open(paths[0], 1280, 800, { forcedColors: "active", colorScheme });
+      const wrong = [];
+      if (!(await p.evaluate(() => matchMedia("(forced-colors: active)").matches))) wrong.push("no se ha activado");
+      if (await p.evaluate(() => __v(".poster, .stage").length)) wrong.push("queda la foto detrás del texto");
+      const paper = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      if ((await p.evaluate(() => getComputedStyle(__v('.chips [aria-pressed="true"]')[0], "::after").backgroundColor)) === paper) wrong.push("no se ve qué filtro está puesto");
+      if (!(await p.evaluate(() => __v(".try .balls i").every((e) => getComputedStyle(e).backgroundImage !== "none" || getComputedStyle(e).boxShadow !== "none")))) wrong.push("se pierden las bolas de la cuenta");
+      await p.goto(BASE + PAINS[0] + "?tengo=weekly-report", { waitUntil: "load" });
+      await p.waitForTimeout(500);
+      if ((await p.evaluate(() => getComputedStyle(__v(".pain input:checked + i")[0], "::after").backgroundImage)) === "none") wrong.push("no se ve qué problema está marcado");
+      say(!wrong.length, `colores del sistema, en ${colorScheme === "light" ? "claro" : "oscuro"}`, wrong.join(" | "));
+      await c.close();
+    }
   // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
   {
     const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
@@ -522,6 +539,53 @@ await part("preguntas", async () => {
     if (!(await p.evaluate((id) => Math.abs(document.getElementById(id).getBoundingClientRect().top) < 140, x.to[2]))) wrong.push("el índice no lleva a su respuesta");
     await p.locator(".asks button").click();
     await p.waitForSelector(".ask", { timeout: 6000 }).catch(() => wrong.push("el botón no abre el agente"));
+    wrong.push(...errs);
+    await c.close();
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// 8 a ter. los problemas: se marcan con el teclado, el correo y el dossier llevan los marcados, y la dirección los recuerda
+await part("problemas", async () => {
+  for (const [i, u] of PAINS.entries()) {
+    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i, 0)), ...(await linked(u, PAINS[1 - i]))];
+    const { p, c, errs } = await open(u, ...DESK);
+    const list = await p.evaluate(() => [...document.querySelectorAll(".pain")].map((e) => e.textContent));
+    const lead = await p.locator(".open .lead").textContent();
+    if (list.length < 10 || !lead.includes(` ${list.length}, `)) wrong.push(`dice «${lead}» y hay ${list.length}`);
+    if (await p.locator(".tally .acts").count()) wrong.push("la barra ofrece escribir sin nada marcado");
+    for (const n of [0, 4]) {
+      await p.locator(".pain input").nth(n).focus();
+      await p.keyboard.press("Space");
+    }
+    await p.waitForTimeout(500);
+    const read = () => p.evaluate(() => ({ on: [...document.querySelectorAll(".pain input:checked")].length, says: document.querySelector(".tally p").textContent, balls: document.querySelectorAll(".tally-balls i").length, mail: decodeURIComponent(document.querySelector(".tally .btn")?.href ?? ""), pdf: document.querySelector(".tally a.btn-txt")?.getAttribute("href") ?? "", search: location.search }));
+    const x = await read();
+    if (x.on !== 2 || x.balls !== 2 || !x.says.includes("2")) wrong.push(`marcados dos y sale ${JSON.stringify(x)}`);
+    if (!x.mail.includes(list[0]) || !x.mail.includes(list[4]) || x.mail.includes(list[1])) wrong.push("el correo no lleva los marcados");
+    if (!/\?fichas=[a-z0-9-]+\.[a-z0-9-]+$/.test(x.pdf) || x.pdf.split("=")[1] !== x.search.split("=")[1]) wrong.push(`el dossier no lleva los marcados: ${x.pdf} ${x.search}`);
+    // lo que tiene el foco no puede quedar debajo de la barra
+    const links = p.locator(".cure a");
+    const hidden = [];
+    for (let k = 4; k < Math.min(14, await links.count()); k++) {
+      await links.nth(k).focus();
+      if (await p.evaluate(() => document.activeElement.getBoundingClientRect().bottom > document.querySelector(".tally").getBoundingClientRect().top && document.activeElement.getBoundingClientRect().top < document.querySelector(".tally").getBoundingClientRect().bottom)) hidden.push(k);
+    }
+    if (hidden.length) wrong.push(`el foco se esconde bajo la barra en ${hidden.length} enlaces`);
+    await p.reload();
+    await p.waitForTimeout(700);
+    if ((await read()).on !== 2) wrong.push("al recargar se pierde lo marcado");
+    await p.locator(".tally a.btn-txt").click();
+    await p.waitForURL(/dossier/, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(900);
+    const sheets = await p.evaluate(() => __v(".a4").length);
+    if (sheets !== 4) wrong.push(`el dossier de los dos sale con ${sheets} hojas`);
+    await p.goBack();
+    await p.waitForTimeout(900);
+    if ((await p.evaluate(() => __v(".pains")[0]?.querySelectorAll("input:checked").length)) !== 2) wrong.push("al volver se pierde lo marcado");
+    await p.evaluate(() => __v(".tally button")[0].click());
+    await p.waitForTimeout(300);
+    if (await p.evaluate(() => __v(".pains")[0].querySelectorAll("input:checked").length || location.search.length)) wrong.push("«Borrar» no borra");
     wrong.push(...errs);
     await c.close();
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));

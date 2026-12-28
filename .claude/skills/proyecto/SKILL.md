@@ -10,7 +10,7 @@ Cada proyecto es un archivo, `content/projects/<id>.ts`. La guía entera, con la
 1. **¿Nuevo o ya está?** Mira `content/projects/index.ts`. Si ya tiene ficha, cambia solo lo que haya cambiado (casi siempre `state`, `now`, `limits` y `next`).
 2. **Reúne los datos.** Primero de lo que ya hay: el repositorio, la web del proyecto y lo que Carlos haya contado. Pregunta solo lo que falte, todo de una vez y con opciones para elegir:
    - qué hace, en una frase, y dónde se hizo;
-   - qué pasaba antes y qué pasa ahora;
+   - qué pasaba antes y qué pasa ahora, y cómo lo contaría quien tiene ese problema (`pain`);
    - los pasos, de tres a cinco;
    - dos o más decisiones discutibles y por qué se tomaron;
    - en qué punto está de verdad y qué no hace;

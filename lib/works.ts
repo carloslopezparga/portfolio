@@ -46,7 +46,7 @@ export const tiles = (lang: Locale) =>
     before: w.before[lang],
     now: w.now[lang],
     tags: [w.place, ...w.fields] as string[],
-    text: plain([w.name[lang], w.line[lang], w.where[lang], STATES[w.state][lang], ...w.fields.map((f) => FIELDS[f][lang]), ...w.stack.map((s) => stackLabel(s, lang)), ...w.built.map((b) => b[lang])].join(" ")),
+    text: plain([w.name[lang], w.line[lang], w.where[lang], STATES[w.state][lang], ...w.fields.map((f) => FIELDS[f][lang]), ...w.stack.map((s) => stackLabel(s, lang)), ...w.built.map((b) => b[lang]), w.pain?.[lang] ?? ""].join(" ")),
   }));
 
 /**

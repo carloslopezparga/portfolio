@@ -9,6 +9,7 @@ export const office3d: Work = {
   fields: ["web", "ai"],
   state: "building",
   from: "2026-12",
+  pain: { area: "track", es: "Tenemos varios agentes de IA en marcha y no vemos cuál está parado.", en: "We have several AI agents running and cannot see which one is stuck." },
   before: { es: "Varias sesiones de agentes abiertas, y ninguna forma de ver cuál te espera.", en: "Several agent sessions open, and no way to see which one is waiting for you." },
   now: { es: "Una mirada: quién trabaja, en qué, y quién necesita una respuesta.", en: "One look: who is working, on what, and who needs an answer." },
   problem: {
