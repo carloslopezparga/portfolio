@@ -48,7 +48,7 @@ export function Education({ lang, cv }: { lang: Lang; cv?: boolean }) {
             </h3>
             <p className="when">{c.date ? formatMonth(c.date, lang) : null}</p>
             <div>
-              <p>{t(c.detail)}.</p>
+              <p lang="en">{t(c.detail)}.</p>
             </div>
           </article>
         ))}

@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,idiomas,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -838,6 +838,47 @@ await part("probar", async () => {
     }
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
+});
+
+// los dos idiomas dicen lo mismo: las mismas partes y los mismos números, y nada escrito en el otro. Los textos, uno a uno, en scripts/check-data.mjs
+await part("idiomas", async () => {
+  const { p, c } = await open(paths[1], 800, 600);
+  const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
+  for (const [es, en] of twins) {
+    const wrong = await p.evaluate(
+      async ([es, en]) => {
+        const read = async (u) => {
+          const m = new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html").querySelector("main");
+          m.querySelectorAll("script, style, svg, textarea").forEach((e) => e.remove());
+          return m;
+        };
+        const [a, b] = [await read(es), await read(en)];
+        const out = [];
+        for (const q of ["h1", "h2", "h3", "h4", "section", "a", "button", "img", "figure", "li", "dt", "dd", "p", "input"]) {
+          const [x, y] = [a, b].map((m) => m.querySelectorAll(q).length);
+          if (x !== y) out.push(`${q}: ${x} y ${y}`);
+        }
+        // sin nombres (3D, 316L, 3.º B), direcciones ni minutos de lectura; en el CV, la nota de aquí no dice «sobre 10»
+        const text = (m) => m.innerHTML.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\S+\.(?:com|app|dev)\S*|\d+ min\b|\b[A-Za-z]+-?\d[\w.]*|\b\d+(?!M\b)[A-Z]\w*|\d+\.?[ºª]|9[.,]41(?:\/10)?/g, " ");
+        const count = (m, re, tidy) => (text(m).match(re) ?? []).map(tidy).reduce((n, x) => n.set(x, (n.get(x) ?? 0) + 1), new Map());
+        const x = count(a, /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g, (n) => n.replaceAll(".", "").replace(",", "."));
+        const y = count(b, /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, (n) => n.replaceAll(",", ""));
+        const odd = [...new Set([...x.keys(), ...y.keys()])].filter((n) => x.get(n) !== y.get(n));
+        if (odd.length) out.push(`números: ${odd.slice(0, 5).map((n) => `${n} (${x.get(n) ?? 0} y ${y.get(n) ?? 0})`).join(", ")}`);
+        // una frase con más palabras de las corrientes del otro idioma que del suyo
+        const words = { es: /(?<![\p{L}])(?:el|la|los|las|de|del|que|con|una|un|para|por|cada|se|su|lo|al|más|sin|cuando|está)(?![\p{L}])/giu, en: /(?<![\p{L}])(?:the|of|and|to|with|for|is|are|that|what|which|every|each|from|by|how|when|its|on)(?![\p{L}])/giu };
+        const n = (t, l) => (t.match(words[l]) ?? []).length;
+        for (const [m, own, other] of [[a, "es", "en"], [b, "en", "es"]]) {
+          const lost = [...m.querySelectorAll("p, li, dt, dd, h1, h2, h3, h4, a, button, span, figcaption, label, th, td")].filter((e) => !e.children.length && !e.closest("[lang]") && n(e.textContent, other) >= 2 && n(e.textContent, other) > n(e.textContent, own));
+          if (lost.length) out.push(`en ${own}: «${lost[0].textContent.trim().slice(0, 60)}»`);
+        }
+        return out;
+      },
+      [es, en],
+    );
+    say(!wrong.length, `${es} y ${en} dicen lo mismo`, wrong.slice(0, 4).join(" | "));
+  }
+  await c.close();
 });
 
 // en un minuto: pasa sola, se para en cuanto alguien toma el mando, y se puede ir a cualquier escena

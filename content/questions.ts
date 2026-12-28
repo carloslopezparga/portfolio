@@ -34,7 +34,7 @@ export const questions: Question[] = [
         en: "I joined PropHero after presenting a product business case. I do the same there with more tools: I look for work that repeats itself and turn it into something the team uses.",
       },
     ],
-    see: [{ work: "payout-system" }, { home: "experience", label: { es: "Experiencia", en: "Experience" } }],
+    see: [{ work: "payout-system" }, { home: "experience", label: { es: "Trayectoria", en: "Experience" } }],
     ask: /como (has|ha) llegado|(su|tu) historia|(su|tu) trayectoria|how did (you|he) get|(your|his) (story|background)|\bpath\b/,
   },
   {

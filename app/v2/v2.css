@@ -219,6 +219,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .act-text > p, .act-text li { text-wrap: pretty; }
 .name { font-size: clamp(34px, 3.7vw, 54px); }
 .role { font-size: 19px; font-weight: 500; line-height: 1.4; }
+.role i { font-style: normal; }
 .role span { display: block; margin-top: 2px; font-size: 16px; font-weight: 400; color: var(--ink-2); }
 .act .name + .role { margin-top: -10px; }
 .seen { color: var(--ink-2); }

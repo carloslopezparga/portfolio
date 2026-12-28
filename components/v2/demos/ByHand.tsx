@@ -47,7 +47,7 @@ const T = {
     free: "Freed up",
     stay: "still done by hand",
     unit: (n: number) => (n === 1 ? "Each bead is one hour of work a year" : `Each bead is ${n} hours of work a year`),
-    days: (n: string) => `${n} eight-hour days`,
+    days: (n: string) => `${n} days of 8 hours`,
     money: "Cost by hand",
     ask: "Write to me with these numbers",
     subject: "A process we do by hand",

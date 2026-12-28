@@ -67,7 +67,7 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
                 {x.provider} {x.name}
               </h3>
               <p className="role">
-                {t(x.detail)}
+                <i lang="en">{t(x.detail)}</i>
                 <span>{x.date ? formatMonth(x.date, lang) : null}</span>
               </p>
               {works
