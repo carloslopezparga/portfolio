@@ -2,7 +2,11 @@
 // Sin red ni navegador.
 //   npm run check:contenido
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import sharp from "sharp";
+import { prepara } from "./contenido/capturas.mjs";
 import { compilar } from "./contenido/index.mjs";
 import { Avisos } from "./contenido/leer.mjs";
 import { etapa } from "./contenido/etapas.mjs";
@@ -38,7 +42,8 @@ const dice = (r, re, donde) => {
 
 check("los textos que hay se leen enteros y sin avisos", () => {
   const { avisos } = compilar();
-  assert.deepEqual([...avisos.fallos, ...avisos.dudas], []);
+  // una captura recién arrastrada no es un fallo: el robot la prepara en un par de minutos
+  assert.deepEqual([...avisos.fallos, ...avisos.dudas.filter((x) => !/la prepara un robot/.test(x.texto))], []);
 });
 
 check("una ficha bien escrita no da ningún aviso, y la plantilla tampoco", () => {
@@ -212,5 +217,57 @@ check("la portada: están todas sus frases y los tres pasos", () => {
   dice(lee1(bien.replace("### Intercambio\n", "### Intercanvio\n")), /¿Querías decir «Intercambio»\?/);
   dice(lee1(bien.replace(/### Mido[\s\S]*?(?=\n## )/, "")), /son tres pasos.*hay 2/);
 });
+
+check("una captura recién arrastrada, escrita como la escribe GitHub: avisa, y mientras no sale", () => {
+  const img = /!\[\]\(\S+nucleo\.webp\)/;
+  assert.ok(img.test(BASE));
+  const r = lee(BASE.replace(img, '<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/0f1e2d3c-22" />'));
+  assert.deepEqual(r.fallos, []);
+  assert.match(r.dudas[0].texto, /la prepara un robot/);
+  assert.equal(r.w.shots.length, lee(BASE).w.shots.length - 1);
+  dice(lee(BASE.replace(img, "")), /le falta la imagen: arrástrala/);
+  dice(lee(BASE.replace(/(!\[\]\(\S+nucleo\.webp\))\n\n/, "$1 ")), /La imagen va en una línea para ella sola/);
+});
+
+check("lo hecho en una empresa va sin capturas", () => {
+  dice(lee(BASE.replace("- **Hecho en:** por mi cuenta", "- **Hecho en:** PropHero")), /va sin capturas/);
+});
+
+await (async () => {
+  const raiz = mkdtempSync(path.join(tmpdir(), "capturas-"));
+  const fichas = path.join(raiz, "contenido/proyectos");
+  mkdirSync(fichas, { recursive: true });
+  const foto = (width, height) => sharp({ create: { width, height, channels: 3, background: "#8accec" } }).png().toBuffer();
+  const ficha = (hecho, imagenes) => `# Mío\n\n- **Hecho en:** ${hecho}\n\n## Capturas\n\n${imagenes.map(([t, i]) => `### ${t}\n> In English\n\n${i}\n\nQué se ve.\n\n> What it shows.`).join("\n\n")}\n`;
+  writeFileSync(path.join(fichas, "Captura de pantalla.png"), await foto(900, 1950));
+  writeFileSync(
+    path.join(fichas, "mio.md"),
+    ficha("por mi cuenta", [
+      ["La lista, de lejos", '<img width="2880" alt="image" src="https://github.com/user-attachments/assets/aa-11" />'],
+      ["La lista, de lejos", "![](<Captura de pantalla.png>)"],
+      ["De otra web", "![](https://example.com/foto.png)"],
+      ["Ya estaba", "![](../../public/v2/capturas/mio/portada.webp)"],
+    ]),
+  );
+  const deEmpresa = ficha("PropHero", [["Una", "![](https://github.com/user-attachments/assets/bb-22)"]]);
+  writeFileSync(path.join(fichas, "suyo.md"), deEmpresa);
+  const pedidas = [];
+  const { hechos, avisos } = await prepara(raiz, { bajar: async (u) => (pedidas.push(u), foto(2880, 1800)) });
+  const texto = readFileSync(path.join(fichas, "mio.md"), "utf8");
+  const mide = async (f) => { const { width, height } = await sharp(path.join(raiz, "public/v2/capturas/mio", f)).metadata(); return [width, height]; };
+  const medidas = await Promise.all(["la-lista-de-lejos.webp", "la-lista-de-lejos-800.webp", "la-lista-de-lejos-2.webp"].map(mide));
+  check("el robot prepara las capturas arrastradas y las subidas, y cambia sus enlaces", () => {
+    assert.deepEqual(hechos, ["mio"]);
+    assert.deepEqual(pedidas, ["https://github.com/user-attachments/assets/aa-11"]);
+    assert.deepEqual(medidas, [[1600, 1000], [800, 500], [1600, 1000]]);
+    assert.deepEqual([...texto.matchAll(/^!\[\]\((.*)\)$/gm)].map((m) => m[1]), ["../../public/v2/capturas/mio/la-lista-de-lejos.webp", "../../public/v2/capturas/mio/la-lista-de-lejos-2.webp", "https://example.com/foto.png", "../../public/v2/capturas/mio/portada.webp"]);
+    assert.ok(!existsSync(path.join(fichas, "Captura de pantalla.png")), "deja la original suelta en contenido/");
+    assert.deepEqual(avisos.map((x) => x.nivel), ["warning", "notice", "error"]);
+    assert.match(avisos[2].texto, /«De otra web» no se ha podido preparar: solo cojo/);
+    // de lo de una empresa no baja ni guarda nada
+    assert.equal(readFileSync(path.join(fichas, "suyo.md"), "utf8"), deEmpresa);
+  });
+  rmSync(raiz, { recursive: true, force: true });
+})();
 
 console.log(`\n${pasan} pruebas, todas bien.`);
