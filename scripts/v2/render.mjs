@@ -190,7 +190,7 @@ if (cmd === "fotos") {
     ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
     { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
     { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
-    { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "One interactive piece for each.", es: "Cada uno, con una pieza interactiva." } },
+    { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "Each one, with its own demo.", es: "Cada uno, con su demo." } },
     { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
   ].filter((c) => !a[0] || a[0].split(",").includes(c.id));
   const out = path.join(ROOT, "public/v2/og");

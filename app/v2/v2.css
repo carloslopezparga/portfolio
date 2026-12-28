@@ -161,7 +161,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 
 /* ---------------------------------------------------------------- paradas: el texto a la izquierda, la figura a la derecha */
 .head { position: relative; max-width: calc(var(--max) + var(--gut) * 2); margin: 0 auto; padding: calc(var(--hd) + 13svh) var(--gut) 9svh; scroll-margin-top: calc(var(--hd) * -0.4); }
-.head::before { content: ""; position: absolute; inset: 0 auto -6svh 50%; width: 100vw; margin-left: -50vw; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(var(--navy-rgb) / 0.92), rgb(var(--navy-rgb) / 0.8) 34%, transparent 56%); -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+/* el velo entra antes que la sección, mientras se va el de la anterior: así no hay una raya donde se juntan */
+.head::before { content: ""; position: absolute; inset: -18svh auto -6svh 50%; width: 100vw; margin-left: -50vw; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(var(--navy-rgb) / 0.92), rgb(var(--navy-rgb) / 0.8) 34%, transparent 56%); -webkit-mask: linear-gradient(transparent, #000 15svh, #000 80%, transparent); mask: linear-gradient(transparent, #000 15svh, #000 80%, transparent); }
 .head h2 { font-size: clamp(44px, 6.4vw, 96px); letter-spacing: -0.035em; line-height: 1; }
 .head > p { margin-top: 18px; max-width: 30em; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
 /* la línea de años: una barra por trabajo, con una bola donde empieza y otra donde acaba; hueco, lo que está por venir */
@@ -212,6 +213,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 
 /* ---------------------------------------------------------------- los proyectos: una sala a oscuras, sin tarjetas */
 .show { position: relative; z-index: 2; background: var(--navy); scroll-margin-top: calc(var(--hd) - 1px); }
+/* se deshace sobre la figura que viene detrás, en vez de acabar en una raya */
+.show::after { content: ""; position: absolute; inset: 100% 0 auto; height: 15svh; pointer-events: none; background: linear-gradient(var(--navy), rgb(var(--navy-rgb) / 0.55) 45%, transparent); }
 .show > * { max-width: calc(var(--max) + var(--gut) * 2); margin: 0 auto; padding-inline: var(--gut); }
 .show > header { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px 64px; align-items: end; padding-block: clamp(72px, 13svh, 128px) clamp(28px, 5svh, 52px); }
 .show h2 { font-size: clamp(44px, 6.4vw, 96px); letter-spacing: -0.035em; line-height: 1; }
@@ -1055,7 +1058,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .facts > div:nth-child(even) { padding-left: 16px; }
   .facts dt { font-size: 15px; }
   .head { padding: calc(var(--hd) + 10svh) var(--gut) 9svh; }
-  .head::before { bottom: -4svh; background: rgb(var(--navy-rgb) / 0.93); -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
+  .head::before { top: -14svh; bottom: -4svh; background: rgb(var(--navy-rgb) / 0.93); -webkit-mask: linear-gradient(transparent, #000 12svh, #000 76%, transparent); mask: linear-gradient(transparent, #000 12svh, #000 76%, transparent); }
   .act { min-height: 0; padding: 53svh var(--gut) 12svh; }
   .act::before { inset: 42svh auto 0 50%; -webkit-mask: none; mask: none; background: linear-gradient(transparent, rgb(var(--navy-rgb) / 0.92) 9svh, rgb(var(--navy-rgb) / 0.94) calc(100% - 10svh), transparent); }
   .act-text { position: static; width: auto; gap: 18px; }
@@ -1259,7 +1262,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   body { font-size: 10pt; line-height: 1.42; }
   .stage, .poster, .portrait, .hd, .skip, .acts, .no-print, .try, .shots, .hire, .proofs img, .gal-bar, .cover, .crumb, .fig-cap, .years, .then > a, .made, .work .contact [data-foot], [data-foot] nav, [data-foot] p:last-child { display: none !important; }
   .hero, .act, .head, .contact, .contact-in, .hero-in, .show, .show > *, .show > header, .gal, .open, .open-in, .then, .paper .wrap, .row, .steps { display: block; width: auto; min-height: 0; padding: 0; margin: 0; max-width: none; }
-  .act::before, .head::before, .contact::before, .open::before, .then::before { display: none; }
+  .act::before, .head::before, .contact::before, .open::before, .then::before, .show::after { display: none; }
   .wall { grid-template-columns: 1fr 1fr; gap: 8pt 18pt; padding-top: 6pt; }
   .wall li[data-span] { grid-column: auto; break-inside: avoid; }
   .wall li[data-span] h3, .steps h3, .why dt { padding: 0; border: 0; font-size: 10.5pt; font-weight: 600; letter-spacing: 0; }
