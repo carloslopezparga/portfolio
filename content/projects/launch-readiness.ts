@@ -49,6 +49,7 @@ export const launchReadiness: Work = {
   ],
   source: { es: "Pruebas que se pasan antes de cada cambio, a diciembre de 2026.", en: "Tests run before every change, as of December 2026." },
   limits: { es: "No corrige datos: las fechas se cambian en su fuente y aquí se ven a la mañana siguiente, o al momento con un botón.", en: "It does not fix data: dates are changed at the source and show here the next morning, or right away with a button." },
+  next: { es: "Que cada proyecto lleve su lista en su propia hoja financiera. La lectura ya está a prueba; falta acordar qué puntos la forman.", en: "Having each project carry its list in its own financial sheet. The reading is already on trial; what is left is agreeing on the points." },
   stack: ["nextjs", { label: "TypeScript" }, "supabase", { label: "Airtable" }, { label: "Google Sheets" }, { label: "Playwright" }, { label: "Vercel" }, "claude-code"],
   figure: { es: "Cada columna es un proyecto que se va llenando; el anillo marca cuándo está listo.", en: "Each column is a project filling up; the ring marks when it is ready." },
   demo: "readiness",

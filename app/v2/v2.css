@@ -690,6 +690,25 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .key .k.steel, .key .k.gone { width: 13px; height: 13px; border: 0; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 5%, #cfd8e3 22%, #8492a5 54%, #39465a 82%, #5f6e83 100%); }
 .key .k.gone { background: none; box-shadow: inset 0 0 0 1.5px var(--signal); }
 .stages .n { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* la cola: una barra por proyecto y la raya del límite */
+.waits { border-top: 1px solid var(--rule); }
+.waits li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) 4.6em; gap: 2px 18px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.waits b { font-weight: 500; }
+.waits-bar { position: relative; height: 12px; background: rgb(206 220 238 / 0.1); }
+.waits-bar i { position: absolute; inset: 0 auto 0 0; background: #7d8ca1; border-radius: 0 2px 2px 0; }
+.waits [data-late] .waits-bar i { background: var(--signal); }
+.waits-bar em { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--ink); transition: left 0.3s var(--out); }
+.waits-n { text-align: right; font-variant-numeric: tabular-nums; }
+.waits small { grid-column: 2 / -1; font-size: 15px; color: var(--ink-2); }
+/* un año, un punto por día */
+.year { display: grid; gap: 5px; }
+.year p { display: grid; grid-template-columns: 3em repeat(31, minmax(0, 1fr)); gap: 0 3px; align-items: center; }
+.year span { font-size: 14px; color: var(--ink-2); }
+.year i { position: relative; width: 100%; max-width: 13px; aspect-ratio: 1; border-radius: 50%; background: #46546a; }
+.year i[data-on] { background: var(--signal); }
+.year i[data-end] { transform: scale(1.35); }
+.year i[data-miss] { background: none; box-shadow: inset 0 0 0 2px #f0b84e; transform: scale(1.35); }
+.year i[data-clock] { box-shadow: 0 0 0 2px var(--navy-2), 0 0 0 3.5px #dbe4ee; }
 /* de la hoja al correo */
 .brief { counter-reset: b; margin-bottom: 14px; }
 .brief li { counter-increment: b; position: relative; padding: 13px 0 13px 34px; border-top: 1px solid var(--rule); }
@@ -1312,6 +1331,9 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .maps { gap: 14px; }
   .maps figure:first-child { grid-column: 1 / -1; }
   .maps { grid-template-columns: 1fr 1fr; }
+  .waits li { grid-template-columns: 6.4em minmax(0, 1fr) 4.4em; gap: 2px 12px; }
+  .waits small { grid-column: 1 / -1; }
+  .year p { grid-template-columns: 2.4em repeat(31, minmax(0, 1fr)); gap: 0 1px; }
   .stages > div { grid-template-columns: 1fr; }
   .balls.hours { gap: 6px; }
   .balls.hours i { width: 17px; height: 17px; }
@@ -1586,7 +1608,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .vitae .row, .vitae .row + .row { display: grid; grid-template-columns: 82pt 1fr; gap: 0 14pt; margin: 11pt 0 0; padding: 7pt 0 0; border-top: 0.5pt solid #999; }
   .vitae .row#education { break-before: page; margin: 0; border: 0; }
   .vitae .row > h2, .vitae .row > div > h2 { margin: 0; padding: 0; border: 0; font-size: 11pt; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
-  .vitae .cv article, .vitae .cv article:first-child { gap: 1pt 10pt; padding: 0 0 7pt; border: 0; break-inside: avoid; }
+  .vitae .cv article, .vitae .cv article:first-child { gap: 1pt 10pt; padding: 0 0 5.5pt; border: 0; break-inside: avoid; }
   .vitae .cv h3 { font-size: 10.5pt; font-weight: 600; letter-spacing: 0; }
   .vitae .cv .when { font-size: 9pt; line-height: 1.5; }
   .vitae .cv article > div { grid-column: 1 / -1; gap: 2pt; max-width: none; font-size: 9.5pt; line-height: 1.42; }
@@ -1594,7 +1616,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .vitae .pts li { padding-left: 10pt; }
   .vitae .pts li::before { width: 5pt; }
   .vitae .index li { break-inside: avoid; }
-  .vitae .index a, .vitae .index li:first-child a { grid-template-columns: 92pt 1fr; padding: 0 0 4pt; font-size: 9.5pt; line-height: 1.42; }
+  .vitae .index a, .vitae .index li:first-child a { grid-template-columns: 92pt 1fr; padding: 0 0 3pt; font-size: 9.5pt; line-height: 1.42; }
   .vitae .index b { font-size: 9.5pt; line-height: 1.42; }
   .vitae .kit > div, .vitae .kit > div:first-child { grid-template-columns: 92pt 1fr; gap: 0 10pt; padding: 0 0 3pt; border: 0; font-size: 9.5pt; line-height: 1.42; break-inside: avoid; }
   .vitae .kit dt { font-weight: 600; }

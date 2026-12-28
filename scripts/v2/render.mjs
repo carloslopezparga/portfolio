@@ -261,8 +261,8 @@ if (cmd === "faltan") {
   const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
   await page.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
   body{margin:0;width:1280px;height:440px;box-sizing:border-box;padding:64px 68px;color:#eef2f7;font-family:P;background:linear-gradient(90deg,#080d16 0 36%,#080d16cc 46%,transparent 62%),url(data:image/png;base64,${bg}) 0 0/1280px 440px}
-  p{margin:0;font:500 26px/1.2 P}h1{margin:64px 0 0;max-width:10.4em;font:400 52px/1.1 P;letter-spacing:-.03em}h1+p{margin-top:26px;font:400 21px/1.4 P;color:#b6c1cf}</style>
-  <p>Carlos López Parga</p><h1>I turn manual operations into automated systems.</h1><p>20 projects, in English and Spanish</p>`.replace("20 projects", `${works.length} projects`));
+  p{margin:0;font:500 26px/1.2 P}h1{margin:52px 0 0;max-width:10.4em;font:400 52px/1.1 P;letter-spacing:-.03em}h1+p{margin-top:26px;font:400 21px/1.4 P;color:#b6c1cf}</style>
+  <p>Carlos López Parga</p><h1>I turn manual operations into automated systems.</h1><p>Industrial Engineering at ETSII-UPM<br>Tech Operations at PropHero</p>`);
   await page.evaluate(() => document.fonts.ready);
   const f = path.join(ROOT, "docs/hero.webp");
   await sharp(await page.screenshot()).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(f);

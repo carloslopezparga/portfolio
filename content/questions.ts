@@ -94,8 +94,8 @@ export const questions: Question[] = [
     short: { es: "Quedan los manuales, las pruebas y un botón para pararlo todo.", en: "The manuals, the tests and a button that stops everything." },
     a: [
       {
-        es: "Están pensadas para eso. Los datos siguen en las hojas de cada equipo, que es donde estaban. Tres de las seis de PropHero llevan su manual, el informe semanal tiene un botón que lo para todo, y la de lanzamientos pasa más de 600 pruebas automáticas antes de cada cambio.",
-        en: "They are built with that in mind. The data stays in each team's sheets, which is where it was. Three of the six at PropHero come with a manual, the weekly report has a button that stops everything, and the launch tracker runs more than 600 automated tests before every change.",
+        es: "Están pensadas para eso. Los datos siguen en las hojas de cada equipo, que es donde estaban. Tres de las de PropHero llevan su manual, el informe semanal tiene un botón que lo para todo, y la de lanzamientos pasa más de 600 pruebas automáticas antes de cada cambio.",
+        en: "They are built with that in mind. The data stays in each team's sheets, which is where it was. Three of the ones at PropHero come with a manual, the weekly report has a button that stops everything, and the launch tracker runs more than 600 automated tests before every change.",
       },
     ],
     see: [{ work: "launch-readiness" }, { work: "weekly-report" }],

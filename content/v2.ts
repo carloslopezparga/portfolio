@@ -2,7 +2,11 @@
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
  * los de cada proyecto, en su ficha de content/projects/.
  */
+import { works } from "./projects";
 import type { Experience, L, Metric } from "./types";
+
+/** Los de PropHero que están en marcha: en producción, en validación o listos para activar. Un piloto no cuenta. */
+const RUNNING = works.filter((w) => w.place === "prophero" && ["live", "review", "ready"].includes(w.state)).length;
 
 export const v2 = {
   meta: {
@@ -122,7 +126,7 @@ export const v2 = {
   /**
    * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
    * que la v2 sea la portada, esto pasa al perfil. Lo de PropHero resume sus fichas de content/projects: a propósito en
-   * genérico, sin nombres internos ni cifras de la empresa. El 6 es cuántas hay.
+   * genérico, sin nombres internos ni cifras de la empresa. Cuántos hay en marcha se cuenta solo, con el estado de cada ficha.
    */
   jobs: {
     prophero: {
@@ -132,15 +136,15 @@ export const v2 = {
           es: "Soy el puente entre Operaciones y Tecnología: acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
         },
         {
-          en: "In production: the weekly project report, which drafts itself from the team's notes, and a tracker that shows what each launch still needs.",
-          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo, y un tracker que dice qué le falta a cada lanzamiento.",
+          en: "In production: the weekly project report, which drafts itself from the team's notes, a tracker that shows what each launch still needs, and the renovation queue.",
+          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo; un tracker que dice qué le falta a cada lanzamiento, y la cola de entrada en obra.",
         },
         {
-          en: "Being validated with their users: a revenue dashboard that matches the team's figures with Finance's, revenue worked out from each contract, a partner pipeline and a brief for leadership.",
-          es: "En validación con sus usuarios: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos calculados según contrato, un embudo de captación y un resumen para dirección.",
+          en: "Being validated: a revenue dashboard that matches the team's figures with Finance's, revenue by contract, the dates each client is given, a partner pipeline and a leadership brief.",
+          es: "En validación: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos según contrato, los plazos de cada cliente, la captación y un resumen para dirección.",
         },
       ],
-      metrics: [{ value: 6, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
+      metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
     },
   } satisfies Record<string, Partial<Experience>>,
   /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
@@ -276,7 +280,7 @@ export const v2 = {
     studies: { en: "At school", es: "En los estudios" },
     whole: { en: "See the project", es: "Ver el proyecto" },
     sources: {
-      prophero: { en: "All six are on this site, each with its status.", es: "Los seis están en esta web, cada uno con su estado." },
+      prophero: { en: "They are all on this site, each with its status. Pilots do not count.", es: "Están todos en esta web, cada uno con su estado. Los pilotos no cuentan." },
       "grupo-lalala": { en: "From the CV. Approximate, for the whole company.", es: "Del CV. Aproximadas, de toda la empresa." },
       induforum: { en: "From the CV. Employers that take part in each edition of the fair.", es: "Del CV. Empresas que participan en cada edición de la feria." },
       "classy-night-society": { en: "From the CV. The payment cycle before and after the system.", es: "Del CV. El ciclo de pagos antes y después del sistema." },
@@ -338,7 +342,7 @@ export const v2 = {
     /** en un puesto con muchos; {n}: los que no caben */
     moreHere: { en: "and {n} more", es: "y {n} más" },
     /** la ventana de la portada: unos pocos, y de todo */
-    few: { en: "Six to start with: tools a company works with, open source, research and engineering.", es: "Seis para empezar: herramientas con las que trabaja una empresa, código abierto, investigación e ingeniería." },
+    few: { en: "To start with: tools a company works with, open source, research and engineering.", es: "Para empezar: herramientas con las que trabaja una empresa, código abierto, investigación e ingeniería." },
     /** {n}: cuántos hay */
     see: { en: "See all {n} projects", es: "Ver los {n} proyectos" },
     /** en su página; al compartir el enlace */

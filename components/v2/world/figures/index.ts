@@ -27,5 +27,8 @@ export const FIGURES = {
   pieza: () => import("./pieza").then((m) => m.pieza),
   anillo: () => import("./anillo").then((m) => m.anillo),
   orden: () => import("./orden").then((m) => m.orden),
+  cola: () => import("./cola").then((m) => m.cola),
+  calendario: () => import("./calendario").then((m) => m.calendario),
+  traspaso: () => import("./traspaso").then((m) => m.traspaso),
 } satisfies Record<string, () => Promise<Make>>;
 export type FigureId = keyof typeof FIGURES;
