@@ -35,6 +35,8 @@ const single = (en: string, es: string) => (lang: "en" | "es") => `${versionPath
 export const cvPath = single("cv", "cv");
 /** Todas las cifras, con su fuente */
 export const figuresPath = single("figures", "cifras");
+/** ¿Encajo en tu oferta? */
+export const fitPath = single("fit", "encaje");
 
 /** Carlos's own CV (English only), uploaded to public/cv/. Every CV button and the agent's download_cv point here. */
 export const CV_URL = "/cv/CV_Carlos_Lopez_Parga.pdf";

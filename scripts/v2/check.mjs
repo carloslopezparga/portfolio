@@ -1,6 +1,6 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * el CV, las cifras, las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
+ * el CV, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
  * pase por todas las paradas y de una página a otra sin errores, y que, cuando no puede ir, queden las fotos. Sale con código 1
  * si algo falla.
  *
@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -73,9 +73,10 @@ const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
 /** Los enlaces de una lista de la portada. */
 const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
 const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
-const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</nav>")));
+const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</ul>")));
 const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
 const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
+const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
@@ -113,7 +114,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -492,6 +493,63 @@ await part("cv", async () => {
       if (got.some((x) => /figuras/.test(x))) wrong.push("descarga figuras");
       const n = w > 500 ? await sheets(p) : null;
       if (n && n !== 2) wrong.push(`en papel son ${n} hojas`);
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// ¿Encajo en tu oferta?: cómo lee, en scripts/check-fit.mjs; aquí, la página: los ejemplos, la propia, el enlace, el papel y que no se envía nada
+await part("encaje", async () => {
+  for (const [i, u] of FIT.entries()) {
+    const wrong = await linked(u, FIT[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      const sent = [];
+      p.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+      await p.evaluate(() => {
+        window.__copied = "";
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const now = () => p.evaluate(() => ({ said: document.querySelector(".say-big").textContent, rows: Object.fromEntries(["done", "studied", "none"].map((k) => [k, [...document.querySelectorAll(`.fit-group:has(h3 i[data-level="${k}"]) dt`)].map((e) => e.firstChild.textContent)])), beads: document.querySelectorAll(".fit .balls i").length }));
+      const tabs = p.locator(".fit .pick button");
+      for (let k = 0; k < (await tabs.count()) - 1; k++) {
+        await tabs.nth(k).click();
+        await p.waitForTimeout(150);
+        const x = await now();
+        if (!x.rows.done.length || !x.rows.none.length || x.beads !== Object.values(x.rows).flat().length) wrong.push(`ejemplo ${k + 1}: ${JSON.stringify(x).slice(0, 160)}`);
+        const { over, bad } = await p.evaluate(async () => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, bad: /undefined|NaN|\[object/.test(document.querySelector(".fit").textContent) }));
+        if (over > 0 || bad) wrong.push(`ejemplo ${k + 1}: ${over ? `se sale ${over}px` : "texto roto"}`);
+      }
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n > 1) wrong.push(`en papel son ${n} hojas`);
+      // la propia
+      await tabs.last().click();
+      await p.waitForTimeout(120);
+      if (!(await p.evaluate(() => document.activeElement.tagName === "TEXTAREA" && !document.activeElement.value))) wrong.push("«La tuya» no deja la caja vacía y lista");
+      await p.keyboard.type("- Python, Java, pandas zanahoria");
+      await p.waitForTimeout(250);
+      let x = await now();
+      if (x.rows.done.join() !== "Python" || x.rows.none.join() !== "Java" || x.rows.studied.length !== 1) wrong.push(`la propia: ${JSON.stringify(x.rows)}`);
+      const acts = p.locator(".fit .acts button");
+      await acts.nth(0).click();
+      const sum = await p.evaluate(() => window.__copied);
+      await acts.nth(1).click();
+      const link = await p.evaluate(() => window.__copied);
+      if (!/Python/.test(sum) || !/Java/.test(sum) || /zanahoria/.test(sum + link) || !link.endsWith("#pide=python.java.pandas")) wrong.push(`lo que copia: ${sum.slice(0, 80)} · ${link}`);
+      await p.fill(".fit textarea", "zanahoria");
+      await p.waitForTimeout(200);
+      x = await now();
+      if (x.beads || (await acts.count())) wrong.push("dice algo de un texto que no reconoce");
+      if (sent.some((r) => /zanahoria/i.test(r))) wrong.push("lo que se escribe sale del navegador");
+      // un resultado en un enlace
+      const q = await c.newPage();
+      await q.goto(BASE + u + "#pide=python.erp+.-de.-fr");
+      await q.waitForFunction(() => document.querySelectorAll(".fit .balls i").length === 2, null, { timeout: 4000 }).catch(() => wrong.push("no lee el enlace"));
+      if (await q.evaluate(() => document.querySelector(".fit textarea").value)) wrong.push("el enlace trae un texto");
       await c.close();
       wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
     }

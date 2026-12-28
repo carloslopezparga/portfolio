@@ -7,7 +7,7 @@
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
- *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
  * HEX='{"signal":"#ffffff"}' prueba otro color sin tocar el código (components/v2/world/util.ts).
@@ -163,6 +163,7 @@ if (cmd === "fotos") {
     ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
     ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
     { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
+    { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
   ].filter((c) => !a[0] || a[0].split(",").includes(c.id));
   const out = path.join(ROOT, "public/v2/og");
   fs.mkdirSync(out, { recursive: true });

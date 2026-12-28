@@ -14,7 +14,7 @@ import { roles } from "@/content/roles";
 import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
-import { cvPath, figuresPath, notePath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
+import { cvPath, figuresPath, fitPath, notePath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
 import { experience } from "@/lib/works";
 import { sans } from "../fonts";
 
@@ -87,6 +87,7 @@ function ready(lang: "en" | "es"): ReadyAnswer[] {
     { q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
     { q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
     { q: t({ en: "Can I see his CV?", es: "¿Puedo ver su CV?" }), a: t({ en: `Yes, [on one page](${cvPath("en")}). You can download the PDF from there too.`, es: `Sí, [en una página y en español](${cvPath("es")}). Desde ahí se descarga también el PDF, que está en inglés.` }) },
+    { q: t({ en: "Does he fit my opening?", es: "¿Encaja en mi oferta?" }), a: t({ en: `[Paste it here](${fitPath("en")}) and you will see what it asks for, where he has done it and what is missing. The posting stays in your browser.`, es: `[Pégala aquí](${fitPath("es")}) y verás qué pide, dónde lo ha hecho y qué le falta. La oferta no sale de tu navegador.` }) },
     { q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
     { q: t({ en: "Which languages does he speak?", es: "¿Qué idiomas habla?" }), a: `${profile.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
   ];
@@ -98,6 +99,7 @@ function twins(lang: "en" | "es"): Record<string, [here: string, other: string]>
   return Object.fromEntries([
     ["cv", [cvPath(lang), cvPath(flip)]],
     ["figures", [figuresPath(lang), figuresPath(flip)]],
+    ["fit", [fitPath(lang), fitPath(flip)]],
     ...roles.map((r) => [r.slug[lang], [rolePath(lang, r.slug[lang]), rolePath(flip, r.slug[flip])]]),
     ...notes.map((n) => [n.slug[lang], [notePath(lang, n.slug[lang]), notePath(flip, n.slug[flip])]]),
   ]);

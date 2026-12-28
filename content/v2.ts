@@ -139,6 +139,33 @@ export const v2 = {
     off: { en: "Outside work", es: "Fuera del trabajo" },
   },
   /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
+  fit: {
+    title: { en: "Do I fit your opening?", es: "¿Encajo en tu oferta?" },
+    lead: { en: "Paste the posting and see what it asks for, where I have done it and what is missing.", es: "Pégala y lo ves: qué pide, dónde lo he hecho y qué me falta." },
+    /** en la portada y en las páginas por puesto */
+    link: { en: "Have a posting? Paste it and see where I fit", es: "¿Tienes una oferta? Pégala y mira en qué encajo" },
+    how: { en: "How it reads", es: "Cómo la lee" },
+    /** {n}: términos que reconoce; {m}: temas en los que los junta; {k}: de ellos, los que no están en la web */
+    points: [
+      {
+        name: { en: "It looks for words, not intentions", es: "Busca palabras, no intenciones" },
+        text: { en: "It knows {n} terms, in English and Spanish, and groups them into {m} topics. What it does not recognise does not count, for or against.", es: "Conoce {n} términos, en español y en inglés, y los junta en {m} temas. Lo que no reconoce no cuenta, ni a favor ni en contra." },
+      },
+      {
+        name: { en: "It looks for what I do not have, too", es: "También busca lo que no tengo" },
+        text: { en: "{k} of those topics are not on this site: Java, SAP, AWS or Figma come out as missing. A list that only knew my strengths would always give top marks.", es: "{k} de esos temas no están en esta web: Java, SAP, AWS o Figma salen como ausentes. Una lista que solo conociera lo mío pondría siempre un diez." },
+      },
+      {
+        name: { en: "It tells a must from a nice-to-have", es: "Distingue lo que pide de lo que valora" },
+        text: { en: "The company's introduction and the benefits are not requirements, so it skips them. What the posting calls a plus is marked as one.", es: "La presentación de la empresa y los beneficios no son requisitos, así que se los salta. Lo que la oferta pone como valorable sale marcado." },
+      },
+      {
+        name: { en: "It is my Shortlist, the other way round", es: "Es mi Shortlist, al revés" },
+        text: { en: "That program reads postings and scores them for me. This page does the same job for whoever is hiring.", es: "Aquel programa lee ofertas y las puntúa para mí. Esta página hace lo mismo para quien contrata." },
+        work: "job-hunt-copilot",
+      },
+    ],
+  },
   figures: {
     title: { en: "The figures, and where they come from", es: "Las cifras, y de dónde salen" },
     short: { en: "All the figures, with their source", es: "Todas las cifras, con su fuente" },

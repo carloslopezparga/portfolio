@@ -5,7 +5,7 @@ import { roles } from "@/content/roles";
 import { has, isTodo, type DateISO } from "@/content/types";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric, isSkill } from "@/lib/metrics";
-import { cvPath, figuresPath, notePath, rolePath } from "@/lib/site";
+import { cvPath, figuresPath, fitPath, notePath, rolePath } from "@/lib/site";
 import { experience, stackLabel } from "@/lib/works";
 import { idsFor, type Site } from "./site";
 import { bookingEnabled } from "./tools";
@@ -39,6 +39,7 @@ function pages() {
   return [
     `- His CV on one page: ${cvPath("en")} · ${cvPath("es")} (the PDF is only in English)`,
     `- Every figure on the site, with its source: ${figuresPath("en")} · ${figuresPath("es")}`,
+    `- Paste a job posting and see what it asks for, where he has done it and what is missing (it runs in the visitor's browser): ${fitPath("en")} · ${fitPath("es")}`,
     ...roles.map((r) => `- For people hiring for ${r.name.en} (${r.jobs.en}): ${rolePath("en", r.slug.en)} · ${rolePath("es", r.slug.es)}`),
     ...notes.map((n) => `- Note, "${n.title.en}". ${n.line.en} ${notePath("en", n.slug.en)} · ${notePath("es", n.slug.es)}`),
   ];

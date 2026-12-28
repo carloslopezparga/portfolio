@@ -13,7 +13,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, notePath, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { CV_URL, fitPath, notePath, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
@@ -134,12 +134,17 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
 
             <section className="row">
               <h2>{t(c.stack)}</h2>
+              <div>
               <ul className="mats">
                 {r.stack.map((s) => {
                   const href = others(s, lang);
                   return <li key={typeof s === "string" ? s : s.label}>{href ? <Link href={href}>{stackLabel(s, lang)}</Link> : stackLabel(s, lang)}</li>;
                 })}
               </ul>
+              <p className="under no-print">
+                <Link href={fitPath(lang)}>{t(v2.fit.link)}</Link>
+              </p>
+              </div>
             </section>
 
             {r.read ? (

@@ -36,6 +36,14 @@ El agente sabe en qué página está quien pregunta: en la de un proyecto, sus r
 
 Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Después de tocar un nombre o una línea, `node scripts/v2/render.mjs og puesto-<id>` rehace la imagen que sale al compartir el enlace.
 
+## ¿Encajo en tu oferta?
+
+`/es/v2/encaje` y `/v2/fit`: quien contrata pega su oferta y ve qué pide, dónde lo ha hecho Carlos (con enlaces a cada prueba) y qué no aparece en la web. Es una búsqueda de palabras, sin IA: corre en el navegador de quien la usa y no envía ni guarda nada. Se llega desde la portada, las páginas por puesto, la pieza de Shortlist y el agente.
+
+**Para una candidatura:** pegar la oferta, pulsar «Copiar el enlace» y ponerlo en el correo. Quien lo abra verá el resultado para esa oferta. El enlace lleva los temas, no el texto. «Imprimir o guardar» lo deja en una hoja.
+
+Todo lo que reconoce está en `content/fit.ts`: por cada tema, con qué palabras lo piden las ofertas y dónde se ve. Las pruebas salen de las fichas: al añadir un proyecto que nombre Python, sale solo en Python. Lo que no está en la web también se busca, para que salga como ausente; si un día deja de faltar (Power BI, por ejemplo), basta con ponerle su prueba. Cómo lee (títulos de la oferta, valorables, beneficios), en `lib/fit.ts`. Después de tocar cualquiera de los dos, `npm run check:fit`.
+
 ## El CV en una página
 
 `/es/v2/cv` y `/v2/cv`: experiencia, proyectos escogidos, formación, herramientas, idiomas y voluntariado, seguidos y sin figuras ni 3D. Es para quien solo quiere el CV, y es la versión en español: el PDF que se descarga, el de Carlos, está en inglés. Se imprime en dos hojas.
@@ -71,7 +79,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, las cifras, las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 

@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { cvPath, figuresPath, LAUNCHED, notePath, rolePath, SITE_VERSION, versionPath, workPath } from "./lib/site";
+import { cvPath, figuresPath, fitPath, LAUNCHED, notePath, rolePath, SITE_VERSION, versionPath, workPath } from "./lib/site";
 
 /** Las páginas de dentro de la v2: su sitio en app/v2/[lang]/ y su dirección en cada idioma. */
 const INNER: [string, (lang: "en" | "es") => string][] = [
@@ -8,6 +8,7 @@ const INNER: [string, (lang: "en" | "es") => string][] = [
   ["notes/:slug", (l) => notePath(l, ":slug")],
   ["cv", cvPath],
   ["figures", figuresPath],
+  ["fit", fitPath],
 ];
 
 const nextConfig: NextConfig = {

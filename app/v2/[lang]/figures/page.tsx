@@ -13,7 +13,7 @@ import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { figuresPath, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { experience, madeAt } from "@/lib/works";
+import { experience, jobAt, madeAt } from "@/lib/works";
 
 /** La figura que la abre: las dos columnas del ciclo de pagos. */
 const STOP = "payout-system";
@@ -75,8 +75,6 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
   const home = versionPath("v2", lang);
   // la del sistema de pagos ya sale con su trabajo
   const told = works.filter((w) => w.figures && !madeAt("classy-night-society").includes(w));
-  /** a dónde lleva cada trabajo: a sus proyectos si tiene uno solo, o a su sitio en la portada */
-  const at: Record<string, string> = { prophero: "prophero", "grupo-lalala": "lalala", induforum: "induforum", "classy-night-society": "classy" };
 
   return (
     <>
@@ -109,7 +107,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
                 {experience
                   .filter((e) => e.metrics?.length)
                   .map((e) => (
-                    <Block key={e.id} name={e.company} href={`${home}#${at[e.id]}`} items={e.metrics!} source={t(c.sources[e.id as keyof typeof c.sources])} lang={lang} />
+                    <Block key={e.id} name={e.company} href={`${home}#${jobAt[e.id]}`} items={e.metrics!} source={t(c.sources[e.id as keyof typeof c.sources])} lang={lang} />
                   ))}
               </div>
             </section>

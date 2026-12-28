@@ -9,6 +9,9 @@ export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" 
 /** Los puestos, con lo que la v2 cuenta de otra manera. */
 export const experience: Experience[] = profile.experience.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
 
+/** Dónde está cada trabajo en la portada. */
+export const jobAt: Record<string, string> = { prophero: "prophero", "grupo-lalala": "lalala", induforum: "induforum", "classy-night-society": "classy" };
+
 /** Los proyectos hechos en cada trabajo. */
 export const madeAt = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
 

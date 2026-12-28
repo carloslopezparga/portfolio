@@ -17,7 +17,7 @@ import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { cvPath, figuresPath, notePath, rolePath, workPath } from "@/lib/site";
+import { cvPath, figuresPath, fitPath, notePath, rolePath, workPath } from "@/lib/site";
 import { experience, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -110,6 +110,9 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 </li>
               ))}
             </ul>
+            <p>
+              <Link href={fitPath(lang)}>{t(v2.fit.link)}</Link>
+            </p>
           </nav>
           <header>
             <h2>{t(P.title)}</h2>
