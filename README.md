@@ -13,7 +13,7 @@ The site has two complete, independent versions that share the same content.
 | | Where | What it is |
 | --- | --- | --- |
 | **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
-| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 19 projects, each with its own page and something to try; one page for each kind of job; and short notes |
+| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 19 projects, each with its own page and something to try; one page for each kind of job; short notes; and the CV on one page |
 
 [![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
 
@@ -45,7 +45,7 @@ npm run check:palettes  # checks the six palettes of /paletas (tokens, generated
 
 - **Profile:** everything lives in **`content/profile.ts`**, with both languages side by side (`{ en, es }`). It mirrors the CV, which is the source of truth: when the CV changes, update both. Unknown data is a string starting with `TODO:`. It is never shown, and the sentence, metric or card simply disappears until you fill it in.
 - **Projects, kinds of job and notes (v2):** one card per project in `content/projects/`, the job pages in `content/roles.ts` and the notes in `content/notes.ts`. The gallery, the filters, every page and what the agent knows come from there. How to add or update one: [`docs/v2/PROYECTOS.md`](docs/v2/PROYECTOS.md) (Spanish).
-- **CV:** `public/cv/CV_Carlos_Lopez_Parga.pdf` (English). Every CV button and the agent's `download_cv` tool download this file. To update it, upload a new PDF with the same name.
+- **CV:** `public/cv/CV_Carlos_Lopez_Parga.pdf` (English). Every «Download CV» button and the agent's `download_cv` tool download this file. To update it, upload a new PDF with the same name. v2 also has the CV as a page, in both languages, built from the profile (`/v2/cv`, `/es/v2/cv`).
 - **Interface copy:** buttons, labels and agent messages are in `lib/copy.ts`.
 - **Agent instructions:** built from the profile in `lib/agent/system-prompt.ts`.
 
