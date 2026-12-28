@@ -32,16 +32,29 @@ git commit -m "Vuelve al portfolio v1 (respaldo del 27-12-2026)"
 git push -u origin volver-a-v1
 ```
 
+### Volver a un punto intermedio
+
+Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, cambiando el nombre de la rama:
+
+| Rama | Cómo estaba |
+| --- | --- |
+| `respaldo/portfolio-v1` | el portfolio de siempre, sin la v2 |
+| `respaldo/portfolio-2026-12-27-tarde` | la v2 recién llegada, antes de la primera ronda de mejoras |
+| `respaldo/portfolio-2026-12-27-noche` | antes de la ronda de la noche del 27 |
+| `respaldo/portfolio-2026-12-28-madrugada` | antes de la ronda del arranque del 3D (#39) |
+| `respaldo/portfolio-2026-12-28-noche` | con tres proyectos en la portada, antes de la galería y las páginas de proyecto |
+
 ## Qué toca la v2 de lo que ya había
 
 | Archivo | Cambio |
 | --- | --- |
 | `lib/site.ts` | `SITE_VERSION` y `versionPath` |
+| `lib/agent/`, `app/api/chat/` y `lib/ui-bus.ts` | el agente sabe en qué versión está quien pregunta; a la v1 le dice lo mismo que antes |
 | `next.config.ts` | las rutas de cada versión, la redirección de la ruta propia de la portada y el `noindex` de la que no lo es |
 | `content/profile.ts` | MotionForge tiene siete formatos, no seis (se añade «Paso a paso») |
 | `public/media/projects/motionforge/formats/` | el clip de ese formato |
 
-Todo lo demás es nuevo y vive aparte: `app/v2/`, `components/v2/`, `content/v2.ts`, `public/v2/`, `scripts/v2/` y `docs/v2/`.
+Todo lo demás es nuevo y vive aparte: `app/v2/`, `components/v2/`, `content/v2.ts`, `content/projects/`, `lib/works.ts`, `public/v2/`, `scripts/v2/` y `docs/v2/`.
 
 ## Y la propuesta anterior de v2
 

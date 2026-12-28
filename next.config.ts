@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     // …and so does the version of the site that is not the front page.
     const other = SITE_VERSION === "v1" ? "v2" : "v1";
-    if (LAUNCHED) return ["/paletas", "/:lang/paletas", versionPath(other, "en"), versionPath(other, "es")].map((source) => ({ source, headers: noindex }));
+    if (LAUNCHED) return ["/paletas", "/:lang/paletas", versionPath(other, "en"), versionPath(other, "es"), ...(other === "v2" ? [workPath("en", ":id"), workPath("es", ":id")] : [])].map((source) => ({ source, headers: noindex }));
     return [{ source: "/:path*", headers: noindex }];
   },
 };

@@ -1,5 +1,7 @@
 "use client";
 
+import { inPage } from "./dom";
+
 /**
  * Traduce el scroll a una posición en el recorrido. Cada [data-stop] es una parada: mientras la sección llena la pantalla la
  * cámara se queda, y viaja en el tramo en que sale una y entra la siguiente. Si entre dos paradas hay una sección de papel
@@ -28,9 +30,9 @@ export class Track {
       const r = el.getBoundingClientRect();
       return { top: r.top + y0, end: r.bottom + y0 };
     };
-    const all = (q: string) => Array.from(document.querySelectorAll<HTMLElement>(q)).map(box);
+    const all = (q: string) => inPage(q).map(box);
     const covers = all("[data-cover]");
-    this.ids = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"), (el) => el.dataset.stop!);
+    this.ids = inPage("[data-stop]").map((el) => el.dataset.stop!);
     const s = all("[data-stop]").map(({ top, end }) => {
       const a = top - vh * 0.06;
       return { a, b: Math.max(a + 1, end - vh * 0.94), top };

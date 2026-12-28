@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/prefs";
+import { inPage } from "./dom";
 import photoMarks from "./marks.json";
 import { live as liveStore, pages } from "./page";
 import { poster } from "./Poster";
@@ -78,7 +79,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     let raf = 0;
     let prev = -1;
-    let foot = document.querySelector<HTMLElement>("[data-foot]");
+    let foot = inPage("[data-foot]").at(0);
     let lift = 0;
     const read = () => {
       raf = 0;
@@ -111,7 +112,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
     window.addEventListener("scroll", ask, { passive: true });
     const off = pages.subscribe(() => {
       prev = -1;
-      foot = document.querySelector<HTMLElement>("[data-foot]");
+      foot = inPage("[data-foot]").at(0);
       if (lift) box.current!.style.transform = "";
       lift = 0;
       track.measure();
@@ -142,7 +143,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
     const off: (() => void)[] = [];
 
     const boot = async () => {
-      if (dead || !document.querySelector("[data-stop]")) return;
+      if (dead || !inPage("[data-stop]").length) return;
       const card = gpu();
       live3d.current = card !== "no";
       if (card === "no") return;
@@ -171,7 +172,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
         w.target = track!.at(window.scrollY);
       });
       // con una sección que tapa toda la pantalla no hay nada que dibujar
-      let covers = Array.from(document.querySelectorAll<HTMLElement>("[data-cover]"));
+      let covers = inPage("[data-cover]");
       const hidden = () => document.hidden || covers.some((c) => {
         const r = c.getBoundingClientRect();
         return r.top <= 0 && r.bottom >= window.innerHeight;
@@ -248,7 +249,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       const enter = async () => {
         const mine = ++turn;
         track!.measure();
-        covers = Array.from(document.querySelectorAll<HTMLElement>("[data-cover]"));
+        covers = inPage("[data-cover]");
         if (!track!.ids.length) return w.stop(); // una página sin figuras
         await w.route(track!.ids, track!.at(window.scrollY));
         if (dead || mine !== turn) return;

@@ -8,6 +8,7 @@ import { getPrefs, toggleMotion, useReducedMotion } from "@/lib/prefs";
 import { CV_URL, versionPath, workPath } from "@/lib/site";
 import { onUI } from "@/lib/ui-bus";
 import type { ReadyAnswer } from "./Ask";
+import { byId, inPage } from "./dom";
 import { pages } from "./page";
 
 type AskC = (typeof import("./Ask"))["default"];
@@ -50,7 +51,7 @@ export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
       () => {
         // sin red: el botón no se queda mudo, lleva al correo
         setAsking(false);
-        document.getElementById("contact")?.scrollIntoView();
+        byId("contact")?.scrollIntoView();
       },
     );
   };
@@ -58,7 +59,7 @@ export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
   useEffect(() => {
     const ids = nav.map((n) => n.id);
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive((e.target as HTMLElement).dataset.nav!)), { rootMargin: "-45% 0px -50% 0px" });
-    document.querySelectorAll<HTMLElement>("[data-nav]").forEach((el) => ids.includes(el.dataset.nav!) && io.observe(el));
+    inPage("[data-nav]").forEach((el) => ids.includes(el.dataset.nav!) && io.observe(el));
     return () => io.disconnect();
   }, [nav, page]);
 
@@ -76,7 +77,7 @@ export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
     const click = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
-      const el = a && document.getElementById(a.getAttribute("href")!.slice(1));
+      const el = a && byId(a.getAttribute("href")!.slice(1));
       if (!el) return;
       e.preventDefault();
       menu.current?.close();
@@ -92,18 +93,18 @@ export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
       window.clearTimeout(t0);
       t0 = window.setTimeout(() => el.removeAttribute("data-hl"), 2400);
     };
-    const find = (id: string) => document.querySelector<HTMLElement>(`[data-target-id="${CSS.escape(id)}"]`);
+    const find = (id: string) => inPage(`[data-target-id="${CSS.escape(id)}"]`)[0];
     const offs = [
       onUI("scroll_to", ({ sectionId }) => {
         const id = sectionId === "now" ? "top" : sectionId;
-        const el = document.getElementById(id);
+        const el = byId(id);
         if (el) go(el);
         else router.push(`${versionPath("v2", lang)}#${id}`);
       }),
       onUI("highlight", ({ targetId }) => {
         const el = find(targetId);
         // lo que no está en esta página está en la portada, o es un proyecto y tiene la suya
-        if (!el) return router.push(document.querySelector(`a[data-figure="${CSS.escape(targetId)}"]`) ? workPath(lang, targetId) : `${versionPath("v2", lang)}#experience`);
+        if (!el) return router.push(inPage(`a[data-figure="${CSS.escape(targetId)}"]`).length ? workPath(lang, targetId) : `${versionPath("v2", lang)}#experience`);
         const r = el.getBoundingClientRect();
         if (r.top < 60 || r.bottom > window.innerHeight) go(el.closest<HTMLElement>("section") ?? el);
         mark(el);
