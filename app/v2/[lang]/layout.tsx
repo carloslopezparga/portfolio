@@ -7,13 +7,14 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import type { ReadyAnswer } from "@/components/v2/Ask";
 import { Chrome, MotionButton } from "@/components/v2/Chrome";
 import { Stage } from "@/components/v2/Stage";
+import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { work, works } from "@/content/projects";
 import { roles } from "@/content/roles";
 import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
-import { robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
+import { notePath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
 import { experience } from "@/lib/works";
 import { sans } from "../fonts";
 
@@ -94,6 +95,7 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
   const { lang: asked } = await params;
   // un idioma que no existe (/v2/xx) sigue necesitando <html>: la página es la que responde «no existe»
   const lang = hasLocale(asked) ? asked : "en";
+  const flip = lang === "en" ? "es" : "en";
   const N = v2.nav;
   const S = v2.stops;
   const nav = [
@@ -101,6 +103,7 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
     { id: "projects", label: S.projects[lang], main: true },
     { id: "method", label: S.method[lang] },
     { id: "experience", label: S.experience[lang], main: true },
+    { id: "notes", label: S.notes[lang] },
     { id: "education", label: S.education[lang], main: true },
     { id: "skills", label: S.skills[lang], main: true },
     { id: "volunteering", label: S.volunteering[lang] },
@@ -124,7 +127,7 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
             name={profile.name}
             nav={nav}
             answers={ready(lang)}
-            roles={Object.fromEntries(roles.map((r) => [r.slug[lang], rolePath(lang === "en" ? "es" : "en", r.slug[lang === "en" ? "es" : "en"])]))}
+            twins={Object.fromEntries([...roles.map((r) => [r.slug[lang], rolePath(flip, r.slug[flip])]), ...notes.map((n) => [n.slug[lang], notePath(flip, n.slug[flip])])])}
             t={{ main: N.main[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
           />
           {children}

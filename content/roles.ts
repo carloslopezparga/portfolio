@@ -31,6 +31,8 @@ export interface Role {
   /** Qué más lo respalda: trabajos y estudios. `at`: a qué sección o proyecto lleva */
   back: { text: L; at?: string }[];
   stack: StackRef[];
+  /** Las notas (content/notes.ts) que le interesan a quien contrata para esto */
+  read?: string[];
   more: Work[];
 }
 
@@ -70,6 +72,7 @@ export const roles: Role[] = [
       { text: { es: "En la ETSII-UPM estudio, entre otras cosas, Sistemas de Producción, Estadística e Ingeniería de Control.", en: "At ETSII-UPM I study, among other things, Production Systems, Statistics and Control Engineering." }, at: "education" },
     ],
     stack: ["claude-code", "supabase", { label: "Airtable" }, "nextjs", "excel-vba", "n8n", "python"],
+    read: ["monday"],
     more: [w("partner-pipeline"), w("contract-revenue"), w("revenue-dashboard"), w("handover-demo"), w("mail-autopilot")],
   },
   {
@@ -102,6 +105,7 @@ export const roles: Role[] = [
       { text: { es: "Esta web tiene su propio agente, con una lista cerrada de acciones y límites por persona y por día.", en: "This site has its own agent, with a closed list of actions and limits per person and per day." }, at: "portfolio" },
     ],
     stack: ["llm-apis", "claude-code", "python", { label: "TensorFlow/Keras" }, { label: "scikit-learn" }, { label: "Transformers" }, "n8n"],
+    read: ["monday", "guard"],
     more: [w("cooling-agent"), w("portfolio"), w("cs50-ai"), w("mail-autopilot"), w("office-3d")],
   },
   {
@@ -135,6 +139,7 @@ export const roles: Role[] = [
       { text: { es: "CS50 de HarvardX: programación e IA con Python.", en: "CS50 by HarvardX: programming and AI with Python." }, at: "education" },
     ],
     stack: ["python", "stats", { label: "HAR" }, { label: "pytest" }, "sql", { label: "Excel" }],
+    read: ["edge"],
     more: [w("contract-revenue"), w("cs50-ai"), w("job-hunt-copilot"), w("cooling-agent")],
   },
   {
@@ -168,6 +173,7 @@ export const roles: Role[] = [
       { text: { es: "En Classy Night Society rediseñé las comisiones del equipo comercial para premiar el margen, no el volumen.", en: "At Classy Night Society I redesigned the sales commissions to reward margin, not volume." }, at: "classy" },
     ],
     stack: ["operations", "sales", "excel-vba", { label: "Airtable" }, "python"],
+    read: ["monday"],
     more: [w("partner-pipeline"), w("revenue-dashboard"), w("payout-system"), w("launch-readiness")],
   },
   {
@@ -234,6 +240,7 @@ export const roles: Role[] = [
       { text: { es: "Cada cambio se prueba en los motores de Chrome, Firefox y Safari, con teclado y con el movimiento reducido.", en: "Every change is tested on the Chrome, Firefox and Safari engines, with a keyboard and with reduced motion." }, at: "portfolio" },
     ],
     stack: ["nextjs", { label: "TypeScript" }, { label: "three.js" }, { label: "GSAP" }, { label: "Remotion" }, { label: "Svelte" }, { label: "Blender" }],
+    read: ["stall"],
     more: [w("github-profile"), w("office-3d"), w("handover-demo")],
   },
 ];

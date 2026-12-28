@@ -1,13 +1,13 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * las páginas por puesto, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
+ * las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
  * errores, y que, cuando no puede ir, queden las fotos. Sale con código 1 si algo falla.
  *
  *   npm i --no-save playwright axe-core      (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,puestos,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,puestos,notas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -69,6 +69,10 @@ const context = async (o) => {
 const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
 const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
 const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
+/** Los enlaces de una lista de la portada. */
+const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
+const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
+const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</nav>")));
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
@@ -106,7 +110,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -374,36 +378,39 @@ await part("proyectos", async () => {
   say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
 });
 
-// 8 a. las páginas por puesto: lo mismo, y que todo a lo que enlazan exista y el botón de idioma lleve a su gemela
-await part("puestos", async () => {
-  const list = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="hire"')[1].split("</nav>")[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
-  const [es, en] = [await list(paths[0]), await list(paths[1])];
-  say(es.length === en.length && es.length > 3, `${es.length} puestos, los mismos en los dos idiomas`);
-  const known = new Map();
-  /** existe la página y, si lleva ancla, algo con ese id */
-  const exists = async (href) => {
-    const [page, id] = href.split("#");
-    if (!known.has(page)) known.set(page, await fetch(BASE + page).then(async (r) => (r.ok ? r.text() : null)));
-    const html = known.get(page);
-    return html !== null && (!id || html.includes(`id="${id}"`));
-  };
-  for (const [i, u] of [...es, ...en].entries()) {
-    const wrong = await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length);
-    const { p, c } = await open(u + "?foto", ...DESK);
-    const x = await p.evaluate(async () => {
-      for (const im of document.querySelectorAll("main img")) {
-        im.loading = "eager";
-        await im.decode().catch(() => {});
-      }
-      return { links: [...document.querySelectorAll('main a[href^="/"]')].map((a) => a.getAttribute("href")), lost: [...document.querySelectorAll("main img")].filter((im) => !im.naturalWidth).map((im) => im.src), other: document.querySelector(".hd-lang").getAttribute("href") };
-    });
-    if (x.lost.length) wrong.push(`imágenes que faltan: ${x.lost.join(", ")}`);
-    for (const href of new Set(x.links)) if (!(await exists(href))) wrong.push(`no existe ${href}`);
-    if (x.other !== [...en, ...es][i]) wrong.push(`el otro idioma lleva a ${x.other}`);
-    await c.close();
-    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
-  }
-});
+const known = new Map();
+/** Existe la página y, si lleva ancla, algo con ese id. */
+const exists = async (href) => {
+  const [page, id] = href.split("#");
+  if (!known.has(page)) known.set(page, await fetch(BASE + page).then(async (r) => (r.ok ? r.text() : null)));
+  const html = known.get(page);
+  return html !== null && (!id || html.includes(`id="${id}"`));
+};
+
+// 8 a. las páginas por puesto y las notas: lo mismo, y que exista todo a lo que enlazan y el botón de idioma lleve a su gemela
+for (const [name, [es, en]] of [
+  ["puestos", ROLES],
+  ["notas", NOTES],
+])
+  await part(name, async () => {
+    say(es.length === en.length && es.length > 3, `${es.length} ${name}, en los dos idiomas`);
+    for (const [i, u] of [...es, ...en].entries()) {
+      const wrong = await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length);
+      const { p, c } = await open(u + "?foto", ...DESK);
+      const x = await p.evaluate(async () => {
+        for (const im of document.querySelectorAll("main img")) {
+          im.loading = "eager";
+          await im.decode().catch(() => {});
+        }
+        return { links: [...document.querySelectorAll('main a[href^="/"]')].map((a) => a.getAttribute("href")), lost: [...document.querySelectorAll("main img")].filter((im) => !im.naturalWidth).map((im) => im.src), other: document.querySelector(".hd-lang").getAttribute("href") };
+      });
+      if (x.lost.length) wrong.push(`imágenes que faltan: ${x.lost.join(", ")}`);
+      for (const href of new Set(x.links)) if (!(await exists(href))) wrong.push(`no existe ${href}`);
+      if (x.other !== [...en, ...es][i]) wrong.push(`el otro idioma lleva a ${x.other}`);
+      await c.close();
+      say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+    }
+  });
 
 // 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
 // las capturas: todas se cargan, se eligen, se abren a pantalla completa, caben y se cierran con Escape
@@ -459,9 +466,9 @@ await part("capturas", async () => {
 });
 
 await part("piezas", async () => {
-  for (const u of [...ES, ...EN]) {
+  for (const u of [...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())]) {
     const wrong = [];
-    const { p, c, errs } = await open(u + "?foto", ES.includes(u) ? 1280 : 390, 900);
+    const { p, c, errs } = await open(u + "?foto", u.startsWith("/es") ? 1280 : 390, 900);
     const box = p.locator(".try");
     if (!(await box.count())) {
       say(true, `${u}: sin pieza interactiva`);

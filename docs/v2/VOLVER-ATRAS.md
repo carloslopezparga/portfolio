@@ -45,6 +45,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-noche` | con tres proyectos en la portada, antes de la galería y las páginas de proyecto (#40) |
 | `respaldo/portfolio-2026-12-28-proyectos` | con las 19 páginas de proyecto, antes de las piezas interactivas (#41) |
 | `respaldo/portfolio-2026-12-28-piezas` | con las piezas, antes de las capturas y del agente por proyecto (#42) |
+| `respaldo/portfolio-2026-12-28-capturas` | con las capturas, antes de las páginas por puesto y de las notas (#43) |
 
 ## Qué toca la v2 de lo que ya había
 
@@ -56,7 +57,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `content/profile.ts` | MotionForge tiene siete formatos, no seis (se añade «Paso a paso») |
 | `public/media/projects/motionforge/formats/` | el clip de ese formato |
 
-Todo lo demás es nuevo y vive aparte: `app/v2/`, `components/v2/`, `content/v2.ts`, `content/projects/`, `lib/works.ts`, `public/v2/`, `scripts/v2/` y `docs/v2/`.
+Todo lo demás es nuevo y vive aparte: `app/v2/`, `components/v2/`, `content/v2.ts`, `content/projects/`, `content/roles.ts`, `content/notes.ts`, `lib/works.ts`, `public/v2/`, `scripts/v2/` y `docs/v2/`.
 
 ## Y la propuesta anterior de v2
 

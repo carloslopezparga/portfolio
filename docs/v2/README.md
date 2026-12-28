@@ -36,6 +36,12 @@ El agente sabe en qué página está quien pregunta: en la de un proyecto, sus r
 
 Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Después de tocar un nombre o una línea, `node scripts/v2/render.mjs og puesto-<id>` rehace la imagen que sale al compartir el enlace.
 
+## Las notas
+
+`/es/v2/notas/<nota>` y `/v2/notes/<nota>`: una decisión de un proyecto, contada entera, con sus datos y una pieza para tocar. Salen en la portada, en la página de su proyecto y en la de los puestos a los que les interesan (`read` en `content/roles.ts`).
+
+Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, `node scripts/v2/render.mjs og nota-<id>`.
+
 ## Reglas
 
 - **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace.
@@ -55,7 +61,7 @@ Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya e
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 

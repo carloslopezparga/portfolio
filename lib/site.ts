@@ -18,17 +18,17 @@ export function versionPath(version: "v1" | "v2", lang: "en" | "es"): string {
   return version === SITE_VERSION ? base || "/" : `${base}/${version}`;
 }
 
-/** La página de un proyecto de la v2: /v2/projects/<id> en inglés y /es/v2/proyectos/<id> en español (sin «v2» cuando es la portada). */
-export function workPath(lang: "en" | "es", id: string): string {
+/** Una página de dentro de la v2: /v2/<en>/<slug> en inglés y /es/v2/<es>/<slug> en español (sin «v2» cuando es la portada). */
+const inner = (en: string, es: string) => (lang: "en" | "es", slug: string) => {
   const base = versionPath("v2", lang);
-  return `${base === "/" ? "" : base}/${lang === "en" ? "projects" : "proyectos"}/${id}`;
-}
-
-/** La página para un tipo de puesto (content/roles.ts): /v2/for/<slug> en inglés y /es/v2/para/<slug> en español. */
-export function rolePath(lang: "en" | "es", slug: string): string {
-  const base = versionPath("v2", lang);
-  return `${base === "/" ? "" : base}/${lang === "en" ? "for" : "para"}/${slug}`;
-}
+  return `${base === "/" ? "" : base}/${lang === "en" ? en : es}/${slug}`;
+};
+/** Un proyecto (content/projects) */
+export const workPath = inner("projects", "proyectos");
+/** Un tipo de puesto (content/roles.ts) */
+export const rolePath = inner("for", "para");
+/** Una nota (content/notes.ts) */
+export const notePath = inner("notes", "notas");
 
 /** Carlos's own CV (English only), uploaded to public/cv/. Every CV button and the agent's download_cv point here. */
 export const CV_URL = "/cv/CV_Carlos_Lopez_Parga.pdf";

@@ -7,13 +7,14 @@ import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Shots } from "@/components/v2/Shots";
+import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { LAUNCHED, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { LAUNCHED, notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { today } from "@/lib/today";
 import { nextOf, others, stackLabel } from "@/lib/works";
 
@@ -46,6 +47,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const t = <T,>(x: L<T>) => x[lang];
   const c = v2.work;
   const after = nextOf(w);
+  const told = notes.filter((n) => n.work === w.id);
   const home = versionPath("v2", lang);
   const year = new Date(await today()).getUTCFullYear();
   const month = (d: NonNullable<typeof w.from>) => formatRange(d, d, lang).split(" – ")[0];
@@ -173,6 +175,21 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                 ))}
               </dl>
             </section>
+
+            {told.length ? (
+              <section className="row">
+                <h2>{t(c.told)}</h2>
+                <ul className="index">
+                  {told.map((n) => (
+                    <li key={n.id}>
+                      <Link href={notePath(lang, n.slug[lang])}>
+                        <b>{t(n.title)}</b> <span>{t(n.line)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             {w.figures ? (
               <section className="row">

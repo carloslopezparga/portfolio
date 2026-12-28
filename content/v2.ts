@@ -36,6 +36,7 @@ export const v2 = {
     projects: { en: "Projects", es: "Proyectos" },
     education: { en: "Education", es: "Formación" },
     skills: { en: "Tools", es: "Herramientas" },
+    notes: { en: "Notes", es: "Notas" },
     volunteering: { en: "Volunteering", es: "Voluntariado" },
     contact: { en: "Contact", es: "Contacto" },
   },
@@ -124,12 +125,25 @@ export const v2 = {
     proof: { en: "Three proofs", es: "Tres pruebas" },
     back: { en: "What backs it up", es: "Qué lo respalda" },
     stack: { en: "What I use", es: "Con qué trabajo" },
+    read: { en: "To read", es: "Para leer" },
     more: { en: "More projects", es: "Más proyectos" },
     other: { en: "Hiring for something else?", es: "¿Buscas otra cosa?" },
     write: { en: "Write to me", es: "Escríbeme" },
     print: { en: "Save as PDF", es: "Guardar en PDF" },
     /** {x}: el nombre del puesto */
     subject: { en: "Opportunity: {x}", es: "Oportunidad: {x}" },
+  },
+  /** Las notas (content/notes.ts): su lista en la portada y su página. */
+  notes: {
+    title: { en: "Notes", es: "Notas" },
+    intro: { en: "One decision from a project, told in full.", es: "Una decisión de un proyecto, contada entera." },
+    about: { en: "Project", es: "Proyecto" },
+    date: { en: "Date", es: "Fecha" },
+    read: { en: "Reading", es: "Lectura" },
+    /** {n}: minutos */
+    minutes: { en: "{n} min", es: "{n} min" },
+    whole: { en: "The whole project", es: "El proyecto entero" },
+    next: { en: "Next note", es: "Siguiente nota" },
   },
   /** La galería de la portada. */
   projects: {
@@ -166,6 +180,7 @@ export const v2 = {
     role: { en: "My part", es: "Mi parte" },
     steps: { en: "How it works", es: "Cómo funciona" },
     choices: { en: "Decisions that explain it", es: "Decisiones que lo explican" },
+    told: { en: "Told in full", es: "Contado entero" },
     figures: { en: "In figures", es: "En cifras" },
     limits: { en: "What it does not do", es: "Lo que no hace" },
     next: { en: "What comes next", es: "Lo siguiente" },

@@ -7,6 +7,7 @@ import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import type { HOME } from "@/components/v2/stops";
+import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
 import { roles } from "@/content/roles";
@@ -14,7 +15,7 @@ import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, rolePath, workPath } from "@/lib/site";
+import { CV_URL, notePath, rolePath, workPath } from "@/lib/site";
 import { experience, filters, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -194,6 +195,22 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
 
         <div className="paper" data-cover="">
           <div className="wrap">
+            <section className="row" id="notes" data-nav="notes">
+              <div>
+                <h2>{t(v2.notes.title)}</h2>
+                <p className="under">{t(v2.notes.intro)}</p>
+              </div>
+              <ul className="index big-index">
+                {notes.map((n) => (
+                  <li key={n.id}>
+                    <Link href={notePath(lang, n.slug[lang])} data-figure={n.work}>
+                      <b>{t(n.title)}</b> <span>{t(n.line)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
             <section className="row" id="education" data-nav="education">
               <h2>{t(v2.education.title)}</h2>
               <div className="cv">

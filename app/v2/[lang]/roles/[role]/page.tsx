@@ -5,6 +5,7 @@ import { Contact } from "@/components/v2/Contact";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
+import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { STATES, work } from "@/content/projects";
 import { type Proof, roleBySlug, roles } from "@/content/roles";
@@ -12,7 +13,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { CV_URL, notePath, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
@@ -138,6 +139,23 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
                 })}
               </ul>
             </section>
+
+            {r.read ? (
+              <section className="row">
+                <h2>{t(c.read)}</h2>
+                <ul className="index">
+                  {notes
+                    .filter((n) => r.read!.includes(n.id))
+                    .map((n) => (
+                      <li key={n.id}>
+                        <Link href={notePath(lang, n.slug[lang])} data-figure={n.work}>
+                          <b>{t(n.title)}</b> <span>{t(n.line)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            ) : null}
 
             <section className="row">
               <h2>{t(c.more)}</h2>
