@@ -1,4 +1,4 @@
-import { BoxGeometry, DirectionalLight, Group, HemisphereLight, type Material, Mesh, MeshBasicMaterial, NoToneMapping, type Object3D, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer } from "three";
+import { DirectionalLight, Group, HemisphereLight, type Material, Mesh, NoToneMapping, type Object3D, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
 import { Beads } from "./beads";
 import { FIGURES, type FigureId } from "./figures";
 import { Post } from "./post";
@@ -62,11 +62,12 @@ export class World {
   onMark?: (id: MarkId, x: number, y: number, show: number) => void;
   private fresh = 0;
   private gone = false;
-  private screen = true;
 
   constructor(private o: WorldOptions) {
     const low = o.tier === "low";
     const r = (this.renderer = new WebGLRenderer({ canvas: o.canvas, antialias: false, alpha: false, powerPreference: "high-performance", stencil: false, preserveDrawingBuffer: !!o.capture }));
+    // preguntar por errores obliga a esperar a la gráfica
+    r.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     r.toneMapping = NoToneMapping;
     r.setClearColor(0x000000, 0);
     r.shadowMap.enabled = true;
@@ -74,7 +75,6 @@ export class World {
     this.beads = new Beads(low ? 3600 : 9600, !low);
     this.post = new Post(r, low ? 2 : 4, low ? 5 : 6, !low);
 
-    this.scene.environmentIntensity = 1.05;
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
     const c = this.key.shadow.camera;
@@ -88,35 +88,6 @@ export class World {
     this.key.position.set(-9, 13, 13);
     this.rig.add(this.key, this.key.target, new HemisphereLight(0x8fb0d6, 0x0a111c, 0.5));
     this.scene.add(this.rig, this.beads.mesh);
-  }
-
-  /** Plató de producto para los reflejos: paneles de luz neutra sobre azul oscuro. Nada de colores. */
-  private studio() {
-    const s = new Scene();
-    const geo = new SphereGeometry(60, 24, 16);
-    s.add(new Mesh(geo, new MeshBasicMaterial({ side: 1, color: 0x0c1624 })));
-    const box = new BoxGeometry(1, 1, 1);
-    const panel = (hex: number, k: number, x: number, y: number, z: number, w: number, h: number, d: number) => {
-      const m = new Mesh(box, new MeshBasicMaterial({ color: hex }));
-      m.material.color.multiplyScalar(k);
-      m.position.set(x, y, z);
-      m.scale.set(w, h, d);
-      m.lookAt(0, 0, 0);
-      s.add(m);
-    };
-    panel(0xffffff, 7, -20, 20, 16, 22, 13, 0.5);
-    panel(0xf2f7ff, 6, 6, 30, -4, 34, 4, 0.5);
-    panel(0xd4e6ff, 5.5, 30, 3, -10, 4, 26, 0.5);
-    panel(0xdce9ff, 1.7, 24, -4, 24, 12, 3, 0.5);
-    // pantalla ancha de frente: la que se ve en las caras planas
-    panel(0xe8f0fa, 0.85, 6, 12, 40, 60, 22, 0.5);
-    panel(0x9fb8d8, 0.8, -26, -10, 14, 14, 8, 0.5);
-    const pm = new PMREMGenerator(this.renderer);
-    const t = pm.fromScene(s, 0.012).texture;
-    pm.dispose();
-    geo.dispose();
-    box.dispose();
-    return t;
   }
 
   /** Prepara una figura (si no lo está). Devuelve true cuando ha hecho trabajo. */
@@ -139,21 +110,27 @@ export class World {
     this.build(left[0]);
     const g = this.built.get(left[0])!.group;
     await this.post.compile(g, this.camera, this.scene);
-    if (this.gone) return false;
-    const seen = this.scene.children.filter((o) => o !== this.rig && o.visible);
+    await this.debut(g);
+    return !this.gone && left.length > 1;
+  }
+
+  /** Dibuja una sola cosa donde no se ve, para que la gráfica la prepare, y espera a que acabe. */
+  private async debut(what: Object3D) {
+    if (this.gone) return;
+    const others = this.scene.children.filter((o) => o !== this.rig && o !== what && o.visible);
     const culled: Object3D[] = [];
-    seen.forEach((o) => (o.visible = false));
-    g.traverse((o) => {
+    const was = what.visible;
+    others.forEach((o) => (o.visible = false));
+    what.traverse((o) => {
       if (o.frustumCulled) culled.push(o);
       o.frustumCulled = false;
     });
-    g.visible = true;
+    what.visible = true;
     this.post.prime(this.scene, this.camera);
-    g.visible = false;
+    what.visible = was;
     culled.forEach((o) => (o.frustumCulled = true));
-    seen.forEach((o) => (o.visible = true));
+    others.forEach((o) => (o.visible = true));
     await this.idle();
-    return left.length > 1;
   }
 
   /**
@@ -163,21 +140,23 @@ export class World {
    */
   async warm(where?: () => number) {
     await rest();
-    this.scene.environment ??= this.studio();
-    await this.idle();
     this.now = figureOf(STATIONS[Math.round(this.u)]);
     this.build(this.now);
-    const f = this.built.get(this.now)!;
-    f.group.visible = true;
-    await rest();
-    await this.post.compile(this.scene, this.camera, this.scene, true);
-    await this.idle();
-    if (this.gone) return;
-    // el primer fotograma, a escondidas: es el que estrena todos los programas
-    this.screen = false;
-    this.still(this.time);
-    this.screen = true;
-    await this.idle();
+    const parts = [this.beads.mesh, this.built.get(this.now)!.group];
+    // primero se encargan todos los programas, que se compilan a la vez, y después se estrena cada uno por separado
+    const jobs: Promise<unknown>[] = [];
+    for (const what of [...parts, ...this.post.passes]) {
+      if (this.gone) return;
+      jobs.push(this.post.compile(what, this.camera, this.scene));
+      await this.idle();
+    }
+    await Promise.all(jobs);
+    for (const o of parts) await this.debut(o);
+    for (const m of this.post.passes) {
+      if (this.gone) return;
+      this.post.primePass(m);
+      await this.idle();
+    }
     if (this.gone) return;
     if (where) this.u = this.target = where();
     this.still(this.time);
@@ -198,7 +177,6 @@ export class World {
 
   /** Deja la figura actual entera y quieta en un instante: primer fotograma e imágenes. */
   still(t: number, e = 6) {
-    this.scene.environment ??= this.studio();
     this.time = t;
     this.e = e;
     const s = STATIONS[Math.round(this.u)];
@@ -293,7 +271,7 @@ export class World {
       this.beads.step(dt);
     }
     if (this.onMark) this.label(t);
-    this.post.render(this.scene, this.camera, t, this.screen);
+    this.post.render(this.scene, this.camera, t);
   }
 
   /** Coloca los rótulos: solo los de la figura en escena, cuando ya está formada y la cámara está cerca de su parada. */
@@ -382,7 +360,6 @@ export class World {
       m.geometry?.dispose?.();
       (m.material as Material | undefined)?.dispose?.();
     });
-    this.scene.environment?.dispose();
     this.beads.dispose();
     this.post.dispose();
     this.renderer.dispose();

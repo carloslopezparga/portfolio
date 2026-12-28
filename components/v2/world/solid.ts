@@ -1,5 +1,6 @@
 import { type BufferGeometry, BufferAttribute, Color, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector2, Vector3, SphereGeometry, CylinderGeometry, TorusGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { STUDIO } from "./studio";
 import { col, HEX } from "./util";
 
 /** Acabado de una pieza. `run`: por ella circula una señal (0 a 1 a lo largo de la pieza, con su propio desfase). */
@@ -94,7 +95,7 @@ export interface Steel extends MeshStandardMaterial {
 export const depthCue = { value: new Vector2(30, 60) };
 
 /**
- * Acero mecanizado: el material estándar de three con un barrido de aparición (la pieza se «forma» de izquierda a derecha),
+ * Acero mecanizado: el material estándar de three con los reflejos del plató (studio.ts), un barrido de aparición (la pieza se «forma» de izquierda a derecha),
  * la señal que circula por las varillas y el fundido con el fondo en el canal alfa.
  */
 export function steel(): Steel {
@@ -110,6 +111,7 @@ export function steel(): Steel {
         "#include <common>",
         `#include <common>
         varying vec4 vFin; varying vec2 vRun; varying vec3 vW; varying vec3 vO, vON; uniform mat3 normalMatrix; uniform float uShow, uGlow, uT, uRun; uniform vec2 uWipe, uCue; uniform vec3 uSig;
+        ${STUDIO}
         float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }`,
       )
       .replace(
@@ -126,6 +128,12 @@ export function steel(): Steel {
         if (vFin.w > 1.5) { float q = fract(uT * .22) * 6.4 - (vFin.w - 1.); sig += smoothstep(-.25, .05, q) * smoothstep(1.5, .1, q) * 1.15; }
         sig += smoothstep(.022, 0., edge) * step(uShow, .999) * 1.1;
         totalEmissiveRadiance += uSig * sig;`,
+      )
+      .replace(
+        "#include <lights_fragment_maps>",
+        `vec3 rd = normalize(mix(reflect(-geometryViewDir, geometryNormal), geometryNormal, pow4(material.roughness)));
+        radiance += studio((vec4(rd, 0.) * viewMatrix).xyz, material.roughness) * 1.05;
+        if (vFin.y < .99) iblIrradiance += PI * studio((vec4(geometryNormal, 0.) * viewMatrix).xyz, 1.) * 1.05;`,
       )
       .replace(
         "#include <lights_fragment_end>",
