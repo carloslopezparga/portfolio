@@ -43,6 +43,7 @@ npm run check:agent   # checks the agent's prompt, request limits and UI whiteli
 npm run check:fit     # checks how a pasted job posting is read (lib/fit.ts); no network, no keys
 npm run check:data    # checks that both languages of v2 say the same, and that every figure in a summary has a source; no network, no keys
 npm run check         # goes over v2 in a real browser; needs a running build (scripts/v2/check.mjs)
+npm run check:safari  # the same site in the Safari of this Mac (scripts/v2/safari.mjs)
 npm run proyecto      # makes the images a project card is missing (scripts/v2/render.mjs)
 npm run check:palettes  # checks the six palettes of /paletas (tokens, generated CSS, AA contrast); --md prints the table
 ```

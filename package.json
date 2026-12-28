@@ -17,6 +17,7 @@
     "precheck:data": "npm run --silent contenido",
     "proyecto": "node scripts/v2/render.mjs proyecto",
     "check": "node scripts/v2/check.mjs",
+    "check:safari": "node scripts/v2/safari.mjs",
     "todos": "node scripts/todos.mjs",
     "check:agent": "node scripts/check-agent.mjs",
     "check:fit": "node scripts/check-fit.mjs",

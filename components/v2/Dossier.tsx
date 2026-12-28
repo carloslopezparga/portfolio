@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { setSearch, useSearch } from "@/lib/search";
 import { Pick } from "./demos/kit";
+import { SHEET, useShrink } from "./shrink";
 
 /** Una hoja ya hecha en el servidor: aquí solo se decide si sale, en qué sitio y con qué número. */
 export interface Leaf {
@@ -43,7 +44,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
   }, [url, leaves, presets]);
   const [who, setWho] = useState("");
   const [ok, setOk] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+  const [box, fit] = useShrink<HTMLDivElement>(".a4", SHEET);
   const wait = useRef(0);
   useEffect(() => () => window.clearTimeout(wait.current), []);
 
@@ -128,7 +129,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
         </div>
       </div>
 
-      <div className="try-out a4s" ref={box}>
+      <div className="try-out a4s" ref={box} {...fit}>
         <h2 className="sr-only">{t.preview}</h2>
         <article className="a4 a4-front" aria-label={t.cover}>
           <div className="a4-in">
