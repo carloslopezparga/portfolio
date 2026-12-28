@@ -105,7 +105,8 @@ await part("axe", async () => {
 
 // 2. nada se sale por los lados
 await part("ancho", async () => {
-  for (const u of [paths[0], ...ES.slice(0, 2)]) {
+  // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
+  for (const u of [paths[0], ...ES]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
