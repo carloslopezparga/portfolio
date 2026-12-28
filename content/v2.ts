@@ -229,7 +229,7 @@ export const v2 = {
       copy: { en: "Copy the link", es: "Copiar el enlace" },
       copied: { en: "Copied", es: "Copiado" },
       print: { en: "Print ten cards", es: "Imprimir diez tarjetas" },
-      how: { en: "Two A4 pages, printed on both sides. Each card is 85 × 55 mm.", es: "Dos páginas A4, a doble cara. Cada tarjeta mide 85 × 55 mm." },
+      how: { en: "Two A4 pages, printed on both sides. Each card is 85\u00a0×\u00a055 mm.", es: "Dos páginas A4, a doble cara. Cada tarjeta mide 85\u00a0×\u00a055 mm." },
       /** {x}: la dirección */
       code: { en: "QR code that opens {x}", es: "Código QR que abre {x}" },
       front: { en: "Front", es: "Anverso" },

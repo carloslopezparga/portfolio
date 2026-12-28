@@ -16,17 +16,17 @@ const steps = (id: "a" | "b", { price, day, partner }: Input, lang: "es" | "en")
     const early = day <= 90 ? price * 0.005 : 0;
     const floor = Math.max(0, 9000 - base - early);
     return [
-      { rule: { es: "El 3 % del precio de venta", en: "3% of the sale price" }, how: `${E(price)} × ${P(0.03, 0)}`, add: base },
-      { rule: { es: "Un 0,5 % más si se vende en los primeros 90 días", en: "0.5% more if it sells in the first 90 days" }, how: day <= 90 ? `${E(price)} × ${P(0.005)}` : { es: `Se vendió el día ${day}: no aplica`, en: `Sold on day ${day}: does not apply` }[lang], add: early },
-      { rule: { es: "Nunca menos de 9.000 €", en: "Never less than €9,000" }, how: floor ? { es: `Faltan ${E(floor)} para llegar`, en: `${E(floor)} short of it` }[lang] : { es: "Ya se pasa: no aplica", en: "Already above it: does not apply" }[lang], add: floor },
+      { rule: { es: "El 3\u00a0% del precio de venta", en: "3% of the sale price" }, how: `${E(price)} × ${P(0.03, 0)}`, add: base },
+      { rule: { es: "Un 0,5\u00a0% más si se vende en los primeros 90 días", en: "0.5% more if it sells in the first 90 days" }, how: day <= 90 ? `${E(price)} × ${P(0.005)}` : { es: `Se vendió el día ${day}: no aplica`, en: `Sold on day ${day}: does not apply` }[lang], add: early },
+      { rule: { es: "Nunca menos de 9.000\u00a0€", en: "Never less than €9,000" }, how: floor ? { es: `Faltan ${E(floor)} para llegar`, en: `${E(floor)} short of it` }[lang] : { es: "Ya se pasa: no aplica", en: "Already above it: does not apply" }[lang], add: floor },
     ];
   }
   const low = Math.min(price, 300000) * 0.02;
   const high = Math.max(0, price - 300000) * 0.04;
   const cut = partner ? -(low + high) * 0.25 : 0;
   return [
-    { rule: { es: "El 2 % de los primeros 300.000 €", en: "2% of the first €300,000" }, how: `${E(Math.min(price, 300000))} × ${P(0.02, 0)}`, add: low },
-    { rule: { es: "El 4 % de lo que pase de 300.000 €", en: "4% of anything above €300,000" }, how: high ? `${E(price - 300000)} × ${P(0.04, 0)}` : { es: "No llega: no aplica", en: "It does not get there: does not apply" }[lang], add: high },
+    { rule: { es: "El 2\u00a0% de los primeros 300.000\u00a0€", en: "2% of the first €300,000" }, how: `${E(Math.min(price, 300000))} × ${P(0.02, 0)}`, add: low },
+    { rule: { es: "El 4\u00a0% de lo que pase de 300.000\u00a0€", en: "4% of anything above €300,000" }, how: high ? `${E(price - 300000)} × ${P(0.04, 0)}` : { es: "No llega: no aplica", en: "It does not get there: does not apply" }[lang], add: high },
     { rule: { es: "Si la trae un colaborador, una cuarta parte es suya", en: "If a partner brings it, a quarter is theirs" }, how: partner ? `${E(low + high)} × ${P(0.25, 0)}` : { es: "Venta directa: no aplica", en: "Direct sale: does not apply" }[lang], add: cut },
   ];
 };
@@ -44,7 +44,7 @@ const T = {
     how: "Cuenta",
     add: "Importe",
     total: "Ingreso según contrato",
-    sheet: "Lo que ponía en la hoja (un 3 % a secas)",
+    sheet: "Lo que ponía en la hoja (un 3\u00a0% a secas)",
     gap: "Diferencia",
     same: "Coinciden: aquí la hoja acertaba.",
     why: (x: string, up: boolean) => `La hoja se quedaba ${up ? "corta" : "larga"}. Lo explica esta regla: ${x}.`,
@@ -115,7 +115,11 @@ export default function Rules({ lang }: DemoProps) {
         <tbody>
           {list.map((s) => (
             <tr key={s.rule.en} data-off={s.add ? undefined : ""}>
-              <th scope="row">{s.rule[lang]}</th>
+              <th scope="row">
+                {s.rule[lang]}
+                {/* en el móvil la cuenta va debajo de su regla, sin columna */}
+                <small>{s.how}</small>
+              </th>
               <td>{s.how}</td>
               <td className="r">{s.add > 0 && s !== list[0] ? "+" : ""}{num(lang, s.add)}</td>
             </tr>
@@ -123,21 +127,18 @@ export default function Rules({ lang }: DemoProps) {
         </tbody>
         <tfoot>
           <tr className="total">
-            <th scope="row" colSpan={2}>
-              {t.total}
-            </th>
+            <th scope="row">{t.total}</th>
+            <td />
             <td className="r">{eur(lang, total)}</td>
           </tr>
           <tr>
-            <th scope="row" colSpan={2}>
-              {t.sheet}
-            </th>
+            <th scope="row">{t.sheet}</th>
+            <td />
             <td className="r">{eur(lang, flat)}</td>
           </tr>
           <tr data-bad={gap ? "" : undefined}>
-            <th scope="row" colSpan={2}>
-              {t.gap}
-            </th>
+            <th scope="row">{t.gap}</th>
+            <td />
             <td className="r">{gap > 0 ? "+" : ""}{eur(lang, gap)}</td>
           </tr>
         </tfoot>

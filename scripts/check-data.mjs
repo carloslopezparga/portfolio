@@ -4,6 +4,7 @@
 //   npm run check:data
 // Needs Node 22.18 or later (it runs the .ts sources directly).
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { register } from "node:module";
 
 const root = new URL("../", import.meta.url).href;
@@ -93,12 +94,25 @@ check("numbers and quotes are written each language's way", () => {
     const [es, en] = [plain(x.es), plain(x.en)];
     if (/\d\.\d{1,2}(?!\d)/.test(es) && !meant("numbers", x)) wrong.push(`${x.path}: a decimal point in «${x.es.slice(0, 80)}»`);
     if (/(?<!\d)\d+,\d{1,2}(?!\d)/.test(en)) wrong.push(`${x.path}: a decimal comma in “${x.en.slice(0, 80)}”`);
-    if (/\d(?: )?%/.test(es)) wrong.push(`${x.path}: % without a no-break space in «${x.es.slice(0, 80)}»`);
+    if (/\d ?%|\d (?:M?€|¢)/.test(es)) wrong.push(`${x.path}: a unit without its no-break space in «${x.es.slice(0, 80)}»`);
     if (/\d\s%/.test(en)) wrong.push(`${x.path}: a space before % in “${x.en.slice(0, 80)}”`);
     if (/["“”]/.test(x.es)) wrong.push(`${x.path}: quotes in «${x.es.slice(0, 80)}»`);
     if (/["«»]/.test(x.en)) wrong.push(`${x.path}: quotes in “${x.en.slice(0, 80)}”`);
     for (const s of [x.es, x.en]) if (/ {2}| [,.;:?!](?!\w)| $|^ /.test(s)) wrong.push(`${x.path}: a stray space in «${s.slice(0, 80)}»`);
   }
+  none(wrong);
+});
+
+check("the demos do not let a line end between a figure and its unit", () => {
+  const dir = new URL("../components/v2/", import.meta.url);
+  const wrong = [];
+  for (const f of readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".tsx")))
+    readFileSync(new URL(f.replaceAll("\\", "/"), dir), "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        if (/^\s*(?:\/\/|\/?\*)/.test(line)) return;
+        for (const s of line.replace(/\{?\/\*.*?\*\/\}?/g, "").match(/"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g) ?? []) if (/\d (?:%|M?€|¢|× \d)/.test(s)) wrong.push(`${f}:${i + 1}: ${s.slice(0, 90)}`);
+      });
   none(wrong);
 });
 

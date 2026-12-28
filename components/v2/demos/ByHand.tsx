@@ -9,7 +9,7 @@ import { type DemoProps, eur, num, Panel, pct, Range, Tiles } from "./kit";
 const T = {
   es: {
     title: pieces.byhand.es,
-    lead: "Pon los números de un proceso tuyo. El 80 % es lo que bajó el ciclo de pagos en Classy: aquí se puede cambiar.",
+    lead: "Pon los números de un proceso tuyo. El 80\u00a0% es lo que bajó el ciclo de pagos en Classy: aquí se puede cambiar.",
     times: "Veces al mes",
     items: "Casos cada vez",
     itemsN: (n: number) => (n === 1 ? "1 caso" : `${n} casos`),

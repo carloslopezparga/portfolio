@@ -25,7 +25,7 @@ export const oleacarb: Work = {
   ],
   role: { es: "Fui el director de proyecto de un equipo de ocho. El diseño de la planta es de todos; esta web está en mi GitHub.", en: "I was project director for a team of eight. The plant design belongs to all of us; this website lives on my GitHub." },
   steps: [
-    { name: { es: "Entra el hueso", en: "Pits come in" }, text: { es: "24.157 toneladas al año, en una parcela de 200 × 200 metros en Mancha Real (Jaén).", en: "24,157 tonnes a year, on a 200 × 200 metre plot in Mancha Real (Jaén)." } },
+    { name: { es: "Entra el hueso", en: "Pits come in" }, text: { es: "24.157 toneladas al año, en una parcela de 200\u00a0×\u00a0200 metros en Mancha Real (Jaén).", en: "24,157 tonnes a year, on a 200\u00a0×\u00a0200 metre plot in Mancha Real (Jaén)." } },
     { name: { es: "Se convierte en carbono", en: "They become carbon" }, text: { es: "Siete etapas, con tres hornos de pirólisis.", en: "Seven stages, with three pyrolysis furnaces." } },
     { name: { es: "Sale hard carbon", en: "Hard carbon comes out" }, text: { es: "4.071 toneladas al año para el ánodo de baterías de ion-sodio.", en: "4,071 tonnes a year for the anode of sodium-ion batteries." } },
     { name: { es: "Se comprueba si sale a cuenta", en: "We check whether it pays off" }, text: { es: "Un simulador con los mismos números que la memoria.", en: "A simulator with the same numbers as the report." } },
