@@ -117,8 +117,8 @@ export const v2 = {
   projects: {
     title: { en: "Projects", es: "Proyectos" },
     intro: {
-      en: "Tools a company works with, open-source code and engineering work. Every one has its page: what happened before, what happens now and how it was done.",
-      es: "Herramientas con las que trabaja una empresa, código abierto y trabajos de ingeniería. Cada uno tiene su página: qué pasaba antes, qué pasa ahora y cómo está hecho.",
+      en: "Tools a company works with, open-source code and engineering work. Every one has its page: what happened before, what happens now, how it was done and a demo to try it.",
+      es: "Herramientas con las que trabaja una empresa, código abierto y trabajos de ingeniería. Cada uno tiene su página: qué pasaba antes, qué pasa ahora, cómo está hecho y una demo para probarlo.",
     },
     all: { en: "All", es: "Todos" },
     filter: { en: "Filter projects", es: "Filtrar proyectos" },

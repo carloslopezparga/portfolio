@@ -37,5 +37,6 @@ export const machinedPart: Work = {
     },
   ],
   stack: [{ label: "Excel" }, { label: "CAD" }, "operations"],
+  demo: "cutting",
   figure: { es: "La misma pieza en sus cuatro fases, del cilindro en bruto a la pieza acabada.", en: "The same part in its four phases, from raw cylinder to finished piece." },
 };

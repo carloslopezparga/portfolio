@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MotionButton } from "@/components/v2/Chrome";
+import { Demo } from "@/components/v2/demos";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { profile } from "@/content/profile";
@@ -125,6 +126,8 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                 ) : null}
               </div>
             </section>
+
+            {w.demo ? <Demo id={w.demo} lang={lang} /> : null}
 
             <section className="steps" data-n={w.steps.length}>
               <h2>{t(c.steps)}</h2>

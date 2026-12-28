@@ -7,7 +7,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,fotos,directo,paseo para repasar solo una parte.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
 import fs from "node:fs";
@@ -359,6 +359,59 @@ await part("proyectos", async () => {
   }
   const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
   say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
+});
+
+// 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
+await part("piezas", async () => {
+  for (const u of [...ES, ...EN]) {
+    const wrong = [];
+    const { p, c, errs } = await open(u + "?foto", ES.includes(u) ? 1280 : 390, 900);
+    const box = p.locator(".try");
+    if (!(await box.count())) {
+      say(false, `${u}: sin pieza interactiva`);
+      await c.close();
+      continue;
+    }
+    await box.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(250);
+    const look = async (what) => {
+      const t = await box.innerText();
+      const odd = /undefined|NaN|Infinity|\[object|null/.exec(t);
+      if (odd) wrong.push(`${what}: «${odd[0]}»`);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 0) wrong.push(`${what}: se sale ${over}px`);
+      return t;
+    };
+    const first = await look("al entrar");
+    let changed = false;
+    const n = await box.locator("input[type=range]").count();
+    for (let i = 0; i < n; i++) {
+      const r = box.locator("input[type=range]").nth(i);
+      const label = await r.evaluate((e) => e.closest("label").querySelector("span").textContent);
+      await r.focus();
+      for (const key of ["Home", "End", "ArrowLeft", "ArrowLeft"]) {
+        await p.keyboard.press(key);
+        await p.waitForTimeout(25);
+        changed = (await look(`${label} (${key})`)) !== first || changed;
+      }
+    }
+    for (const what of ["input[type=checkbox]", "button"]) {
+      const m = await box.locator(what).count();
+      for (let i = 0; i < m; i++) {
+        const e = box.locator(what).nth(i);
+        if (!(await e.count()) || (await e.isDisabled())) continue;
+        const label = (await e.evaluate((x) => (x.closest("label") ?? x).textContent)).trim().slice(0, 30);
+        await e.click();
+        await p.waitForTimeout(60);
+        changed = (await look(label)) !== first || changed;
+      }
+    }
+    if (!changed) wrong.push("al tocarla no cambia nada");
+    await p.evaluate(axe);
+    wrong.push(...(await p.evaluate(() => window.axe.run(document.querySelector(".try"), { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+    say(!wrong.length && !errs.length, `pieza de ${u}`, [...new Set([...wrong, ...errs])].slice(0, 4).join(" | "));
+    await c.close();
+  }
 });
 
 // 9. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores
