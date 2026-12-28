@@ -19,6 +19,7 @@ Para deshacer un cambio ya publicado: en esa pull request, botón **Revert**.
 | Quiero cambiar… | Archivo |
 | --- | --- |
 | el correo, los idiomas, el titular, el resumen o la disponibilidad | [`perfil.md`](perfil.md) |
+| las demás frases de la portada: las cuatro cifras, «Cómo trabajo», «Contacto» | [`portada.md`](portada.md) |
 | un trabajo: el puesto, las fechas o lo que hago | [`trabajos.md`](trabajos.md) |
 | los estudios, un curso o el intercambio | [`estudios.md`](estudios.md) |
 | el voluntariado | [`voluntariado.md`](voluntariado.md) |
@@ -66,6 +67,15 @@ En su archivo, tres cosas:
 ### Un trabajo termina, o cambia un idioma
 
 En [`trabajos.md`](trabajos.md), debajo de «Empezó», añade `- **Terminó:** febrero de 2027`. En [`perfil.md`](perfil.md), cada idioma tiene su «Nivel». Estos cuatro archivos (perfil, trabajos, estudios y voluntariado) los usan las dos versiones, el CV en una página y el agente: se cambia una vez y cambia en todas partes. El CV en PDF, no: es un archivo aparte (`public/cv/`).
+
+### Cambia lo que buscas, o cuándo
+
+Está en varios sitios, porque se dice en varias partes de la web:
+
+- [`perfil.md`](perfil.md): «Busco», «Disponibilidad» y «Disponibilidad en la versión anterior».
+- [`portada.md`](portada.md): «Contacto».
+- [`preguntas.md`](preguntas.md): «¿Qué buscas, y cuándo?», en una línea y entera.
+- [`estudios.md`](estudios.md): «Después», que es lo que sabe el agente.
 
 ### Añadir un proyecto
 

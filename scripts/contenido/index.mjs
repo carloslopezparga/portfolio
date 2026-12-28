@@ -8,6 +8,7 @@ import { Avisos } from "./leer.mjs";
 import { etapa } from "./etapas.mjs";
 import { citas, minuto, nota, preguntas, puesto } from "./otros.mjs";
 import { estudios, perfil, trabajos, voluntariado } from "./perfil.mjs";
+import { portada } from "./portada.mjs";
 import { orden, proyecto } from "./proyectos.mjs";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -64,19 +65,21 @@ export function compilar() {
   const TIPOS = "content/types.ts";
   const { education, courses, future } = suelto("estudios", estudios, { centros: nombres(TIPOS, "export interface Education {"), cursos: nombres(TIPOS, "export interface Course {") });
   const quien = {
-    quien: ['Pick<Profile, "name" | "email" | "links" | "location" | "tagline" | "summary" | "availability" | "languages"> & { lead: L; now: L; off: L }', suelto("perfil", perfil)],
+    quien: ['Pick<Profile, "name" | "email" | "links" | "location" | "tagline" | "summary" | "availability" | "languages"> & { wants: L; lead: L; now: L; off: L }', suelto("perfil", perfil)],
     trabajos: ['Omit<Experience, "brand">[]', suelto("trabajos", trabajos, { trabajos: nombres(TIPOS, "export type ExperienceId =") })],
     estudios: ['Omit<Education, "brand">[]', education],
     cursos: ['Omit<Course, "brand">[]', courses],
     proximo: ["FuturePlan", future],
     voluntariado: ['Omit<Volunteering, "accent">[]', suelto("voluntariado", voluntariado)],
   };
+  const casa = suelto("portada", portada);
   let cambios = 0;
   if (!avisos.fallos.length) {
     mkdirSync(A, { recursive: true });
     // lo que quedara de otra rama
-    for (const f of readdirSync(A)) if (f.endsWith(".ts") && f !== "perfil.ts" && !(f.slice(0, -3) in sale)) rmSync(path.join(A, f));
+    for (const f of readdirSync(A)) if (f.endsWith(".ts") && !["perfil.ts", "portada.ts"].includes(f) && !(f.slice(0, -3) in sale)) rmSync(path.join(A, f));
     for (const [archivo, [nombre, importa, tipo, valor]] of Object.entries(sale)) cambios += escribe(`${archivo}.ts`, `${importa}\n`, `export const ${nombre}: ${tipo}[] = ${JSON.stringify(valor, null, 1)};`);
+    cambios += escribe("portada.ts", 'import type { L } from "../types";\n', `export const portada: { who: L; facts: Record<"payouts" | "tools" | "events" | "honours", L>; experience: L; education: Record<"honours" | "honoursFigure" | "exchange" | "rank" | "school", L>; method: { name: L; lead: L; text: L }[]; projects: L; contact: L } = ${JSON.stringify(casa, null, 1)};`);
     cambios += escribe("perfil.ts", 'import type { Course, Education, Experience, FuturePlan, L, Profile, Volunteering } from "../types";\n', Object.entries(quien).map(([nombre, [tipo, valor]]) => `export const ${nombre}: ${tipo} = ${JSON.stringify(valor, null, 1)};`).join("\n"));
   }
   return { avisos, cambios };

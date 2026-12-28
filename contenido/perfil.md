@@ -6,6 +6,7 @@ Lo que se dice de Carlos en toda la web, en el CV y en lo que contesta el agente
 - **LinkedIn:** https://www.linkedin.com/in/carloslopezparga
 - **GitHub:** https://github.com/carloslopezparga
 - **Vive en:** Madrid
+- **Busco:** Prácticas para 2027 | Internships in 2027
 
 ## Titular
 

@@ -8,6 +8,7 @@ import { Avisos } from "./contenido/leer.mjs";
 import { etapa } from "./contenido/etapas.mjs";
 import { citas, minuto, nota, preguntas, puesto } from "./contenido/otros.mjs";
 import { estudios, perfil, trabajos } from "./contenido/perfil.mjs";
+import { portada } from "./contenido/portada.mjs";
 import { orden, proyecto } from "./contenido/proyectos.mjs";
 
 let pasan = 0;
@@ -201,6 +202,14 @@ check("los estudios: las menciones y las asignaturas, las mismas en los dos idio
   const lee1 = (t) => con2((a, x) => estudios("estudios.md", x, a, { centros: ["upm", "retamar"], cursos: ["cs50"] }), t);
   assert.deepEqual(lee1(bien).fallos, []);
   dice(lee1(bien.replace("Programación, Estadística,", "Programación, Estadística, Termodinámica,")), /En «Asignaturas» hay 9 en español y 8 en inglés/);
+});
+
+check("la portada: están todas sus frases y los tres pasos", () => {
+  const bien = suyo("portada");
+  const lee1 = (t) => con2((a, x) => portada("portada.md", x, a), t);
+  assert.deepEqual(lee1(bien).fallos, []);
+  dice(lee1(bien.replace("### Intercambio\n", "### Intercanvio\n")), /¿Querías decir «Intercambio»\?/);
+  dice(lee1(bien.replace(/### Mido[\s\S]*?(?=\n## )/, "")), /son tres pasos.*hay 2/);
 });
 
 console.log(`\n${pasan} pruebas, todas bien.`);

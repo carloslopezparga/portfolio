@@ -29,8 +29,8 @@ export function perfil(archivo, texto, avisos) {
   const { doc } = l;
   const intro = doc.trozos.findIndex((t) => t.tipo === "li");
   doc.trozos = intro < 0 ? [] : doc.trozos.slice(intro);
-  const d = l.datos(doc, { Correo: "email", LinkedIn: "linkedin", GitHub: "github", "Vive en": "location" });
-  falta(l, doc, d, { email: "Correo", linkedin: "LinkedIn", github: "GitHub", location: "Vive en" });
+  const d = l.datos(doc, { Correo: "email", LinkedIn: "linkedin", GitHub: "github", "Vive en": "location", Busco: "wants" });
+  falta(l, doc, d, { email: "Correo", linkedin: "LinkedIn", github: "GitHub", location: "Vive en", wants: "Busco" });
   if (d.email && !/^\S+@\S+\.\S+$/.test(d.email.valor)) l.falla(d.email.linea, `«${d.email.valor}» no parece un correo.`);
   for (const k of ["linkedin", "github"]) if (d[k] && !/^https:\/\/\S+$/.test(d[k].valor)) l.falla(d[k].linea, `«${d[k].valor}» no es una dirección: empieza por https://`);
   const TEXTOS = { Titular: "tagline", Resumen: "summary", Perfil: "lead", Disponibilidad: "now", "Disponibilidad en la versión anterior": "availability", "Fuera del trabajo": "off" };
@@ -42,6 +42,7 @@ export function perfil(archivo, texto, avisos) {
     email: d.email?.valor ?? "",
     links: { linkedin: d.linkedin?.valor ?? "", github: d.github?.valor ?? "" },
     location: doble(l, d.location),
+    wants: doble(l, d.wants),
     ...Object.fromEntries(Object.values(TEXTOS).map((k) => [k, a[k] ? l.uno(a[k]) : VACIO])),
     languages: (a.languages?.partes ?? []).map((p) => {
       const x = l.datos(p, { Nivel: "level" });
