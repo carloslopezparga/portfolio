@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, type DemoProps, MADE_UP, Panel, path, pct, Range, scale, Tiles, useWidth } from "./kit";
+import { Check, Checks, type DemoProps, MADE_UP, Panel, path, pct, Range, scale, Tiles, useWidth } from "./kit";
 
 /** Un lanzamiento con sus puntos: qué falta, qué va tarde y si eso para la salida. Las semanas se cuentan hacia atrás desde el día de salida. */
 const TASKS = [
@@ -91,14 +91,13 @@ export default function Readiness({ lang }: DemoProps) {
       controls={
         <>
           <Range label={t.when} value={WEEKS - left} min={0} max={WEEKS} onChange={(v) => setLeft(WEEKS - v)} show={t.weeks(left)} />
-          <fieldset className="chks">
-            <legend>{t.list}</legend>
+          <Checks label={t.list}>
             {tasks.map((x) => (
               <Check key={x.id} checked={ok(x.id)} onChange={(on) => setDone(on ? [...done, x.id] : done.filter((d) => d !== x.id))}>
                 {x.name[lang]}
               </Check>
             ))}
-          </fieldset>
+          </Checks>
           <Check checked={pilot} onChange={setPilot}>
             {t.pilot}
           </Check>

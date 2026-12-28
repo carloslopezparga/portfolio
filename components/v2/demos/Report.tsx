@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, type DemoProps, MADE_UP, Panel, Pick } from "./kit";
+import { Check, Checks, type DemoProps, MADE_UP, Panel, Pick } from "./kit";
 
 /** Una semana del informe: lo que hace la herramienta cada día y lo que acaba saliendo en el correo. */
 const JOBS = [
@@ -96,15 +96,14 @@ export default function Report({ lang }: DemoProps) {
       controls={
         <>
           <Pick label={t.day} options={t.days.map((d, i) => [i, d] as const)} value={day} onChange={setDay} />
-          <fieldset className="chks">
-            <legend>{t.in}</legend>
+          <Checks label={t.in}>
             {JOBS.map((j) => (
               <Check key={j.id} checked={!out.includes(j.id)} onChange={(on) => setOut(on ? out.filter((x) => x !== j.id) : [...out, j.id])} hint={"late" in j && missing.includes(j) ? t.late : undefined}>
                 {j.name[lang]}
               </Check>
             ))}
-          </fieldset>
-          <div className="chks">
+          </Checks>
+          <Checks>
             <Check checked={came} onChange={setCame}>
               {t.came}
             </Check>
@@ -114,7 +113,7 @@ export default function Report({ lang }: DemoProps) {
             <Check checked={pause} onChange={setPause}>
               {t.pause}
             </Check>
-          </div>
+          </Checks>
         </>
       }
     >
