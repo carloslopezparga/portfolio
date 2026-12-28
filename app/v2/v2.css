@@ -222,7 +222,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .role span { display: block; margin-top: 2px; font-size: 16px; font-weight: 400; color: var(--ink-2); }
 .act .name + .role { margin-top: -10px; }
 .seen { color: var(--ink-2); }
-.seen a { color: var(--ink); text-decoration-color: rgb(206 220 238 / 0.45); transition: text-decoration-color 0.2s; }
+.seen a { display: inline-block; padding-block: 3px; margin-block: -3px; color: var(--ink); text-decoration-color: rgb(206 220 238 / 0.45); transition: text-decoration-color 0.2s; }
 .seen a:hover { text-decoration-color: var(--signal); }
 /* los estudios: el título de la sección va dentro de la primera parada */
 .study h2 { font-size: clamp(44px, 5.4vw, 84px); letter-spacing: -0.035em; line-height: 1; margin-bottom: 4px; }
@@ -366,7 +366,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .card > div { display: grid; grid-template-columns: 5.2em 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid var(--rule); }
 .card > div:last-child { border-bottom: 1px solid var(--rule); }
 .card dt { color: var(--ink-2); }
-.card a { text-decoration-color: rgb(206 220 238 / 0.45); transition: text-decoration-color 0.2s; }
+.card a { display: inline-block; min-width: 24px; padding-block: 3px; margin-block: -3px; text-decoration-color: rgb(206 220 238 / 0.45); transition: text-decoration-color 0.2s; }
 .card a:hover { text-decoration-color: var(--signal); }
 .fig-cap { align-self: flex-end; width: fit-content; max-width: min(46%, 32em); padding: 10px 16px; background: rgb(var(--navy-rgb) / 0.86); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
 .fig-cap b { font-weight: 500; color: var(--ink); }
@@ -405,7 +405,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .work .paper .figs { gap: 24px 56px; }
 .work .paper .figs + .fine { max-width: 44em; margin-top: 28px; }
 .mats { display: flex; flex-wrap: wrap; gap: 6px 30px; font-size: 19px; }
-.mats a { text-decoration-color: var(--paper-rule); transition: text-decoration-color 0.2s; }
+.mats a { display: inline-block; padding-block: 3px; margin-block: -3px; text-decoration-color: var(--paper-rule); transition: text-decoration-color 0.2s; }
 .mats a:hover { text-decoration-color: var(--signal); }
 
 /* ---------------------------------------------------------------- las páginas por puesto */
@@ -436,6 +436,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 
 /* ---------------------------------------------------------------- las notas */
 .under { margin-top: 12px; max-width: 20em; color: var(--ink-2); }
+.under a { display: inline-block; padding-block: 3px; }
 .mats + .under { margin-top: 22px; max-width: none; }
 .row > div > h2 { font-size: clamp(32px, 3.5vw, 52px); }
 .big-index a { grid-template-columns: 1fr; gap: 6px; padding: 22px 0; }
@@ -872,7 +873,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .reach > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
 .reach > div:last-child { border-bottom: 1px solid var(--rule); }
 .reach dt { color: var(--ink-2); }
-.reach a { text-decoration-color: var(--paper-rule); overflow-wrap: anywhere; transition: text-decoration-color 0.2s; }
+.reach a { display: inline-block; padding-block: 3px; margin-block: -3px; text-decoration-color: var(--paper-rule); overflow-wrap: anywhere; transition: text-decoration-color 0.2s; }
 .reach a:hover { text-decoration-color: var(--signal); }
 .vitae .row + .row { margin-top: clamp(44px, 7svh, 76px); }
 .vitae .row > h2, .vitae .row > div > h2 { font-size: clamp(27px, 2.4vw, 36px); line-height: 1.12; }
@@ -993,6 +994,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .a4-lead:empty { display: none; }
 .a4-me { display: grid; grid-template-columns: calc(84 * var(--u)) 1fr; gap: calc(10 * var(--u)); margin-top: calc(8 * var(--u)); font-size: calc(3.5 * var(--u)); color: var(--ink-2); }
 .a4-me a { color: var(--ink); }
+.a4-me li { padding-block: calc(0.7 * var(--u)); }
 .a4-for { margin-top: calc(7 * var(--u)); font-size: calc(4.2 * var(--u)); color: var(--signal); }
 .a4-index { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: calc(5 * var(--u)) calc(7 * var(--u)); margin-top: auto; font-size: calc(3.5 * var(--u)); line-height: 1.32; }
 .a4-index[data-cols="4"] { --n: 4; }
@@ -1376,9 +1378,21 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .cv .when { grid-row: auto; line-height: 1.4; }
   .tools tr:not(.dom), .tools tr:not(.dom) th, .tools td { display: block; width: auto; border: 0; padding: 0; }
   .tools tr:not(.dom) { padding: 10px 0; border-bottom: 1px solid var(--rule); }
-  .contact { min-height: 122svh; padding-top: calc(var(--hd) + 9svh); }
+  /* al llegar al pie, el globo entero queda por debajo de los enlaces: lo que ocupan el texto y el pie, más el hueco de la figura */
+  .contact { min-height: calc(43.5svh + 880px); padding-top: calc(var(--hd) + 9svh); }
   .contact::before { inset: 0 0 auto; height: 78svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.7) 70%, transparent); }
+  /* lo que se toca con el dedo: 44 px de alto */
   [data-foot] { display: grid; }
+  [data-foot] nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  [data-foot] button, [data-foot] a, .contact .mail { min-height: 44px; }
+  .contact .mail { display: inline-flex; align-items: center; }
+  .mats { gap: 0 26px; }
+  .mats li { padding-block: 9px; }
+  .mats a { padding-block: 9px; margin-block: -9px; }
+  .under a { padding-block: 10px; }
+  .card dd a { padding-block: 11px; margin-block: -11px; }
+  .reach a, .backs a, .ledge h3 a, .cure-at a, .seen a, .tools td > span:only-child > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  .years a, .stt { min-height: 44px; }
   .ledge article { grid-template-columns: minmax(0, 1fr); }
   .work .paper .ledge .figs { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .vitae header { grid-template-columns: minmax(0, 1fr); }
@@ -1426,13 +1440,16 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .trio h3 { font-size: 21px; }
   .study h2 { font-size: clamp(38px, 9svh, 64px); }
 }
+/* en un móvil corto el globo empieza detrás de los botones: sin su rótulo, que se cruzaba con ellos */
+@media (max-height: 740px) and (max-aspect-ratio: 95/100) {
+  .marks [data-mark="madrid"] { display: none; }
+}
 /* móvil corto (iPhone SE): la figura baja un poco para no meterse debajo de los botones */
 @media (max-height: 620px) and (max-aspect-ratio: 95/100) {
   .hero { padding-top: calc(var(--hd) + 16px); }
   .hero-in { gap: 10px; min-height: calc(100svh - var(--hd) - 16px); }
   .hero-side { gap: 4px; font-size: 16px; line-height: 1.42; }
   .poster img { object-position: 50% 54%; }
-  .contact { min-height: 142svh; }
   .contact::before { height: 98svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.82) 82%, transparent); }
 }
 /* ventana muy baja (móvil tumbado, zoom del 200 %): el texto a la izquierda sobre su velo y la figura asoma a la derecha */

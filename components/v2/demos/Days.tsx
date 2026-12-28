@@ -80,7 +80,7 @@ export default function Days({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {got !== good ? t.short(say(got, true)) : how === "days" ? t.right : t.fine}
       </p>
       <Tiles

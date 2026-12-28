@@ -91,7 +91,7 @@ export default function Control({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {!gap ? t.ok : `${gap > 0 ? t.off(eur(lang, gap)) : t.over(eur(lang, -gap))} ${stale && !low ? t.bothWhy : stale ? t.copyWhy : t.lowWhy}`}
       </p>
       <table className="tbl">

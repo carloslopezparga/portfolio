@@ -105,7 +105,7 @@ export default function Readiness({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big light" data-state={state} aria-live="polite">
+      <p className="say-big light" data-state={state} role="status">
         <i aria-hidden="true" />
         {why}
       </p>

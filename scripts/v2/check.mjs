@@ -123,7 +123,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0], PAINS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1201, 1280, 1920]) {
@@ -134,8 +134,18 @@ await part("ancho", async () => {
       // en la cabecera, cada cosa en un renglón
       const two = await p.evaluate(() => __v(".hd a, .hd button").filter((e) => e.getBoundingClientRect().height > 50).map((e) => e.textContent));
       if (two.length) over.push(`a ${w}px la cabecera se parte: ${two.join(", ")}`);
+      // en el móvil, lo que se pulsa mide 40 px de alto o más. Menos los enlaces de dentro de una frase, y las hojas del dossier y la tarjeta, que son la muestra de un papel
+      const small = w !== 390 ? [] : await p.evaluate(() => {
+        const say = (e) => (e.getAttribute("aria-label") || e.textContent || e.name || "").replace(/\s+/g, " ").trim();
+        return __v("a[href], button, select, input, textarea, summary")
+          .filter((e) => !e.disabled && !e.closest(".a4, .face, .skip, .sr-only") && !(getComputedStyle(e).display === "inline" && e.closest("p, li, dd, td, figcaption")?.textContent.trim().length > say(e).length + 3))
+          .map((e) => [say(e).slice(0, 24), Math.round((e.closest("label") ?? e).getBoundingClientRect().height)])
+          .filter(([, h]) => h < 40)
+          .map(([n, h]) => `«${n}» ${h}px`);
+      });
+      if (small.length) over.push(`para el dedo son pequeños: ${[...new Set(small)].slice(0, 4).join(", ")}`);
     }
-    say(!over.length, `${u}: de 320 a 1920px no se sale nada`, over.join(" | "));
+    say(!over.length, `${u}: de 320 a 1920px no se sale nada, y en el móvil se acierta con el dedo`, over.join(" | "));
     await c.close();
   }
 });

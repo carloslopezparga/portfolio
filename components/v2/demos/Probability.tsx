@@ -169,7 +169,7 @@ export default function Probability({ lang }: DemoProps) {
           { label: `${t.edge} (${side})`, value: `${edge > 0 ? "+" : ""}${cents(edge)}`, sub: t.per },
         ]}
       />
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {edge >= EDGE ? t.buy(side) : t.no}
       </p>
     </Panel>

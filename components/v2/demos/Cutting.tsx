@@ -109,7 +109,7 @@ export default function Cutting({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {t.at(String(best))} {gap > 0.005 ? t.over(eur(lang, gap, 2)) : null}
       </p>
       <div ref={box} className="plot">

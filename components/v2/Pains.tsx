@@ -60,7 +60,12 @@ export default function Pains({ groups, email, dossier, t }: Props) {
                   </p>
                   <p className="cure-at">
                     <span className={p.live ? "st on" : "st"}>{p.state}</span>
-                    {p.demo ? <Link href={p.demo}>{t.try}</Link> : null}
+                    {p.demo ? (
+                      <Link href={p.demo}>
+                        {t.try}
+                        <span className="sr-only">: {p.name}</span>
+                      </Link>
+                    ) : null}
                   </p>
                 </div>
               </li>

@@ -210,7 +210,7 @@ export default function Evolve({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {!n ? t.start : cooked ? t.cheat : t.fine(pct(lang, 1 - b.e))}
       </p>
       <Tiles

@@ -56,7 +56,7 @@ export default function Paths({ lang }: DemoProps) {
         </div>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {way.out}
       </p>
       <ol className="path">

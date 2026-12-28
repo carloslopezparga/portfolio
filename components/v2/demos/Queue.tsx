@@ -83,7 +83,7 @@ export default function Queue({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {late.length ? `${t.say(late.length)} ${easy.miss.length === 1 ? t.easy(easy.id, DOCS[easy.miss[0]].one[lang]) : t.hard(easy.id, easy.miss.length)}` : t.none}
       </p>
       <Tiles
