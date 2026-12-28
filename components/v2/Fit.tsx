@@ -221,6 +221,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
                   <div key={x.id}>
                     <dt>
                       {x.name}
+                      {level !== "none" && words(x.hit) ? " " : null}
                       {level !== "none" && words(x.hit) ? <small>{words(x.hit)}</small> : null}
                     </dt>
                     <dd>
@@ -252,8 +253,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {speak.map(({ h, x }) => (
                 <div key={x.id}>
                   <dt>
-                    {x.name}
-                    {h.plus ? <small>{t.plus}</small> : null}
+                    {x.name} {h.plus ? <small>{t.plus}</small> : null}
                   </dt>
                   <dd>{x.level ?? t.absent}</dd>
                 </div>
@@ -261,8 +261,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {r.years ? (
                 <div>
                   <dt>
-                    {t.exp}
-                    <small>{lang === "es" ? `«${r.years}»` : `“${r.years}”`}</small>
+                    {t.exp} <small>{lang === "es" ? `«${r.years}»` : `“${r.years}”`}</small>
                   </dt>
                   <dd>{t.years(record.since)}</dd>
                 </div>
@@ -270,8 +269,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {r.degree ? (
                 <div>
                   <dt>
-                    {t.degree}
-                    <small>{quote(r.degree)}</small>
+                    {t.degree} <small>{quote(r.degree)}</small>
                   </dt>
                   <dd>{record.degree}</dd>
                 </div>
@@ -279,8 +277,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {r.deal ? (
                 <div>
                   <dt>
-                    {t.deal}
-                    <small>{quote(r.deal)}</small>
+                    {t.deal} <small>{quote(r.deal)}</small>
                   </dt>
                   <dd>{now}</dd>
                 </div>

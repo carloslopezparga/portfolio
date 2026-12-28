@@ -153,7 +153,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
               </ul>
             </div>
             {who.trim() ? <p className="a4-for">{t.to.replace("{x}", who.trim())}</p> : null}
-            <ol className="a4-index" data-cols={chosen.length <= 6 ? 3 : chosen.length <= 12 ? 4 : 5}>
+            <ol className="a4-index" data-cols={chosen.length <= 6 ? 3 : chosen.length <= 12 ? 4 : chosen.length <= 20 ? 5 : 6}>
               {chosen.map((l, i) => (
                 <li key={l.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}

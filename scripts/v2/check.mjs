@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,idiomas,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -131,6 +131,15 @@ await part("ancho", async () => {
       await p.waitForTimeout(120);
       const x = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (x > 0) over.push(`a ${w}px se sale ${x}px`);
+      // lo que se lee en una sección acaba dentro de ella: lo que sobrara quedaría debajo de la siguiente
+      const under = await p.evaluate(() =>
+        __v("main section").flatMap((s) => {
+          const end = s.getBoundingClientRect().bottom + 6; // el aire de un enlace dentro de un renglón asoma 3 px
+          const e = [...s.querySelectorAll("h1, h2, h3, h4, p, a, li, dd, button")].find((e) => e.checkVisibility() && e.getBoundingClientRect().height > 1 && e.getBoundingClientRect().bottom > end);
+          return e ? [`«${e.textContent.trim().slice(0, 30)}» (${s.id || s.className})`] : [];
+        }),
+      );
+      if (under.length) over.push(`a ${w}px se queda debajo de lo siguiente: ${under.slice(0, 3).join(", ")}`);
       // en la cabecera, cada cosa en un renglón
       const two = await p.evaluate(() => __v(".hd a, .hd button").filter((e) => e.getBoundingClientRect().height > 50).map((e) => e.textContent));
       if (two.length) over.push(`a ${w}px la cabecera se parte: ${two.join(", ")}`);
@@ -145,7 +154,7 @@ await part("ancho", async () => {
       });
       if (small.length) over.push(`para el dedo son pequeños: ${[...new Set(small)].slice(0, 4).join(", ")}`);
     }
-    say(!over.length, `${u}: de 320 a 1920px no se sale nada, y en el móvil se acierta con el dedo`, over.join(" | "));
+    say(!over.length, `${u}: de 320 a 1920px no se sale ni se tapa nada, y en el móvil se acierta con el dedo`, over.join(" | "));
     await c.close();
   }
 });
@@ -840,6 +849,55 @@ await part("probar", async () => {
   }
 });
 
+// los dos idiomas dicen lo mismo: las mismas partes y los mismos números, y nada escrito en el otro. Y en cada página, ningún id repetido ni enlace a una
+// parte que no está. Los textos, uno a uno, en scripts/check-data.mjs
+await part("idiomas", async () => {
+  const { p, c } = await open(paths[1], 800, 600);
+  const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
+  for (const [es, en] of twins) {
+    const wrong = await p.evaluate(
+      async ([es, en]) => {
+        const out = [];
+        const read = async (u) => {
+          const d = new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html");
+          // cada id, una vez; y cada enlace a una parte de la misma página, a una que esté
+          const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);
+          const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+          if (twice) out.push(`dos cosas con id «${twice}» en ${u}`);
+          const loose = [...d.querySelectorAll("a[href]")].map((e) => new URL(e.getAttribute("href"), new URL(u, location.origin))).find((h) => h.pathname === u && h.hash.length > 1 && !h.hash.includes("=") && !ids.includes(decodeURIComponent(h.hash.slice(1))));
+          if (loose) out.push(`${loose.hash} no lleva a ningún sitio en ${u}`);
+          const m = d.querySelector("main");
+          m.querySelectorAll("script, style, svg, textarea").forEach((e) => e.remove());
+          return m;
+        };
+        const [a, b] = [await read(es), await read(en)];
+        for (const q of ["h1", "h2", "h3", "h4", "section", "a", "button", "img", "figure", "li", "dt", "dd", "p", "input"]) {
+          const [x, y] = [a, b].map((m) => m.querySelectorAll(q).length);
+          if (x !== y) out.push(`${q}: ${x} y ${y}`);
+        }
+        // sin nombres (3D, 316L, 3.º B), direcciones ni minutos de lectura; en el CV, la nota de aquí no dice «sobre 10»
+        const text = (m) => m.innerHTML.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\S+\.(?:com|app|dev)\S*|\d+ min\b|\b[A-Za-z]+-?\d[\w.]*|\b\d+(?!M\b)[A-Z]\w*|\d+\.?[ºª]|9[.,]41(?:\/10)?/g, " ");
+        const count = (m, re, tidy) => (text(m).match(re) ?? []).map(tidy).reduce((n, x) => n.set(x, (n.get(x) ?? 0) + 1), new Map());
+        const x = count(a, /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g, (n) => n.replaceAll(".", "").replace(",", "."));
+        const y = count(b, /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, (n) => n.replaceAll(",", ""));
+        const odd = [...new Set([...x.keys(), ...y.keys()])].filter((n) => x.get(n) !== y.get(n));
+        if (odd.length) out.push(`números: ${odd.slice(0, 5).map((n) => `${n} (${x.get(n) ?? 0} y ${y.get(n) ?? 0})`).join(", ")}`);
+        // una frase con más palabras de las corrientes del otro idioma que del suyo
+        const words = { es: /(?<![\p{L}])(?:el|la|los|las|de|del|que|con|una|un|para|por|cada|se|su|lo|al|más|sin|cuando|está)(?![\p{L}])/giu, en: /(?<![\p{L}])(?:the|of|and|to|with|for|is|are|that|what|which|every|each|from|by|how|when|its|on)(?![\p{L}])/giu };
+        const n = (t, l) => (t.match(words[l]) ?? []).length;
+        for (const [m, own, other] of [[a, "es", "en"], [b, "en", "es"]]) {
+          const lost = [...m.querySelectorAll("p, li, dt, dd, h1, h2, h3, h4, a, button, span, figcaption, label, th, td")].filter((e) => !e.children.length && !e.closest("[lang]") && n(e.textContent, other) >= 2 && n(e.textContent, other) > n(e.textContent, own));
+          if (lost.length) out.push(`en ${own}: «${lost[0].textContent.trim().slice(0, 60)}»`);
+        }
+        return out;
+      },
+      [es, en],
+    );
+    say(!wrong.length, `${es} y ${en} dicen lo mismo`, wrong.slice(0, 4).join(" | "));
+  }
+  await c.close();
+});
+
 // en un minuto: pasa sola, se para en cuanto alguien toma el mando, y se puede ir a cualquier escena
 await part("minuto", async () => {
   for (const [i, u] of MINUTE.entries()) {
@@ -1232,7 +1290,7 @@ if (live && gl)
 // 11. un paseo con el 3D en directo: de la portada a un proyecto, por todos los demás, atrás y a una sección de la portada
 if (live && gl)
   await part("paseo", async () => {
-    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1200, 700, { reducedMotion: "no-preference" });
+    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1280, 720, { reducedMotion: "no-preference" });
     await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
     // el mismo lienzo durante todo el paseo: si se desmontara, las bolas no podrían volar de una página a otra
     await p.evaluate(() => (window.__lienzo = document.querySelector(".stage canvas")));

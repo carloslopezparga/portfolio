@@ -34,7 +34,7 @@ export const questions: Question[] = [
         en: "I joined PropHero after presenting a product business case. I do the same there with more tools: I look for work that repeats itself and turn it into something the team uses.",
       },
     ],
-    see: [{ work: "payout-system" }, { home: "experience", label: { es: "Experiencia", en: "Experience" } }],
+    see: [{ work: "payout-system" }, { home: "experience", label: { es: "Trayectoria", en: "Experience" } }],
     ask: /como (has|ha) llegado|(su|tu) historia|(su|tu) trayectoria|how did (you|he) get|(your|his) (story|background)|\bpath\b/,
   },
   {
@@ -100,6 +100,23 @@ export const questions: Question[] = [
     ],
     see: [{ work: "launch-readiness" }, { work: "weekly-report" }],
     ask: /si (un dia )?(no estas?|se va|te vas|falta)|quien (lo |las? )?mantiene|mantenimiento|maintain|if (he|you) leaves?|handover plan|\bmanuales?\b|\bmanuals?\b/,
+  },
+  {
+    id: "dirigir",
+    q: { es: "¿Has dirigido a gente?", en: "Have you led people?" },
+    short: { es: "Sí: un equipo de ocho, y voluntarios.", en: "Yes: a team of eight, and volunteers." },
+    a: [
+      {
+        es: "En OleaCarb fui el director de proyecto de un equipo de ocho: de septiembre a diciembre diseñamos una planta industrial, con su memoria, sus cuentas y una web que la explica.",
+        en: "On OleaCarb I was project director for a team of eight: between September and December we designed an industrial plant, with its report, its numbers and a website that explains it.",
+      },
+      {
+        es: "Fuera de clase, tras la DANA de 2024 coordiné parte de la recogida, el transporte y a qué zona iba cada voluntario. Antes había sido uno de los coordinadores de las campañas del Banco de Alimentos de Madrid.",
+        en: "Outside class, after the 2024 floods in Valencia I coordinated part of the collection, the transport and which zone each volunteer worked in. Before that I was one of the coordinators of the Madrid Food Bank's collection drives.",
+      },
+    ],
+    see: [{ work: "oleacarb" }, { home: "volunteering", label: { es: "Voluntariado", en: "Volunteering" } }],
+    ask: /(has|ha) (dirigido|liderado|gestionado|coordinado|tenido .*a (tu|su) cargo)|(dirigir|liderar|gestionar) (a )?(un |equipos?|gente|personas)|liderazgo|leadership|(have|has) (you|he) (ever )?(led|managed)|(led|lead|leading|managed|managing) (a team|people|teams)/,
   },
   {
     id: "prueba",

@@ -8,7 +8,7 @@ import { Check, Checks, type DemoProps, Panel } from "./kit";
 const FIELDS = [
   { id: "address", name: { es: "Dirección", en: "Address" }, value: { es: "Calle del Olmo 14, 3.º B", en: "14 Olmo Street, 3B" }, set: true },
   { id: "owner", name: { es: "Propietario", en: "Owner" }, value: { es: "Lucía Prado", en: "Lucía Prado" }, set: true },
-  { id: "price", name: { es: "Precio acordado", en: "Agreed price" }, value: { es: "238.000 €", en: "€238,000" }, set: true },
+  { id: "price", name: { es: "Precio acordado", en: "Agreed price" }, value: { es: "238.000\u00a0€", en: "€238,000" }, set: true },
   { id: "keys", name: { es: "Entrega de llaves", en: "Key handover" }, value: { es: "15 de marzo", en: "15 March" }, set: false },
   { id: "debts", name: { es: "Deudas con la comunidad", en: "Building fees owed" }, value: { es: "Ninguna", en: "None" }, set: false },
 ];

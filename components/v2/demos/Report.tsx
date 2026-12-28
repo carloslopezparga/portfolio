@@ -143,7 +143,7 @@ export default function Report({ lang }: DemoProps) {
                 <div key={j.id}>
                   <dt>{j.name[lang]}</dt>
                   <dd>
-                    {missing.includes(j) ? t.empty : fail ? j.raw[lang] : j.sum[lang]}
+                    {missing.includes(j) ? t.empty : fail ? j.raw[lang] : j.sum[lang]}{" "}
                     {!fail && !missing.includes(j) ? (
                       <small>
                         <b>{t.note}:</b> {j.raw[lang]}

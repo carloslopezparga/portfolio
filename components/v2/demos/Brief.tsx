@@ -100,6 +100,7 @@ export default function Brief({ lang }: DemoProps) {
                   <tr key={x.id} data-on={top.includes(x) ? "" : undefined}>
                     <th scope="row">
                       {x.name[lang]}
+                      {x.moved ? " " : null}
                       {x.moved ? <small>{t.moved}</small> : null}
                     </th>
                     <td className="r">{t.days(x.days)}</td>

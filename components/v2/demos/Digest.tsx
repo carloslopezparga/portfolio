@@ -8,7 +8,7 @@ import { Check, type DemoProps, MADE_UP, Panel, Pick } from "./kit";
 type Kind = "do" | "know" | "skip";
 const MAIL: { from: { es: string; en: string }; at: string; subject: { es: string; en: string }; kind: Kind; sum?: { es: string; en: string } }[] = [
   { from: { es: "Secretaría", en: "Student office" }, at: "8:12", subject: { es: "Plazo de matrícula ampliado", en: "Enrolment deadline extended" }, kind: "do", sum: { es: "Matrícula: el plazo se amplía hasta el viernes. Falta subir un justificante.", en: "Enrolment: the deadline moves to Friday. One receipt still to upload." } },
-  { from: { es: "Tienda", en: "Shop" }, at: "8:40", subject: { es: "Últimas horas: −20 %", en: "Last hours: −20%" }, kind: "skip" },
+  { from: { es: "Tienda", en: "Shop" }, at: "8:40", subject: { es: "Últimas horas: −20\u00a0%", en: "Last hours: −20%" }, kind: "skip" },
   { from: { es: "Lab. de Automática", en: "Control lab" }, at: "9:05", subject: { es: "Re: grupo del jueves", en: "Re: Thursday group" }, kind: "do", sum: { es: "Laboratorio: preguntan si puedes cambiar al grupo del jueves. Esperan respuesta hoy.", en: "Lab: they ask if you can move to the Thursday group. They need an answer today." } },
   { from: { es: "Banco", en: "Bank" }, at: "9:30", subject: { es: "Extracto disponible", en: "Statement available" }, kind: "know", sum: { es: "Banco: ya está el extracto del mes.", en: "Bank: this month's statement is ready." } },
   { from: { es: "Boletín de IA", en: "AI newsletter" }, at: "10:02", subject: { es: "Diez noticias de esta semana", en: "Ten stories from this week" }, kind: "skip" },

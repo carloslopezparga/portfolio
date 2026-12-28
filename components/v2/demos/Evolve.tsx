@@ -85,7 +85,7 @@ const T = {
     hot: "Temperatura más alta",
     code: "El mejor programa hasta ahora",
     air: "aire de la calle",
-    cap: "Energía de cada programa (control estándar = 100 %)",
+    cap: "Energía de cada programa (control estándar = 100\u00a0%)",
     ok: "vale",
     bad: "se pasa de temperatura",
     best: "el mejor",
