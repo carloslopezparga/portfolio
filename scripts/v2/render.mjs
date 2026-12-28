@@ -12,6 +12,7 @@
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
  *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,probar,minuto,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs banner <carpeta>                       → linkedin-{en,es}.png: la portada para el perfil de LinkedIn (1584 × 396, al doble)
  *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
@@ -264,6 +265,23 @@ if (cmd === "faltan") {
   await sharp(await page.screenshot()).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(f);
   console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
   await close();
+} else if (cmd === "banner") {
+  // abajo a la izquierda va la foto de perfil: el texto se queda arriba y la figura, a la derecha
+  const { p, close } = await open(3168, 792);
+  await p.evaluate(([t, area]) => window.at("portada", t, area), [when("portada"), [0.3, 1.03, 0.04, 0.96]]);
+  const bg = (await grab(p, "image/png")).toString("base64");
+  const page = await p.context().browser().newPage({ viewport: { width: 1584, height: 396 }, deviceScaleFactor: 2 });
+  const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
+  for (const lang of ["en", "es"]) {
+    await page.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}
+    body{margin:0;width:1584px;height:396px;box-sizing:border-box;padding:44px 60px;color:#eef2f7;background:linear-gradient(90deg,#080d16 0 24%,#080d16cc 34%,transparent 48%),url(data:image/png;base64,${bg}) 0 0/1584px 396px}
+    p{margin:0;max-width:11.4em;font:400 43px/1.12 P;letter-spacing:-.03em;text-wrap:balance}</style><p>${text(CARDS[0].title, lang)}</p>`);
+    await page.evaluate(() => document.fonts.ready);
+    const f = path.join(a[0] ?? ".", `linkedin-${lang}.png`);
+    await sharp(await page.screenshot()).png({ compressionLevel: 9, palette: false }).toFile(f);
+    console.log(f, Math.round(fs.statSync(f).size / 1024) + " KB");
+  }
+  await close();
 } else if (cmd === "foto") {
   const [ids, size, out] = a;
   const [w, h] = size.split("x").map(Number);
@@ -296,4 +314,4 @@ if (cmd === "faltan") {
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("proyecto | faltan | fotos | portadas | papel | tarjeta | giros | foto | og | cabecera | video");
+} else console.log("proyecto | faltan | fotos | portadas | papel | tarjeta | giros | foto | og | banner | cabecera | video");
