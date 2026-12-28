@@ -48,6 +48,12 @@ Las escenas están en `content/minute.ts` y no dicen nada que no esté ya en una
 
 Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Al tocar un nombre o una línea, la imagen que sale al compartir el enlace se rehace sola en la rama (o `npm run proyecto`).
 
+## Lo que me preguntarías en una entrevista
+
+`/es/v2/preguntas` y `/v2/questions`: once preguntas de entrevista, contestadas en primera persona. Arriba, cada una en una línea; debajo, la respuesta entera, con enlaces a donde se ve. Cada una tiene su dirección (`#errores`, `#ia`), para mandar solo esa.
+
+Están en `content/questions.ts`. Como las notas, van con el nombre de Carlos: **no se publica ninguna que él no haya leído**, y no cuentan nada que no esté ya en una ficha, en una nota o en el perfil. El agente usa las mismas: con la IA apagada contesta con la respuesta corta, dice que es de Carlos y enlaza a la entera.
+
 ## ¿Encajo en tu oferta?
 
 `/es/v2/encaje` y `/v2/fit`: quien contrata pega su oferta y ve qué pide, dónde lo ha hecho Carlos (con enlaces a cada prueba) y qué no aparece en la web. Es una búsqueda de palabras, sin IA: corre en el navegador de quien la usa y no envía ni guarda nada. Se llega desde la portada, las páginas por puesto, la pieza de Shortlist y el agente.
@@ -133,7 +139,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 En [`muestras/`](muestras/):
 
-- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier y la tarjeta.
+- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier, la tarjeta, las preguntas de entrevista y «En un minuto».
 - `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.

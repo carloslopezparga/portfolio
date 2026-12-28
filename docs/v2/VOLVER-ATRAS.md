@@ -49,6 +49,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-encaje` | con todo eso, antes del dossier en PDF, de la página con todas las demos y de la tarjeta (#44) |
 | `respaldo/portfolio-2026-12-28-dossier` | con el dossier, las demos y la tarjeta, antes del repaso de las transiciones y del móvil (#45) |
 | `respaldo/portfolio-2026-12-28-repaso` | con ese repaso, antes de «En un minuto» y de los dos robots de GitHub, el que hace las imágenes y el que lo comprueba todo (#46) |
+| `respaldo/portfolio-2026-12-28-minuto` | con todo eso, antes de las preguntas de entrevista (#47) |
 
 ## Qué toca la v2 de lo que ya había
 

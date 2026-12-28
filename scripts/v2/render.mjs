@@ -11,7 +11,7 @@
  *   node scripts/v2/render.mjs tarjeta                                → public/v2/papel/tarjeta.jpg: el anverso de la tarjeta
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
- *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,probar,minuto,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,probar,minuto,preguntas,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
  *   node scripts/v2/render.mjs banner <carpeta>                       → linkedin-{en,es}.png: la portada para el perfil de LinkedIn (1584 × 396, al doble)
  *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
@@ -44,10 +44,10 @@ const sharp = need("sharp");
 /** Las paradas de la portada, los proyectos, los puestos y las notas, leídos del propio código. */
 async function lists() {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
-  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
   return import(out);
 }
-const { HOME, works, workIds, roles, notes, v2, minute } = await lists();
+const { HOME, works, workIds, roles, notes, v2, minute, interview, questions } = await lists();
 const STATIONS = [...HOME, ...workIds];
 /** el segundo en el que cada figura se lee mejor (las demás, a los 8) */
 const AT = { portada: 12, detecto: 18.6, automatizo: 12, mido: 9, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
@@ -119,6 +119,7 @@ const CARDS = [
   { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
   { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
   { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "Each one, with its own demo.", es: "Cada uno, con su demo." } },
+  { id: "preguntas", stop: "leadership-brief", title: interview.title, line: { en: interview.line.en.replace("{n}", String(questions.length)), es: interview.line.es.replace("{n}", String(questions.length)) } },
   { id: "minuto", stop: "lalala", title: minute.title, line: minute.line },
   { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
 ];

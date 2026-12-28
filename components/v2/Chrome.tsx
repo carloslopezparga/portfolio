@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegments } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { getPrefs, toggleMotion, useReducedMotion } from "@/lib/prefs";
 import { CV_URL, versionPath, workPath } from "@/lib/site";
 import { onUI } from "@/lib/ui-bus";
 import type { ReadyAnswer } from "./Ask";
 import { byId, inPage } from "./dom";
-import { pages } from "./page";
+import { asked, pages } from "./page";
 
 type AskC = (typeof import("./Ask"))["default"];
 
@@ -59,6 +59,15 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
       },
     );
   };
+
+  const opens = useRef(openAsk);
+  useEffect(() => {
+    opens.current = openAsk;
+  });
+  useEffect(() => {
+    const off = asked.subscribe(() => opens.current());
+    return () => void off();
+  }, []);
 
   useEffect(() => {
     const ids = nav.map((n) => n.id);
@@ -202,6 +211,15 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
         />
       ) : null}
     </>
+  );
+}
+
+/** Abre el agente desde dentro de una página. */
+export function AskButton({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <button type="button" className={className} aria-haspopup="dialog" onClick={() => asked.set((n) => n + 1)}>
+      {children}
+    </button>
   );
 }
 
