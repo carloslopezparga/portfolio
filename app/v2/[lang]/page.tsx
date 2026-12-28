@@ -9,6 +9,7 @@ import { Portrait } from "@/components/v2/Portrait";
 import { Poster } from "@/components/v2/Poster";
 import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
+import { minute } from "@/content/minute";
 import { notes } from "@/content/notes";
 import { pieces } from "@/content/pieces";
 import { Years } from "@/components/v2/Years";
@@ -19,7 +20,7 @@ import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { cvPath, dossierPath, fitPath, figuresPath, labPath, notePath, rolePath, workPath } from "@/lib/site";
+import { cvPath, dossierPath, fitPath, figuresPath, labPath, minutePath, notePath, rolePath, workPath } from "@/lib/site";
 import { experience, facts, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -85,6 +86,9 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 </a>
                 <Link href={cvPath(lang)} className="btn-2">
                   {t(v2.cv.see)}
+                </Link>
+                <Link href={minutePath(lang)} className="btn-txt minute-link">
+                  {t(minute.link)}
                 </Link>
               </div>
             </div>

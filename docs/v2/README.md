@@ -32,11 +32,21 @@ Sin la IA (sin `ANTHROPIC_API_KEY`, pasado el tope del día o sin red) no se que
 
 **Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
 
+## En un minuto
+
+`/es/v2/minuto` y `/v2/minute`: lo más fuerte, en nueve escenas que pasan solas, cada una con su figura y una frase. Es para quien no va a leer más, y para dejarlo puesto en una feria: a pantalla completa se quitan de en medio la cabecera y los mandos, y al acabar vuelve a empezar.
+
+![Ocho de las nueve escenas](muestras/minuto.jpg)
+
+Se para en cuanto alguien mueve la página. Con la barra de abajo o las flechas se va a cualquier escena. Por debajo es una página normal: con menos movimiento no arranca sola, y sin JavaScript se lee con el scroll.
+
+Las escenas están en `content/minute.ts` y no dicen nada que no esté ya en una ficha o en el perfil. Cada una se queda lo que se tarda en leerla, así que una frase más larga alarga el minuto.
+
 ## Una página para cada tipo de puesto
 
 `/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
 
-Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Después de tocar un nombre o una línea, `node scripts/v2/render.mjs og puesto-<id>` rehace la imagen que sale al compartir el enlace.
+Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Al tocar un nombre o una línea, la imagen que sale al compartir el enlace se rehace sola en la rama (o `npm run proyecto`).
 
 ## ¿Encajo en tu oferta?
 
@@ -72,6 +82,8 @@ Los títulos y el orden están en `content/pieces.ts`; de qué proyecto o de qu�
 
 El código lo dibuja `lib/qr.ts`, sin dependencias. Lleva la dirección de la web en ese momento: **antes de imprimir tarjetas en papel, que esté decidido el dominio.**
 
+La portada para el perfil de LinkedIn sale de la misma figura: `node scripts/v2/render.mjs banner <carpeta>`, en los dos idiomas. Deja libre la esquina de abajo, que es donde va la foto.
+
 ## El CV en una página
 
 `/es/v2/cv` y `/v2/cv`: experiencia, proyectos escogidos, formación, herramientas, idiomas y voluntariado, seguidos y sin figuras ni 3D. Es para quien solo quiere el CV, y es la versión en español: el PDF que se descarga, el de Carlos, está en inglés. Se imprime en dos hojas.
@@ -86,7 +98,7 @@ No tiene textos propios. Sale de `content/profile.ts` y de las fichas; los proye
 
 `/es/v2/notas/<nota>` y `/v2/notes/<nota>`: una decisión de un proyecto, contada entera, con sus datos y una pieza para tocar. Salen en la portada, en la página de su proyecto y en la de los puestos a los que les interesan (`read` en `content/roles.ts`).
 
-Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, `node scripts/v2/render.mjs og nota-<id>`. Si la figura de otro proyecto cuenta mejor de qué va, `figure`.
+Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, que se hace como las demás (`npm run proyecto`). Si la figura de otro proyecto cuenta mejor de qué va, `figure`.
 
 ## Reglas
 
@@ -113,13 +125,16 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 - **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola junto a la presentación, en el ordenador, y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
-- Después de tocar una figura, rehacer sus fotos: `node scripts/v2/render.mjs fotos <parada>` y, si es de un proyecto, también `portadas <proyecto>` (hace a la vez la del dossier) y `giros <proyecto>` (el vídeo de la portada al pasar el ratón). El resto de comandos, en la cabecera del script.
+- Después de tocar una figura, rehacer sus imágenes: `npm run proyecto <proyecto>`, o `node scripts/v2/render.mjs fotos <parada>` si es de la portada. El resto de comandos, en la cabecera del script.
+- El código dice qué imágenes faltan y cuáles se han quedado viejas porque ha cambiado su texto (`node scripts/v2/render.mjs faltan`, con las huellas en `scripts/v2/og.json`). En una rama las hace [`imagenes.yml`](../../.github/workflows/imagenes.yml). Que haya cambiado una figura no lo nota: esas se piden a mano.
+- La fecha del último cambio que sale en los proyectos de código abierto se lee de GitHub una vez al día (`lib/repo.ts`), desde el servidor.
 
 ## Muestras
 
 En [`muestras/`](muestras/):
 
 - `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier y la tarjeta.
+- `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
 - `portada.mp4` y `medida.mp4`: dos figuras en movimiento.

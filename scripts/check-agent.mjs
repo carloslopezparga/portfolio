@@ -31,7 +31,7 @@ const { asPage, asRole, asSite, idsFor } = await import("../lib/agent/site.ts");
 const { works } = await import("../content/projects/index.ts");
 const { roles } = await import("../content/roles.ts");
 const { notes } = await import("../content/notes.ts");
-const { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, notePath, rolePath } = await import("../lib/site.ts");
+const { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, rolePath } = await import("../lib/site.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
 const { localAnswer } = await import("../lib/agent/local.ts");
 
@@ -139,7 +139,7 @@ check(`v2: the ${works.length} project cards are in the facts, with their id, st
 });
 
 check("v2: the CV, the dossier, the card, the demos, the figures, the fit page, every kind of job and every note are in the facts, with their address in both languages", () => {
-  const list = [[cvPath("en"), cvPath("es")], [dossierPath("en"), dossierPath("es")], [cardPath("en"), cardPath("es")], [labPath("en"), labPath("es")], [figuresPath("en"), figuresPath("es")], [fitPath("en"), fitPath("es")], ...roles.map((r) => [rolePath("en", r.slug.en), rolePath("es", r.slug.es)]), ...notes.map((n) => [notePath("en", n.slug.en), notePath("es", n.slug.es)])];
+  const list = [[cvPath("en"), cvPath("es")], [dossierPath("en"), dossierPath("es")], [cardPath("en"), cardPath("es")], [labPath("en"), labPath("es")], [minutePath("en"), minutePath("es")], [figuresPath("en"), figuresPath("es")], [fitPath("en"), fitPath("es")], ...roles.map((r) => [rolePath("en", r.slug.en), rolePath("es", r.slug.es)]), ...notes.map((n) => [notePath("en", n.slug.en), notePath("es", n.slug.es)])];
   for (const path of list.flat()) assert.ok(facts2.includes(path), `missing ${path}`);
   assert.ok(!systemPrompt("v1").includes(cvPath("es")), "v1 is told about pages it does not link to");
 });

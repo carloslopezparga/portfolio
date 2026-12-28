@@ -15,8 +15,12 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
+import { lastChange } from "@/lib/repo";
 import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { dates, nextOf, others, stackLabel } from "@/lib/works";
+
+/** Con el selector que pide la versión de texto: sin él, el iPhone la pinta como un emoji. */
+const ARROW = "\u00a0\u2197\ufe0e";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => works.map((w) => ({ lang, id: w.id })));
@@ -50,6 +54,8 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const told = notes.filter((n) => n.work === w.id);
   const home = versionPath("v2", lang);
   const when = dates(w, lang);
+  const code = w.links?.find((l) => l.kind === "code")?.url;
+  const touched = typeof code === "string" ? await lastChange(code) : null;
 
   return (
     <>
@@ -105,7 +111,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                 {w.links.map((l, i) => (
                   <a key={l.kind} href={typeof l.url === "string" ? l.url : t(l.url)} target="_blank" rel="noreferrer" className={i ? "btn-2" : "btn"}>
                     {t(c.links[l.kind])}
-                    <span aria-hidden="true">&nbsp;↗</span>
+                    <span aria-hidden="true">{ARROW}</span>
                   </a>
                 ))}
               </p>
@@ -224,12 +230,15 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
 
             <section className="row">
               <h2>{t(w.plan ? c.plan : c.stack)}</h2>
-              <ul className="mats">
-                {w.stack.map((s) => {
-                  const href = others(s, lang);
-                  return <li key={typeof s === "string" ? s : s.label}>{href ? <Link href={href}>{stackLabel(s, lang)}</Link> : stackLabel(s, lang)}</li>;
-                })}
-              </ul>
+              <div>
+                <ul className="mats">
+                  {w.stack.map((s) => {
+                    const href = others(s, lang);
+                    return <li key={typeof s === "string" ? s : s.label}>{href ? <Link href={href}>{stackLabel(s, lang)}</Link> : stackLabel(s, lang)}</li>;
+                  })}
+                </ul>
+                {touched ? <p className="fine no-print">{t(c.open).replace("{d}", new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-GB", { dateStyle: "long", timeZone: "Europe/Madrid" }).format(new Date(touched)))}</p> : null}
+              </div>
             </section>
 
             <section className="row asks">
