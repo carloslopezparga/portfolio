@@ -71,7 +71,9 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
             </p>
             <h1>{t(r.name)}</h1>
             <p className="lead">{t(r.lead)}</p>
-            <p>{t(v2.hero.who)}</p>
+            <p>
+              {t(c.jobs)} {t(r.jobs)}. {t(v2.hero.who)}
+            </p>
             <p className="acts">
               <a href={`mailto:${profile.email}?subject=${encodeURIComponent(subject)}`} className="btn">
                 {t(c.write)}
@@ -141,7 +143,7 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
             </section>
 
             {r.read ? (
-              <section className="row">
+              <section className="row no-print">
                 <h2>{t(c.read)}</h2>
                 <ul className="index">
                   {notes

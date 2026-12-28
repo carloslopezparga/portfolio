@@ -521,6 +521,20 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .mc .soft { max-width: 40em; font-size: 15px; }
 .mc .plot { width: 100%; margin-top: 8px; }
 .mc .plot .say-big { margin-bottom: 14px; }
+/* las cuotas y, al lado, el anillo que cierran o no */
+.odds { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 28px clamp(28px, 4vw, 64px); align-items: center; }
+.odds .tbl .r:not(:last-child) { padding-right: 12px; }
+.odds thead th { vertical-align: bottom; }
+.odds thead th:last-child { padding-left: 14px; }
+.loop { display: block; width: 216px; max-width: 100%; height: auto; overflow: visible; }
+.loop path { fill: none; stroke: #c9d2dd; stroke-width: 22; }
+.loop path[data-n="1"] { stroke: #8f9db0; }
+.loop path[data-n="2"] { stroke: #66758a; }
+.loop .miss { stroke: var(--signal); stroke-width: 15; stroke-dasharray: 2.5 3; }
+.loop .over { stroke: var(--ink-2); stroke-width: 3; }
+.loop .over.on { stroke: var(--signal); stroke-width: 6; }
+.loop text { fill: var(--ink); font-size: 34px; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.loop text.soft { fill: var(--ink-2); font-size: 15px; font-weight: 400; letter-spacing: 0; }
 /* el embudo: una bola por contacto */
 .stages > div { display: grid; grid-template-columns: 8.4em 1fr; gap: 6px 20px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .stages > div:first-child { border-top: 1px solid var(--rule); }
@@ -850,6 +864,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .stages > div { grid-template-columns: 1fr; }
   .balls.hours { gap: 6px; }
   .balls.hours i { width: 17px; height: 17px; }
+  .odds { grid-template-columns: minmax(0, 1fr); }
+  .loop { width: 190px; margin: 0 auto; }
   .rank { height: calc(var(--rows) * 138px); }
   .rank li { height: 138px; grid-template-columns: 58px 1fr; gap: 12px; transform: translateY(calc(var(--i) * 138px)); }
   .rank .score { font-size: 34px; }
@@ -977,7 +993,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .only-print { display: block; margin: 0 0 10pt; padding-bottom: 5pt; border-bottom: 0.75pt solid #000; font-size: 8.5pt; }
   .only-print b { margin-right: 8pt; font-weight: 600; }
   .open h1 { font-size: 21pt; }
-  .card { grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 24pt; margin-top: 6pt; font-size: 9pt; }
+  .open .lead { max-width: none; font-size: 11pt; }
+  .card { grid-template-columns: repeat(4, auto); justify-content: start; gap: 0 22pt; margin-top: 6pt; font-size: 9pt; }
   .card > div, .card > div:last-child { display: block; padding: 0; border: 0; }
   .turn { grid-template-columns: 1fr 1fr; gap: 0 18pt; margin: 12pt 0 0; }
   .turn > div, .turn > div + div, .turn > div:first-child { padding: 0; border: 0; color: #000; }
@@ -990,13 +1007,14 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .say .part { font-size: 9pt; }
   .work .steps { padding-top: 6pt; border-top: 0.5pt solid #999; }
   .steps ol, .steps[data-n] ol { grid-template-columns: repeat(auto-fit, minmax(110pt, 1fr)); gap: 6pt 14pt; margin-top: 5pt; }
+  .steps[data-n="5"] ol { grid-template-columns: repeat(5, 1fr); gap: 6pt 10pt; }
   .steps ol::before, .steps ol::after { display: none; }
   .steps li { display: block; padding: 0; border: 0; break-inside: avoid; }
   .steps li::before { display: inline; margin: 0 4pt 0 0; font-size: 10.5pt; font-weight: 600; }
   .steps li h3 { display: inline; }
   .steps li p { margin: 1pt 0 0; font-size: 9pt; }
   .why > div { padding: 0 0 5pt; border: 0; break-inside: avoid; }
-  .open-in > p:not([class]) { font-size: 10pt; }
+  .open-in > p:not([class]) { max-width: none; font-size: 10pt; }
   .proofs > h2 { margin: 12pt 0 0; font-size: 11pt; font-weight: 600; letter-spacing: 0; }
   .proofs ol { margin-top: 3pt; }
   .proofs li, .proofs li:last-child { padding: 6pt 0; border-top: 0.5pt solid #999; break-inside: avoid; }
@@ -1029,7 +1047,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .facts dd, .figs dd, .figs[data-n="3"] dd { font-size: 15pt; font-weight: 400; }
   .facts dt, .figs dt, .figs[data-n="3"] dt, .fine, .role span, .cv .when { font-size: 8.5pt; }
   .head h2, .show h2, .paper h2, .contact .big { font-size: 16pt; font-weight: 400; letter-spacing: -0.01em; margin: 18pt 0 0; padding-top: 6pt; border-top: 0.75pt solid #000; break-after: avoid; }
-  .head p, .show > header p, .lead, .contact .lead { font-size: 10pt; margin-top: 2pt; }
+  .head p, .show > header p, .lead, .contact .lead { max-width: none; font-size: 10pt; margin-top: 2pt; }
   .big, .name { font-size: 13pt; font-weight: 500; letter-spacing: 0; }
   .lbl { display: inline; margin: 0 4pt 0 0; font-size: 13pt; }
   .role { font-size: 10pt; }

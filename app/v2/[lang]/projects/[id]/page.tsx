@@ -179,7 +179,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             </section>
 
             {told.length ? (
-              <section className="row">
+              <section className="row no-print">
                 <h2>{t(c.told)}</h2>
                 <ul className="index">
                   {told.map((n) => (

@@ -71,6 +71,7 @@ const SHOTS: Record<string, Shot> = {
   "office-3d": work("oficina", { c: [0, -0.75, 0], w: 10, h: 6, yaw: -0.56, pitch: 0.52, cover: { w: 11.3 } }),
   "cs50-ai": work("red", { c: [-0.75, 0, 0], w: 9.4, h: 6, yaw: -0.8, pitch: 0.16 }),
   "payout-system": work("medida", { c: [0.1, -0.1, 0], w: 7.8, h: 6.6, pitch: 0.2 }),
+  "odds-arbitrage": work("anillo", { w: 8.2, h: 7.2, yaw: -0.5, pitch: 0.2, cover: { w: 7.6, h: 7.2 } }),
   "machined-part": work("pieza", { c: [0.2, -0.3, 0], w: 10.2, h: 4.8, yaw: -0.3, pitch: 0.24, cover: { w: 10.9 } }),
 };
 /** Un proyecto nuevo sin figura propia sale con la de reserva. */

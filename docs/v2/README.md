@@ -16,7 +16,7 @@ Todo el 3D es **un solo objeto que se reorganiza**. Las mismas bolas de acero vu
 | Cómo trabajo | el mismo proceso, de cerca, y dos columnas | barras de la v1 | detectar, automatizar y medir; la columna de «después» mide el 20 % de la de «antes», el dato real de Classy |
 | Experiencia | tren de cuatro engranajes | los engranajes de la v1 | un engranaje por trabajo; se ilumina el que se está leyendo |
 | Contacto | globo | la esfera de la v1 | Madrid, encendido |
-| Cada proyecto | la suya: 19 figuras | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
+| Cada proyecto | la suya: 20 figuras | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
 
 Lo que se lee como un informe (la formación, las herramientas, el voluntariado y el cuerpo de cada proyecto) va sobre papel claro, sin 3D.
 
@@ -32,7 +32,7 @@ El agente sabe en qué página está quien pregunta: en la de un proyecto, sus r
 
 ## Una página para cada tipo de puesto
 
-`/es/v2/para/<puesto>` y `/v2/for/<puesto>`: operaciones, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
+`/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
 
 Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Después de tocar un nombre o una línea, `node scripts/v2/render.mjs og puesto-<id>` rehace la imagen que sale al compartir el enlace.
 

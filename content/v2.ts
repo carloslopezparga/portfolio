@@ -125,7 +125,7 @@ export const v2 = {
     home: { en: "Home", es: "Inicio" },
     pdf: { en: "Download the PDF", es: "Descargar el PDF (en inglés)" },
     print: { en: "Print or save this page", es: "Imprimir o guardar esta página" },
-    works: ["motionforge", "quant-vol-stack", "oleacarb", "job-hunt-copilot", "cooling-agent", "cs50-ai"],
+    works: ["motionforge", "quant-vol-stack", "odds-arbitrage", "oleacarb", "job-hunt-copilot", "cooling-agent"],
     projects: { en: "Selected projects", es: "Proyectos escogidos" },
     /** {n}: cuántos hay */
     all: { en: "See all {n}", es: "Ver los {n}" },
@@ -137,6 +137,7 @@ export const v2 = {
   /** Las páginas por puesto (content/roles.ts) y su lista en la portada. */
   roles: {
     title: { en: "If you are hiring for", es: "Si buscas a alguien para" },
+    jobs: { en: "For jobs such as", es: "Para puestos como" },
     proof: { en: "Three proofs", es: "Tres pruebas" },
     back: { en: "What backs it up", es: "Qué lo respalda" },
     stack: { en: "What I use", es: "Con qué trabajo" },

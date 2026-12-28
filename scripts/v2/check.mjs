@@ -332,8 +332,10 @@ await part("galeria", async () => {
   }
 });
 
+/** Cuántas hojas ocupa en papel (solo Chrome sabe sacar el PDF). */
+const sheets = async (p) => (kind === "chromium" ? (await p.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length : null);
 /** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas y contraste. */
-const inner = async (u, sizes, deep) => {
+const inner = async (u, sizes, deep, paper) => {
   const wrong = [];
   for (const [w, h] of sizes) {
     const { p, c, errs } = await open(u + "?foto", w, h);
@@ -359,6 +361,8 @@ const inner = async (u, sizes, deep) => {
     await p.waitForTimeout(450);
     if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura que toca");
     wrong.push(...errs.filter((e) => !wrong.includes(e)));
+    const n = paper && w > 500 ? await sheets(p) : null;
+    if (n && n !== paper) wrong.push(`en papel son ${n} hojas`);
     await c.close();
     if (deep) {
       const { low } = await contrast(u, w, h);
@@ -373,7 +377,7 @@ const HAND = [390, 844];
 // 8. las páginas de los proyectos, todas y en los dos idiomas
 await part("proyectos", async () => {
   for (const [i, u] of [...ES, ...EN].entries()) {
-    const wrong = await inner(u, i < ES.length ? [DESK, HAND] : [DESK], i < ES.length);
+    const wrong = await inner(u, i < ES.length ? [DESK, HAND] : [DESK], i < ES.length, 1);
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
   const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
@@ -415,7 +419,7 @@ for (const [name, [es, en]] of [
   await part(name, async () => {
     say(es.length === en.length && es.length > 3, `${es.length} ${name}, en los dos idiomas`);
     for (const [i, u] of [...es, ...en].entries()) {
-      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length)), ...(await linked(u, [...en, ...es][i]))];
+      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, name === "puestos" ? 1 : 0)), ...(await linked(u, [...en, ...es][i]))];
       say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
     }
   });
@@ -433,10 +437,8 @@ await part("cv", async () => {
       await p.waitForTimeout(2500);
       if (await p.evaluate(() => __v("[data-stop], .stage img, .stage[data-live]").length)) wrong.push("carga figuras");
       if (got.some((x) => /figuras/.test(x))) wrong.push("descarga figuras");
-      if (kind === "chromium" && w > 500) {
-        const n = (await p.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length;
-        if (n !== 2) wrong.push(`en papel son ${n} hojas`);
-      }
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== 2) wrong.push(`en papel son ${n} hojas`);
       await c.close();
       wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
     }
@@ -553,7 +555,7 @@ await part("piezas", async () => {
 await part("cuentas", async () => {
   const out = path.join(ROOT, ".next", "cuentas.mjs");
   await need("esbuild").build({
-    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
+    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { readings, split } from "./components/v2/demos/odds"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
     bundle: true,
     format: "esm",
     platform: "node",
@@ -567,6 +569,11 @@ await part("cuentas", async () => {
   const r = m.simulate({ price_hc: 8, char_yield: 0.32, mill: 0.75, ms: 21500, capex_f: 1, p_bone: 150, aid_ier: 0 });
   const [hc, capex, irr] = m.work("oleacarb").figures.map((f) => f.value);
   say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
+  // el arbitraje: el reparto suma el dinero que hay y cobra lo mismo en todos los resultados; y ni sale siempre ni no sale nunca
+  const seen = m.readings(400).map((q) => m.split(q, 1000));
+  const fair = seen.every(({ legs, sum }) => near(legs.reduce((a, l) => a + l.stake, 0), 1000, 0.02) && legs.every((l) => near(l.back, 1000 / sum, 0.05)));
+  const gaps = seen.filter((x) => x.sum < 1).length;
+  say(fair && gaps > 8 && gaps < 80, "Detector de arbitraje: el reparto cobra lo mismo en todos los resultados", `${gaps} huecos en 400 lecturas`);
   // valores de tabla de la t de Student y de la normal
   say(near(m.tsf(2.776445, 4), 0.025, 1e-6) && near(m.tsf(-1.637744, 3), 0.9, 1e-6) && near(m.nsf(1.959964), 0.025, 1e-6) && near(m.tpdf(0, 4), 0.375, 1e-9), "Quant Vol Stack: la t de Student cuadra con las tablas");
 });

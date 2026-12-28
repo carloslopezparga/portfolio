@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   const system: Anthropic.TextBlockParam[] = [{ type: "text", text: systemPrompt(site), cache_control: { type: "ephemeral" } }];
   // apart from the cached text, so that it stays the same for everyone
   if (page) system.push({ type: "text", text: `The visitor is on the page of project [${page}] right now: "it" or "this project" means that one, and there is no need to open it.` });
-  if (role) system.push({ type: "text", text: `The visitor is on the page for people hiring for: ${role.name.en}. Lead with what matters for that, and use these projects first: ${[...role.proof.map((p) => p.work.id), ...role.more.map((w) => w.id)].join(", ")}. Do not claim anything beyond the facts above.` });
+  if (role) system.push({ type: "text", text: `The visitor is on the page for people hiring for: ${role.name.en} (${role.jobs.en}). Lead with what matters for that, and use these projects first: ${[...role.proof.map((p) => p.work.id), ...role.more.map((w) => w.id)].join(", ")}. Do not claim anything beyond the facts above.` });
   const convo: Anthropic.MessageParam[] = messages.map((m) => ({ role: m.role, content: m.content }));
   const encoder = new TextEncoder();
 

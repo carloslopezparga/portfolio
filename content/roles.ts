@@ -24,6 +24,8 @@ export interface Role {
   line: L;
   /** Bajo el título, en su página */
   lead: L;
+  /** Con qué nombres se anuncia este puesto en una oferta: quien selecciona busca el suyo */
+  jobs: L;
   /** La figura que la abre: una parada de components/v2/world/stations.ts, y qué representa */
   stop: string;
   figure: L;
@@ -44,11 +46,12 @@ const w = (id: string): Work => {
 
 export const roles: Role[] = [
   {
-    id: "operations",
-    slug: { es: "operaciones", en: "operations" },
-    name: { es: "Operaciones y automatización", en: "Operations and automation" },
-    line: { es: "Procesos que se hacían a mano y ahora van solos.", en: "Processes once done by hand that now run on their own." },
-    lead: { es: "Encuentro el trabajo manual de un equipo y lo convierto en una herramienta que el equipo usa.", en: "I find the manual work in a team and turn it into a tool the team uses." },
+    id: "product",
+    slug: { es: "producto-y-automatizacion", en: "product-and-automation" },
+    name: { es: "Producto y automatización", en: "Product and automation" },
+    line: { es: "Herramientas hechas con quien las va a usar.", en: "Tools built with the people who will use them." },
+    lead: { es: "Aprendo cómo trabaja un equipo, escribo con él lo que hace falta y construyo la herramienta.", en: "I learn how a team works, write down with them what is needed and build the tool." },
+    jobs: { es: "Forward Deployed Engineer, Product Builder, Technical Product Manager", en: "Forward Deployed Engineer, Product Builder, Technical Product Manager" },
     stop: "automatizo",
     figure: { es: "Entra trabajo suelto, la red lo lee y salen lotes iguales.", en: "Loose work goes in, the network reads it and even batches come out." },
     proof: [
@@ -67,13 +70,13 @@ export const roles: Role[] = [
       },
     ],
     back: [
-      { text: { es: "En Grupo Lalala llevo ventas y operaciones: unos 400 eventos al año, con 2.000 asistentes de media.", en: "At Grupo Lalala I lead sales and operations: around 400 events a year, with 2,000 attendees on average." }, at: "lalala" },
-      { text: { es: "Escribo los requisitos con quien hace el trabajo y ajusto la herramienta con sus comentarios.", en: "I write the requirements with the people who do the work, and adjust the tool with their comments." }, at: "prophero" },
+      { text: { es: "En PropHero entré tras presentar un business case de producto. Escribo los requisitos con quien hace el trabajo y ajusto la herramienta con sus comentarios.", en: "I was hired at PropHero after presenting a product business case. I write the requirements with the people who do the work, and adjust the tool with their comments." }, at: "prophero" },
+      { text: { es: "Conozco el otro lado: en Grupo Lalala llevo ventas y operaciones, con unos 400 eventos al año.", en: "I know the other side: at Grupo Lalala I lead sales and operations, with around 400 events a year." }, at: "lalala" },
       { text: { es: "En la ETSII-UPM estudio, entre otras cosas, Sistemas de Producción, Estadística e Ingeniería de Control.", en: "At ETSII-UPM I study, among other things, Production Systems, Statistics and Control Engineering." }, at: "education" },
     ],
     stack: ["claude-code", "supabase", { label: "Airtable" }, "nextjs", "excel-vba", "n8n", "python"],
     read: ["monday"],
-    more: [w("partner-pipeline"), w("contract-revenue"), w("revenue-dashboard"), w("handover-demo"), w("mail-autopilot")],
+    more: [w("handover-demo"), w("partner-pipeline"), w("contract-revenue"), w("revenue-dashboard"), w("job-hunt-copilot")],
   },
   {
     id: "ai",
@@ -81,6 +84,7 @@ export const roles: Role[] = [
     name: { es: "IA aplicada", en: "Applied AI" },
     line: { es: "Modelos de lenguaje que ahorran trabajo, con una persona al mando.", en: "Language models that save work, with a person in charge." },
     lead: { es: "Uso la IA donde ahorra trabajo de verdad y le pongo límites: sus cifras se comprueban y una persona decide qué sale.", en: "I use AI where it really saves work, and I set it limits: its figures are checked and a person decides what goes out." },
+    jobs: { es: "Applied AI Engineer, AI Agent Developer", en: "Applied AI Engineer, AI Agent Developer" },
     stop: "cs50-ai",
     figure: w("cs50-ai").figure,
     proof: [
@@ -114,6 +118,7 @@ export const roles: Role[] = [
     name: { es: "Datos y mercados", en: "Data and markets" },
     line: { es: "Modelos que intento tumbar antes de creérmelos.", en: "Models I try to break before I believe them." },
     lead: { es: "Mido, predigo y publico también lo que no sale.", en: "I measure, I forecast, and I publish what does not work too." },
+    jobs: { es: "Quant Research, Quant Trading, Data Science", en: "Quant Research, Quant Trading, Data Science" },
     stop: "quant-vol-stack",
     figure: w("quant-vol-stack").figure,
     proof: [
@@ -140,7 +145,7 @@ export const roles: Role[] = [
     ],
     stack: ["python", "stats", { label: "HAR" }, { label: "pytest" }, "sql", { label: "Excel" }],
     read: ["edge"],
-    more: [w("contract-revenue"), w("cs50-ai"), w("job-hunt-copilot"), w("cooling-agent")],
+    more: [w("odds-arbitrage"), w("contract-revenue"), w("cs50-ai"), w("job-hunt-copilot"), w("cooling-agent")],
   },
   {
     id: "business",
@@ -148,6 +153,7 @@ export const roles: Role[] = [
     name: { es: "Negocio y consultoría", en: "Business and consulting" },
     line: { es: "De un problema sin forma a una decisión con números.", en: "From a shapeless problem to a decision with numbers." },
     lead: { es: "Hablo con quien tiene el problema, le pongo números y dejo algo que se pueda decidir.", en: "I talk to whoever has the problem, put numbers on it and leave something that can be decided." },
+    jobs: { es: "Business Analyst, estrategia, consultoría", en: "Business Analyst, strategy, consulting" },
     stop: "contract-revenue",
     figure: w("contract-revenue").figure,
     proof: [
@@ -182,6 +188,7 @@ export const roles: Role[] = [
     name: { es: "Ingeniería industrial", en: "Industrial engineering" },
     line: { es: "Del plano al coste, y del modelo a la planta.", en: "From drawing to cost, and from model to plant." },
     lead: { es: "Estudio en la ETSII-UPM y llevo lo que estudio a algo que se pueda comprobar.", en: "I study at ETSII-UPM and turn what I study into something that can be checked." },
+    jobs: { es: "Ingeniería de procesos, energía, fabricación", en: "Process engineering, energy, manufacturing" },
     stop: "machined-part",
     figure: w("machined-part").figure,
     proof: [
@@ -215,6 +222,7 @@ export const roles: Role[] = [
     name: { es: "Web y 3D", en: "Web and 3D" },
     line: { es: "Webs que explican algo al moverse.", en: "Websites that explain something when they move." },
     lead: { es: "Diseño y programo webs en las que el movimiento cuenta algo, y que también funcionan en un móvil y con teclado.", en: "I design and build websites where motion has a point, and that also work on a phone and with a keyboard." },
+    jobs: { es: "Frontend Engineer, Creative Developer", en: "Frontend Engineer, Creative Developer" },
     stop: "motionforge",
     figure: w("motionforge").figure,
     proof: [
