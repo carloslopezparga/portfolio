@@ -7,6 +7,7 @@ import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
 import { Portrait } from "@/components/v2/Portrait";
 import { Poster } from "@/components/v2/Poster";
+import { Quotes } from "@/components/v2/Quotes";
 import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
 import { minute } from "@/content/minute";
@@ -219,6 +220,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
 
         <div className="paper" data-cover="">
           <div className="wrap">
+            <Quotes lang={lang} />
+
             <section className="row" id="notes" data-nav="notes">
               <div>
                 <h2>{t(v2.notes.title)}</h2>

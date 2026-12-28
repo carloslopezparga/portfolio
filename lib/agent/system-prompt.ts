@@ -3,6 +3,7 @@ import { notes } from "@/content/notes";
 import { FIELDS, STATES, works } from "@/content/projects";
 import { solved } from "@/content/problems";
 import { questions } from "@/content/questions";
+import { quotes } from "@/content/quotes";
 import { roles } from "@/content/roles";
 import { has, isTodo, type DateISO } from "@/content/types";
 import { formatMonth, formatRange } from "@/lib/i18n";
@@ -116,6 +117,7 @@ function facts(site: Site) {
     lines.push(`- [${l.id}] ${l.title.en}${when}: ${l.description.en}${l.metric ? ` (${formatMetric(l.metric, "en")} ${l.metric.label.en})` : ""}`);
   }
   lines.push(`Off the clock: ${p.offTheClock.map((h) => h.label.en).join(", ")}.`);
+  if (site === "v2" && quotes.length) lines.push("\n## What people who have worked with him say (word for word or not at all)", ...quotes.map((q) => `- "${q.text.en}" ${q.who}, ${q.role.en}.`));
   if (site === "v2") lines.push("\n## Other pages (address in English · in Spanish)", ...pages());
   if (site === "v1") lines.push(`\n[this-site] This website itself was built with Next.js, TypeScript, LLM APIs and Claude Code. The hero shows a 3D neural network running forward passes, as decoration.`);
   return lines.join("\n");

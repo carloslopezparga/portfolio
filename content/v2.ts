@@ -242,6 +242,11 @@ export const v2 = {
     ],
   },
   /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
+  /** Las frases, en content/quotes.ts. */
+  quotes: {
+    title: { en: "What people I have worked with say", es: "Lo que dicen quienes han trabajado conmigo" },
+    translated: { en: "Translated from Spanish", es: "Traducido del inglés" },
+  },
   figures: {
     title: { en: "The figures, and where they come from", es: "Las cifras, y de dónde salen" },
     short: { en: "All the figures, with their source", es: "Todas las cifras, con su fuente" },

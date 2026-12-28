@@ -137,6 +137,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 ## Cambiar algo
 
+- **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en `content/quotes.ts`. Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las notas; mientras no haya, no se nota que falta.
 - **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola junto a la presentación, en el ordenador, y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
 - Después de tocar una figura, rehacer sus imágenes: `npm run proyecto <proyecto>`, o `node scripts/v2/render.mjs fotos <parada>` si es de la portada. El resto de comandos, en la cabecera del script.

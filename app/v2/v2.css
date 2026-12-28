@@ -464,6 +464,15 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .faq nav.row + .row { margin-top: clamp(72px, 12svh, 128px); }
 .faq .index a { padding: 13px 0; }
 .faq .index li:first-child a { padding-top: 0; }
+/* lo que dicen otros */
+.quotes { display: grid; gap: clamp(36px, 6svh, 64px); }
+.quotes figure { margin: 0; }
+.quotes blockquote { margin: 0; font-size: clamp(23px, 2.2vw, 34px); font-weight: 300; line-height: 1.3; letter-spacing: -0.015em; text-wrap: pretty; quotes: "“" "”"; }
+.quotes blockquote:lang(es) { quotes: "«" "»"; }
+.quotes blockquote p::before { content: open-quote; }
+.quotes blockquote p::after { content: close-quote; }
+.quotes figcaption { margin-top: 14px; color: var(--ink-2); }
+.quotes figcaption b, .quotes figcaption a { font-weight: 500; color: var(--paper-ink); }
 /* los problemas: cada uno marcado es una bola, y la barra de abajo las cuenta */
 .pains .row + .row { margin-top: clamp(56px, 9svh, 100px); }
 .pains + .row { margin-top: clamp(64px, 11svh, 120px); }
@@ -481,7 +490,10 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .row .cure a:hover { text-decoration-color: var(--signal); }
 .cure-at { display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 16px; }
 .tally { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; margin-top: clamp(40px, 7svh, 72px); padding: 16px 24px; border-radius: 3px; background: var(--navy-2); color: #eef2f7; --signal: #8accec; --ink-2: #b6c1cf; }
-.tally[data-on] { position: sticky; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 3; box-shadow: 0 10px 36px rgb(8 13 22 / 0.3); }
+/* pegada abajo, salvo en una pantalla tan baja (o con tanto zoom) que taparía lo que se lee */
+@media (min-height: 480px), (min-height: 340px) and (min-width: 761px) {
+  .tally[data-on] { position: sticky; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 3; box-shadow: 0 10px 36px rgb(8 13 22 / 0.3); }
+}
 .tally p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 18px; }
 .tally .acts { align-items: center; gap: 6px 24px; }
 .tally-balls { display: flex; gap: 4px; }
