@@ -292,7 +292,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .head { padding: calc(var(--hd) + 10svh) var(--gut) 9svh; }
   .head::before { bottom: -4svh; background: rgb(var(--navy-rgb) / 0.93); -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
   .act { min-height: 0; padding: 53svh var(--gut) 12svh; }
-  .act::before { inset: 42svh auto 0 50%; background: linear-gradient(transparent, rgb(var(--navy-rgb) / 0.92) 9svh, rgb(var(--navy-rgb) / 0.94) calc(100% - 10svh), transparent); }
+  .act::before { inset: 42svh auto 0 50%; -webkit-mask: none; mask: none; background: linear-gradient(transparent, rgb(var(--navy-rgb) / 0.92) 9svh, rgb(var(--navy-rgb) / 0.94) calc(100% - 10svh), transparent); }
   .act-text { position: static; width: auto; gap: 18px; }
   .act-wide { display: grid; grid-template-columns: 1fr; padding-top: 6svh; }
   .act-wide .formats { order: -1; }
