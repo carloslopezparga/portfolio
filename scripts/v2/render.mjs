@@ -143,7 +143,7 @@ if (cmd === "faltan") {
 } else if (cmd === "proyecto") {
   const ids = a[0] ? a[0].split(",") : missing();
   const odd = ids.filter((id) => !CARDS.some((c) => c.id === id));
-  if (odd.length) throw new Error(`No hay ficha de ${odd.join(", ")} en content/projects/index.ts`);
+  if (odd.length) throw new Error(`No hay ficha de ${odd.join(", ")} en contenido/proyectos`);
   if (!ids.length) console.log("No falta ninguna imagen.");
   // si solo ha cambiado el texto, basta con la imagen de compartir
   const full = a[0] ? ids.filter((id) => workIds.includes(id)) : bare();

@@ -29,8 +29,8 @@ export interface Shot {
 }
 
 /**
- * La ficha de un proyecto. Con ella se montan solas la galería, los filtros, la página del proyecto, los enlaces desde la
- * experiencia y las herramientas, y lo que sabe el agente. Para añadir uno: docs/v2/PROYECTOS.md.
+ * La ficha de un proyecto. Se escribe en contenido/proyectos/<id>.md (la guía, en contenido/README.md), y con ella se montan solas
+ * la galería, los filtros, la página del proyecto, los enlaces desde la experiencia y las herramientas, y lo que sabe el agente.
  *
  * Regla de la casa: solo datos comprobables. Lo que no se sabe no se pone; lo que no funciona todavía, se dice en `limits`.
  */
@@ -88,5 +88,8 @@ export interface Work {
   /** Pieza interactiva de su página, si la tiene (components/v2/demos). */
   demo?: DemoId;
 }
+
+/** Como sale de contenido/proyectos: las herramientas, por su nombre. */
+export type RawWork = Omit<Work, "stack"> & { stack: string[] };
 
 export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events" | "arbitrage" | "queue" | "days" | "control" | "edge" | "paths" | "guard" | "stall" | "merge";

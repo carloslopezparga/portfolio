@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/project
   };
 }
 
-/** La página de un proyecto. Todo sale de su ficha (content/projects/<id>.ts): lo que la ficha no dice, aquí no sale. */
+/** La página de un proyecto. Todo sale de su ficha (contenido/proyectos/<id>.md): lo que la ficha no dice, aquí no sale. */
 export default async function WorkPage({ params }: PageProps<"/v2/[lang]/projects/[id]">) {
   const { lang, id } = await params;
   const w = work(id);

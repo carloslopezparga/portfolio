@@ -28,6 +28,9 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      - name: Los textos de contenido/
+        run: npm run contenido
+      - run: npm run check:contenido
       - run: npm run lint
       - run: npm run check:agent
       - run: npm run check:fit

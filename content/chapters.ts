@@ -1,3 +1,4 @@
+import { LEGS } from "./labels.mjs";
 import { profile } from "./profile";
 import { isRunning, type Work, works } from "./projects";
 import type { Leg, Point } from "./projects/types";
@@ -23,8 +24,8 @@ export interface Chapter {
   lead: L;
   /** qué hace él, antes de los proyectos */
   part?: { title: L; text: L[] };
-  /** los tramos, en su orden, con la pregunta que contestan */
-  path: { title: L; text: L; legs: { id: Leg; name: L; ask: L }[] };
+  /** los tramos, en su orden, con la pregunta que contestan. Sus nombres están en labels.mjs */
+  path: { title: L; text: L; legs: { id: Leg; ask: L }[] };
   /** de la asignatura al proyecto */
   subjects?: { title: L; text: L; list: { name: L; honours?: boolean; at: string; text: L }[]; rest: L };
   /** decisiones que se repiten. `seen`: la ficha y el nombre, en español, de la decisión o el paso donde se ve */
@@ -64,11 +65,11 @@ export const chapters: Chapter[] = [
       title: { es: "En qué parte del trabajo entra cada uno", en: "Where each one comes in" },
       text: { es: "Cada parte de la empresa tiene su pregunta. Las herramientas están para contestarla.", en: "Every part of the company has its own question. The tools are there to answer it." },
       legs: [
-        { id: "find", name: { es: "Captar", en: "Finding partners" }, ask: { es: "¿Quién está esperando una respuesta?", en: "Who is waiting for an answer?" } },
-        { id: "renovate", name: { es: "Reformar", en: "Renovating" }, ask: { es: "¿Qué obra no arranca, y por qué?", en: "Which renovation is not starting, and why?" } },
-        { id: "sell", name: { es: "Vender", en: "Selling" }, ask: { es: "¿Qué falta para salir al mercado, y qué fecha le damos al cliente?", en: "What is missing before going to market, and what date do we give the client?" } },
-        { id: "collect", name: { es: "Facturar y cobrar", en: "Billing and collecting" }, ask: { es: "¿Coincide lo que decimos con lo firmado y con lo cobrado?", en: "Does what we say match what was signed and what was paid?" } },
-        { id: "run", name: { es: "Dirigir", en: "Running the business" }, ask: { es: "¿Qué ha cambiado esta semana, y qué urge?", en: "What has changed this week, and what is urgent?" } },
+        { id: "find", ask: { es: "¿Quién está esperando una respuesta?", en: "Who is waiting for an answer?" } },
+        { id: "renovate", ask: { es: "¿Qué obra no arranca, y por qué?", en: "Which renovation is not starting, and why?" } },
+        { id: "sell", ask: { es: "¿Qué falta para salir al mercado, y qué fecha le damos al cliente?", en: "What is missing before going to market, and what date do we give the client?" } },
+        { id: "collect", ask: { es: "¿Coincide lo que decimos con lo firmado y con lo cobrado?", en: "Does what we say match what was signed and what was paid?" } },
+        { id: "run", ask: { es: "¿Qué ha cambiado esta semana, y qué urge?", en: "What has changed this week, and what is urgent?" } },
       ],
     },
     habits: {
@@ -123,9 +124,9 @@ export const chapters: Chapter[] = [
       title: { es: "Lo que he construido en la escuela", en: "What I have built at school" },
       text: { es: "Tres encargos distintos, cada uno con su pregunta.", en: "Three different assignments, each with its own question." },
       legs: [
-        { id: "plant", name: { es: "Diseñar una planta", en: "Designing a plant" }, ask: { es: "¿Sale a cuenta aprovechar el hueso de aceituna?", en: "Is it worth making something out of olive pits?" } },
-        { id: "research", name: { es: "Investigar", en: "Research" }, ask: { es: "¿Puede una IA enfriar mejor un centro de datos?", en: "Can an AI cool a data centre better?" } },
-        { id: "part", name: { es: "Fabricar una pieza", en: "Making a part" }, ask: { es: "¿Cómo se hace, y cuánto cuesta?", en: "How is it made, and what does it cost?" } },
+        { id: "plant", ask: { es: "¿Sale a cuenta aprovechar el hueso de aceituna?", en: "Is it worth making something out of olive pits?" } },
+        { id: "research", ask: { es: "¿Puede una IA enfriar mejor un centro de datos?", en: "Can an AI cool a data centre better?" } },
+        { id: "part", ask: { es: "¿Cómo se hace, y cuánto cuesta?", en: "How is it made, and what does it cost?" } },
       ],
     },
     subjects: {
@@ -184,7 +185,7 @@ export const chapter = (id: string) => chapters.find((c) => c.id === id);
 export const chapterBySlug = (lang: "en" | "es", slug: string) => chapters.find((c) => c.slug[lang] === slug);
 
 /** Los proyectos de una etapa, en el orden de sus tramos y, dentro de cada uno, por peso. */
-export const legsOf = (c: Chapter) => c.path.legs.map((l) => ({ ...l, works: works.filter((w) => w.leg === l.id) }));
+export const legsOf = (c: Chapter) => c.path.legs.map((l) => ({ ...l, name: LEGS[l.id], works: works.filter((w) => w.leg === l.id) }));
 export const worksOf = (c: Chapter): Work[] => legsOf(c).flatMap((l) => l.works);
 
 /** Una decisión o un paso de una ficha, por su nombre en español. */
