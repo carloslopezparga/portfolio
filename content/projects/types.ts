@@ -13,6 +13,15 @@ export interface Point {
   text: L;
 }
 
+/** Una captura de verdad del proyecto, de 1.600 × 1.000: public/v2/capturas/<proyecto>/<id>.webp (scripts/v2/captura.mjs). */
+export interface Shot {
+  id: string;
+  /** Rótulo corto: es el botón que la elige. */
+  name: L;
+  /** Qué se ve, en una o dos frases. Si los datos son de ejemplo, se dice aquí. */
+  text: L;
+}
+
 /**
  * La ficha de un proyecto. Con ella se montan solas la galería, los filtros, la página del proyecto, los enlaces desde la
  * experiencia y las herramientas, y lo que sabe el agente. Para añadir uno: docs/v2/PROYECTOS.md.
@@ -58,6 +67,8 @@ export interface Work {
   next?: L;
   stack: StackRef[];
   links?: { kind: "site" | "demo" | "film" | "code"; url: string }[];
+  /** Capturas: solo de lo que ya es público. */
+  shots?: Shot[];
   /** Qué representa la figura de acero. */
   figure: L;
   /** Pieza interactiva de su página, si la tiene (components/v2/demos). */

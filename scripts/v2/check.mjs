@@ -514,9 +514,8 @@ if (live)
         await p.addInitScript(fake, o);
         let cut = 0;
         if (o.corta) {
-          // pasa lo que pide el HTML; lo que la página se baja después, no
-          const html = await (await fetch(BASE + paths[0])).text();
-          await p.route(/_next\/static\/chunks\//, (r) => (html.includes(r.request().url().split("/").pop().split("?")[0]) ? r.continue() : (cut++, r.abort())));
+          // pasa todo menos lo que dibuja en 3D
+          await p.route(/_next\/static\/chunks\/.*\.js/, async (r) => (/WebGLRenderer|gl_Position/.test(await (await fetch(r.request().url())).text()) ? (cut++, r.abort()) : r.continue()));
         }
         await p.goto(BASE + paths[0]);
         await p.waitForTimeout(2500);
