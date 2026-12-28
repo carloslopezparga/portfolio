@@ -1496,6 +1496,9 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   /* el velo se va apagando al final: que «hoy» no caiga ahí */
   .head { padding-bottom: 110px; }
   .hero-in > * { max-width: none; }
+  /* el texto del contacto cruza el globo: el velo va entero y el rótulo se quita */
+  .contact::before { inset: 0; height: auto; background: rgb(var(--navy-rgb) / 0.88); }
+  .marks [data-mark="madrid"] { display: none; }
 }
 
 /* ---------------------------------------------------------------- menos movimiento, alto contraste, impresión */

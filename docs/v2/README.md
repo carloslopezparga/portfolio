@@ -69,7 +69,7 @@ Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya e
 
 ## Lo que me preguntarías en una entrevista
 
-`/es/v2/preguntas` y `/v2/questions`: once preguntas de entrevista, contestadas en primera persona. Arriba, cada una en una línea; debajo, la respuesta entera, con enlaces a donde se ve. Cada una tiene su dirección (`#errores`, `#ia`), para mandar solo esa.
+`/es/v2/preguntas` y `/v2/questions`: las preguntas de una entrevista, contestadas en primera persona. Arriba, cada una en una línea; debajo, la respuesta entera, con enlaces a donde se ve. Cada una tiene su dirección (`#errores`, `#ia`), para mandar solo esa.
 
 Están en `content/questions.ts`. Como las notas, van con el nombre de Carlos: **no se publica ninguna que él no haya leído**, y no cuentan nada que no esté ya en una ficha, en una nota o en el perfil. El agente usa las mismas: con la IA apagada contesta con la respuesta corta, dice que es de Carlos y enlaza a la entera.
 
