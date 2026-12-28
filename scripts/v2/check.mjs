@@ -1,14 +1,14 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * el CV, el dossier, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
+ * el CV, el dossier, la tarjeta, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
  * pase por todas las paradas y de una página a otra sin errores, y que, cuando no puede ir, queden las fotos. Sale con código 1
  * si algo falla.
  *
- *   npm i --no-save playwright axe-core      (no son dependencias de la web)
+ *   npm i --no-save playwright axe-core jsqr   (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -78,6 +78,7 @@ const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
 const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
 const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
 const DOSS = paths.map((h) => `${h === "/" ? "" : h}/dossier`);
+const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
@@ -462,12 +463,12 @@ await part("proyectos", async () => {
 });
 
 const known = new Map();
-/** Existe la página y, si lleva ancla, algo con ese id. Lo que va tras # con un «=» no es un ancla: es lo ya elegido en esa página. */
+/** Existe la página y, si lleva ancla, algo con ese id. */
 const exists = async (href) => {
   const [page, id] = href.split("#");
   if (!known.has(page)) known.set(page, await fetch(BASE + page).then(async (r) => (r.ok ? r.text() : null)));
   const html = known.get(page);
-  return html !== null && (!id || id.includes("=") || html.includes(`id="${id}"`));
+  return html !== null && (!id || html.includes(`id="${id}"`));
 };
 
 /** Que carguen sus imágenes, que exista todo a lo que enlaza y que el botón de idioma lleve a su gemela. */
@@ -621,7 +622,7 @@ await part("dossier", async () => {
       for (let k = 1; k < (await tabs.count()) - 1; k++) {
         await tabs.nth(k).click();
         right(await now(), await tabs.nth(k).textContent());
-        if (!/^#puesto=[a-z]+$/.test(new URL(p.url()).hash)) wrong.push(`el enlace no guarda el puesto: ${p.url()}`);
+        if (!/^\?puesto=[a-z]+$/.test(new URL(p.url()).search)) wrong.push(`el enlace no guarda el puesto: ${p.url()}`);
       }
       // a mano: ninguno, dos en orden y todos
       await tabs.last().click();
@@ -638,7 +639,7 @@ await part("dossier", async () => {
       if ((await p.evaluate(() => window.__prints)) !== 1) wrong.push("«Guardar en PDF» no abre el diálogo");
       await p.locator(".doss-out .btn-txt").click();
       const link = await p.evaluate(() => window.__copied);
-      if (!/#fichas=[a-z0-9-]+\.[a-z0-9-]+$/.test(link) || /anahoria/i.test(link)) wrong.push(`lo que copia: ${link}`);
+      if (!/\?fichas=[a-z0-9-]+\.[a-z0-9-]+$/.test(link) || /anahoria/i.test(link)) wrong.push(`lo que copia: ${link}`);
       for (let k = 0; k < (await boxes.count()); k++) await boxes.nth(k).check();
       x = await now();
       right(x, "con todos");
@@ -651,6 +652,51 @@ await part("dossier", async () => {
       const q = await c.newPage();
       await q.goto(link.replace(/^https?:\/\/[^/]+/, BASE));
       await q.waitForFunction((y) => [...document.querySelectorAll(".a4 h3")].slice(1, -1).map((e) => e.textContent).join() === y, [names[4], names[1]].join(), { timeout: 4000 }).catch(() => wrong.push("no lee el enlace"));
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// la tarjeta: el código, leído con otro programa, abre la página elegida; el contacto que se guarda y las dos páginas para imprimir
+await part("tarjeta", async () => {
+  const jsqr = need("jsqr").default ?? need("jsqr");
+  const scan = async (el) => {
+    const { data, info } = await sharp(await el.screenshot()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    return jsqr(new Uint8ClampedArray(data), info.width, info.height)?.data;
+  };
+  for (const [i, u] of CARD.entries()) {
+    const wrong = await linked(u, CARD[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      await p.evaluate(() => {
+        window.__copied = "";
+        Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const doors = p.locator(".kard .pick button");
+      const seen = new Set();
+      for (let k = 0; k < (await doors.count()); k++) {
+        await doors.nth(k).click();
+        await p.waitForTimeout(80);
+        const url = await p.locator(".face-back p a").first().getAttribute("href");
+        const got = await scan(p.locator(w > 500 ? ".faces .qr" : ".kard-code .qr"));
+        if (got !== url) wrong.push(`a ${w}px, «${await doors.nth(k).textContent()}» se lee ${got} y es ${url}`);
+        if (!(await exists(new URL(url).pathname))) wrong.push(`el código abre ${url}, que no existe`);
+        seen.add(url);
+      }
+      if (seen.size !== (await doors.count())) wrong.push("dos opciones abren lo mismo");
+      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
+      if (x.wide > 0) wrong.push(`a ${w}px se sale ${x.wide}px`);
+      if (x.over) wrong.push(`a ${w}px no cabe en la tarjeta`);
+      const card = await fetch(BASE + x.vcf);
+      const text = await card.text();
+      if (!/^text\/vcard/.test(card.headers.get("content-type")) || !/^BEGIN:VCARD\r\n[^]*\r\nEND:VCARD\r\n$/.test(text) || !/\r\nEMAIL[^:]*:\S+@\S+\r\n/.test(text) || /\r\n(TEL|ADR)/.test(text)) wrong.push(`el contacto: ${text.slice(0, 120)}`);
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== 2) wrong.push(`en papel son ${n} páginas`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
       await c.close();
       wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
     }

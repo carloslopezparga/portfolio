@@ -4,7 +4,7 @@ import type { Locale } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
 import { read } from "@/lib/fit";
-import { dossierPath, figuresPath, workPath } from "@/lib/site";
+import { cardPath, dossierPath, figuresPath, workPath } from "@/lib/site";
 import type { UIAction } from "@/lib/ui-bus";
 import { experience, facts } from "@/lib/works";
 
@@ -46,7 +46,7 @@ const T = {
     ask: `Puedes preguntárselo a él: ${profile.email}.`,
     state: "Estado",
     private: "Eso no está en esta web.",
-    contact: `Su correo es ${profile.email}. Al final de la página están también su LinkedIn y su GitHub.`,
+    contact: `Su correo es ${profile.email}. Al final de la página están su LinkedIn y su GitHub, y en [su tarjeta](${cardPath("es")}) puedes guardar el contacto.`,
     since: (x: string) => `Trabaja desde ${x}, a la vez que estudia.`,
     projects: (n: number, x: string) => `Hay ${n}. Para empezar: ${x}.`,
     hello: "Hola. Pregunta por un proyecto, una herramienta, una empresa o su experiencia.",
@@ -59,7 +59,7 @@ const T = {
     ask: `You can ask him: ${profile.email}.`,
     state: "Status",
     private: "That is not on this site.",
-    contact: `His email is ${profile.email}. His LinkedIn and GitHub are at the bottom of the page.`,
+    contact: `His email is ${profile.email}. His LinkedIn and GitHub are at the bottom of the page, and you can save his contact from [his card](${cardPath("en")}).`,
     since: (x: string) => `He has been working since ${x}, alongside his degree.`,
     projects: (n: number, x: string) => `There are ${n}. To start with: ${x}.`,
     hello: "Hello. Ask about a project, a tool, a company or his experience.",

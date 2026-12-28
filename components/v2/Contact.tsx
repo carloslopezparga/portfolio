@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { CopyEmail } from "@/components/v2/CopyEmail";
 import { Foot } from "@/components/v2/Foot";
 import { profile } from "@/content/profile";
 import type { L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { bookingUrl } from "@/lib/booking";
-import { CV_URL } from "@/lib/site";
+import { cardPath, CV_URL } from "@/lib/site";
 
 /** El final de la portada y de las páginas por puesto: el correo, el CV y los perfiles, junto al globo. */
 export async function Contact({ lang, subject }: { lang: "en" | "es"; subject?: string }) {
@@ -40,6 +41,7 @@ export async function Contact({ lang, subject }: { lang: "en" | "es"; subject?: 
         <p className="links">
           {link(p.links.linkedin, "LinkedIn")}
           {link(p.links.github, "GitHub")}
+          <Link href={cardPath(lang)}>{t(v2.card.title)}</Link>
         </p>
       </div>
       <Foot lang={lang} say={t(c.offclock)} />

@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createStore } from "@/lib/ui-bus";
 import { Pick } from "./demos/kit";
 
 /** Una hoja ya hecha en el servidor: aquí solo se decide si sale, en qué sitio y con qué número. */
@@ -29,36 +30,31 @@ interface Props {
 }
 
 const OWN = "own";
-/** El enlace guarda lo elegido: #puesto=ai, o #fichas=motionforge.oleacarb si se ha marcado a mano. */
-const toHash = (pick: string, ids: string[], first: string) => (pick === first ? "" : pick === OWN ? `#fichas=${ids.join(".")}` : `#puesto=${pick}`);
+/**
+ * Lo elegido vive en la dirección, y así el enlace lo lleva: ?puesto=ai, o ?fichas=motionforge.oleacarb si se ha marcado a mano.
+ * `turn` avisa de que ha cambiado.
+ */
+const turn = createStore(0);
+const asked = () => window.location.search;
 
 export default function Dossier({ leaves, last, presets, person, date, t }: Props) {
-  const [pick, setPick] = useState(presets[0].id);
-  const [ids, setIds] = useState(presets[0].works);
+  const url = useSyncExternalStore(turn.subscribe, asked, () => "");
+  const { pick, ids } = useMemo(() => {
+    const q = new URLSearchParams(url);
+    const set = presets.find((p) => p.id === q.get("puesto")) ?? presets[0];
+    const own = q.get("fichas");
+    const list = [...new Set((own ?? "").split("."))].filter((id) => leaves.some((l) => l.id === id));
+    return list.length || own === "" ? { pick: OWN, ids: list } : { pick: set.id, ids: set.works };
+  }, [url, leaves, presets]);
   const [who, setWho] = useState("");
   const [ok, setOk] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const wait = useRef(0);
   useEffect(() => () => window.clearTimeout(wait.current), []);
 
-  useEffect(() => {
-    const load = () => {
-      const [, key, value] = /^#(puesto|fichas)=([a-z0-9.-]{1,600})$/.exec(window.location.hash) ?? [];
-      const set = key === "puesto" ? presets.find((p) => p.id === value) : undefined;
-      const own = key === "fichas" ? [...new Set(value.split("."))].filter((id) => leaves.some((l) => l.id === id)) : [];
-      if (!set && !own.length) return;
-      setPick(set?.id ?? OWN);
-      setIds(set?.works ?? own);
-    };
-    load();
-    window.addEventListener("hashchange", load);
-    return () => window.removeEventListener("hashchange", load);
-  }, [leaves, presets]);
-
-  const choose = (id: string, works: string[]) => {
-    setPick(id);
-    setIds(works);
-    window.history.replaceState(null, "", window.location.pathname + window.location.search + toHash(id, works, presets[0].id));
+  const choose = (id: string, list: string[]) => {
+    window.history.replaceState(null, "", window.location.pathname + (id === OWN ? `?fichas=${list.join(".")}` : id === presets[0].id ? "" : `?puesto=${id}`));
+    turn.set((n) => n + 1);
   };
   const mark = (id: string, on: boolean) => choose(OWN, on ? [...ids, id] : ids.filter((x) => x !== id));
   // las imágenes tienen que estar antes de imprimir; si ya están, sin esperar: Safari solo imprime en respuesta a un toque
@@ -92,7 +88,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
           hidden
           options={[...presets.map((p) => [p.id, p.label] as const), [OWN, t.own] as const]}
           value={pick}
-          onChange={(id) => choose(id, presets.find((p) => p.id === id)?.works ?? (id === OWN && pick !== OWN ? [] : ids))}
+          onChange={(id) => id !== pick && choose(id, [])}
         />
         <div className="doss-out">
           <p aria-live="polite">{chosen.length ? (chosen.length === 1 ? t.one : t.count).replace("{n}", String(chosen.length)).replace("{p}", String(pages)) : t.none}</p>

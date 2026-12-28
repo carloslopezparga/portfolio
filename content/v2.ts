@@ -178,6 +178,26 @@ export const v2 = {
     record: { en: "Background", es: "Trayectoria" },
     tools: { en: "What I work with", es: "Con qué trabajo" },
   },
+  /** La tarjeta: el contacto para guardarlo, un código que abre la página que se elija y diez tarjetas por hoja, para imprimir. */
+  card: {
+    title: { en: "My card", es: "Mi tarjeta" },
+    lead: { en: "Save my contact, or point a camera at the code: it opens the page you choose.", es: "Guarda mi contacto, o apunta con la cámara al código: abre la página que elijas." },
+    ui: {
+      opens: { en: "The code opens", es: "El código abre" },
+      home: { en: "Home", es: "Inicio" },
+      cv: { en: "CV", es: "CV" },
+      save: { en: "Save contact", es: "Guardar contacto" },
+      share: { en: "Share", es: "Compartir" },
+      copy: { en: "Copy the link", es: "Copiar el enlace" },
+      copied: { en: "Copied", es: "Copiado" },
+      print: { en: "Print ten cards", es: "Imprimir diez tarjetas" },
+      how: { en: "Two A4 pages, printed on both sides. Each card is 85 × 55 mm.", es: "Dos páginas A4, a doble cara. Cada tarjeta mide 85 × 55 mm." },
+      /** {x}: la dirección */
+      code: { en: "QR code that opens {x}", es: "Código QR que abre {x}" },
+      front: { en: "Front", es: "Anverso" },
+      back: { en: "Back", es: "Reverso" },
+    },
+  },
   /** ¿Encajo en tu oferta? Lo que reconoce y de dónde sale cada prueba: content/fit.ts. */
   fit: {
     title: { en: "Do I fit your opening?", es: "¿Encajo en tu oferta?" },

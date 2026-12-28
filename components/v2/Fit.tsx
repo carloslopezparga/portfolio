@@ -296,7 +296,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
             </Copy>
             <PrintButton className="btn-txt">{t.print}</PrintButton>
             {picks.length ? (
-              <Link className="btn-txt" href={`${dossierPath(lang)}#fichas=${picks.join(".")}`}>
+              <Link className="btn-txt" href={`${dossierPath(lang)}?fichas=${picks.join(".")}`}>
                 {t.match}
               </Link>
             ) : null}

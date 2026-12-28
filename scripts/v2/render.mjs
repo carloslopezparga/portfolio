@@ -6,6 +6,7 @@
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
  *   node scripts/v2/render.mjs papel [proyecto,proyecto]              → public/v2/papel/<proyecto>{,-captura}.jpg: lo mismo, y la primera captura, para el PDF
+ *   node scripts/v2/render.mjs tarjeta                                → public/v2/papel/tarjeta.jpg: el anverso de la tarjeta
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
  *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
@@ -144,6 +145,15 @@ if (cmd === "fotos") {
     await paper(id);
   }
   await close();
+} else if (cmd === "tarjeta") {
+  // el anverso de la tarjeta: 85 × 55 mm a 305 ppp, sobre el mismo azul que la página
+  const { p, close } = await open(1020, 660);
+  await p.evaluate(([t, area]) => window.at("portada", t, area), [when("portada"), [-0.02, 1.02, 0.06, 0.62]]);
+  await p.evaluate((c) => window.flat(c), NAVY);
+  const f = path.join(ROOT, "public/v2/papel/tarjeta.jpg");
+  await sharp(await grab(p)).jpeg({ quality: 86, mozjpeg: true }).toFile(f);
+  console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024), "KB");
+  await close();
 } else if (cmd === "papel") {
   for (const id of a[0] ? a[0].split(",") : workIds) await paper(id);
 } else if (cmd === "giros") {
@@ -252,4 +262,4 @@ if (cmd === "fotos") {
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("fotos | portadas | papel | giros | foto | og | video");
+} else console.log("fotos | portadas | papel | tarjeta | giros | foto | og | video");

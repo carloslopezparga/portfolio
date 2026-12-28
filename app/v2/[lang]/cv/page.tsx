@@ -135,7 +135,7 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
                 <p className="under no-print">
                   <Link href={`${home}#projects`}>{t(c.all).replace("{n}", String(works.length))}</Link>
                   <br />
-                  <Link href={`${dossierPath(lang)}#fichas=${c.works.join(".")}`}>{t(v2.dossier.link)}</Link>
+                  <Link href={`${dossierPath(lang)}?fichas=${c.works.join(".")}`}>{t(v2.dossier.link)}</Link>
                 </p>
               </div>
               <ul className="index">

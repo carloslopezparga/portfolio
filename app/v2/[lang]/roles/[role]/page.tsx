@@ -168,7 +168,7 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
               <div>
                 <h2>{t(c.more)}</h2>
                 <p className="under no-print">
-                  <Link href={`${dossierPath(lang)}#puesto=${r.id}`}>{t(v2.dossier.link)}</Link>
+                  <Link href={`${dossierPath(lang)}?puesto=${r.id}`}>{t(v2.dossier.link)}</Link>
                 </p>
               </div>
               <ul className="index">
