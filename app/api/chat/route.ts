@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { parseMessages, type ChatMessage } from "@/lib/agent/request";
+import { asSite, type Site } from "@/lib/agent/site";
 import { agentTools, validateAction } from "@/lib/agent/tools";
 import { systemPrompt } from "@/lib/agent/system-prompt";
 import { checkRateLimit } from "@/lib/ratelimit";
@@ -23,8 +24,11 @@ export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return json(503, "offline");
 
   let messages: ChatMessage[] | null = null;
+  let site: Site = "v1";
   try {
-    messages = parseMessages(await req.json());
+    const body: unknown = await req.json();
+    messages = parseMessages(body);
+    site = asSite((body as { site?: unknown } | null)?.site);
   } catch {
     messages = null;
   }
@@ -40,8 +44,8 @@ export async function POST(req: Request) {
   }
 
   const client = new Anthropic();
-  const tools = agentTools();
-  const system: Anthropic.TextBlockParam[] = [{ type: "text", text: systemPrompt(), cache_control: { type: "ephemeral" } }];
+  const tools = agentTools(site);
+  const system: Anthropic.TextBlockParam[] = [{ type: "text", text: systemPrompt(site), cache_control: { type: "ephemeral" } }];
   const convo: Anthropic.MessageParam[] = messages.map((m) => ({ role: m.role, content: m.content }));
   const encoder = new TextEncoder();
 
@@ -90,7 +94,7 @@ export async function POST(req: Request) {
             if (actions >= MAX_ACTIONS) {
               return { type: "tool_result", tool_use_id: use.id, is_error: true, content: "Action limit reached for this answer." };
             }
-            const v = validateAction(use.name, use.input);
+            const v = validateAction(use.name, use.input, site);
             if (!v.ok) return { type: "tool_result", tool_use_id: use.id, is_error: true, content: v.error };
             actions++;
             send({ t: "action", a: v.action });

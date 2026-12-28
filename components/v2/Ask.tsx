@@ -66,7 +66,7 @@ export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; ans
     const patch = (f: (t: Extract<Turn, { who: "it" }>) => Turn) => setTurns((t) => [...t.slice(0, -1), f(t[t.length - 1] as Extract<Turn, { who: "it" }>)]);
     const ctl = (abort.current = new AbortController());
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang }), signal: ctl.signal });
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang, site: "v2" }), signal: ctl.signal });
       if (!res.ok || !res.body) return patch((t) => ({ ...t, busy: false, fail: res.status === 503 ? "offline" : res.status === 429 ? "rate" : "error" }));
       const rd = res.body.getReader();
       const dec = new TextDecoder();

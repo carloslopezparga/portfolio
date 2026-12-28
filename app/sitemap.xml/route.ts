@@ -1,13 +1,17 @@
-import { LAUNCHED, SITE_URL } from "@/lib/site";
+import { workIds } from "@/content/projects";
+import { LAUNCHED, SITE_URL, SITE_VERSION, versionPath, workPath } from "@/lib/site";
 
-/** No sitemap until launch (404); afterwards both languages with hreflang alternates. */
+/** No sitemap until launch (404); afterwards the front page (and, when it is v2, every project page) in both languages, with hreflang alternates. */
 export function GET() {
   if (!LAUNCHED) return new Response("Not found", { status: 404 });
-  const alt = `<xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/"/><xhtml:link rel="alternate" hreflang="es" href="${SITE_URL}/es"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/"/>`;
+  const pages = [{ en: versionPath(SITE_VERSION, "en"), es: versionPath(SITE_VERSION, "es") }, ...(SITE_VERSION === "v2" ? workIds.map((id) => ({ en: workPath("en", id), es: workPath("es", id) })) : [])];
+  const urls = pages.flatMap(({ en, es }) => {
+    const alt = [["en", en], ["es", es], ["x-default", en]].map(([l, p]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}${p}"/>`).join("");
+    return [en, es].map((p) => `<url><loc>${SITE_URL}${p}</loc>${alt}</url>`);
+  });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-<url><loc>${SITE_URL}/</loc>${alt}</url>
-<url><loc>${SITE_URL}/es</loc>${alt}</url>
+${urls.join("\n")}
 </urlset>`;
   return new Response(xml, { headers: { "Content-Type": "application/xml" } });
 }

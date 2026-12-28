@@ -1,15 +1,16 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { registry } from "@/content/profile";
 import { bookingEnabled } from "@/lib/booking";
+import { idsFor, type Site } from "./site";
 
 export { bookingEnabled };
 
 /**
  * UI-only tools. They never touch data or leave the site: the browser runs
- * them (scroll, highlight, open a panel…). Every id is an enum taken from
- * the registry in content/profile.ts.
+ * them (scroll, highlight, open a project…). Every id is an enum: the ones
+ * the visitor's version of the site has (./site.ts).
  */
-export function agentTools(): Anthropic.Tool[] {
+export function agentTools(site: Site = "v1"): Anthropic.Tool[] {
+  const ids = idsFor(site);
   const tools: Anthropic.Tool[] = [
     {
       name: "scroll_to",
@@ -17,29 +18,29 @@ export function agentTools(): Anthropic.Tool[] {
       eager_input_streaming: true,
       input_schema: {
         type: "object",
-        properties: { sectionId: { type: "string", enum: registry.sections, description: "top = hero, now = current job and studies, experience, education, projects, skills, volunteering, contact." } },
+        properties: { sectionId: { type: "string", enum: ids.sections, description: site === "v2" ? "top = opening, projects = the gallery of all his projects, method = how he works, experience, education, skills = tools, volunteering, contact." : "top = hero, now = current job and studies, experience, education, projects, skills, volunteering, contact." } },
         required: ["sectionId"],
         additionalProperties: false,
       },
     },
     {
       name: "highlight",
-      description: "Scroll to and outline one element on the page (a job, school, course, project, skill, language or volunteering item) while the rest dims for a moment.",
+      description: `Scroll to and outline one element on the page (a job, school, course, ${site === "v2" ? "tool" : "project, skill"}, language or volunteering item)${site === "v2" ? "." : " while the rest dims for a moment."}`,
       eager_input_streaming: true,
       input_schema: {
         type: "object",
-        properties: { targetId: { type: "string", enum: registry.targets } },
+        properties: { targetId: { type: "string", enum: ids.targets } },
         required: ["targetId"],
         additionalProperties: false,
       },
     },
     {
       name: "open_project",
-      description: "Scroll to Projects and open one project's panel with its demo and case study.",
+      description: site === "v2" ? "Open one project's own page: what happened before, what happens now, how it works and the decisions behind it." : "Scroll to Projects and open one project's panel with its demo and case study.",
       eager_input_streaming: true,
       input_schema: {
         type: "object",
-        properties: { projectId: { type: "string", enum: registry.projects } },
+        properties: { projectId: { type: "string", enum: ids.projects } },
         required: ["projectId"],
         additionalProperties: false,
       },
@@ -68,20 +69,21 @@ type Validated =
 
 const isStr = (v: unknown): v is string => typeof v === "string";
 
-/** Server-side whitelist check — nothing outside the registry reaches the browser. */
-export function validateAction(name: string, input: unknown): Validated {
+/** Server-side whitelist check — nothing outside the lists in ./site.ts reaches the browser. */
+export function validateAction(name: string, input: unknown, site: Site = "v1"): Validated {
   const o = (input ?? {}) as Record<string, unknown>;
+  const ids = idsFor(site);
   switch (name) {
     case "scroll_to":
-      return isStr(o.sectionId) && (registry.sections as string[]).includes(o.sectionId)
+      return isStr(o.sectionId) && ids.sections.includes(o.sectionId)
         ? { ok: true, action: { type: "scroll_to", sectionId: o.sectionId } }
         : { ok: false, error: "unknown sectionId" };
     case "highlight":
-      return isStr(o.targetId) && registry.targets.includes(o.targetId)
+      return isStr(o.targetId) && ids.targets.includes(o.targetId)
         ? { ok: true, action: { type: "highlight", targetId: o.targetId } }
         : { ok: false, error: "unknown targetId" };
     case "open_project":
-      return isStr(o.projectId) && (registry.projects as string[]).includes(o.projectId)
+      return isStr(o.projectId) && ids.projects.includes(o.projectId)
         ? { ok: true, action: { type: "open_project", projectId: o.projectId } }
         : { ok: false, error: "unknown projectId" };
     case "download_cv":

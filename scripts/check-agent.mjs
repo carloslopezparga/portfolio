@@ -1,12 +1,12 @@
 // Checks the agent without calling any API: what it is told about Carlos
-// (built from content/profile.ts), the request limits /api/chat enforces and
-// the whitelist of UI actions. No network, no keys.
+// (built from content/profile.ts and, for v2, content/projects), the request
+// limits /api/chat enforces and the whitelist of UI actions. No network, no keys.
 //   npm run check:agent
 // Needs Node 22.18 or later (it runs the .ts sources directly).
 import assert from "node:assert/strict";
 import { register } from "node:module";
 
-// "@/x" -> <repo>/x, and extensionless relative imports -> .ts, as in tsconfig.
+// "@/x" -> <repo>/x, and extensionless relative imports -> .ts or /index.ts, as in tsconfig.
 const root = new URL("../", import.meta.url).href;
 const hooks = `
 const root = ${JSON.stringify(root)};
@@ -14,7 +14,7 @@ async function find(spec, ctx, next) {
   try {
     return await next(spec, ctx);
   } catch (err) {
-    if (/^(\\.|file:)/.test(spec) && !/\\.[cm]?[jt]sx?$/.test(spec)) return next(spec + ".ts", ctx);
+    if (/^(\\.|file:)/.test(spec) && !/\\.[cm]?[jt]sx?$/.test(spec)) return next(spec + ".ts", ctx).catch(() => next(spec + "/index.ts", ctx));
     throw err;
   }
 }
@@ -27,6 +27,8 @@ register("data:text/javascript," + encodeURIComponent(hooks), import.meta.url);
 const { profile, registry } = await import("../content/profile.ts");
 const { systemPrompt } = await import("../lib/agent/system-prompt.ts");
 const { validateAction } = await import("../lib/agent/tools.ts");
+const { asSite, idsFor } = await import("../lib/agent/site.ts");
+const { works } = await import("../content/projects/index.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
 
 let passed = 0;
@@ -120,11 +122,36 @@ check("only whitelisted UI actions with known ids reach the browser", () => {
   assert.equal(validateAction("open_booking", {}).ok, Boolean(process.env.NEXT_PUBLIC_BOOKING_URL?.startsWith("https://")));
 });
 
+const prompt2 = systemPrompt("v2");
+const facts2 = prompt2.slice(prompt2.indexOf("Facts about Carlos:"));
+
+check(`v2: the ${works.length} project cards are in the facts, with their id, state and limits`, () => {
+  for (const w of works) {
+    assert.ok(facts2.includes(`- [${w.id}] ${w.name.en}. ${w.line.en}`), `missing ${w.id}`);
+    if (w.limits) assert.ok(facts2.includes(w.limits.en), `missing the limits of ${w.id}`);
+  }
+  assert.ok(!/TODO|\bundefined\b(?! stages)|\[object|NaN/.test(prompt2), "a value did not turn into text");
+  assert.ok(!/(\+\d{2}[\s\d]{8,}|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{3}\b)/.test(facts2), "looks like a phone number");
+});
+
+check("v2: every [id] it is told about is one its tools accept, and v1 ids it does not have are refused", () => {
+  const ids = idsFor("v2");
+  const known = new Set([...ids.targets, ...ids.sections, ...ids.projects]);
+  assert.deepEqual([...new Set([...facts2.matchAll(/\[([a-z0-9-]+)\]/g)].map((m) => m[1]))].filter((id) => !known.has(id)), []);
+  assert.equal(validateAction("open_project", { projectId: works[0].id }, "v2").ok, true);
+  assert.equal(validateAction("open_project", { projectId: works[0].id }).ok, registry.projects.includes(works[0].id));
+  assert.equal(validateAction("scroll_to", { sectionId: "method" }, "v2").ok, true);
+  assert.equal(validateAction("scroll_to", { sectionId: "method" }).ok, false);
+  assert.equal(validateAction("scroll_to", { sectionId: "now" }, "v2").ok, false);
+  assert.equal(asSite("v2"), "v2");
+  for (const x of [undefined, null, "v3", "__proto__", { toString: () => "v2" }]) assert.equal(asSite(x), "v1");
+});
+
 check("the DANA task force is 97 volunteers and PropHero's internal platform is not named", () => {
   assert.ok(/97 volunteers/.test(facts), "DANA: 97 volunteers");
   assert.ok(!/\b200 volunteers\b/.test(facts));
-  const all = JSON.stringify(profile);
-  assert.ok(!/vistral/i.test(prompt) && !/vistral/i.test(all), "no 'Vistral' in the profile or the prompt");
+  const all = JSON.stringify([profile, works]);
+  assert.ok(!/vistral/i.test(prompt + prompt2) && !/vistral/i.test(all), "no 'Vistral' in the profile or the prompt");
   assert.ok(!/200 (volunteers|voluntarios)/.test(all));
 });
 

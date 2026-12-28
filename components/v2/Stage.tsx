@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/prefs";
+import { inPage } from "./dom";
 import photoMarks from "./marks.json";
-import { type MarkId, MARKS, STATIONS, type StationId } from "./stops";
+import { live as liveStore, pages } from "./page";
+import { poster } from "./Poster";
+import { type MarkId, MARKS } from "./stops";
 import { Track } from "./track";
 import type { World } from "./world/engine";
 
-const poster = (id: StationId, portrait: boolean) => `/v2/figuras/${id}-${portrait ? "v" : "h"}.webp`;
 const idle = (cb: () => void, timeout = 1200) => {
   const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
   if (w.requestIdleCallback) w.requestIdleCallback(cb, { timeout });
@@ -15,14 +17,18 @@ const idle = (cb: () => void, timeout = 1200) => {
 };
 const portraitNow = () => window.innerWidth / window.innerHeight < 0.95;
 
-/** ?3d fuerza el 3D en directo (?3d=alta o ?3d=ligera, además, su nivel) y ?foto las fotos: para revisarlo en cualquier equipo. */
-const forced = () => /[?&]3d\b/.test(window.location.search);
+/**
+ * ?3d fuerza el 3D en directo (?3d=alta o ?3d=ligera, además, su nivel) y ?foto las fotos: para revisarlo en cualquier equipo.
+ * Se lee al entrar y vale para toda la visita, aunque al cambiar de página la dirección ya no lo lleve.
+ */
+const ENTRY = typeof window === "undefined" ? "" : window.location.search;
+const FORCED = /[?&]3d\b/.test(ENTRY);
 
 /** Si este equipo ya no pudo con el 3D, en esta visita no se vuelve a intentar (al cambiar de idioma, por ejemplo). */
 const KEY = "v2:fotos";
 const gave = () => {
   try {
-    return !forced() && sessionStorage.getItem(KEY) === "1";
+    return !FORCED && sessionStorage.getItem(KEY) === "1";
   } catch {
     return false;
   }
@@ -37,13 +43,13 @@ const remember = () => {
 function gpu(): "no" | "integrada" | "dedicada" {
   try {
     const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: !forced() });
+    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: !FORCED });
     // el iPhone solo tiene la de media precisión, que es la que usa el motor
     if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return "no";
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
     gl.getExtension("WEBGL_lose_context")?.loseContext();
-    if (/swiftshader|llvmpipe|basic render|software/i.test(name)) return forced() ? "dedicada" : "no";
+    if (/swiftshader|llvmpipe|basic render|software/i.test(name)) return FORCED ? "dedicada" : "no";
     return /intel|iris|uhd|mali|adreno|powervr|radeon\(tm\) graphics|vega \d/i.test(name) ? "integrada" : "dedicada";
   } catch {
     return "no";
@@ -51,9 +57,10 @@ function gpu(): "no" | "integrada" | "dedicada" {
 }
 
 /**
- * El fondo de la página: primero una foto de la figura (está en el HTML y es lo primero que se ve) y, cuando el navegador
- * está libre, el 3D en directo. Sin WebGL2, con movimiento reducido, con ahorro de datos o si el equipo no llega,
- * se quedan las fotos, una por parada, y no se descarga nada más.
+ * El fondo de toda la v2. Vive en el layout: al pasar de una página a otra no se desmonta, y las bolas vuelan a la figura
+ * nueva. Primero se ve una foto (Poster, en el HTML de cada página) y, cuando el navegador está libre, el 3D en directo.
+ * Sin WebGL2, con movimiento reducido, con ahorro de datos o si el equipo no llega, se quedan las fotos, una por parada,
+ * y no se descarga nada más.
  */
 export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   const tags = useRef<Partial<Record<MarkId, HTMLSpanElement | null>>>({});
@@ -63,7 +70,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   const [live, setLive] = useState(false);
   /** ¿se está quedando en fotos? (null: aún no se sabe) */
   const live3d = useRef<boolean | null>(null);
-  const [shown, setShown] = useState<{ id: StationId; portrait: boolean } | null>(null);
+  const [shown, setShown] = useState<{ id: string; first: boolean; portrait: boolean } | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
   /** el sistema puede quitarle la gráfica a la página (el iPhone lo hace en segundo plano): se vuelve a montar una vez */
   const [round, setRound] = useState(0);
@@ -72,13 +79,15 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     let raf = 0;
     let prev = -1;
-    const foot = document.querySelector<HTMLElement>(".contact footer");
+    let foot = inPage("[data-foot]").at(0);
     let lift = 0;
     const read = () => {
       raf = 0;
+      const n = track.ids.length;
+      if (!n) return setShown(null); // una página sin figuras
       const u = track.at(window.scrollY);
       // el pie, al entrar, empuja la figura hacia arriba en vez de taparla
-      if (foot && (lift || u > STATIONS.length - 2)) {
+      if (foot && (lift || u > n - 2)) {
         const f = foot.getBoundingClientRect();
         const now = Math.round(Math.min(f.height, Math.max(0, window.innerHeight - f.top)));
         if (now !== lift) box.current!.style.transform = (lift = now) ? `translateY(${-now}px)` : "";
@@ -86,9 +95,9 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       const near = Math.round(u);
       if (near !== prev) {
         prev = near;
-        setShown({ id: STATIONS[near], portrait: portraitNow() });
+        setShown({ id: track.ids[near], first: near === 0, portrait: portraitNow() });
         // en modo foto, la siguiente se va trayendo para que no parpadee
-        const next = STATIONS[near + 1];
+        const next = track.ids[near + 1];
         if (next && live3d.current === false) new Image().src = poster(next, portraitNow());
       }
     };
@@ -101,7 +110,16 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
     });
     read();
     window.addEventListener("scroll", ask, { passive: true });
+    const off = pages.subscribe(() => {
+      prev = -1;
+      foot = inPage("[data-foot]").at(0);
+      if (lift) box.current!.style.transform = "";
+      lift = 0;
+      track.measure();
+      read();
+    });
     return () => {
+      off();
       window.removeEventListener("scroll", ask);
       cancelAnimationFrame(raf);
       track.stop();
@@ -112,7 +130,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
   useEffect(() => {
     const el = canvas.current;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!el || reduced || gaveUp || gave() || conn?.saveData || matchMedia("(forced-colors: active)").matches || /[?&]foto\b/.test(window.location.search)) {
+    if (!el || reduced || gaveUp || gave() || conn?.saveData || matchMedia("(forced-colors: active)").matches || /[?&]foto\b/.test(ENTRY)) {
       live3d.current = !!conn?.saveData; // con ahorro de datos, nada por adelantado
       return;
     }
@@ -120,10 +138,13 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
     let world: World | null = null;
     let track: Track | null = null;
     let ready = false;
+    /** la página a la que se está yendo, por si se cambia otra vez antes de llegar */
+    let turn = 0;
     const off: (() => void)[] = [];
 
     const boot = async () => {
-      const card = dead ? "no" : gpu();
+      if (dead || !inPage("[data-stop]").length) return;
+      const card = gpu();
       live3d.current = card !== "no";
       if (card === "no") return;
       const engine = await import("./world/engine").catch(() => null);
@@ -131,7 +152,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       if (!engine) return setGaveUp(true); // sin red, o la web se ha actualizado mientras se leía
       const nav = navigator as Navigator & { deviceMemory?: number };
       const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
-      const level = /[?&]3d=(alta|ligera)\b/.exec(window.location.search)?.[1];
+      const level = /[?&]3d=(alta|ligera)\b/.exec(ENTRY)?.[1];
       const low = level ? level === "ligera" : touch || window.innerWidth < 820 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4;
       let w: World;
       try {
@@ -150,8 +171,8 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       track = new Track(() => {
         w.target = track!.at(window.scrollY);
       });
-      // con una sección de papel tapando toda la pantalla no hay nada que dibujar
-      const covers = Array.from(document.querySelectorAll<HTMLElement>("[data-cover]"));
+      // con una sección que tapa toda la pantalla no hay nada que dibujar
+      let covers = inPage("[data-cover]");
       const hidden = () => document.hidden || covers.some((c) => {
         const r = c.getBoundingClientRect();
         return r.top <= 0 && r.bottom >= window.innerHeight;
@@ -164,8 +185,8 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
           w.u = w.target; // al salir del papel ya está en su sitio: solo se ve formarse la figura
         } else w.start();
       };
-      go();
-      w.u = w.target;
+      await w.route(track.ids, track.at(window.scrollY));
+      if (dead) return;
       await w.warm(() => track!.at(window.scrollY));
       if (dead) return;
       if (w.renderer.getContext().isContextLost()) return setGaveUp(true);
@@ -185,7 +206,7 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       };
       w.onQuality = (q) => {
         box.current?.setAttribute("data-quality", q);
-        if (q !== "still" || forced()) return;
+        if (q !== "still" || FORCED) return;
         remember();
         setGaveUp(true);
       };
@@ -220,13 +241,31 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
         };
         w.stop();
         setLive(false); // mientras tanto, la foto
+        liveStore.set(false);
         document.addEventListener("visibilitychange", again);
         off.push(() => document.removeEventListener("visibilitychange", again));
         again();
       });
+      const enter = async () => {
+        const mine = ++turn;
+        track!.measure();
+        covers = inPage("[data-cover]");
+        if (!track!.ids.length) return w.stop(); // una página sin figuras
+        await w.route(track!.ids, track!.at(window.scrollY));
+        if (dead || mine !== turn) return;
+        go();
+        idle(next, 2500);
+      };
+      off.push(pages.subscribe(() => void enter()));
+      // con el ratón sobre el enlace de un proyecto, su figura se va trayendo
+      on(document, "pointerover", ((e: PointerEvent) => {
+        const a = (e.target as Element).closest?.<HTMLElement>("a[data-figure]");
+        if (a) w.hint(a.dataset.figure!);
+      }) as EventListener, { passive: true });
       ready = true;
       go();
       setLive(true);
+      liveStore.set(true);
       idle(next, 2500);
     };
 
@@ -241,18 +280,14 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       off.forEach((f) => f());
       track?.stop();
       setLive(false);
+      liveStore.set(false);
       world?.dispose();
     };
   }, [reduced, gaveUp, round]);
 
-  const id = shown?.id ?? "portada";
   return (
     <div className="stage" aria-hidden="true" data-live={live ? "" : undefined} ref={box}>
-      <picture>
-        <source media="(max-aspect-ratio: 95/100)" srcSet={poster("portada", true)} />
-        <img src={poster("portada", false)} srcSet={`${poster("portada", false).replace(".webp", "-1280.webp")} 1280w, ${poster("portada", false)} 1920w`} sizes="max(100vw, 160vh)" alt="" width={1920} height={1200} fetchPriority="high" decoding="async" data-on={id === "portada" ? "" : undefined} />
-      </picture>
-      {!live && shown && shown.id !== "portada" ? (
+      {!live && shown && !shown.first ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={shown.id} src={poster(shown.id, shown.portrait)} alt="" width={shown.portrait ? 828 : 1920} height={shown.portrait ? 1792 : 1200} data-on="" />
       ) : null}
@@ -268,8 +303,8 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
       ) : (
         // en las fotos, los rótulos van en el sitio que calculó el script que las hizo
         (["h", "v"] as const).map((o) => (
-          <div key={o} className={`marks marks-${o}`} data-stop-id={id}>
-            {(photoMarks as unknown as Record<string, Record<"h" | "v", [string, number, number][]>>)[id]?.[o].map(([m, x, y]) => (
+          <div key={o} className={`marks marks-${o}`} data-stop-id={shown?.id}>
+            {(photoMarks as unknown as Record<string, Record<"h" | "v", [string, number, number][]>>)[shown?.id ?? ""]?.[o].map(([m, x, y]) => (
               <span key={m} data-mark={m} style={{ left: `${x}%`, top: `${y}%` }}>
                 <b>{marks[m as MarkId]}</b>
               </span>

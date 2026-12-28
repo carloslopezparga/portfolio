@@ -1,16 +1,16 @@
 "use client";
 
-import type { ProjectId, SectionId } from "@/content/types";
+import type { SectionId } from "@/content/types";
 
 /**
  * Every interface action the agent (and the rest of the page) can trigger.
- * The agent's tools map 1:1 to these; ids are validated against
- * `registry` in content/profile.ts on the server before they get here.
+ * The agent's tools map 1:1 to these; ids are validated on the server
+ * against the lists in lib/agent/site.ts before they get here.
  */
 export type UIAction =
-  | { type: "scroll_to"; sectionId: SectionId }
+  | { type: "scroll_to"; sectionId: SectionId | "method" }
   | { type: "highlight"; targetId: string }
-  | { type: "open_project"; projectId: ProjectId }
+  | { type: "open_project"; projectId: string }
   | { type: "download_cv" }
   | { type: "open_booking" };
 
