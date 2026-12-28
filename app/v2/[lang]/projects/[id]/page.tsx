@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MotionButton } from "@/components/v2/Chrome";
 import { Demo } from "@/components/v2/demos";
+import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
@@ -55,6 +56,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
 
   return (
     <>
+      <Ld type="CreativeWork" name={t(w.name)} description={t(w.line)} path={workPath(lang, w.id)} image={`/v2/og/${w.id}-${lang}.jpg`} lang={lang} />
       <Poster id={w.id} />
       <main id="main" className="work">
         {/* solo en papel: de quién es la ficha y dónde está */}

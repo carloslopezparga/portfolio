@@ -252,7 +252,7 @@ export const v2 = {
     note: { en: "An AI agent, not Carlos. It only knows what is on this site and in the CV.", es: "Es un agente de IA, no Carlos. Solo sabe lo que hay en esta web y en el CV." },
     ready: { en: "Prepared answers", es: "Respuestas preparadas" },
     readyTag: { en: "Prepared answer, from the CV", es: "Respuesta preparada, del CV" },
-    readyCard: { en: "Prepared answer, from the project's page", es: "Respuesta preparada, de la ficha del proyecto" },
+    readyCard: { en: "Prepared answer, from this page", es: "Respuesta preparada, de esta página" },
     /** {x}: un proyecto o Carlos */
     about: { en: "About {x}", es: "Sobre {x}" },
     work: {
@@ -260,6 +260,11 @@ export const v2 = {
       part: { en: "Which part did Carlos do?", es: "¿Qué parte hizo Carlos?" },
       limits: { en: "What does it not do yet?", es: "¿Qué no hace todavía?" },
       stack: { en: "What is it made with?", es: "¿Con qué está hecho?" },
+    },
+    role: {
+      done: { en: "What has he done in this?", es: "¿Qué ha hecho de esto?" },
+      back: { en: "What backs it up?", es: "¿Qué lo respalda?" },
+      stack: { en: "What does he work with?", es: "¿Con qué trabaja?" },
     },
     placeholder: { en: "Or write your own question", es: "O escribe tu pregunta" },
     send: { en: "Send", es: "Enviar" },

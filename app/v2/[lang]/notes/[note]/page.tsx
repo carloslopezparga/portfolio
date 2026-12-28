@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MotionButton } from "@/components/v2/Chrome";
 import { Demo } from "@/components/v2/demos";
+import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { minutes, nextNote, noteBySlug, notes } from "@/content/notes";
@@ -48,6 +49,7 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
 
   return (
     <>
+      <Ld type="Article" name={t(n.title)} description={t(n.line)} path={notePath(lang, n.slug[lang])} image={`/v2/og/nota-${n.id}-${lang}.jpg`} lang={lang} date={n.date} />
       <Poster id={w.id} />
       <main id="main" className="work note">
         {/* solo en papel: de quién es la nota y dónde está */}

@@ -184,6 +184,7 @@ export function Chrome({ lang, name, nav, t, answers, twins }: ChromeProps) {
           lang={lang}
           answers={answers}
           page={work}
+          role={seg[0] === "roles" ? seg[1] : undefined}
           onClose={() => {
             setAsking(false);
             opener.current?.focus({ preventScroll: true });

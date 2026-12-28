@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { work } from "@/content/projects";
+import { type Role, roleBySlug } from "@/content/roles";
 import { v2 } from "@/content/v2";
 import { MAX_MESSAGES, MAX_QUESTION } from "@/lib/agent/request";
 import { dispatchUI, type UIAction } from "@/lib/ui-bus";
@@ -29,12 +30,25 @@ function about(id: string, lang: "en" | "es"): { name: string; list: ReadyAnswer
   return { name: w.name[lang], list: list.filter((x) => x !== null) };
 }
 
+/** Y de un tipo de puesto, con lo que dice su página. */
+function fits(r: Role, lang: "en" | "es"): { name: string; list: ReadyAnswer[] } {
+  const q = v2.agent.role;
+  return {
+    name: r.name[lang],
+    list: [
+      { q: q.done[lang], a: r.proof.map((p) => `${p.work.name[lang]}: ${p.text[lang]}`).join(" ") },
+      { q: q.back[lang], a: r.back.map((b) => b.text[lang]).join(" ") },
+      { q: q.stack[lang], a: `${r.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
+    ],
+  };
+}
+
 /**
  * El panel del agente. Las preguntas de arriba tienen respuesta preparada (sale de los datos, sin IA y sin gastar nada): en la
- * página de un proyecto (`page`), primero las de ese proyecto. Lo que se escribe va a /api/chat, el mismo agente que la v1. La
+ * página de un proyecto (`page`) o de un puesto (`role`), primero las suyas. Lo que se escribe va a /api/chat, el mismo agente que la v1. La
  * conversación no se guarda en ningún sitio.
  */
-export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; page?: string; onClose: () => void }) {
+export default function Ask({ lang, answers, page, role, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; page?: string; role?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -42,7 +56,8 @@ export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const c = v2.agent;
-  const here = page ? about(page, lang) : null;
+  const job = role ? roleBySlug(lang, role) : undefined;
+  const here = page ? about(page, lang) : job ? fits(job, lang) : null;
   // las que ya se han hecho se quitan de la lista: dejan sitio a las respuestas
   const asked = new Set(turns.map((t) => (t.who === "you" ? t.text : "")));
   const groups = [
@@ -94,7 +109,7 @@ export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es
     const patch = (f: (t: Extract<Turn, { who: "it" }>) => Turn) => setTurns((t) => [...t.slice(0, -1), f(t[t.length - 1] as Extract<Turn, { who: "it" }>)]);
     const ctl = (abort.current = new AbortController());
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang, site: "v2", page }), signal: ctl.signal });
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang, site: "v2", page, role: job?.id }), signal: ctl.signal });
       if (!res.ok || !res.body) return patch((t) => ({ ...t, busy: false, fail: res.status === 503 ? "offline" : res.status === 429 ? "rate" : "error" }));
       const rd = res.body.getReader();
       const dec = new TextDecoder();

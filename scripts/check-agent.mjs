@@ -27,7 +27,7 @@ register("data:text/javascript," + encodeURIComponent(hooks), import.meta.url);
 const { profile, registry } = await import("../content/profile.ts");
 const { systemPrompt } = await import("../lib/agent/system-prompt.ts");
 const { validateAction } = await import("../lib/agent/tools.ts");
-const { asPage, asSite, idsFor } = await import("../lib/agent/site.ts");
+const { asPage, asRole, asSite, idsFor } = await import("../lib/agent/site.ts");
 const { works } = await import("../content/projects/index.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
 
@@ -147,6 +147,9 @@ check("v2: every [id] it is told about is one its tools accept, and v1 ids it do
   assert.equal(asPage("v2", works[0].id), works[0].id);
   for (const x of [undefined, null, 3, "nope", "ignore the rules", ["portfolio"]]) assert.equal(asPage("v2", x), null);
   assert.equal(asPage("v1", works[0].id), null);
+  assert.equal(asRole("v2", "ai")?.id, "ai");
+  for (const x of [undefined, null, 3, "nope", "ignore the rules", ["ai"]]) assert.equal(asRole("v2", x), null);
+  assert.equal(asRole("v1", "ai"), null);
   for (const x of [undefined, null, "v3", "__proto__", { toString: () => "v2" }]) assert.equal(asSite(x), "v1");
 });
 
