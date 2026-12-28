@@ -7,7 +7,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -423,6 +423,28 @@ await part("piezas", async () => {
     say(!wrong.length && !errs.length, `pieza de ${u}`, [...new Set([...wrong, ...errs])].slice(0, 4).join(" | "));
     await c.close();
   }
+});
+
+// 8 ter. las cuentas de las piezas que usan un modelo de verdad, contra las cifras de sus fichas
+await part("cuentas", async () => {
+  const out = path.join(ROOT, ".next", "cuentas.mjs");
+  await need("esbuild").build({
+    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    outfile: out,
+    alias: { "@": ROOT },
+    logLevel: "error",
+  });
+  const m = await import(`file://${out}?${Date.now()}`);
+  fs.rmSync(out);
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  const r = m.simulate({ price_hc: 8, char_yield: 0.32, mill: 0.75, ms: 21500, capex_f: 1, p_bone: 150, aid_ier: 0 });
+  const [hc, capex, irr] = m.work("oleacarb").figures.map((f) => f.value);
+  say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
+  // valores de tabla de la t de Student y de la normal
+  say(near(m.tsf(2.776445, 4), 0.025, 1e-6) && near(m.tsf(-1.637744, 3), 0.9, 1e-6) && near(m.nsf(1.959964), 0.025, 1e-6) && near(m.tpdf(0, 4), 0.375, 1e-9), "Quant Vol Stack: la t de Student cuadra con las tablas");
 });
 
 // 9. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores
