@@ -2,12 +2,13 @@ import Link from "next/link";
 import { MotionButton } from "@/components/v2/Chrome";
 import { profile } from "@/content/profile";
 import { v2 } from "@/content/v2";
-import { cvPath, figuresPath, fitPath, LAUNCHED, versionPath } from "@/lib/site";
+import { cvPath, dossierPath, figuresPath, fitPath, LAUNCHED, versionPath } from "@/lib/site";
 import { today } from "@/lib/today";
 
 /** Las páginas que no cuelgan de una sección: en el pie y en el menú del móvil. */
 export const extras = (lang: "en" | "es") => [
   { href: cvPath(lang), label: v2.cv.see[lang] },
+  { href: dossierPath(lang), label: v2.dossier.name[lang] },
   { href: figuresPath(lang), label: v2.figures.name[lang] },
   { href: fitPath(lang), label: v2.fit.title[lang] },
 ];

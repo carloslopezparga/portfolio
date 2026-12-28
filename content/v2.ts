@@ -142,7 +142,43 @@ export const v2 = {
     also: { en: "Other", es: "Otras" },
     off: { en: "Outside work", es: "Fuera del trabajo" },
   },
-  /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
+  /**
+   * El dossier: un PDF con los proyectos que se elijan, una hoja A4 por cada uno. Las hojas salen de las fichas y del perfil; aquí
+   * están sus rótulos y lo que se lee en la página que lo monta.
+   */
+  dossier: {
+    title: { en: "Take the projects with you", es: "Llévate los proyectos en un PDF" },
+    lead: { en: "One sheet per project, as a PDF to read later or pass on. Say what you are hiring for, or tick the ones you want.", es: "Una hoja por proyecto, para leerlos luego o pasárselos a otra persona. Di para qué puesto es, o marca los que te interesen." },
+    /** al compartir el enlace */
+    short: { en: "One sheet per project. You choose which.", es: "Una hoja por proyecto. Tú eliges cuáles." },
+    /** en el pie, en el menú y como nombre del documento */
+    name: { en: "PDF dossier", es: "Dossier en PDF" },
+    /** desde las páginas por puesto y el CV */
+    link: { en: "These projects in a PDF", es: "Estos proyectos, en un PDF" },
+    ui: {
+      what: { en: "What goes in it", es: "Qué lleva" },
+      best: { en: "A selection", es: "Una selección" },
+      own: { en: "Your own pick", es: "Los que tú marques" },
+      list: { en: "Projects, in the order you tick them", es: "Proyectos, en el orden en que los marques" },
+      who: { en: "Who it is for", es: "Para quién es" },
+      whoFine: { en: "Optional. It goes on the cover and is not stored.", es: "Opcional. Sale en la portada y no se guarda." },
+      save: { en: "Save as PDF", es: "Guardar en PDF" },
+      how: { en: "The print dialog opens: choose “Save as PDF”.", es: "Se abre el diálogo de imprimir: elige «Guardar como PDF»." },
+      share: { en: "Copy the link", es: "Copiar el enlace" },
+      copied: { en: "Copied", es: "Copiado" },
+      /** {n}: proyectos; {p}: páginas */
+      count: { en: "{n} projects, {p} pages", es: "{n} proyectos, {p} páginas" },
+      one: { en: "1 project, {p} pages", es: "1 proyecto, {p} páginas" },
+      none: { en: "Tick at least one project.", es: "Marca al menos un proyecto." },
+      preview: { en: "This is how it looks", es: "Así queda" },
+      /** en la portada; {x}: lo que se escriba */
+      to: { en: "Prepared for {x}", es: "Preparado para {x}" },
+      cover: { en: "Cover", es: "Portada" },
+    },
+    record: { en: "Background", es: "Trayectoria" },
+    tools: { en: "What I work with", es: "Con qué trabajo" },
+  },
+  /** ¿Encajo en tu oferta? Lo que reconoce y de dónde sale cada prueba: content/fit.ts. */
   fit: {
     title: { en: "Do I fit your opening?", es: "¿Encajo en tu oferta?" },
     lead: { en: "Paste the posting and see what it asks for, where I have done it and what is missing.", es: "Pégala y lo ves: qué pide, dónde lo he hecho y qué me falta." },
@@ -170,6 +206,7 @@ export const v2 = {
       },
     ],
   },
+  /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
   figures: {
     title: { en: "The figures, and where they come from", es: "Las cifras, y de dónde salen" },
     short: { en: "All the figures, with their source", es: "Todas las cifras, con su fuente" },

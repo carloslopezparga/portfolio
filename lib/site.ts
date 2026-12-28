@@ -37,6 +37,8 @@ export const cvPath = single("cv", "cv");
 export const figuresPath = single("figures", "cifras");
 /** ¿Encajo en tu oferta? */
 export const fitPath = single("fit", "encaje");
+/** Los proyectos en un PDF. Con #puesto=<id> o #fichas=<id>.<id>, ya elegidos. */
+export const dossierPath = single("dossier", "dossier");
 
 /** Carlos's own CV (English only), uploaded to public/cv/. Every CV button and the agent's download_cv point here. */
 export const CV_URL = "/cv/CV_Carlos_Lopez_Parga.pdf";

@@ -219,7 +219,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 /* por dónde empezar, según a quién se busque */
 .hire { padding-top: clamp(44px, 8svh, 84px); }
 .show .hire h2 { font-size: clamp(23px, 2vw, 30px); line-height: 1.2; letter-spacing: -0.018em; }
-.hire > p { margin-top: 20px; }
+.hire > p { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 20px; }
 .hire > p a { display: inline; padding: 0; border: 0; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgb(206 220 238 / 0.5); text-underline-offset: 0.24em; }
 .hire > p a::before { content: none; }
 .hire ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 clamp(16px, 1.9vw, 30px); margin-top: 22px; }
@@ -790,6 +790,105 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 @media (max-width: 760px), (max-aspect-ratio: 95/100) {
   .fit textarea { height: 236px; font-size: 16px; }
 }
+/* ---------------------------------------------------------------- el dossier: hojas A4, a escala en pantalla e iguales en papel */
+.doss { margin-top: 0; }
+.doss .try-side { gap: 22px; }
+.doss-out { display: grid; gap: 12px; }
+.doss-out > p:first-child { font-size: 19px; font-weight: 300; }
+.vitae .doss .acts { margin: 0; gap: 8px 22px; align-items: center; }
+.vitae .doss .acts .btn-txt { min-height: 44px; text-decoration: underline; text-decoration-thickness: 1px; }
+.doss .acts .btn-txt:disabled { opacity: 0.5; cursor: default; }
+.doss .fine, .doss small { font-size: 14.5px; }
+.doss-list { border-top: 1px solid var(--rule); }
+.doss-list .chk { padding: 9px 0; }
+.doss-list .chk:last-child { border-bottom: 0; }
+.doss .chks { border-bottom: 1px solid var(--rule); }
+.a4s { gap: clamp(18px, 2.4vw, 32px); justify-items: center; }
+/* «--u» es un milímetro de papel: todo lo de dentro se mide con él */
+.a4 { --u: calc(100cqw / 210); --ink: #0e1723; --ink-2: #445163; --rule: #cdd5de; --signal: #0a5a82; container-type: inline-size; contain: layout paint; position: relative; width: 100%; max-width: 780px; aspect-ratio: 210 / 297; overflow: hidden; background: #fff; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.a4-in { display: flex; flex-direction: column; height: 100%; font-size: calc(3.1 * var(--u)); line-height: 1.4; }
+.a4-in > * { flex: none; }
+.a4 p, .a4 li, .a4 dd { text-wrap: pretty; }
+.a4 a { text-decoration-color: rgb(120 140 165 / 0.6); }
+.a4 h3 { font-weight: 300; line-height: 1.04; letter-spacing: -0.03em; }
+.a4 h3 a { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; transition: text-decoration-color 0.2s; }
+.a4 h3 a:hover { text-decoration-color: #8accec; }
+.a4 h4 { margin: 0 0 calc(0.8 * var(--u)); font-size: calc(3.8 * var(--u)); font-weight: 500; line-height: 1.25; color: var(--signal); }
+.a4 b, .a4 dt { font-weight: 600; }
+/* la cabecera se queda con el sitio que sobre, hasta un límite: así ninguna hoja queda a medias */
+.a4-in > .a4-top { flex: 1 0 calc(70 * var(--u)); max-height: calc(96 * var(--u)); }
+.a4-top { position: relative; display: flex; align-items: center; padding: 0 calc(16 * var(--u)); background: #080d16; color: #eef2f7; }
+.a4-top img { position: absolute; right: 0; top: 0; width: calc(112 * var(--u)); height: 100%; object-fit: contain; }
+.a4-top > div { position: relative; width: calc(86 * var(--u)); }
+.a4-top[data-shot] > div { width: calc(74 * var(--u)); }
+.a4-top[data-shot] img { top: 50%; right: calc(16 * var(--u)); width: calc(98 * var(--u)); height: calc(61.25 * var(--u)); translate: 0 -50%; outline: calc(0.25 * var(--u)) solid rgb(206 220 238 / 0.28); }
+.a4-top h3 { font-size: calc(10.5 * var(--u)); text-wrap: balance; }
+.a4-top > div > p { margin-top: calc(4 * var(--u)); font-size: calc(4.3 * var(--u)); line-height: 1.38; color: #d3dce7; }
+.a4-top dl { display: flex; flex-wrap: wrap; gap: calc(1 * var(--u)) calc(7 * var(--u)); margin-top: calc(6 * var(--u)); font-size: calc(3 * var(--u)); }
+.a4-top dt { font-weight: 400; color: #b6c1cf; }
+.a4-turn { display: grid; grid-template-columns: 1fr 1fr; margin: calc(7 * var(--u)) calc(16 * var(--u)) 0; }
+.a4-turn > div + div { padding-left: calc(8 * var(--u)); border-left: calc(0.25 * var(--u)) solid var(--ink); }
+.a4-turn > div:first-child { padding-right: calc(8 * var(--u)); color: var(--ink-2); }
+.a4-turn dt { font-weight: 500; color: var(--signal); }
+.a4-turn dd { margin-top: calc(0.6 * var(--u)); font-size: calc(5.2 * var(--u)); font-weight: 300; line-height: 1.24; letter-spacing: -0.012em; }
+.a4-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(10 * var(--u)); margin: calc(6.5 * var(--u)) calc(16 * var(--u)) 0; }
+.a4-two > div { display: grid; gap: calc(3.8 * var(--u)); align-content: start; }
+.a4-two p + p { margin-top: calc(1.2 * var(--u)); }
+.a4-two dl > div + div { margin-top: calc(1.5 * var(--u)); }
+.a4-steps, .a4-figs { margin: calc(5.5 * var(--u)) calc(16 * var(--u)) 0; padding-top: calc(3 * var(--u)); border-top: calc(0.25 * var(--u)) solid var(--ink); }
+.a4-steps ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(5 * var(--u)); counter-reset: paso; }
+.a4-steps b { display: block; line-height: 1.3; }
+.a4-figs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(10 * var(--u)); }
+.a4-figs h4 { grid-column: 1 / -1; }
+.a4-figs dl { display: flex; gap: calc(9 * var(--u)); }
+.a4-figs dl > div { max-width: calc(34 * var(--u)); }
+.a4-figs dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.a4-figs dt { font-weight: 400; color: var(--ink-2); }
+.a4-figs dd { font-size: calc(8 * var(--u)); font-weight: 300; line-height: 1.15; letter-spacing: -0.03em; }
+.a4-figs p { align-self: end; min-width: calc(44 * var(--u)); font-size: calc(2.75 * var(--u)); color: var(--ink-2); }
+.a4-end { margin-top: calc(5 * var(--u)); padding-top: calc(3 * var(--u)); border-top: calc(0.25 * var(--u)) solid var(--rule); }
+.a4-foot { display: flex; justify-content: space-between; gap: calc(6 * var(--u)); margin: auto calc(16 * var(--u)) calc(8 * var(--u)); padding-top: calc(3.5 * var(--u)); font-size: calc(2.7 * var(--u)); color: var(--ink-2); }
+.a4-foot a { text-decoration: none; }
+.a4-front { background: #080d16; color: #eef2f7; --ink: #eef2f7; --ink-2: #b6c1cf; --signal: #8accec; outline: 1px solid rgb(206 220 238 / 0.2); outline-offset: -1px; }
+.a4-front .a4-in { padding: calc(15 * var(--u)) calc(16 * var(--u)) calc(13 * var(--u)); }
+.a4-who { display: flex; justify-content: space-between; font-size: calc(4.2 * var(--u)); }
+.a4-who span:first-child { font-weight: 600; }
+.a4-who span + span { color: var(--ink-2); }
+.a4-front h3 { max-width: calc(160 * var(--u)); margin-top: calc(17 * var(--u)); font-size: calc(14 * var(--u)); text-wrap: balance; }
+.a4-front h3[data-short] { font-size: calc(21 * var(--u)); letter-spacing: -0.038em; }
+.a4-lead { max-width: calc(140 * var(--u)); margin-top: calc(6 * var(--u)); font-size: calc(6 * var(--u)); font-weight: 300; line-height: 1.36; }
+.a4-lead:empty { display: none; }
+.a4-me { display: grid; grid-template-columns: calc(84 * var(--u)) 1fr; gap: calc(10 * var(--u)); margin-top: calc(8 * var(--u)); font-size: calc(3.5 * var(--u)); color: var(--ink-2); }
+.a4-me a { color: var(--ink); }
+.a4-for { margin-top: calc(7 * var(--u)); font-size: calc(4.2 * var(--u)); color: var(--signal); }
+.a4-index { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: calc(5 * var(--u)) calc(7 * var(--u)); margin-top: auto; font-size: calc(3.5 * var(--u)); line-height: 1.32; }
+.a4-index[data-cols="4"] { --n: 4; }
+.a4-index[data-cols="5"] { --n: 5; font-size: calc(3.1 * var(--u)); gap: calc(3 * var(--u)) calc(5 * var(--u)); }
+.a4-index img { display: block; width: 100%; height: auto; }
+.a4-index b { font-weight: 500; }
+.a4-index span { color: var(--signal); font-variant-numeric: tabular-nums; }
+.a4-title { margin: calc(18 * var(--u)) calc(16 * var(--u)) 0; font-size: calc(14 * var(--u)); }
+.a4-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(8 * var(--u)); margin: calc(9 * var(--u)) calc(16 * var(--u)) 0; padding-top: calc(3.4 * var(--u)); border-top: calc(0.25 * var(--u)) solid var(--ink); }
+.a4-facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: calc(1 * var(--u)); }
+.a4-facts dt { font-weight: 400; font-size: calc(3 * var(--u)); color: var(--ink-2); }
+.a4-facts dd { font-size: calc(10 * var(--u)); font-weight: 300; line-height: 1.1; letter-spacing: -0.03em; }
+.a4-record { margin-top: calc(10 * var(--u)); }
+.a4 small { display: inline; font-size: calc(2.9 * var(--u)); font-weight: 400; color: var(--ink-2); }
+.a4-call { margin: auto calc(16 * var(--u)) 0; padding: calc(7 * var(--u)) calc(8 * var(--u)); background: #080d16; color: #eef2f7; }
+.a4-call h4 { font-size: calc(7 * var(--u)); font-weight: 300; letter-spacing: -0.02em; color: inherit; }
+.a4-call + .a4-foot { margin-top: 0; }
+/* con sitio, los mandos se quedan a la vista y la lista se desplaza por dentro */
+@media (min-width: 1000px) and (min-height: 780px) {
+  .doss .try-side { position: sticky; top: calc(var(--hd) + 24px); align-self: start; max-height: calc(100svh - var(--hd) - 48px); grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+  .doss .chks { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+  .doss .try-side { gap: 18px; }
+  .doss .pick button { min-height: 38px; }
+  .doss-list { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(206 220 238 / 0.4) transparent; padding-right: 10px; }
+}
+/* en el móvil la hoja es una miniatura: al tocarla se abre la página del proyecto, que se lee mejor */
+@media (max-width: 760px) {
+  .a4-top h3 a::after { content: ""; position: fixed; inset: 0; }
+}
 @media (min-width: 761px) and (min-aspect-ratio: 95/100) {
   .years { width: min(560px, 46vw); }
 }
@@ -1221,4 +1320,11 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .fit-group dt small { font-size: 8.5pt; }
   .fit-group dd a { text-decoration: none; }
   .fit .soft { font-size: 9pt; }
+  /* el dossier: cada hoja, una página entera */
+  .doss.try { display: block !important; margin: 0; padding: 0; background: none; }
+  .doss .try-side { display: none; }
+  .doss .a4s { display: block; page: hoja; }
+  .a4 { width: 100%; max-width: none; aspect-ratio: 210 / 296.8; break-after: page; break-inside: avoid; outline: 0; }
+  .a4:last-child { break-after: auto; }
 }
+@page hoja { size: A4; margin: 0; }

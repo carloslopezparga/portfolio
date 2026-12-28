@@ -5,9 +5,10 @@
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
+ *   node scripts/v2/render.mjs papel [proyecto,proyecto]              → public/v2/papel/<proyecto>{,-captura}.jpg: lo mismo, y la primera captura, para el PDF
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
- *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
  *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
@@ -62,6 +63,17 @@ window.flat = (rgb) => { const W = window.W, c = W.post.comp.uniforms, gl = W.re
   W.post.out.uniforms.uGrain.value = 0;
   for (let k = 0; k < 24; k++) { for (const u of ["A", "B", "C"]) c[u].value.setRGB(...x); W.frame(0); gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < 3; i++) x[i] *= Math.min(1.6, Math.max(0.6, ((rgb[i] + 1.5) / (px[i] + 1.5)) ** 1.1)); } return [...px]; };
 `;
+
+/** Las imágenes del dossier. En JPEG, que es lo que un PDF lleva dentro sin recomprimir: con las WebP pesaría diez veces más. */
+async function paper(id) {
+  const out = path.join(ROOT, "public/v2/papel");
+  fs.mkdirSync(out, { recursive: true });
+  const shot = works.find((w) => w.id === id).shots?.[0].id;
+  for (const [from, to, width] of [[`portadas/${id}.webp`, `${id}.jpg`, 960], ...(shot ? [[`capturas/${id}/${shot}.webp`, `${id}-captura.jpg`, 1280]] : [])]) {
+    await sharp(path.join(ROOT, "public/v2", from)).resize(width).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(out, to));
+    console.log(`papel/${to}`, Math.round(fs.statSync(path.join(out, to)).size / 1024), "KB");
+  }
+}
 
 async function open(w, h, tier = "high") {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "v2-"));
@@ -129,8 +141,11 @@ if (cmd === "fotos") {
     await sharp(img).webp({ quality: 82, effort: 6, smartSubsample: true }).toFile(f + ".webp");
     await sharp(img).resize(640).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(f + "-640.webp");
     console.log(id, `${kb(f + ".webp")} y ${kb(f + "-640.webp")} KB`);
+    await paper(id);
   }
   await close();
+} else if (cmd === "papel") {
+  for (const id of a[0] ? a[0].split(",") : workIds) await paper(id);
 } else if (cmd === "giros") {
   // empieza en la misma imagen que la portada y la cámara rodea la figura mientras trabaja
   const [W, H, FPS, N] = [720, 540, 30, 84];
@@ -165,6 +180,7 @@ if (cmd === "fotos") {
     ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
     { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
     { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
+    { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
   ].filter((c) => !a[0] || a[0].split(",").includes(c.id));
   const out = path.join(ROOT, "public/v2/og");
   fs.mkdirSync(out, { recursive: true });
@@ -236,4 +252,4 @@ if (cmd === "fotos") {
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("fotos | portadas | giros | foto | og | video");
+} else console.log("fotos | portadas | papel | giros | foto | og | video");

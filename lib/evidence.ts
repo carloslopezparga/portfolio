@@ -16,6 +16,8 @@ export interface Topic {
   /** cuántos proyectos más, y dónde verlos todos */
   more?: { n: number; href: string };
   also?: string;
+  /** los proyectos que lo demuestran, del que más al que menos: con ellos se monta el dossier de una oferta */
+  works: string[];
 }
 
 /** Los proyectos de un curso cuentan como estudiado, no como hecho. */
@@ -46,6 +48,7 @@ export function topics(lang: Locale): Topic[] {
       at: [...jobs, ...shown.map((w) => ({ label: w.name[lang], href: workPath(lang, w.id) })), ...good, ...(level === "studied" || !list.length ? studies : [])],
       ...(list.length > shown.length ? { more: { n: list.length - shown.length, href: a.field ? `${home}?tema=${a.field}#projects` : label && !first.length ? `${home}?con=${encodeURIComponent(label)}#projects` : `${home}#projects` } } : {}),
       ...(a.also ? { also: a.also[lang] } : {}),
+      works: real.map((w) => w.id),
     };
   });
 }

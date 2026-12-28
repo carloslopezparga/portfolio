@@ -11,7 +11,7 @@ import { work, works } from "@/content/projects";
 import { has, type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
-import { CV_URL, cvPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { CV_URL, cvPath, dossierPath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { experience, madeAt } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
@@ -134,6 +134,8 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
                 <h2>{t(c.projects)}</h2>
                 <p className="under no-print">
                   <Link href={`${home}#projects`}>{t(c.all).replace("{n}", String(works.length))}</Link>
+                  <br />
+                  <Link href={`${dossierPath(lang)}#fichas=${c.works.join(".")}`}>{t(v2.dossier.link)}</Link>
                 </p>
               </div>
               <ul className="index">
