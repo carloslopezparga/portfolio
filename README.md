@@ -27,7 +27,7 @@ The points' physics (how the cursor stirs them, the spring that brings them back
 
 ## Run it
 
-Node 20.9 or later (`npm run check:agent` and `npm run check:fit` need 22.18 or later).
+Node 20.9 or later (`check:agent`, `check:fit` and `check:data` need 22.18 or later).
 
 ```bash
 npm install
@@ -39,6 +39,7 @@ npx tsc --noEmit      # type-check only
 npm run todos         # lists every TODO still missing in content/profile.ts
 npm run check:agent   # checks the agent's prompt, request limits and UI whitelist; no network, no keys
 npm run check:fit     # checks how a pasted job posting is read (lib/fit.ts); no network, no keys
+npm run check:data    # checks that both languages of v2 say the same, and that every figure in a summary has a source; no network, no keys
 npm run check         # goes over v2 in a real browser; needs a running build (scripts/v2/check.mjs)
 npm run proyecto      # makes the images a project card is missing (scripts/v2/render.mjs)
 npm run check:palettes  # checks the six palettes of /paletas (tokens, generated CSS, AA contrast); --md prints the table

@@ -52,7 +52,7 @@ export function Profile({ lang }: { lang: "en" | "es" }) {
             <dt>{t(v2.skills.languages)}</dt>
             {p.languages.map((x) => (
               <dd key={x.id}>
-                {t(x.name)}: {t(x.level).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase())}
+                {t(x.name)}: {t(x.level).replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase()).replace(" · ", ", ")}
               </dd>
             ))}
           </div>
