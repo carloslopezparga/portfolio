@@ -6,11 +6,12 @@ import { Demo } from "@/components/v2/demos";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
+import { Shots } from "@/components/v2/Shots";
 import { profile } from "@/content/profile";
 import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
-import { formatRange, hasLocale } from "@/lib/i18n";
+import { formatRange, hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { LAUNCHED, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { today } from "@/lib/today";
@@ -144,6 +145,8 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                 ) : null}
               </div>
             </section>
+
+            {w.shots ? <Shots items={w.shots.map((s) => ({ id: s.id, name: t(s.name), text: t(s.text), src: `/v2/capturas/${w.id}/${s.id}` }))} t={inLang(c.shots, lang)} /> : null}
 
             {w.demo ? <Demo id={w.demo} lang={lang} /> : null}
 

@@ -55,9 +55,12 @@ export const v2 = {
   },
   method: {
     title: { en: "How I work", es: "Cómo trabajo" },
+    seen: { en: "See it in", es: "Se ve en" },
+    /** `proof`: los proyectos que lo demuestran */
     steps: [
       {
         id: "detecto",
+        proof: ["launch-readiness", "contract-revenue", "revenue-dashboard"],
         name: { en: "Detect", es: "Detecto" },
         lead: { en: "First I look for what people keep doing by hand.", es: "Primero busco lo que se repite a mano." },
         text: {
@@ -67,6 +70,7 @@ export const v2 = {
       },
       {
         id: "automatizo",
+        proof: ["weekly-report", "leadership-brief", "payout-system"],
         name: { en: "Automate", es: "Automatizo" },
         lead: { en: "Then I turn it into a system.", es: "Después lo convierto en un sistema." },
         text: {
@@ -76,6 +80,7 @@ export const v2 = {
       },
       {
         id: "mido",
+        proof: ["payout-system", "quant-vol-stack"],
         name: { en: "Measure", es: "Mido" },
         lead: { en: "And I check that the change shows.", es: "Y compruebo que el cambio se nota." },
         text: {
@@ -153,6 +158,15 @@ export const v2 = {
     next: { en: "What comes next", es: "Lo siguiente" },
     stack: { en: "Made with", es: "Hecho con" },
     figure: { en: "The figure:", es: "La figura:" },
+    shots: {
+      title: { en: "What it looks like", es: "Así se ve" },
+      list: { en: "Screenshots", es: "Capturas" },
+      open: { en: "Enlarge", es: "Ampliar" },
+      prev: { en: "Previous", es: "Anterior" },
+      next: { en: "Next", es: "Siguiente" },
+      close: { en: "Close", es: "Cerrar" },
+      of: { en: "{i} of {n}", es: "{i} de {n}" },
+    },
     more: { en: "Next project", es: "Siguiente proyecto" },
     ask: { en: "Something like this in your team?", es: "¿Algo así en tu equipo?" },
     askText: { en: "If there is a process that still depends on someone doing it by hand, tell me about it.", es: "Si hay un proceso que sigue dependiendo de que alguien lo haga a mano, cuéntamelo." },
@@ -210,6 +224,15 @@ export const v2 = {
     note: { en: "An AI agent, not Carlos. It only knows what is on this site and in the CV.", es: "Es un agente de IA, no Carlos. Solo sabe lo que hay en esta web y en el CV." },
     ready: { en: "Prepared answers", es: "Respuestas preparadas" },
     readyTag: { en: "Prepared answer, from the CV", es: "Respuesta preparada, del CV" },
+    readyCard: { en: "Prepared answer, from the project's page", es: "Respuesta preparada, de la ficha del proyecto" },
+    /** {x}: un proyecto o Carlos */
+    about: { en: "About {x}", es: "Sobre {x}" },
+    work: {
+      why: { en: "What does it solve?", es: "¿Qué resuelve?" },
+      part: { en: "Which part did Carlos do?", es: "¿Qué parte hizo Carlos?" },
+      limits: { en: "What does it not do yet?", es: "¿Qué no hace todavía?" },
+      stack: { en: "What is it made with?", es: "¿Con qué está hecho?" },
+    },
     placeholder: { en: "Or write your own question", es: "O escribe tu pregunta" },
     send: { en: "Send", es: "Enviar" },
     offline: { en: "The live agent is off right now. The prepared answers still work, or write to", es: "El agente en directo está apagado ahora mismo. Las respuestas preparadas sí funcionan, o escribe a" },

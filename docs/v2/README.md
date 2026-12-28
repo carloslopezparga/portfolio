@@ -24,7 +24,9 @@ Lo que se lee como un informe (la formación, las herramientas, el voluntariado 
 
 La portada tiene una galería con todos, con filtros, buscador y vista en lista, y cada uno tiene su página: `/es/v2/proyectos/<id>` y `/v2/projects/<id>`. Todo sale de una ficha por proyecto en `content/projects/`.
 
-Cada página tiene además **una pieza para tocar** (`components/v2/demos/`): una semana del informe, un embudo en el que cada bola es un contacto, el modelo económico de OleaCarb o la probabilidad de Quant Vol Stack con sus parámetros de verdad. Los datos inventados lo dicen en la propia pieza. Al final de la página, la ficha se puede guardar en PDF: sale en una hoja, con las reglas de impresión de `v2.css`.
+Las páginas de lo que es público enseñan **capturas de verdad** (`Shots.tsx`, imágenes en `public/v2/capturas/`), que se abren a pantalla completa. Y cada página tiene **una pieza para tocar** (`components/v2/demos/`): una semana del informe, un embudo en el que cada bola es un contacto, el modelo económico de OleaCarb o la probabilidad de Quant Vol Stack con sus parámetros de verdad. Los datos inventados lo dicen en la propia pieza. Al final de la página, la ficha se puede guardar en PDF: sale en una hoja, con las reglas de impresión de `v2.css`.
+
+El agente sabe en qué página está quien pregunta: en la de un proyecto, sus respuestas preparadas son sobre ese proyecto.
 
 **Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
 
@@ -47,7 +49,7 @@ Cada página tiene además **una pieza para tocar** (`components/v2/demos/`): un
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, las páginas de todos los proyectos y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 

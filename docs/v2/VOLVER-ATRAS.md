@@ -34,7 +34,7 @@ git push -u origin volver-a-v1
 
 ### Volver a un punto intermedio
 
-Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, cambiando el nombre de la rama:
+Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, cambiando el nombre de la rama. Vercel no despliega estas ramas (`vercel.json`): son copias, y gastaban el tope de despliegues al día.
 
 | Rama | Cómo estaba |
 | --- | --- |
@@ -42,7 +42,9 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-27-tarde` | la v2 recién llegada, antes de la primera ronda de mejoras |
 | `respaldo/portfolio-2026-12-27-noche` | antes de la ronda de la noche del 27 |
 | `respaldo/portfolio-2026-12-28-madrugada` | antes de la ronda del arranque del 3D (#39) |
-| `respaldo/portfolio-2026-12-28-noche` | con tres proyectos en la portada, antes de la galería y las páginas de proyecto |
+| `respaldo/portfolio-2026-12-28-noche` | con tres proyectos en la portada, antes de la galería y las páginas de proyecto (#40) |
+| `respaldo/portfolio-2026-12-28-proyectos` | con las 19 páginas de proyecto, antes de las piezas interactivas (#41) |
+| `respaldo/portfolio-2026-12-28-piezas` | con las piezas, antes de las capturas y del agente por proyecto (#42) |
 
 ## Qué toca la v2 de lo que ya había
 

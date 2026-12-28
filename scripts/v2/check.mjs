@@ -1,13 +1,13 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * las páginas de todos los proyectos y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
+ * las páginas de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
  * errores, y que, cuando no puede ir, queden las fotos. Sale con código 1 si algo falla.
  *
  *   npm i --no-save playwright axe-core      (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -374,6 +374,58 @@ await part("proyectos", async () => {
 });
 
 // 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
+// las capturas: todas se cargan, se eligen, se abren a pantalla completa, caben y se cierran con Escape
+await part("capturas", async () => {
+  let n = 0;
+  for (const u of [...ES, EN[0]])
+    for (const [w, h] of [
+      [1280, 800],
+      [390, 780],
+      [844, 390],
+    ]) {
+      const { p, c, errs } = await open(u + "?foto", w, h);
+      const box = p.locator(".shots");
+      if (await box.count()) {
+        n++;
+        const wrong = [];
+        const all = await box.locator(".opts button").count();
+        const loaded = async (q) => p.waitForFunction((q) => [...document.querySelectorAll(q)].some((i) => i.complete && i.naturalWidth && i.alt), q, { timeout: 6000 }).then(() => true, () => false);
+        await box.scrollIntoViewIfNeeded();
+        for (let i = 0; i < Math.max(1, all); i++) {
+          if (all) await box.locator(".opts button").nth(i).click();
+          if (!(await loaded(".shot img[data-on]"))) wrong.push(`la ${i + 1} no carga`);
+        }
+        await box.locator(".shot").click();
+        if (!(await loaded(".big-shot[open] img"))) wrong.push("a pantalla completa no carga");
+        const fit = async () =>
+          p.evaluate(() => {
+            const r = (q) => document.querySelector(q).getBoundingClientRect();
+            const i = r(".big-shot-view img");
+            const cap = r(".big-shot-cap");
+            const top = r(".big-shot-bar").bottom - 1;
+            const end = (cap.height ? cap.top : innerHeight) + 1;
+            return i.top >= top && i.bottom <= end && i.left >= -1 && i.height > 200 ? "" : `mal puesta: ${[i.top, i.bottom, i.left, top, end].map(Math.round)}`;
+          });
+        wrong.push(await fit());
+        if (all) {
+          const name = () => p.locator("#big-shot").innerText();
+          const was = await name();
+          await p.keyboard.press("ArrowRight");
+          if ((await name()) === was) wrong.push("las flechas no cambian de captura");
+          await loaded(".big-shot[open] img");
+          wrong.push(await fit());
+        }
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(150);
+        if (await p.evaluate(() => document.querySelector(".big-shot").open || document.activeElement.className !== "shot")) wrong.push("Escape no la cierra o el foco no vuelve");
+        const bad = [...wrong.filter(Boolean), ...errs];
+        say(!bad.length, `capturas de ${u} a ${w}px: ${all || 1}`, bad.join(" | "));
+      }
+      await c.close();
+    }
+  say(process.env.IDS || n > 12, `${n} repasos de capturas`);
+});
+
 await part("piezas", async () => {
   for (const u of [...ES, ...EN]) {
     const wrong = [];
@@ -424,6 +476,28 @@ await part("piezas", async () => {
     say(!wrong.length && !errs.length, `pieza de ${u}`, [...new Set([...wrong, ...errs])].slice(0, 4).join(" | "));
     await c.close();
   }
+});
+
+// 8 ter. las cuentas de las piezas que usan un modelo de verdad, contra las cifras de sus fichas
+await part("cuentas", async () => {
+  const out = path.join(ROOT, ".next", "cuentas.mjs");
+  await need("esbuild").build({
+    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    outfile: out,
+    alias: { "@": ROOT },
+    logLevel: "error",
+  });
+  const m = await import(`file://${out}?${Date.now()}`);
+  fs.rmSync(out);
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  const r = m.simulate({ price_hc: 8, char_yield: 0.32, mill: 0.75, ms: 21500, capex_f: 1, p_bone: 150, aid_ier: 0 });
+  const [hc, capex, irr] = m.work("oleacarb").figures.map((f) => f.value);
+  say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
+  // valores de tabla de la t de Student y de la normal
+  say(near(m.tsf(2.776445, 4), 0.025, 1e-6) && near(m.tsf(-1.637744, 3), 0.9, 1e-6) && near(m.nsf(1.959964), 0.025, 1e-6) && near(m.tpdf(0, 4), 0.375, 1e-9), "Quant Vol Stack: la t de Student cuadra con las tablas");
 });
 
 // 9. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores

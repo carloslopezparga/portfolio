@@ -58,6 +58,14 @@ export const oleacarb: Work = {
     { kind: "film", url: "https://oleacarb.vercel.app/video" },
     { kind: "code", url: "https://github.com/carloslopezparga/oleacarb-project" },
   ],
+  shots: [
+    { id: "portada", name: { es: "Portada", en: "Front page" }, text: { es: "La portada, con las cifras de la memoria final.", en: "The front page, with the figures from the final report. The site is in Spanish." } },
+    { id: "viaje", name: { es: "Una tonelada", en: "One tonne" }, text: { es: "El viaje de una tonelada de hueso por la planta. Aquí, la carbonización a 1.300\u00a0°C, con lo que pasa dentro del material.", en: "One tonne of pits on its way through the plant. Here, carbonisation at 1,300\u00a0°C, with what happens inside the material." } },
+    { id: "proceso", name: { es: "Proceso", en: "Process" }, text: { es: "El diagrama de proceso, con sus 16 corrientes. Cada una abre su ficha.", en: "The process diagram, with its 16 streams. Each one opens its details." } },
+    { id: "planta", name: { es: "Planta en 3D", en: "Plant in 3D" }, text: { es: "La maqueta de la planta, en el navegador. Cada edificio explica qué hace y qué equipos lleva.", en: "The plant model, in the browser. Each building explains what it does and what equipment it holds." } },
+    { id: "balances", name: { es: "Balances", en: "Balances" }, text: { es: "Adónde va cada tonelada de hueso al cabo del año. El mismo diagrama enseña la energía.", en: "Where every tonne of pits goes over a year. The same diagram shows the energy." } },
+    { id: "simulador", name: { es: "Simulador", en: "Simulator" }, text: { es: "El simulador económico: se mueve un supuesto y cambian el VAN, la TIR y el año en que se recupera la inversión.", en: "The economic simulator: move an assumption and the NPV, the IRR and the payback year change." } },
+  ],
   figure: { es: "El hard carbon por dentro: láminas de carbono mal apiladas y el sodio que entra entre ellas.", en: "Hard carbon from the inside: loosely stacked carbon sheets, with sodium moving in between." },
   demo: "plant",
 };

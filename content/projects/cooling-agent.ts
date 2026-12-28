@@ -49,6 +49,11 @@ export const coolevolve: Work = {
   next: { es: "Escribir el motor y compararlo con el control por defecto y con aprendizaje por refuerzo.", en: "Write the engine and compare it with the default control and with reinforcement learning." },
   stack: ["python", "llm-apis", { label: "Sinergym" }, { label: "EnergyPlus" }],
   links: [{ kind: "code", url: "https://github.com/carloslopezparga/coolevolve" }],
+  shots: [
+    { id: "portada", name: { es: "La web", en: "The website" }, text: { es: "La portada de la web del proyecto. El muro de racks es una ilustración, y ahí mismo lo dice.", en: "The front page of the project's website, in Spanish. The rack wall is an illustration, and says so right there." } },
+    { id: "bucle", name: { es: "El bucle", en: "The loop" }, text: { es: "El bucle evolutivo, contado paso a paso según se baja por la página.", en: "The evolutionary loop, told step by step as you scroll." } },
+    { id: "arquitectura", name: { es: "La arquitectura", en: "The architecture" }, text: { es: "Las piezas del sistema. Cada una explica su papel al señalarla.", en: "The parts of the system. Each explains its role when you point at it." } },
+  ],
   figure: { es: "Dos filas de servidores y el aire frío que pasa entre ellas.", en: "Two rows of servers and the cold air running between them." },
   demo: "evolve",
 };
