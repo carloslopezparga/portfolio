@@ -136,6 +136,15 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .hero-side { display: grid; gap: 12px; padding-top: 0.5em; font-size: 18px; line-height: 1.5; }
 .hero-side p + p { color: var(--ink-2); }
 .hero-side .acts { margin-top: 12px; }
+/* el retrato, cuando esté: public/photos/carlos.jpg */
+.portrait { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; }
+.hero-side .portrait { display: none; }
+@media (min-width: 1000px) and (min-height: 721px) and (min-aspect-ratio: 95/100) {
+  .hero-side:has(.portrait) { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 24px; }
+  .hero-side .portrait { display: block; grid-row: 1 / 3; margin-top: 4px; }
+  .hero-side:has(.portrait) p { grid-column: 2; }
+  .hero-side:has(.portrait) .acts { grid-column: 1 / -1; }
+}
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; border-top: 1px solid var(--rule); background: rgb(var(--navy-rgb) / 0.88); padding: 0 max(var(--gut), calc((100% - var(--max)) / 2)); }
 .facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 20px 28px 24px 0; }
 .facts > div + div { padding-left: 28px; border-left: 1px solid var(--rule); }
@@ -699,6 +708,13 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .vitae .about .lead + p { margin-top: 10px; color: var(--ink-2); }
 .vitae .acts { margin-top: 28px; gap: 12px; }
 .vitae .acts > * { margin: 0; min-height: 48px; text-decoration: none; }
+.card-side { display: grid; gap: 26px; }
+.card-side .portrait { width: 168px; }
+@media (min-width: 761px) and (min-aspect-ratio: 95/100) {
+  .vitae header:has(.portrait) { grid-template-rows: auto auto 1fr; align-items: start; }
+  .vitae header:has(.portrait) h1 { grid-column: 1; }
+  .vitae header:has(.portrait) .card-side { grid-area: 2 / 2 / 4; margin-top: clamp(20px, 4svh, 40px); }
+}
 .reach { display: grid; }
 .reach > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
 .reach > div:last-child { border-bottom: 1px solid var(--rule); }
@@ -910,7 +926,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .vitae header { grid-template-columns: minmax(0, 1fr); }
   .vitae .crumb { position: static; }
   .vitae h1 { margin-top: 8px; }
-  .reach { margin-top: 36px; }
+  .card-side { margin-top: 36px; }
+  .card-side .portrait { width: 132px; }
   .kit > div { grid-template-columns: 1fr; }
   .ask { inset: auto 12px 12px; width: auto; }
 }
@@ -995,7 +1012,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   :root, .paper { --ink: #000; --ink-2: #333; --rule: #bbb; --paper-rule: #bbb; --paper-2: #333; --signal: #0a5a82; --gut: 0px; --max: none; }
   html, body, .paper, .facts, .show, [data-foot] { background: none; color: #000; }
   body { font-size: 10pt; line-height: 1.42; }
-  .stage, .poster, .hd, .skip, .acts, .no-print, .try, .shots, .hire, .proofs img, .gal-bar, .cover, .crumb, .fig-cap, .then > a, .made, .work .contact [data-foot], [data-foot] p:last-child { display: none !important; }
+  .stage, .poster, .portrait, .hd, .skip, .acts, .no-print, .try, .shots, .hire, .proofs img, .gal-bar, .cover, .crumb, .fig-cap, .then > a, .made, .work .contact [data-foot], [data-foot] p:last-child { display: none !important; }
   .hero, .act, .head, .contact, .contact-in, .hero-in, .show, .show > *, .show > header, .gal, .open, .open-in, .then, .paper .wrap, .row, .steps { display: block; width: auto; min-height: 0; padding: 0; margin: 0; max-width: none; }
   .act::before, .head::before, .contact::before, .open::before, .then::before { display: none; }
   .wall { grid-template-columns: 1fr 1fr; gap: 8pt 18pt; padding-top: 6pt; }
@@ -1093,6 +1110,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .vitae h1 { margin: 0; font-size: 25pt; font-weight: 400; letter-spacing: -0.025em; }
   .vitae .about { margin: 5pt 0 0; }
   .vitae .about .lead, .vitae .about .lead + p { max-width: none; margin: 0; font-size: 10pt; line-height: 1.42; }
+  .vitae .card-side { display: block; margin: 0; }
   .vitae .reach { display: flex; flex-wrap: wrap; gap: 0 16pt; margin: 5pt 0 0; }
   .vitae .reach > div, .vitae .reach > div:last-child { display: block; padding: 0; border: 0; font-size: 9.5pt; }
   .vitae .reach dt { display: none; }

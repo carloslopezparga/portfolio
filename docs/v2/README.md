@@ -75,6 +75,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 ## Cambiar algo
 
+- **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola junto a la presentación, en el ordenador, y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
 - Después de tocar una figura, rehacer sus fotos: `node scripts/v2/render.mjs fotos <parada>` y, si es de un proyecto, también `portadas <proyecto>` y `giros <proyecto>` (el vídeo de la portada al pasar el ratón). El resto de comandos, en la cabecera del script.
 

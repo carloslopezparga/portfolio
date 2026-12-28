@@ -5,6 +5,7 @@ import { Contact } from "@/components/v2/Contact";
 import { Demo } from "@/components/v2/demos";
 import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
+import { Portrait } from "@/components/v2/Portrait";
 import { Poster } from "@/components/v2/Poster";
 import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
@@ -74,6 +75,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               {t(p.tagline)}
             </h1>
             <div className="hero-side">
+              <Portrait sizes="112px" />
               <p>{t(v2.hero.who)}</p>
               <p>{t(v2.hero.now)}</p>
               <div className="acts">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageIn } from "@/components/v2/page";
+import { Portrait } from "@/components/v2/Portrait";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Education, Volunteering } from "@/components/v2/Record";
 import { profile } from "@/content/profile";
@@ -75,17 +76,20 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
                   <PrintButton className="btn-line">{t(c.print)}</PrintButton>
                 </p>
               </div>
-              <dl className="reach">
-                <div>
-                  <dt>Email</dt>
-                  <dd>
-                    <a href={`mailto:${p.email}`}>{p.email}</a>
-                  </dd>
-                </div>
-                {out("LinkedIn", p.links.linkedin)}
-                {out("GitHub", p.links.github)}
-                {out("Web", new URL(home, SITE_URL).href)}
-              </dl>
+              <div className="card-side">
+                <Portrait sizes="(min-width: 761px) 200px, 132px" />
+                <dl className="reach">
+                  <div>
+                    <dt>Email</dt>
+                    <dd>
+                      <a href={`mailto:${p.email}`}>{p.email}</a>
+                    </dd>
+                  </div>
+                  {out("LinkedIn", p.links.linkedin)}
+                  {out("GitHub", p.links.github)}
+                  {out("Web", new URL(home, SITE_URL).href)}
+                </dl>
+              </div>
             </header>
 
             <section className="row" id="experience">
