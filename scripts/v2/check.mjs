@@ -123,7 +123,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0], PAINS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1201, 1280, 1920]) {
@@ -134,8 +134,18 @@ await part("ancho", async () => {
       // en la cabecera, cada cosa en un renglón
       const two = await p.evaluate(() => __v(".hd a, .hd button").filter((e) => e.getBoundingClientRect().height > 50).map((e) => e.textContent));
       if (two.length) over.push(`a ${w}px la cabecera se parte: ${two.join(", ")}`);
+      // en el móvil, lo que se pulsa mide 40 px de alto o más. Menos los enlaces de dentro de una frase, y las hojas del dossier y la tarjeta, que son la muestra de un papel
+      const small = w !== 390 ? [] : await p.evaluate(() => {
+        const say = (e) => (e.getAttribute("aria-label") || e.textContent || e.name || "").replace(/\s+/g, " ").trim();
+        return __v("a[href], button, select, input, textarea, summary")
+          .filter((e) => !e.disabled && !e.closest(".a4, .face, .skip, .sr-only") && !(getComputedStyle(e).display === "inline" && e.closest("p, li, dd, td, figcaption")?.textContent.trim().length > say(e).length + 3))
+          .map((e) => [say(e).slice(0, 24), Math.round((e.closest("label") ?? e).getBoundingClientRect().height)])
+          .filter(([, h]) => h < 40)
+          .map(([n, h]) => `«${n}» ${h}px`);
+      });
+      if (small.length) over.push(`para el dedo son pequeños: ${[...new Set(small)].slice(0, 4).join(", ")}`);
     }
-    say(!over.length, `${u}: de 320 a 1920px no se sale nada`, over.join(" | "));
+    say(!over.length, `${u}: de 320 a 1920px no se sale nada, y en el móvil se acierta con el dedo`, over.join(" | "));
     await c.close();
   }
 });
@@ -788,10 +798,10 @@ await part("probar", async () => {
     const wrong = await linked(u, LAB[1 - i]);
     for (const [w, h] of [DESK, HAND]) {
       const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
-      const list = await p.locator(".lab .opts button").allTextContents();
+      const list = await p.locator(".lab-list .opts button").allTextContents();
       const homes = new Set();
       for (const [k, name] of list.entries()) {
-        if (w > 500) await p.locator(".lab .opts button").nth(k).click();
+        if (w > 500) await p.locator(".lab-list .opts button").nth(k).click();
         else await p.locator(".lab select").selectOption({ label: name });
         await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, name, { timeout: 5000 }).catch(() => wrong.push(`«${name}» no se abre`));
         await p.waitForTimeout(120);
@@ -799,6 +809,20 @@ await part("probar", async () => {
         if (x.wide > 0 || x.broken) wrong.push(`«${name}» a ${w}px: ${x.broken ? "texto roto" : `se sale ${x.wide}px`}`);
         if (!(await exists(x.href))) wrong.push(`«${name}» lleva a ${x.href}, que no existe`);
         homes.add(x.href);
+        // dentro de esta página la demo se lee igual y no pierde ningún mando
+        const off = await p.evaluate(() => {
+          const lost = [...document.querySelectorAll(".lab-piece :is(button, input, select, textarea)")].filter((e) => !e.getClientRects().length).length;
+          const rgb = (c) => c.match(/[\d.]+/g).map(Number);
+          const light = (c) => [0.2126, 0.7152, 0.0722].reduce((n, k, i) => n + k * (c[i] <= 10 ? c[i] / 3294.6 : ((c[i] / 255 + 0.055) / 1.055) ** 2.4), 0);
+          const under = (e) => (e ? ((c) => (c.length < 4 || c[3] > 0.9 ? c : under(e.parentElement)))(rgb(getComputedStyle(e).backgroundColor)) : [255, 255, 255]);
+          const dim = [...document.querySelectorAll(".lab-piece *")].filter((e) => {
+            if (!e.getClientRects().length || e.closest("svg, :disabled, .sr-only") || ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) return false;
+            const [a, b] = [light(rgb(getComputedStyle(e).color)), light(under(e))].sort((x, y) => y - x);
+            return (a + 0.05) / (b + 0.05) < (parseFloat(getComputedStyle(e).fontSize) >= 24 ? 3 : 4.5);
+          });
+          return [lost ? `${lost} mandos escondidos` : "", ...dim.map((e) => `no se lee «${e.textContent.trim().slice(0, 30)}»`)].filter(Boolean);
+        });
+        if (off.length) wrong.push(`«${name}» a ${w}px: ${off.slice(0, 2).join(", ")}`);
       }
       if (homes.size !== list.length) wrong.push(`${list.length} piezas y ${homes.size} sitios`);
       // de la última se vuelve a la primera, y la primera no ensucia la dirección

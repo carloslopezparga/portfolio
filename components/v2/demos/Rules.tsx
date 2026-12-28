@@ -142,7 +142,7 @@ export default function Rules({ lang }: DemoProps) {
           </tr>
         </tfoot>
       </table>
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {gap ? t.why(main.rule[lang].replace(/^./, (c) => c.toLowerCase()), gap > 0) : t.same}
       </p>
     </Panel>

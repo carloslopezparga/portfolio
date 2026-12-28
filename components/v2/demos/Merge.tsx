@@ -91,7 +91,7 @@ export default function Merge({ lang }: DemoProps) {
         </Checks>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {!tests ? t.bad : !copy ? t.first : mine ? t.hold : t.ok}
       </p>
       <ol className="path">

@@ -7,7 +7,7 @@ import { Player } from "@/components/v2/Player";
 import { Poster } from "@/components/v2/Poster";
 import { minute, scenes } from "@/content/minute";
 import { profile } from "@/content/profile";
-import { works } from "@/content/projects";
+import { work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
@@ -58,6 +58,7 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
                   <p className="acts">
                     <Link className="btn-2" href={workPath(lang, s.work)} data-figure={s.work}>
                       {t(minute.see)}
+                      <span className="sr-only">: {t(work(s.work)!.name)}</span>
                     </Link>
                   </p>
                 ) : null}

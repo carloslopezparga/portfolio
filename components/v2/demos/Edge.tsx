@@ -62,7 +62,7 @@ export default function Edge({ lang }: DemoProps) {
         </p>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {fresh ? t.is : t.was}
       </p>
       <div className="plot edge" ref={box} data-fresh={fresh || undefined}>

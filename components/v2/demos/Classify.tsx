@@ -198,7 +198,7 @@ export default function Classify({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {t.why[filter]}
       </p>
       <div className="maps">

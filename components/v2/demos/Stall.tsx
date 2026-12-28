@@ -43,7 +43,7 @@ export default function Stall({ lang }: DemoProps) {
   const time = (ms: number) => (ms < 1000 ? `${num(lang, ms)}\u00a0ms` : `${num(lang, ms / 1000, 1)}\u00a0s`);
   return (
     <Panel title={t.title} lead={t.lead} note={t.note} controls={<Pick label={t.in} options={[["safari", "Safari"], ["chrome", "Chrome"]] as const} value={who} onChange={setWho} />}>
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {t[who]}
       </p>
       <dl className="pairs">

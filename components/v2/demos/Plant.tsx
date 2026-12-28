@@ -142,7 +142,7 @@ export default function Plant({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {r.npv > 0 ? t.yes : t.no}
       </p>
       <Tiles
@@ -208,7 +208,7 @@ export default function Plant({ lang }: DemoProps) {
         <p className="soft">{t.mcHint}</p>
         {runs.length ? (
           <div className="plot">
-            <p className="say-big" aria-live="polite">
+            <p className="say-big" role="status">
               {runs.length >= RUNS ? t.mcText(num(lang, good), num(lang, runs.length)) : "…"}
             </p>
             <svg viewBox={`0 0 ${w} ${HH}`} width={w} height={HH} aria-hidden="true">
