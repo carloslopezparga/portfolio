@@ -24,6 +24,10 @@ export const thisSite: Work = {
       es: "El agente contesta a partir de los datos de esta página y puede llevar a quien pregunta hasta el sitio del que habla. Solo tiene una lista cerrada de acciones, con límites por persona y por día.",
       en: "The agent answers from the data on this page and can take whoever asks to the place it is talking about. It only has a closed list of actions, with limits per person and per day.",
     },
+    {
+      es: "De una sola ficha por proyecto salen su página, su hoja del dossier en PDF, lo que sabe el agente y las pruebas con las que se lee una oferta.",
+      en: "One card per project produces its page, its sheet in the PDF dossier, what the agent knows and the evidence used to read a job posting.",
+    },
   ],
   steps: [
     { name: { es: "Primero, una foto", en: "First, a photo" }, text: { es: "La página se lee desde el primer instante: la figura está ahí como imagen.", en: "The page is readable from the first moment: the figure is there as an image." } },
