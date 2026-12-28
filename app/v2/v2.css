@@ -1256,7 +1256,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .study h2 { font-size: 44px; }
   .act.study { min-height: 0; padding-top: 53svh; }
   .trio { min-height: 0; padding: 53svh var(--gut) 12svh; }
-  .trio-in { position: relative; }
+  .trio-in { position: relative; top: auto; }
   .trio-in::before { inset: -11svh auto -10svh 50%; background: linear-gradient(transparent, rgb(var(--navy-rgb) / 0.92) 9svh, rgb(var(--navy-rgb) / 0.94) calc(100% - 9svh), transparent); }
   .trio h2 { font-size: 40px; }
   .trio ol { grid-template-columns: minmax(0, 1fr); gap: 26px; }

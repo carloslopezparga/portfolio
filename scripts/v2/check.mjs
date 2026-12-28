@@ -131,6 +131,15 @@ await part("ancho", async () => {
       await p.waitForTimeout(120);
       const x = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (x > 0) over.push(`a ${w}px se sale ${x}px`);
+      // lo que se lee en una sección acaba dentro de ella: lo que sobrara quedaría debajo de la siguiente
+      const under = await p.evaluate(() =>
+        __v("main section").flatMap((s) => {
+          const end = s.getBoundingClientRect().bottom + 6; // el aire de un enlace dentro de un renglón asoma 3 px
+          const e = [...s.querySelectorAll("h1, h2, h3, h4, p, a, li, dd, button")].find((e) => e.checkVisibility() && e.getBoundingClientRect().height > 1 && e.getBoundingClientRect().bottom > end);
+          return e ? [`«${e.textContent.trim().slice(0, 30)}» (${s.id || s.className})`] : [];
+        }),
+      );
+      if (under.length) over.push(`a ${w}px se queda debajo de lo siguiente: ${under.slice(0, 3).join(", ")}`);
       // en la cabecera, cada cosa en un renglón
       const two = await p.evaluate(() => __v(".hd a, .hd button").filter((e) => e.getBoundingClientRect().height > 50).map((e) => e.textContent));
       if (two.length) over.push(`a ${w}px la cabecera se parte: ${two.join(", ")}`);
@@ -145,7 +154,7 @@ await part("ancho", async () => {
       });
       if (small.length) over.push(`para el dedo son pequeños: ${[...new Set(small)].slice(0, 4).join(", ")}`);
     }
-    say(!over.length, `${u}: de 320 a 1920px no se sale nada, y en el móvil se acierta con el dedo`, over.join(" | "));
+    say(!over.length, `${u}: de 320 a 1920px no se sale ni se tapa nada, y en el móvil se acierta con el dedo`, over.join(" | "));
     await c.close();
   }
 });
