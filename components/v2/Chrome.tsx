@@ -1,26 +1,40 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSelectedLayoutSegments } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { getPrefs, toggleMotion, useReducedMotion } from "@/lib/prefs";
-import { CV_URL } from "@/lib/site";
+import { CV_URL, versionPath, workPath } from "@/lib/site";
 import { onUI } from "@/lib/ui-bus";
 import type { ReadyAnswer } from "./Ask";
+import { byId, inPage } from "./dom";
+import { pages } from "./page";
 
 type AskC = (typeof import("./Ask"))["default"];
 
 export interface ChromeProps {
   lang: "en" | "es";
   name: string;
-  other: string;
   nav: { id: string; label: string; main?: boolean }[];
   t: Record<"main" | "menu" | "close" | "home" | "lang" | "langShort" | "cv" | "agent", string>;
   answers: ReadyAnswer[];
 }
 
-/** Cabecera, menú y panel del agente. También ejecuta lo que pide el agente (ir a una sección, resaltar, abrir). */
-export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
+/**
+ * Cabecera, menú y panel del agente. Vive en el layout, así que la conversación sigue abierta al cambiar de página. También
+ * ejecuta lo que pide el agente (ir a una sección, resaltar, abrir un proyecto), aunque esté en otra página.
+ */
+export function Chrome({ lang, name, nav, t, answers }: ChromeProps) {
   const lenis = useLenis();
+  const router = useRouter();
+  const seg = useSelectedLayoutSegments();
+  const work = seg[0] === "projects" ? seg[1] : undefined;
+  /** en la portada, las secciones son anclas; en un proyecto, enlaces a la portada */
+  const home = seg.length ? versionPath("v2", lang) : "";
+  const flip = lang === "en" ? "es" : "en";
+  const other = work ? workPath(flip, work) : versionPath("v2", flip);
+  const page = useSyncExternalStore(pages.subscribe, pages.get, () => 0);
   const [active, setActive] = useState("top");
   const [Ask, setAsk] = useState<AskC | null>(null);
   const [asking, setAsking] = useState(false);
@@ -37,7 +51,7 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
       () => {
         // sin red: el botón no se queda mudo, lleva al correo
         setAsking(false);
-        document.getElementById("contact")?.scrollIntoView();
+        byId("contact")?.scrollIntoView();
       },
     );
   };
@@ -45,9 +59,9 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
   useEffect(() => {
     const ids = nav.map((n) => n.id);
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive((e.target as HTMLElement).dataset.nav!)), { rootMargin: "-45% 0px -50% 0px" });
-    document.querySelectorAll<HTMLElement>("[data-nav]").forEach((el) => ids.includes(el.dataset.nav!) && io.observe(el));
+    inPage("[data-nav]").forEach((el) => ids.includes(el.dataset.nav!) && io.observe(el));
     return () => io.disconnect();
-  }, [nav]);
+  }, [nav, page]);
 
   useEffect(() => {
     const go = (el: HTMLElement | null, focus = false) => {
@@ -63,7 +77,7 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
     const click = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
-      const el = a && document.getElementById(a.getAttribute("href")!.slice(1));
+      const el = a && byId(a.getAttribute("href")!.slice(1));
       if (!el) return;
       e.preventDefault();
       menu.current?.close();
@@ -79,22 +93,23 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
       window.clearTimeout(t0);
       t0 = window.setTimeout(() => el.removeAttribute("data-hl"), 2400);
     };
-    const find = (id: string) => document.querySelector<HTMLElement>(`[data-target-id="${CSS.escape(id)}"]`);
+    const find = (id: string) => inPage(`[data-target-id="${CSS.escape(id)}"]`)[0];
     const offs = [
-      onUI("scroll_to", ({ sectionId }) => go(document.getElementById(sectionId === "now" ? "top" : sectionId))),
+      onUI("scroll_to", ({ sectionId }) => {
+        const id = sectionId === "now" ? "top" : sectionId;
+        const el = byId(id);
+        if (el) go(el);
+        else router.push(`${versionPath("v2", lang)}#${id}`);
+      }),
       onUI("highlight", ({ targetId }) => {
         const el = find(targetId);
-        if (!el) return;
+        // lo que no está en esta página está en la portada, o es un proyecto y tiene la suya
+        if (!el) return router.push(inPage(`a[data-figure="${CSS.escape(targetId)}"]`).length ? workPath(lang, targetId) : `${versionPath("v2", lang)}#experience`);
         const r = el.getBoundingClientRect();
         if (r.top < 60 || r.bottom > window.innerHeight) go(el.closest<HTMLElement>("section") ?? el);
         mark(el);
       }),
-      onUI("open_project", ({ projectId }) => {
-        const el = find(projectId);
-        el?.querySelector("details")?.setAttribute("open", "");
-        go(el?.closest<HTMLElement>("section") ?? document.getElementById("projects"));
-        mark(el);
-      }),
+      onUI("open_project", ({ projectId }) => router.push(workPath(lang, projectId))),
       onUI("download_cv", () => {
         const a = document.createElement("a");
         a.href = CV_URL;
@@ -106,7 +121,7 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
       document.removeEventListener("click", click);
       offs.forEach((f) => f());
     };
-  }, [lenis]);
+  }, [lenis, router, lang]);
 
   const links = nav.filter((n) => n.main);
   const actions = (
@@ -114,7 +129,7 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
       <button type="button" className="hd-ask" onClick={openAsk} aria-haspopup="dialog">
         {t.agent}
       </button>
-      <a href={other} hrefLang={lang === "en" ? "es" : "en"} lang={lang === "en" ? "es" : "en"} aria-label={`${t.langShort}, ${t.lang}`} className="hd-lang">
+      <a href={other} hrefLang={flip} lang={flip} aria-label={`${t.langShort}, ${t.lang}`} className="hd-lang">
         {t.langShort}
       </a>
       <a href={CV_URL} download className="hd-cv">
@@ -122,18 +137,30 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
       </a>
     </>
   );
+  const item = (id: string, label: string, mark = false) =>
+    home ? (
+      <Link key={id} href={id === "top" ? home : `${home}#${id}`} aria-current={mark && active === id ? "true" : undefined} onClick={() => menu.current?.close()}>
+        {label}
+      </Link>
+    ) : (
+      <a key={id} href={`#${id}`} aria-current={mark && active === id ? "true" : undefined}>
+        {label}
+      </a>
+    );
   return (
     <>
       <header className="hd">
-        <a href="#top" className="hd-name" aria-label={`${name}. ${t.home}`} >
-          {name}
-        </a>
+        {home ? (
+          <Link href={home} className="hd-name">
+            {name}
+          </Link>
+        ) : (
+          <a href="#top" className="hd-name" aria-label={`${name}. ${t.home}`}>
+            {name}
+          </a>
+        )}
         <nav aria-label={t.main} className="hd-nav">
-          {links.map((n) => (
-            <a key={n.id} href={`#${n.id}`} aria-current={active === n.id ? "true" : undefined}>
-              {n.label}
-            </a>
-          ))}
+          {links.map((n) => item(n.id, n.label, true))}
         </nav>
         <div className="hd-act">{actions}</div>
         <button type="button" className="hd-menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
@@ -145,11 +172,7 @@ export function Chrome({ lang, name, other, nav, t, answers }: ChromeProps) {
           {t.close}
         </button>
         <nav aria-label={t.main}>
-          {nav.map((n) => (
-            <a key={n.id} href={`#${n.id}`}>
-              {n.label}
-            </a>
-          ))}
+          {nav.map((n) => item(n.id, n.label))}
         </nav>
         <div className="menu-act">{actions}</div>
       </dialog>

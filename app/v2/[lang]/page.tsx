@@ -1,26 +1,26 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { Chrome, MotionButton } from "@/components/v2/Chrome";
+import { MotionButton } from "@/components/v2/Chrome";
 import { CopyEmail } from "@/components/v2/CopyEmail";
-import { Formats } from "@/components/v2/Formats";
-import { Stage } from "@/components/v2/Stage";
-import type { ReadyAnswer } from "@/components/v2/Ask";
+import { Gallery } from "@/components/v2/Gallery";
+import { PageIn } from "@/components/v2/page";
+import { Poster } from "@/components/v2/Poster";
+import type { HOME } from "@/components/v2/stops";
 import { profile, refLabels } from "@/content/profile";
-import { has, isTodo, type L, type Metric, type ProjectId, type StackRef } from "@/content/types";
+import { STATES, works } from "@/content/projects";
+import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { bookingUrl } from "@/lib/booking";
-import { copy } from "@/lib/copy";
 import { formatRange, hasLocale } from "@/lib/i18n";
-import { projectFormats } from "@/lib/media";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, LAUNCHED, versionPath } from "@/lib/site";
+import { CV_URL, LAUNCHED, versionPath, workPath } from "@/lib/site";
 import { today } from "@/lib/today";
+import { experience, filters, tiles } from "@/lib/works";
 
 type Lang = "en" | "es";
-const JOBS = ["prophero", "grupo-lalala", "induforum", "classy-night-society"] as const;
-/** Orden de los formatos de MotionForge en esta versión: primero los más sobrios. */
-const FORMATS = ["explotada", "pasos", "boceto", "producto", "datos", "revelado", "maqueta"];
-const MORE: ProjectId[] = ["job-hunt-copilot", "handover-demo", "cooling-agent", "mail-autopilot", "portfolio", "cs50-ai"];
+/** Cada trabajo y su engranaje. */
+const JOBS = [["prophero", "prophero"], ["grupo-lalala", "lalala"], ["induforum", "induforum"], ["classy-night-society", "classy"]] as const;
 
 function Figures({ items, lang }: { items?: Metric[]; lang: Lang }) {
   if (!items?.length) return null;
@@ -36,25 +36,14 @@ function Figures({ items, lang }: { items?: Metric[]; lang: Lang }) {
   );
 }
 
-const stackLabel = (s: StackRef, lang: Lang) => (typeof s === "string" ? profile.stack.find((x) => x.id === s)!.label[lang] : s.label);
-
 /** Una parada: el texto a la izquierda y la figura a la derecha (en el móvil, la figura arriba). */
-function Act({ id, nav, target, wide, children }: { id?: string; nav: string; target?: string; wide?: ReactNode; children: ReactNode }) {
+function Act({ stop, nav, target, children }: { stop: (typeof HOME)[number]; nav: string; target?: string; children: ReactNode }) {
   return (
-    <section className={wide ? "act act-wide" : "act"} data-stop="" id={id} data-nav={nav} data-target-id={target}>
+    <section className="act" data-stop={stop} data-nav={nav} data-target-id={target}>
       <div className="act-text">{children}</div>
-      {wide}
     </section>
   );
 }
-
-/** Portadilla de sección: titular y una frase. */
-const Head = ({ id, title, text }: { id: string; title: string; text: string }) => (
-  <header className="head" id={id} data-nav={id}>
-    <h2>{title}</h2>
-    <p>{text}</p>
-  </header>
-);
 
 export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   const { lang } = await params;
@@ -62,12 +51,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   const year = new Date(await today()).getUTCFullYear();
   const t = <T,>(x: L<T>) => x[lang];
   const p = profile;
-  const project = (id: ProjectId) => p.projects.find((x) => x.id === id)!;
-  const job = (id: string) => p.experience.find((e) => e.id === id)!;
+  const job = (id: string) => experience.find((e) => e.id === id)!;
   const booking = bookingUrl();
-  const mf = project("motionforge");
-  const fmt = mf.showcase;
-  const formats = fmt?.kind === "formats" ? await projectFormats("motionforge", fmt.items.map((f) => f.id)) : {};
   const upm = p.education.find((e) => e.id === "upm")!;
   const school = p.education.find((e) => e.id === "retamar")!;
   const link = (href: string, label: string) => (
@@ -76,19 +61,6 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
       <span aria-hidden="true"> ↗</span>
     </a>
   );
-  const links = (id: ProjectId) => {
-    const x = project(id);
-    const film = x.showcase?.kind === "film" ? x.showcase.page : null;
-    if (!x.site && !film && !x.repo?.public) return null;
-    return (
-      <p className="links">
-        {x.site ? link(x.site.url, t(v2.projects.site)) : null}
-        {film ? link(film, t(v2.projects.film)) : null}
-        {x.repo?.public ? link(x.repo.url, t(v2.projects.code)) : null}
-      </p>
-    );
-  };
-
   const metric = (id: string, i = 0) => formatMetric(job(id).metrics![i], lang);
   const facts = [
     { n: metric("classy-night-society"), text: t(v2.facts.payouts) },
@@ -96,44 +68,16 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
     { n: metric("grupo-lalala"), text: t(v2.facts.events) },
     { n: String((upm.chips ?? []).filter((c) => has(c) && /Matrícula/.test(c.label.en)).length), text: t(v2.facts.honours) },
   ];
-  const answers: ReadyAnswer[] = [
-    { q: lang === "en" ? "What does he do at PropHero?" : "¿Qué hace en PropHero?", a: [job("prophero").summary, job("prophero").bullets[1]].filter(has).map((x) => t(x)).join(" "), go: { type: "highlight", targetId: "prophero" } },
-    { q: lang === "en" ? "What has he automated?" : "¿Qué ha automatizado?", a: v2.results.tasks.map((x) => `${t(x.label)} (${t(x.where)}): ${t(x.after)}`).join(" "), go: { type: "highlight", targetId: "results" } },
-    { q: lang === "en" ? "Which project should I open first?" : "¿Qué proyecto abro primero?", a: `MotionForge. ${t(mf.oneLiner)}. ${has(mf.built) ? t(mf.built).split(". ").slice(0, 2).join(". ") : ""}.`, go: { type: "open_project", projectId: "motionforge" } },
-    { q: lang === "en" ? "When is he available?" : "¿Cuándo está disponible?", a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
-    { q: lang === "en" ? "Which languages does he speak?" : "¿Qué idiomas habla?", a: `${p.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
-  ];
-  const nav = [
-    { id: "top", label: t(v2.stops.top) },
-    { id: "method", label: t(v2.stops.method) },
-    { id: "results", label: t(v2.stops.results) },
-    { id: "experience", label: t(v2.stops.experience), main: true },
-    { id: "projects", label: t(v2.stops.projects), main: true },
-    { id: "education", label: t(v2.stops.education), main: true },
-    { id: "skills", label: t(v2.stops.skills), main: true },
-    { id: "volunteering", label: t(v2.stops.volunteering) },
-    { id: "contact", label: t(v2.stops.contact), main: true },
-  ];
+  /** Los proyectos hechos en cada trabajo, para enlazarlos desde la experiencia. */
+  const made = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
   const N = v2.nav;
-  const R = v2.results;
+  const P = v2.projects;
 
   return (
     <>
-      <a href="#method" className="skip">
-        {t(N.skip)}
-      </a>
-      <MotionButton className="skip skip-2" pause={t(N.pause)} resume={t(N.resume)} />
-      <Stage marks={Object.fromEntries(Object.entries(v2.marks).map(([k, x]) => [k, x[lang]])) as Record<keyof typeof v2.marks, string>} />
-      <Chrome
-        lang={lang}
-        name={p.name}
-        other={versionPath("v2", lang === "en" ? "es" : "en")}
-        nav={nav}
-        answers={answers}
-        t={{ main: t(N.main), menu: t(N.menu), close: t(N.close), home: t(N.home), lang: t(N.lang), langShort: t(N.langShort), cv: t(N.cv), agent: t(N.agent) }}
-      />
-      <main>
-        <section className="hero" id="top" data-stop="" data-nav="top">
+      <Poster id="portada" small />
+      <main id="main">
+        <section className="hero" id="top" data-stop="portada" data-nav="top">
           <div className="hero-in">
             <h1>
               <span className="sr-only">{p.name}. </span>
@@ -143,8 +87,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               <p>{t(v2.hero.who)}</p>
               <p>{t(v2.hero.now)}</p>
               <div className="acts">
-                <a href="#experience" className="btn">
-                  {t(v2.hero.work)}
+                <a href="#projects" className="btn">
+                  {t(v2.hero.work).replace("{n}", String(works.length))}
                 </a>
                 <a href={CV_URL} download className="btn-2">
                   {t(N.cv)}
@@ -162,10 +106,22 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           </dl>
         </section>
 
+        <section className="show" id="projects" data-nav="projects" data-target-id="projects" data-cover="">
+          <header>
+            <h2>{t(P.title)}</h2>
+            <p>{t(P.intro)}</p>
+          </header>
+          <Gallery
+            tiles={tiles(lang)}
+            filters={filters(lang)}
+            t={{ all: t(P.all), filter: t(P.filter), search: t(P.search), searchShort: t(P.searchShort), view: t(P.view), gallery: t(P.gallery), list: t(P.list), count: t(P.count), none: t(P.none), clear: t(P.clear), cols: { project: t(P.cols.project), before: t(P.cols.before), now: t(P.cols.now), state: t(P.cols.state) } }}
+          />
+        </section>
+
         <div id="method" data-nav="method" data-target-id="method">
           <h2 className="sr-only">{t(v2.method.title)}</h2>
           {v2.method.steps.map((s) => (
-            <Act key={s.id} nav="method">
+            <Act key={s.id} stop={s.id} nav="method">
               <h3 className="big">
                 <span className="lbl">{t(s.name)}</span>{" "}
                 {t(s.lead)}
@@ -175,43 +131,17 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           ))}
         </div>
 
-        <section className="paper" id="results" data-nav="results" data-target-id="results" data-cover="">
-          <div className="wrap">
-            <header className="paper-head">
-              <h2>{t(R.title)}</h2>
-              <p>{t(R.intro)}</p>
-            </header>
-            <table className="results">
-              <thead>
-                <tr>
-                  <th scope="col">{t(R.cols.task)}</th>
-                  <th scope="col">{t(R.cols.before)}</th>
-                  <th scope="col">{t(R.cols.built)}</th>
-                  <th scope="col">{t(R.cols.after)}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {R.tasks.map((x) => (
-                  <tr key={x.id}>
-                    <th scope="row">
-                      {t(x.label)}
-                      <span>{t(x.where)}</span>
-                    </th>
-                    <td data-col={t(R.cols.before)}>{t(x.before)}</td>
-                    <td data-col={t(R.cols.built)}>{t(x.built)}</td>
-                    <td data-col={t(R.cols.after)}>{t(x.after)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <Head id="experience" title={t(v2.experience.title)} text={t(v2.experience.intro)} />
-        {JOBS.map((id) => {
+        <header className="head" id="experience" data-nav="experience">
+          <h2>{t(v2.experience.title)}</h2>
+          <p>{t(v2.experience.intro)}</p>
+        </header>
+        {JOBS.map(([id, stop]) => {
           const e = job(id);
+          const mine = made(id);
+          // con muchos proyectos enlazados, la lista ya cuenta lo que dirían los demás puntos
+          const points = e.bullets.filter(has).slice(0, mine.length > 2 ? 1 : undefined);
           return (
-            <Act key={id} nav="experience" target={e.id}>
+            <Act key={id} stop={stop} nav="experience" target={e.id}>
               <h3 className="name">{e.company}</h3>
               <p className="role">
                 {t(e.role)}
@@ -221,84 +151,36 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 </span>
               </p>
               <Figures items={e.metrics} lang={lang} />
-              <ul className="pts">
-                {e.bullets.filter(has).map((b) => (
-                  <li key={(b as L).en}>{t(b as L)}</li>
-                ))}
-              </ul>
+              {points.length === 1 ? (
+                <p className="pt">{t(points[0] as L)}</p>
+              ) : (
+                <ul className="pts">
+                  {points.map((b) => (
+                    <li key={(b as L).en}>{t(b as L)}</li>
+                  ))}
+                </ul>
+              )}
+              {mine.length ? (
+                <div className="made">
+                  <h4>{t(P.here)}</h4>
+                  <ul>
+                    {mine.map((w) => (
+                      <li key={w.id}>
+                        <Link href={workPath(lang, w.id)} data-figure={w.id}>
+                          {t(w.name)}
+                        </Link>
+                        <span>{t(STATES[w.state])}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </Act>
           );
         })}
 
-        <Head id="projects" title={t(v2.projects.title)} text={t(v2.projects.intro)} />
-        <Act
-          nav="projects"
-          target="motionforge"
-          wide={
-            fmt?.kind === "formats" ? (
-              <Formats label={t(v2.projects.formats)} start={FORMATS[0]} items={fmt.items.filter((f) => formats[f.id]).sort((a, b) => FORMATS.indexOf(a.id) - FORMATS.indexOf(b.id)).map((f) => ({ id: f.id, name: t(f.name), text: t(f.text), ...formats[f.id] }))} />
-            ) : null
-          }
-        >
-          <h3 className="name">MotionForge</h3>
-          <p className="lead">{t(mf.oneLiner)}.</p>
-          <p>{t(mf.built)}</p>
-          {links("motionforge")}
-        </Act>
-        <Act nav="projects" target="quant-vol-stack">
-          <h3 className="name">Quant Vol Stack</h3>
-          <p className="lead">{t(project("quant-vol-stack").oneLiner)}.</p>
-          <p>{t(project("quant-vol-stack").built)}</p>
-          <Figures items={project("quant-vol-stack").metrics} lang={lang} />
-          <p className="fine">{t(project("quant-vol-stack").metricsNote!)}</p>
-          <p className="fine">{t(project("quant-vol-stack").caveat!)}</p>
-          {links("quant-vol-stack")}
-          <p className="fig-note">{t(v2.figure.quant)}</p>
-        </Act>
-        <Act nav="projects" target="oleacarb">
-          <h3 className="name">OleaCarb</h3>
-          <p className="lead">{t(project("oleacarb").oneLiner)}.</p>
-          <p>{t(project("oleacarb").built)}</p>
-          <Figures items={project("oleacarb").metrics} lang={lang} />
-          <p className="fine">{t(project("oleacarb").metricsNote!)}</p>
-          {links("oleacarb")}
-          <p className="fig-note">{t(v2.figure.oleacarb)}</p>
-        </Act>
-
         <div className="paper" data-cover="">
           <div className="wrap">
-            <section className="row" data-nav="projects">
-              <h2>{t(v2.projects.more)}</h2>
-              <ul className="more">
-                {MORE.map((id) => {
-                  const x = project(id);
-                  return (
-                    <li key={id} data-target-id={id}>
-                      <details name="proyectos">
-                        <summary>
-                          <strong>{t(x.name)}</strong>
-                          <span>{t(x.oneLiner)}</span>
-                          <em>{t(copy.status[x.status])}</em>
-                        </summary>
-                        <div>
-                          <p>{t(x.problem)}</p>
-                          <p>{t(x.built)}</p>
-                          {x.next && !isTodo(x.next) ? (
-                            <p>
-                              <b>{t(v2.projects.next)}.</b> {t(x.next as L)}
-                            </p>
-                          ) : null}
-                          {x.caveat ? <p className="fine">{t(x.caveat)}</p> : null}
-                          <p className="fine">{x.stack.map((s) => stackLabel(s, lang)).join(", ")}</p>
-                          {links(id)}
-                        </div>
-                      </details>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-
             <section className="row" id="education" data-nav="education">
               <h2>{t(v2.education.title)}</h2>
               <div className="cv">
@@ -405,7 +287,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           </div>
         </div>
 
-        <section className="contact" id="contact" data-stop="" data-nav="contact">
+        <section className="contact" id="contact" data-stop="contacto" data-nav="contact">
           <div className="contact-in">
             <h2 className="big">{t(v2.contact.title)}</h2>
             <p className="lead">{t(v2.contact.text)}</p>
@@ -428,7 +310,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               {link(p.links.github, "GitHub")}
             </p>
           </div>
-          <footer>
+          <footer data-foot="">
             <p>
               © {year} {p.name}. {t(v2.contact.offclock)}
             </p>
@@ -439,6 +321,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           </footer>
         </section>
       </main>
+      <PageIn />
     </>
   );
 }
