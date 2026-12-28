@@ -13,9 +13,8 @@ export function Poster({ id, small }: { id: string; small?: boolean }) {
   if (skip && on) return null;
   const src = poster(id, false);
   return (
-    <picture className="poster" aria-hidden="true">
+    <picture className="poster">
       <source media="(max-aspect-ratio: 95/100)" srcSet={poster(id, true)} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} srcSet={small ? `${src.replace(".webp", "-1280.webp")} 1280w, ${src} 1920w` : undefined} sizes={small ? "max(100vw, 160vh)" : undefined} alt="" width={1920} height={1200} fetchPriority="high" decoding="async" />
     </picture>
   );
