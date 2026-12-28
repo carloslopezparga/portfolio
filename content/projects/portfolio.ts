@@ -3,7 +3,7 @@ import type { Work } from "./types";
 export const thisSite: Work = {
   id: "portfolio",
   name: { es: "Esta web y su agente", en: "This site and its agent" },
-  line: { es: "Todas sus figuras están hechas con las mismas bolas de acero, y un agente contesta por mí.", en: "Every figure is made with the same steel beads, and an agent answers for me." },
+  line: { es: "Todo su 3D son las mismas bolas de acero, y un agente contesta por mí.", en: "Every figure is made with the same steel beads, and an agent answers for me." },
   place: "own",
   where: { es: "Proyecto propio, código abierto", en: "Own project, open source" },
   fields: ["web", "ai"],
@@ -33,7 +33,7 @@ export const thisSite: Work = {
     { name: { es: "Primero, una foto", en: "First, a photo" }, text: { es: "La página se lee desde el primer instante: la figura está ahí como imagen.", en: "The page is readable from the first moment: the figure is there as an image." } },
     { name: { es: "Luego, el 3D", en: "Then, the 3D" }, text: { es: "Se prepara a trozos cuando el navegador está libre, para no parar la lectura.", en: "It gets ready in pieces while the browser is idle, so reading never stops." } },
     { name: { es: "Se mide a sí mismo", en: "It measures itself" }, text: { es: "Si el equipo no llega, baja de calidad y, si hace falta, vuelve a las fotos.", en: "If the device cannot keep up, it lowers the quality and, if need be, goes back to photos." } },
-    { name: { es: "Y se comprueba", en: "And it is checked" }, text: { es: "Contraste, teclado, movimiento reducido y tres navegadores, con un programa que lo repasa todo.", en: "Contrast, keyboard, reduced motion and three browsers, with a program that goes over everything." } },
+    { name: { es: "Y se comprueba", en: "And it is checked" }, text: { es: "Un programa repasa el contraste, el teclado y tres navegadores.", en: "A program goes over contrast, keyboard use and three browsers." } },
   ],
   choices: [
     {

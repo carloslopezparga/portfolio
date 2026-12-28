@@ -27,6 +27,8 @@ interface Shot {
 
 const R: Area = [0.47, 1.0, 0.12, 0.94];
 const T: Area = [0, 1, 0.1, 0.5];
+/** En la página de un proyecto, en vertical, arriba está además el enlace para volver: la figura empieza por debajo. */
+const UNDER: Area = [0, 1, 0.142, 0.51];
 /** Los cuatro engranajes caben enteros; la cámara solo se inclina hacia el del trabajo que se está leyendo. */
 const X = TRAIN.flatMap((t) => [t.x - t.r, t.x + t.r]);
 const Y = TRAIN.flatMap((t) => [t.y - t.r, t.y + t.r]);
@@ -40,7 +42,7 @@ const gear = (i: number): Pick<Shot, "fig" | "k" | "c" | "w" | "h"> => ({
 });
 
 /** Los proyectos comparten hueco: el texto a la izquierda y la figura a la derecha; en vertical, arriba. */
-const work = (fig: FigureId, x: Partial<Shot> = {}): Shot => ({ fig, c: [0, 0, 0], w: 8.6, h: 6.6, yaw: -0.46, pitch: 0.18, l: R, p: T, ...x });
+const work = (fig: FigureId, x: Partial<Shot> = {}): Shot => ({ fig, c: [0, 0, 0], w: 8.6, h: 6.6, yaw: -0.46, pitch: 0.18, l: R, p: UNDER, ...x });
 
 const SHOTS: Record<string, Shot> = {
   portada: { fig: "proceso", c: [0.3, 0, 0], w: 19.6, h: 5.6, yaw: -0.3, pitch: 0.13, l: [0, 1, 0.425, 0.865], p: [0, 1, 0.56, 0.93], pc: [0.6, 0, 0], pw: 10.6, pyaw: -0.42 },
@@ -60,7 +62,7 @@ const SHOTS: Record<string, Shot> = {
   "leadership-brief": work("lupa", { w: 8.6, h: 6.6, yaw: -0.34, pitch: 0.08 }),
   "partner-pipeline": work("embudo", { c: [0, 0.05, 0], w: 7.6, h: 6.4, yaw: -0.3, pitch: 0.24 }),
   motionforge: work("secuencia", { c: [-0.9, 0, 0], w: 12.4, h: 5, yaw: -0.72, pitch: 0.15 }),
-  "quant-vol-stack": work("superficie", { c: [0, -0.1, 0], w: 12.4, h: 7, yaw: -0.62, pitch: 0.42, cover: { w: 11.6, h: 6.4 } }),
+  "quant-vol-stack": work("superficie", { c: [0, -0.1, 0], w: 12.4, h: 7, yaw: -0.62, pitch: 0.42, p: [0, 1, 0.12, 0.488], cover: { w: 11.6, h: 6.4 } }),
   oleacarb: work("laminas", { w: 9, h: 6.2, yaw: -0.5, pitch: 0.17, cover: { w: 8.6 } }),
   "job-hunt-copilot": work("girasol", { c: [0, 0.35, 0], w: 9.4, h: 6, yaw: -0.3, pitch: 0.4 }),
   "handover-demo": work("portal", { c: [0.1, 0, 0], w: 9.6, h: 5, yaw: -0.5, pitch: 0.24, cover: { c: [-0.2, 0, 0], w: 12.7, h: 5.4 } }),
