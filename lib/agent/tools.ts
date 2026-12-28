@@ -18,7 +18,7 @@ export function agentTools(site: Site = "v1"): Anthropic.Tool[] {
       eager_input_streaming: true,
       input_schema: {
         type: "object",
-        properties: { sectionId: { type: "string", enum: ids.sections, description: site === "v2" ? "top = opening, projects = the gallery of all his projects, method = how he works, experience, education, skills = tools, volunteering, contact." : "top = hero, now = current job and studies, experience, education, projects, skills, volunteering, contact." } },
+        properties: { sectionId: { type: "string", enum: ids.sections, description: site === "v2" ? "top = opening, profile = who he is, his current job and degree, experience, education, method = how he works, projects = six projects to start with (all of them are on their own page), skills = tools, volunteering, contact." : "top = hero, now = current job and studies, experience, education, projects, skills, volunteering, contact." } },
         required: ["sectionId"],
         additionalProperties: false,
       },

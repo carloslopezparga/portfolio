@@ -13,16 +13,33 @@ Todo el 3D es **un solo objeto que se reorganiza**. Las mismas bolas de acero vu
 | Sección | Figura | De dónde viene | Qué cuenta |
 | --- | --- | --- | --- |
 | Portada | proceso | la red 4-5-5-3 de la v1 | del desorden al sistema |
-| Cómo trabajo | el mismo proceso, de cerca, y dos columnas | barras de la v1 | detectar, automatizar y medir; la columna de «después» mide el 20 % de la de «antes», el dato real de Classy |
-| Experiencia | tren de cuatro engranajes | los engranajes de la v1 | un engranaje por trabajo; se ilumina el que se está leyendo |
+| Trayectoria | tren de cuatro engranajes | los engranajes de la v1 | un engranaje por trabajo; se ilumina el que se está leyendo |
+| Formación | tablero de Galton | las bolas de la v1 | caen por los clavos y se reparten en una distribución normal; encendido, el 5 % de arriba, que es a cuánta gente se le da, como mucho, una Matrícula de Honor |
+| Cómo trabajo | el mismo proceso, de lado a lado | la portada | tres pasos, cada uno encima de su parte: lo suelto, la red y los lotes iguales |
 | Contacto | globo | la esfera de la v1 | Madrid, encendido |
+| Todos los proyectos | un cubo que se ordena | | del desorden a la estantería |
 | Cada proyecto | la suya: 20 figuras | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
 
-Lo que se lee como un informe (la formación, las herramientas, el voluntariado y el cuerpo de cada proyecto) va sobre papel claro, sin 3D.
+Lo que se lee como un informe (el perfil, las herramientas, el voluntariado, las notas y el cuerpo de cada proyecto) va sobre papel claro, sin 3D.
+
+## La portada
+
+Es un portfolio entero, no un catálogo. Va en el orden en que se conoce a alguien:
+
+1. **Portada:** qué hace y cuatro cifras.
+2. **Perfil** (`Profile.tsx`): quién es, en una frase; el trabajo y los estudios de ahora, uno al lado del otro y con el mismo peso; y lo que se pregunta primero (dónde vive, qué busca, idiomas, con qué trabaja).
+3. **Trayectoria:** la línea de años y los cuatro trabajos.
+4. **Formación** (`Studies.tsx`): la ETSII-UPM, el curso de HarvardX y el colegio.
+5. **Cómo trabajo** (`Method.tsx`): tres pasos en una pantalla.
+6. **Proyectos:** una ventana con los seis primeros de la lista y un botón a [todos](#los-proyectos). Debajo, «Si buscas a alguien para».
+7. **Herramientas e idiomas, voluntariado y notas.**
+8. **Contacto.**
+
+`SOLO=portada node scripts/v2/check.mjs` comprueba ese orden y que los proyectos no se lleven más de una quinta parte de la página.
 
 ## Los proyectos
 
-La portada tiene una galería con todos, con filtros, buscador y vista en lista, y cada uno tiene su página: `/es/v2/proyectos/<id>` y `/v2/projects/<id>`. Todo sale de una ficha por proyecto en `content/projects/`.
+`/es/v2/proyectos` y `/v2/projects` los tienen todos, con filtros, buscador y vista en lista, y cada uno tiene su página: `/es/v2/proyectos/<id>` y `/v2/projects/<id>`. Con `?tema=prophero` o `?con=Supabase` se abre ya filtrada. Todo sale de una ficha por proyecto en `content/projects/`.
 
 Las páginas de lo que es público enseñan **capturas de verdad** (`Shots.tsx`, imágenes en `public/v2/capturas/`), que se abren a pantalla completa. Y cada página tiene **una pieza para tocar** (`components/v2/demos/`): una semana del informe, un embudo en el que cada bola es un contacto, el modelo económico de OleaCarb o la probabilidad de Quant Vol Stack con sus parámetros de verdad. Los datos inventados lo dicen en la propia pieza. Al final de la página, la ficha se puede guardar en PDF: sale en una hoja, con las reglas de impresión de `v2.css`.
 
@@ -46,7 +63,7 @@ También sale en vídeo, para una red o para una pantalla sin conexión: `node s
 
 ## Una página para cada tipo de puesto
 
-`/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
+`/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada y en la página de los proyectos salen en «Si buscas a alguien para».
 
 Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Al tocar un nombre o una línea, la imagen que sale al compartir el enlace se rehace sola en la rama (o `npm run proyecto`).
 
@@ -123,7 +140,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 ## Cómo está hecho
 
-- `app/v2/`: layout raíz, portada, página de proyecto y CSS propios. `components/v2/`: cabecera, agente, galería y el lienzo (`Stage.tsx`).
+- `app/v2/`: layout raíz, portada, páginas de dentro y CSS propios. `components/v2/`: cabecera, agente, galería y el lienzo (`Stage.tsx`).
 - El lienzo, la cabecera y el agente viven en el layout: al cambiar de página no se desmontan. Cada página dice sus paradas en el HTML con `data-stop="…"`; `track.ts` traduce el scroll a paradas y, al llegar a otra página, `World.route` lleva la cámara y las bolas a la figura nueva.
 - Next deja la página anterior montada y oculta para que «atrás» la encuentre igual. Por eso `components/v2/dom.ts` busca solo en lo que se ve.
 - `components/v2/world/`: el motor. `engine.ts` (cámara y cambio de figura), `beads.ts` (9.600 bolas en escritorio y 3.600 en el móvil, cada una un cuadrado que se ilumina como esfera, con muelle y empuje del puntero), `solid.ts` (acero mecanizado), `studio.ts` (los reflejos del plató, calculados en cada píxel: sin mapa de reflejos que preparar), `post.ts` (oclusión, foco, brillo y curva de película), `stations.ts` (qué figura lleva cada parada y su encuadre) y `figures/`, que se descargan de una en una cuando hacen falta.
@@ -133,12 +150,12 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las demos, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, el orden de la portada, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las demos, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 
-- **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en `content/quotes.ts`. Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las notas; mientras no haya, no se nota que falta.
-- **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola junto a la presentación, en el ordenador, y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
+- **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en `content/quotes.ts`. Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las herramientas; mientras no haya, no se nota que falta.
+- **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola en la portada (en el ordenador, junto a la presentación), en el perfil y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
 - Después de tocar una figura, rehacer sus imágenes: `npm run proyecto <proyecto>`, o `node scripts/v2/render.mjs fotos <parada>` si es de la portada. El resto de comandos, en la cabecera del script.
 - El código dice qué imágenes faltan y cuáles se han quedado viejas porque ha cambiado su texto (`node scripts/v2/render.mjs faltan`, con las huellas en `scripts/v2/og.json`). En una rama las hace [`imagenes.yml`](../../.github/workflows/imagenes.yml). Que haya cambiado una figura no lo nota: esas se piden a mano.
@@ -152,7 +169,7 @@ En [`muestras/`](muestras/):
 - `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
-- `portada.mp4` y `medida.mp4`: dos figuras en movimiento.
+- `portada.mp4` y `formacion.mp4`: dos figuras en movimiento.
 - `opciones-acento.jpg`: el mismo diseño con tres acentos. Está puesto el A. Para cambiarlo: `HEX.signal` en `components/v2/world/util.ts`, `--signal` en `app/v2/v2.css` y rehacer las fotos.
 
 ![Tres acentos](muestras/opciones-acento.jpg)

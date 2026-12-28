@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -68,10 +68,11 @@ const context = async (o) => {
   if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
   return c;
 };
-/** Las páginas de los proyectos, en el orden de la galería. */
-const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+/** La página con todos los proyectos y, en su orden, las de cada uno. */
+const WORKS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "projects" : "proyectos"}`);
+const works = async (page) => [...new Set([...(await (await fetch(BASE + page)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
 const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
-const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
+const [ES, EN] = [some(await works(WORKS[0])), some(await works(WORKS[1]))];
 /** Los enlaces de una lista de la portada. */
 const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
 const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
@@ -122,14 +123,17 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
-    for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
+    for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1201, 1280, 1920]) {
       await p.setViewportSize({ width: w, height: 800 });
       await p.waitForTimeout(120);
       const x = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (x > 0) over.push(`a ${w}px se sale ${x}px`);
+      // en la cabecera, cada cosa en un renglón
+      const two = await p.evaluate(() => __v(".hd a, .hd button").filter((e) => e.getBoundingClientRect().height > 50).map((e) => e.textContent));
+      if (two.length) over.push(`a ${w}px la cabecera se parte: ${two.join(", ")}`);
     }
     say(!over.length, `${u}: de 320 a 1920px no se sale nada`, over.join(" | "));
     await c.close();
@@ -348,7 +352,11 @@ await part("aspecto", async () => {
       if (!(await p.evaluate(() => matchMedia("(forced-colors: active)").matches))) wrong.push("no se ha activado");
       if (await p.evaluate(() => __v(".poster, .stage").length)) wrong.push("queda la foto detrás del texto");
       const paper = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      await p.goto(BASE + WORKS[0], { waitUntil: "load" });
+      await p.waitForTimeout(500);
       if ((await p.evaluate(() => getComputedStyle(__v('.chips [aria-pressed="true"]')[0], "::after").backgroundColor)) === paper) wrong.push("no se ve qué filtro está puesto");
+      await p.goto(BASE + LAB[0] + "?pieza=byhand", { waitUntil: "load" });
+      await p.waitForSelector(".try .balls i", { timeout: 6000 }).catch(() => wrong.push("no se abre la pieza de la cuenta"));
       if (!(await p.evaluate(() => __v(".try .balls i").every((e) => getComputedStyle(e).backgroundImage !== "none" || getComputedStyle(e).boxShadow !== "none")))) wrong.push("se pierden las bolas de la cuenta");
       await p.goto(BASE + PAINS[0] + "?tengo=weekly-report", { waitUntil: "load" });
       await p.waitForTimeout(500);
@@ -393,7 +401,7 @@ await part("galeria", async () => {
     [1280, 800],
     [390, 780],
   ]) {
-    const { p, c, errs } = await open(paths[0] + "?foto", w, h);
+    const { p, c, errs } = await open(WORKS[0] + "?foto", w, h);
     const count = () => p.locator(".wall li, .ledger tbody tr").count();
     const wrong = [];
     for (const x of await p.locator(".gal-bar .chips").first().locator("button").all()) {
@@ -512,14 +520,39 @@ const linked = async (u, twin) => {
   return wrong;
 };
 
+// la portada es un portfolio entero, no un catálogo: sus apartados, en su orden, y los proyectos, una ventana que no se lleva el recorrido
+await part("portada", async () => {
+  const ORDER = ["top", "profile", "experience", "prophero", "education", "method", "projects", "skills", "volunteering", "notes", "contact"];
+  for (const [i, u] of paths.entries()) {
+    const wrong = await linked(u, paths[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u + "?foto", w, h);
+      const r = await p.evaluate((ids) => {
+        const box = (id) => document.getElementById(id)?.getBoundingClientRect();
+        return { at: ids.map((id) => (box(id) ? Math.round(box(id).top + scrollY) : -1)), share: box("projects").height / document.documentElement.scrollHeight, tiles: document.querySelectorAll("#projects .wall li").length, nav: [...document.querySelectorAll(".hd-nav a")].map((a) => a.getAttribute("href")) };
+      }, ORDER);
+      const odd = ORDER.filter((_, k) => r.at[k] < 0 || (k && r.at[k] <= r.at[k - 1]));
+      if (odd.length) wrong.push(`a ${w}px falta o está fuera de su sitio: ${odd.join(", ")}`);
+      if (r.share > 0.18) wrong.push(`a ${w}px los proyectos ocupan el ${Math.round(r.share * 100)} % de la página`);
+      if (r.tiles < 4 || r.tiles > 8) wrong.push(`${r.tiles} proyectos en la ventana`);
+      const lost = r.nav.filter((x) => !ORDER.includes(x.slice(1)));
+      if (lost.length) wrong.push(`la cabecera lleva a ${lost.join(", ")}`);
+      wrong.push(...errs);
+      await c.close();
+    }
+    say(!wrong.length, `${u}: perfil, trayectoria, formación, método, proyectos, herramientas y contacto`, wrong.slice(0, 5).join(" | "));
+  }
+});
+
 // 8 a. las páginas por puesto, las notas y la de las cifras
 for (const [name, [es, en]] of [
+  ["indice", WORKS.map((u) => [u])],
   ["puestos", ROLES],
   ["notas", NOTES],
   ["cifras", NUMBERS.map((u) => [u])],
 ])
   await part(name, async () => {
-    say(es.length === en.length && es.length > (name === "cifras" ? 0 : 3), `${es.length} ${name}, en los dos idiomas`);
+    if (es.length > 1 || en.length > 1) say(es.length === en.length && es.length > 3, `${es.length} ${name}, en los dos idiomas`);
     for (const [i, u] of [...es, ...en].entries()) {
       const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, { puestos: 1, cifras: 2 }[name] ?? 0)), ...(await linked(u, [...en, ...es][i]))];
       say(!wrong.length, u, wrong.slice(0, 5).join(" | "));

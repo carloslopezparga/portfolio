@@ -23,16 +23,17 @@ import { weeklyReport } from "./weekly-report";
 export type { Work } from "./types";
 
 /**
- * Todos los proyectos, en el orden en que salen. Los dos primeros van en grande.
+ * Todos los proyectos, en el orden en que salen: el orden es el peso. Los primeros (SHOWN) son los de la ventana de la portada, y
+ * los dos primeros van en grande; conviene que ahí haya de todo (empresa, código abierto, datos, universidad).
  * Añadir uno: una ficha nueva en esta carpeta y su línea aquí (docs/v2/PROYECTOS.md). Lo demás sale solo.
  */
 export const works: Work[] = [
   weeklyReport,
   motionforge,
   launchReadiness,
+  payoutSystem,
   quantVolStack,
   oleacarb,
-  payoutSystem,
   revenueDashboard,
   shortlist,
   coolevolve,
@@ -48,6 +49,9 @@ export const works: Work[] = [
   mailAutopilot,
   machinedPart,
 ];
+
+/** Cuántos caben en la portada. Los demás, en su página. */
+export const SHOWN = 6;
 
 export const workIds = works.map((w) => w.id);
 export const work = (id: string) => works.find((w) => w.id === id);

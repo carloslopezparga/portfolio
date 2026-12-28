@@ -109,7 +109,7 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
     const find = (id: string) => inPage(`[data-target-id="${CSS.escape(id)}"]`)[0];
     const offs = [
       onUI("scroll_to", ({ sectionId }) => {
-        const id = sectionId === "now" ? "top" : sectionId;
+        const id = sectionId === "now" ? "profile" : sectionId;
         const el = byId(id);
         if (el) go(el);
         else router.push(`${versionPath("v2", lang)}#${id}`);
