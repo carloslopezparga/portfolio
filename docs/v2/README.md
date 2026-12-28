@@ -42,6 +42,8 @@ Se para en cuanto alguien mueve la página. Con la barra de abajo o las flechas 
 
 Las escenas están en `content/minute.ts` y no dicen nada que no esté ya en una ficha o en el perfil. Cada una se queda lo que se tarda en leerla, así que una frase más larga alarga el minuto.
 
+También sale en vídeo, para una red o para una pantalla sin conexión: `node scripts/v2/pelicula.mjs <es|en> <h|v> <salida.mp4>`, tumbado (1920 × 1080) o de pie (1080 × 1920). Se vuelve a grabar cuando cambien los textos. No lleva sonido.
+
 ## Una página para cada tipo de puesto
 
 `/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
