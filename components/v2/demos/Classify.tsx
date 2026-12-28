@@ -123,7 +123,7 @@ const T = {
     a: "La imagen",
     b: "Lo que resalta el filtro",
     c: "Resumida a la mitad",
-    k: "El filtro, 3 × 3",
+    k: "El filtro, 3\u00a0×\u00a03",
     foot: "Al entrenar, la red encuentra sola qué filtros le sirven. Aquí los eliges tú.",
     note: "La operación es la de verdad, calculada en tu navegador. Las señales son dibujos.",
     alt: { a: "Señal dibujada con bolas", b: "Resultado del filtro", c: "Resultado reducido a la mitad" },
@@ -144,7 +144,7 @@ const T = {
     a: "The image",
     b: "What the filter brings out",
     c: "Summed up at half the size",
-    k: "The filter, 3 × 3",
+    k: "The filter, 3\u00a0×\u00a03",
     foot: "During training the network finds out which filters it needs. Here you pick them.",
     note: "The operation is the real one, computed in your browser. The signs are drawings.",
     alt: { a: "Sign drawn with beads", b: "Result of the filter", c: "Result reduced to half" },
@@ -198,7 +198,7 @@ export default function Classify({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {t.why[filter]}
       </p>
       <div className="maps">

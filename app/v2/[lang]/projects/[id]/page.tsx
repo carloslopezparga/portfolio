@@ -16,7 +16,7 @@ import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { lastChange } from "@/lib/repo";
-import { notePath, problemsPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { notePath, problemsPath, SITE_URL, workPath, worksPath } from "@/lib/site";
 import { dates, nextOf, others, stackLabel } from "@/lib/works";
 
 /** Con el selector que pide la versión de texto: sin él, el iPhone la pinta como un emoji. */
@@ -52,7 +52,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const c = v2.work;
   const after = nextOf(w);
   const told = notes.filter((n) => n.work === w.id);
-  const home = versionPath("v2", lang);
+  const all = worksPath(lang);
   const when = dates(w, lang);
   const code = w.links?.find((l) => l.kind === "code")?.url;
   const touched = typeof code === "string" ? await lastChange(code) : null;
@@ -70,7 +70,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
         <section className="open" data-stop={w.id} data-nav="projects">
           <div className="open-in">
             <p className="crumb">
-              <Link href={`${home}#projects`}>
+              <Link href={all}>
                 <span aria-hidden="true">← </span>
                 {t(c.back)}
               </Link>
@@ -80,7 +80,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <dl className="card">
               <div>
                 <dt>{t(c.where)}</dt>
-                <dd>{PLACES[w.place] ? <Link href={`${home}?tema=${w.place}#projects`}>{t(w.where)}</Link> : t(w.where)}</dd>
+                <dd>{PLACES[w.place] ? <Link href={`${all}?tema=${w.place}`}>{t(w.where)}</Link> : t(w.where)}</dd>
               </div>
               <div>
                 <dt>{t(c.state)}</dt>
@@ -100,7 +100,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                   {w.fields.map((f, i) => (
                     <span key={f}>
                       {i ? ", " : null}
-                      <Link href={`${home}?tema=${f}#projects`}>{t(FIELDS[f])}</Link>
+                      <Link href={`${all}?tema=${f}`}>{t(FIELDS[f])}</Link>
                     </span>
                   ))}
                 </dd>
@@ -263,8 +263,8 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
 
         <section className="then" data-stop={after.id} data-nav="projects">
           <Link href={workPath(lang, after.id)} data-figure={after.id}>
-            <span className="lbl">{t(c.more)}</span>
-            <span className="name">{t(after.name)}</span>
+            <span className="lbl">{t(c.more)}</span>{" "}
+            <span className="name">{t(after.name)}</span>{" "}
             <span className="lead">{t(after.line)}</span>
           </Link>
           <Foot lang={lang} />

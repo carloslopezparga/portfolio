@@ -51,6 +51,12 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-repaso` | con ese repaso, antes de «En un minuto» y de los dos robots de GitHub, el que hace las imágenes y el que lo comprueba todo (#46) |
 | `respaldo/portfolio-2026-12-28-minuto` | con todo eso, antes de las preguntas de entrevista (#47) |
 | `respaldo/portfolio-2026-12-28-preguntas` | con las preguntas, antes de la página de los problemas (#48) |
+| `respaldo/portfolio-2026-12-28-problemas` | con la galería entera en la portada, antes de repartirla en perfil, trayectoria, formación, método y una ventana de proyectos (#49) |
+| `respaldo/portfolio-2026-12-28-estructura` | con la portada nueva, antes de los tres proyectos de PropHero que faltaban (#50) |
+| `respaldo/portfolio-2026-12-28-prophero` | con los veintitrés proyectos, antes de rehacer «En un minuto» con un poco de todo (#51) |
+| `respaldo/portfolio-2026-12-28-minuto-nuevo` | con «En un minuto» nuevo, antes de los cambios del lector de ofertas (#52) |
+| `respaldo/portfolio-2026-12-28-ofertas` | con el lector de ofertas nuevo, antes del repaso de accesibilidad y móvil (#53) |
+| `respaldo/portfolio-2026-12-28-dedo` | con lo que se toca más grande, antes de la prueba de los dos idiomas y del repaso de demos y textos (#54) |
 
 ## Qué toca la v2 de lo que ya había
 

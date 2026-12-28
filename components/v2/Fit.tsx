@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import type { Topic } from "@/lib/evidence";
-import { fromHash, type Hit, read, type Reading, toHash } from "@/lib/fit";
+import { fromHash, type Hit, read, type Reading, settle, toHash } from "@/lib/fit";
 import { dossierPath } from "@/lib/site";
 import { type Lang, Pick } from "./demos/kit";
 import { PrintButton } from "./PrintButton";
@@ -37,6 +37,7 @@ const T = {
     groups: { done: "Lo he hecho", studied: "Lo he estudiado", none: "No aparece en esta web" },
     must: "Si algo de esto es imprescindible, mejor saberlo ahora.",
     plus: "valorable",
+    or: "o",
     more: (n: number) => `y ${n} más`,
     facts: "Para comparar",
     asked: "Pide",
@@ -72,6 +73,7 @@ const T = {
     groups: { done: "I have done it", studied: "I have studied it", none: "Not on this site" },
     must: "If any of these is a must, better to know now.",
     plus: "nice to have",
+    or: "or",
     more: (n: number) => `and ${n} more`,
     facts: "To compare",
     asked: "Asks for",
@@ -126,8 +128,8 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
   const [given, setGiven] = useState<Reading | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const late = useDeferredValue(text);
-  const found = useMemo(() => read(late), [late]);
-  const r = given ?? found;
+  const found = useMemo(() => settle(read(late), (id) => topics.find((x) => x.id === id)!.level), [late, topics]);
+  const r: Reading & { instead?: Record<string, string[]> } = given ?? found;
 
   // un enlace con un resultado: solo trae los temas
   useEffect(() => {
@@ -151,9 +153,13 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
   const list: Shown[] = r.asks.map((hit) => ({ ...topics.find((x) => x.id === hit.id)!, hit }));
   const of = (level: Topic["level"]) => list.filter((x) => x.level === level);
   const [done, studied, none] = [of("done"), of("studied"), of("none")];
-  const quote = (h?: Hit) => h?.said.slice(0, 3).map((w) => (lang === "es" ? `«${w}»` : `“${w}”`)).join(", ");
-  /** las palabras de la oferta y si solo las valora */
-  const words = (h: Hit) => [quote(h), h.plus ? t.plus : ""].filter(Boolean).join(", ");
+  const quoted = (list: string[]) => list.map((w) => (lang === "es" ? `«${w}»` : `“${w}”`));
+  const quote = (h?: Hit) => (h ? quoted(h.said.slice(0, 3)).join(", ") : undefined);
+  /** las palabras de la oferta, las otras que también le valían y si solo las valora */
+  const words = (h: Hit) => {
+    const other = r.instead?.[h.id];
+    return [[quote(h), other ? `(${t.or} ${quoted(other.slice(0, 4)).join(", ")})` : ""].filter(Boolean).join(" "), h.plus ? t.plus : ""].filter(Boolean).join(", ");
+  };
   /** Los proyectos para el dossier: los que demuestran más cosas de las que pide. Lo que solo valora pesa la mitad. */
   const best = () => {
     const sum = new Map<string, number>();
@@ -215,6 +221,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
                   <div key={x.id}>
                     <dt>
                       {x.name}
+                      {level !== "none" && words(x.hit) ? " " : null}
                       {level !== "none" && words(x.hit) ? <small>{words(x.hit)}</small> : null}
                     </dt>
                     <dd>
@@ -246,8 +253,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {speak.map(({ h, x }) => (
                 <div key={x.id}>
                   <dt>
-                    {x.name}
-                    {h.plus ? <small>{t.plus}</small> : null}
+                    {x.name} {h.plus ? <small>{t.plus}</small> : null}
                   </dt>
                   <dd>{x.level ?? t.absent}</dd>
                 </div>
@@ -255,8 +261,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {r.years ? (
                 <div>
                   <dt>
-                    {t.exp}
-                    <small>{lang === "es" ? `«${r.years}»` : `“${r.years}”`}</small>
+                    {t.exp} <small>{lang === "es" ? `«${r.years}»` : `“${r.years}”`}</small>
                   </dt>
                   <dd>{t.years(record.since)}</dd>
                 </div>
@@ -264,8 +269,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {r.degree ? (
                 <div>
                   <dt>
-                    {t.degree}
-                    <small>{quote(r.degree)}</small>
+                    {t.degree} <small>{quote(r.degree)}</small>
                   </dt>
                   <dd>{record.degree}</dd>
                 </div>
@@ -273,8 +277,7 @@ export default function Fit({ lang, topics, languages, record, now, samples }: P
               {r.deal ? (
                 <div>
                   <dt>
-                    {t.deal}
-                    <small>{quote(r.deal)}</small>
+                    {t.deal} <small>{quote(r.deal)}</small>
                   </dt>
                   <dd>{now}</dd>
                 </div>

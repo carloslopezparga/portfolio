@@ -1,3 +1,5 @@
+import { billingSheet } from "./billing-sheet";
+import { clientTimeline } from "./client-timeline";
 import { contractRevenue } from "./contract-revenue";
 import { coolevolve } from "./cooling-agent";
 import { cs50ai } from "./cs50-ai";
@@ -16,6 +18,7 @@ import { partnerPipeline } from "./partner-pipeline";
 import { payoutSystem } from "./payout-system";
 import { thisSite } from "./portfolio";
 import { quantVolStack } from "./quant-vol-stack";
+import { renovationQueue } from "./renovation-queue";
 import { revenueDashboard } from "./revenue-dashboard";
 import type { Field, Place, State, Work } from "./types";
 import { weeklyReport } from "./weekly-report";
@@ -23,31 +26,38 @@ import { weeklyReport } from "./weekly-report";
 export type { Work } from "./types";
 
 /**
- * Todos los proyectos, en el orden en que salen. Los dos primeros van en grande.
+ * Todos los proyectos, en el orden en que salen: el orden es el peso. Los primeros (SHOWN) son los de la ventana de la portada, y
+ * los dos primeros van en grande; conviene que ahí haya de todo (empresa, código abierto, datos, universidad).
  * Añadir uno: una ficha nueva en esta carpeta y su línea aquí (docs/v2/PROYECTOS.md). Lo demás sale solo.
  */
 export const works: Work[] = [
   weeklyReport,
   motionforge,
   launchReadiness,
+  payoutSystem,
   quantVolStack,
   oleacarb,
-  payoutSystem,
   revenueDashboard,
   shortlist,
+  renovationQueue,
   coolevolve,
   leadershipBrief,
   contractRevenue,
   thisSite,
   oddsArbitrage,
   partnerPipeline,
+  clientTimeline,
   handover,
   githubProfile,
   cs50ai,
   office3d,
   mailAutopilot,
+  billingSheet,
   machinedPart,
 ];
+
+/** Cuántos caben en la portada. Los demás, en su página. */
+export const SHOWN = 6;
 
 export const workIds = works.map((w) => w.id);
 export const work = (id: string) => works.find((w) => w.id === id);

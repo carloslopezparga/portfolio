@@ -7,11 +7,11 @@ import { Player } from "@/components/v2/Player";
 import { Poster } from "@/components/v2/Poster";
 import { minute, scenes } from "@/content/minute";
 import { profile } from "@/content/profile";
-import { works } from "@/content/projects";
+import { work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
-import { cvPath, minutePath, versionPath, workPath } from "@/lib/site";
+import { cvPath, minutePath, versionPath, workPath, worksPath } from "@/lib/site";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -39,7 +39,6 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = <T,>(x: L<T>) => x[lang];
-  const home = versionPath("v2", lang);
   const last = scenes.length - 1;
 
   return (
@@ -59,6 +58,14 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
                   <p className="acts">
                     <Link className="btn-2" href={workPath(lang, s.work)} data-figure={s.work}>
                       {t(minute.see)}
+                      <span className="sr-only">: {t(work(s.work)!.name)}</span>
+                    </Link>
+                  </p>
+                ) : null}
+                {s.part ? (
+                  <p className="acts">
+                    <Link className="btn-2" href={`${versionPath("v2", lang)}#${s.part.id}`}>
+                      {t(s.part.label)}
                     </Link>
                   </p>
                 ) : null}
@@ -67,7 +74,7 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
                     <a className="btn" href={`mailto:${profile.email}`}>
                       {t(v2.work.write)}
                     </a>
-                    <Link className="btn-2" href={`${home}#projects`}>
+                    <Link className="btn-2" href={worksPath(lang)}>
                       {t(v2.hero.work).replace("{n}", String(works.length))}
                     </Link>
                     <Link className="btn-2" href={cvPath(lang)}>

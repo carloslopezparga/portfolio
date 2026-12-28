@@ -122,7 +122,7 @@ export default function Events({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {!waiting.length ? t.calm : waiting.length === 1 ? t.first(name(waiting[0].desk)) : t.many(waiting.length, name(waiting[0].desk))}
       </p>
       {waiting.length ? (

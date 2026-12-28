@@ -85,7 +85,7 @@ const T = {
     hot: "Temperatura más alta",
     code: "El mejor programa hasta ahora",
     air: "aire de la calle",
-    cap: "Energía de cada programa (control estándar = 100 %)",
+    cap: "Energía de cada programa (control estándar = 100\u00a0%)",
     ok: "vale",
     bad: "se pasa de temperatura",
     best: "el mejor",
@@ -210,7 +210,7 @@ export default function Evolve({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {!n ? t.start : cooked ? t.cheat : t.fine(pct(lang, 1 - b.e))}
       </p>
       <Tiles

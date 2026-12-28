@@ -31,6 +31,8 @@ export const rolePath = inner("for", "para");
 export const notePath = inner("notes", "notas");
 /** Las páginas sueltas: una dirección por idioma */
 const single = (en: string, es: string) => (lang: "en" | "es") => `${versionPath("v2", lang) === "/" ? "" : versionPath("v2", lang)}/${lang === "en" ? en : es}`;
+/** Todos los proyectos. Con ?tema=<filtro> o ?con=<palabra>, ya filtrados. */
+export const worksPath = single("projects", "proyectos");
 /** El CV en una página */
 export const cvPath = single("cv", "cv");
 /** Todas las cifras, con su fuente */
@@ -41,7 +43,7 @@ export const fitPath = single("fit", "encaje");
 export const dossierPath = single("dossier", "dossier");
 /** Todas las piezas interactivas. Con ?pieza=<id>, una de ellas. */
 export const labPath = single("try", "probar");
-/** Lo más fuerte, en nueve escenas que pasan solas (content/minute.ts) */
+/** Quién es, en nueve escenas que pasan solas (content/minute.ts) */
 export const minutePath = single("minute", "minuto");
 /** Las preguntas de una entrevista (content/questions.ts). Cada una, en #<id>. */
 export const questionsPath = single("questions", "preguntas");

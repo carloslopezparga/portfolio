@@ -111,7 +111,7 @@ export default function Arbitrage({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {(open ? t.yes : t.no)(pct(lang, Math.abs(gain), 1))} {open && took ? t.took(took) : null}
       </p>
       <div className="odds">

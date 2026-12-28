@@ -56,8 +56,7 @@ export function Check({ children, hint, checked, onChange, disabled }: { childre
     <label className="chk">
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span>
-        {children}
-        {hint ? <small>{hint}</small> : null}
+        {children} {hint ? <small>{hint}</small> : null}
       </span>
     </label>
   );
@@ -100,8 +99,7 @@ export function Tiles({ items }: { items: { label: string; value: string; sub?: 
         <div key={x.label}>
           <dt>{x.label}</dt>
           <dd>
-            {x.value}
-            {x.sub ? <small>{x.sub}</small> : null}
+            {x.value} {x.sub ? <small>{x.sub}</small> : null}
           </dd>
         </div>
       ))}

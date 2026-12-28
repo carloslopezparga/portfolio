@@ -48,17 +48,26 @@ const SHOTS: Record<string, Shot> = {
   portada: { fig: "proceso", c: [0.3, 0, 0], w: 19.6, h: 5.6, yaw: -0.3, pitch: 0.13, l: [0, 1, 0.425, 0.865], p: [0, 1, 0.56, 0.93], pc: [0.6, 0, 0], pw: 10.6, pyaw: -0.42 },
   detecto: { fig: "proceso", k: 1, c: [-6.2, 0, 0], w: 6.4, h: 6.4, yaw: 0.36, pitch: 0.1, l: [0.52, 1.06, 0.12, 0.94], p: T },
   automatizo: { fig: "proceso", c: [0.4, 0, 0], w: 7.6, h: 6, yaw: -0.52, pitch: 0.14, l: R, p: T },
-  mido: { fig: "medida", c: [0.1, -0.1, 0], w: 7.8, h: 6.6, yaw: -0.46, pitch: 0.2, l: R, p: T },
+  // el proceso entero otra vez, de lado a lado: cada paso se lee encima de su parte
+  metodo: { fig: "proceso", c: [0.3, 0, 0], w: 18.8, h: 5.4, yaw: -0.16, pitch: 0.1, l: [0, 1, 0.53, 0.95], p: T, pc: [0.4, 0, 0], pw: 9.4, pyaw: -0.42 },
+  // los estudios: el tablero entero y, después, la campana de frente
+  etsii: { fig: "campana", c: [0, 0.16, 0], w: 8.9, h: 7.5, yaw: -0.4, pitch: 0.1, l: R, p: T },
+  estudios: { fig: "campana", c: [0.25, -1.55, 0], w: 8, h: 4.4, yaw: 0.2, pitch: 0.2, l: R, p: T, pw: 7.4 },
   prophero: { ...gear(0), yaw: -0.42, pitch: 0.16, l: R, p: T },
   lalala: { ...gear(1), yaw: -0.5, pitch: 0.12, l: R, p: T },
   induforum: { ...gear(2), yaw: -0.34, pitch: 0.2, l: R, p: T },
   classy: { ...gear(3), yaw: -0.46, pitch: 0.24, l: R, p: T },
+  // su apertura no llena la pantalla: la figura acaba donde empieza la galería
+  proyectos: { fig: "orden", c: [0.6, 0, 0], w: 7, h: 5.4, yaw: -0.42, pitch: 0.2, l: [0.5, 1, 0.12, 0.74], p: UNDER },
   contacto: { fig: "globo", c: [0, 0, 0], w: 7.8, h: 7.6, yaw: 0, pitch: 0.1, l: [0.5, 1, 0.1, 0.92], p: [0, 1, 0.655, 0.985], pw: 7.2 },
 
   "weekly-report": work("hojas", { c: [-0.5, 0, 0], w: 8.6, h: 6.8, cover: { c: [-0.8, 0, 0], w: 9.6 } }),
   "launch-readiness": work("columnas", { c: [0, -0.1, 0], w: 9.2, h: 6.4, yaw: -0.24, pitch: 0.16 }),
   "revenue-dashboard": work("series", { c: [0.1, -0.2, 0], w: 9, h: 6.6, yaw: -0.52, pitch: 0.22 }),
   "contract-revenue": work("balanza", { c: [0, -0.3, 0], w: 8.4, h: 6.4, yaw: -0.4, pitch: 0.15 }),
+  "renovation-queue": work("cola", { c: [0.9, 0.1, 0], w: 10.2, h: 5, yaw: -0.8, pitch: 0.26, cover: { w: 11 } }),
+  "client-timeline": work("calendario", { c: [0, 0, 0], w: 8.9, h: 6.4, yaw: -0.4, pitch: 0.14 }),
+  "billing-sheet": work("traspaso", { c: [0.35, -0.1, 0], w: 10.6, h: 5.8, yaw: -0.2, pitch: 0.18, cover: { w: 11.4 } }),
   "leadership-brief": work("lupa", { w: 8.6, h: 6.6, yaw: -0.34, pitch: 0.08 }),
   "partner-pipeline": work("embudo", { c: [0, 0.05, 0], w: 7.6, h: 6.4, yaw: -0.3, pitch: 0.24 }),
   motionforge: work("secuencia", { c: [-0.9, 0, 0], w: 12.4, h: 5, yaw: -0.72, pitch: 0.15 }),

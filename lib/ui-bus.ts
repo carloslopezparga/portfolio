@@ -8,7 +8,7 @@ import type { SectionId } from "@/content/types";
  * against the lists in lib/agent/site.ts before they get here.
  */
 export type UIAction =
-  | { type: "scroll_to"; sectionId: SectionId | "method" }
+  | { type: "scroll_to"; sectionId: SectionId | "method" | "profile" }
   | { type: "highlight"; targetId: string }
   | { type: "open_project"; projectId: string }
   | { type: "download_cv" }

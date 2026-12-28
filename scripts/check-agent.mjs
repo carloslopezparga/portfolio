@@ -31,7 +31,7 @@ const { asPage, asRole, asSite, idsFor } = await import("../lib/agent/site.ts");
 const { works } = await import("../content/projects/index.ts");
 const { roles } = await import("../content/roles.ts");
 const { notes } = await import("../content/notes.ts");
-const { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, SITE_VERSION, workPath } = await import("../lib/site.ts");
+const { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, SITE_VERSION, workPath, worksPath } = await import("../lib/site.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
 const { localAnswer } = await import("../lib/agent/local.ts");
 
@@ -138,8 +138,8 @@ check(`v2: the ${works.length} project cards are in the facts, with their id, st
   assert.ok(!/(\+\d{2}[\s\d]{8,}|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{3}\b)/.test(facts2), "looks like a phone number");
 });
 
-check("v2: the CV, the dossier, the card, the demos, the figures, the fit page, every kind of job and every note are in the facts, with their address in both languages", () => {
-  const list = [[cvPath("en"), cvPath("es")], [dossierPath("en"), dossierPath("es")], [cardPath("en"), cardPath("es")], [labPath("en"), labPath("es")], [minutePath("en"), minutePath("es")], [questionsPath("en"), questionsPath("es")], [problemsPath("en"), problemsPath("es")], [figuresPath("en"), figuresPath("es")], [fitPath("en"), fitPath("es")], ...roles.map((r) => [rolePath("en", r.slug.en), rolePath("es", r.slug.es)]), ...notes.map((n) => [notePath("en", n.slug.en), notePath("es", n.slug.es)])];
+check("v2: the page with every project, the CV, the dossier, the card, the demos, the figures, the fit page, every kind of job and every note are in the facts, with their address in both languages", () => {
+  const list = [[`${worksPath("en")} `, `${worksPath("es")}\n`], [cvPath("en"), cvPath("es")], [dossierPath("en"), dossierPath("es")], [cardPath("en"), cardPath("es")], [labPath("en"), labPath("es")], [minutePath("en"), minutePath("es")], [questionsPath("en"), questionsPath("es")], [problemsPath("en"), problemsPath("es")], [figuresPath("en"), figuresPath("es")], [fitPath("en"), fitPath("es")], ...roles.map((r) => [rolePath("en", r.slug.en), rolePath("es", r.slug.es)]), ...notes.map((n) => [notePath("en", n.slug.en), notePath("es", n.slug.es)])];
   for (const path of list.flat()) assert.ok(facts2.includes(path), `missing ${path}`);
   assert.ok(!systemPrompt("v1").includes(cvPath("es")), "v1 is told about pages it does not link to");
 });
@@ -152,6 +152,8 @@ check("v2: every [id] it is told about is one its tools accept, and v1 ids it do
   assert.equal(validateAction("open_project", { projectId: works[0].id }).ok, registry.projects.includes(works[0].id));
   assert.equal(validateAction("scroll_to", { sectionId: "method" }, "v2").ok, true);
   assert.equal(validateAction("scroll_to", { sectionId: "method" }).ok, false);
+  assert.equal(validateAction("scroll_to", { sectionId: "profile" }, "v2").ok, true);
+  assert.equal(validateAction("scroll_to", { sectionId: "profile" }).ok, false);
   assert.equal(validateAction("scroll_to", { sectionId: "now" }, "v2").ok, false);
   assert.equal(asSite("v2"), "v2");
   assert.equal(asPage("v2", works[0].id), works[0].id);
@@ -204,7 +206,8 @@ check("without AI: projects, companies, tools and facts are found by the way peo
     ["es", "¿Qué proyectos tiene?", new RegExp(`^Hay ${works.length}\\.`)],
     ["es", "¿quién es Carlos?", /Estudiante de Ingeniería Industrial/],
     ["es", "hola", /^Hola\./],
-    ["es", "¿Ha liderado equipos?", /^Dirigir un equipo: se ve en \[OleaCarb\]/],
+    ["es", "¿Ha liderado equipos?", /^Carlos lo contesta así: «Sí: un equipo de ocho, y voluntarios\.».*#dirigir\)/],
+    ["en", "Has he led a team?", /a team of eight.*#dirigir\)/],
     ["en", "Can he code?", /^Python: .*TypeScript/],
     ["es", "¿Por qué contratarle?", /^−80\u00a0% en el ciclo de pagos.*\(\/es\/v2\/cifras\)\.$/],
     ["en", "what are his strengths?", /^−80% in the payment cycle.*\(\/v2\/figures\)\.$/],

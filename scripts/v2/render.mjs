@@ -11,7 +11,7 @@
  *   node scripts/v2/render.mjs tarjeta                                → public/v2/papel/tarjeta.jpg: el anverso de la tarjeta
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
- *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,probar,minuto,preguntas,problemas,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs og [portada,proyecto,proyectos,puesto-ai,nota-edge,cifras,encaje,probar,minuto,preguntas,problemas,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
  *   node scripts/v2/render.mjs banner <carpeta>                       → linkedin-{en,es}.png: la portada para el perfil de LinkedIn (1584 × 396, al doble)
  *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
@@ -44,13 +44,13 @@ const sharp = need("sharp");
 /** Las paradas de la portada, los proyectos, los puestos y las notas, leídos del propio código. */
 async function lists() {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
-  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  await esbuild.build({ stdin: { contents: `export { HOME, INNER } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
   return import(out);
 }
-const { HOME, works, workIds, roles, notes, v2, minute, interview, questions, problems, solved } = await lists();
-const STATIONS = [...HOME, ...workIds];
+const { HOME, INNER, works, workIds, roles, notes, v2, minute, interview, questions, problems, solved } = await lists();
+const STATIONS = [...HOME, ...INNER, ...workIds];
 /** el segundo en el que cada figura se lee mejor (las demás, a los 8) */
-const AT = { portada: 12, detecto: 18.6, automatizo: 12, mido: 9, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
+const AT = { portada: 12, detecto: 18.6, automatizo: 12, metodo: 12, etsii: 7, estudios: 7, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
 const when = (id) => AT[id] ?? 8;
 
 const entry = `
@@ -116,6 +116,7 @@ const CARDS = [
   ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
   ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
   ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
+  { id: "proyectos", stop: "proyectos", title: v2.projects.title, line: v2.projects.meta },
   { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
   { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
   { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "Each one, with its own demo.", es: "Cada uno, con su demo." } },
@@ -260,8 +261,8 @@ if (cmd === "faltan") {
   const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
   await page.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
   body{margin:0;width:1280px;height:440px;box-sizing:border-box;padding:64px 68px;color:#eef2f7;font-family:P;background:linear-gradient(90deg,#080d16 0 36%,#080d16cc 46%,transparent 62%),url(data:image/png;base64,${bg}) 0 0/1280px 440px}
-  p{margin:0;font:500 26px/1.2 P}h1{margin:64px 0 0;max-width:10.4em;font:400 52px/1.1 P;letter-spacing:-.03em}h1+p{margin-top:26px;font:400 21px/1.4 P;color:#b6c1cf}</style>
-  <p>Carlos López Parga</p><h1>I turn manual operations into automated systems.</h1><p>20 projects, in English and Spanish</p>`.replace("20 projects", `${works.length} projects`));
+  p{margin:0;font:500 26px/1.2 P}h1{margin:52px 0 0;max-width:10.4em;font:400 52px/1.1 P;letter-spacing:-.03em}h1+p{margin-top:26px;font:400 21px/1.4 P;color:#b6c1cf}</style>
+  <p>Carlos López Parga</p><h1>I turn manual operations into automated systems.</h1><p>Industrial Engineering at ETSII-UPM<br>Tech Operations at PropHero</p>`);
   await page.evaluate(() => document.fonts.ready);
   const f = path.join(ROOT, "docs/hero.webp");
   await sharp(await page.screenshot()).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(f);

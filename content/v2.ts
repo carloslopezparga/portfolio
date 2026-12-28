@@ -2,7 +2,11 @@
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
  * los de cada proyecto, en su ficha de content/projects/.
  */
-import type { Experience, L, Metric } from "./types";
+import { works } from "./projects";
+import type { Experience, L, Metric, RefId } from "./types";
+
+/** Los de PropHero que están en marcha: en producción, en validación o listos para activar. Un piloto no cuenta. */
+const RUNNING = works.filter((w) => w.place === "prophero" && ["live", "review", "ready"].includes(w.state)).length;
 
 export const v2 = {
   meta: {
@@ -32,8 +36,9 @@ export const v2 = {
   },
   stops: {
     top: { en: "Home", es: "Inicio" },
+    profile: { en: "Profile", es: "Perfil" },
     method: { en: "How I work", es: "Cómo trabajo" },
-    experience: { en: "Experience", es: "Experiencia" },
+    experience: { en: "Experience", es: "Trayectoria" },
     projects: { en: "Projects", es: "Proyectos" },
     education: { en: "Education", es: "Formación" },
     skills: { en: "Tools", es: "Herramientas" },
@@ -47,7 +52,30 @@ export const v2 = {
     now: { en: "Based in Madrid. Open to internships in 2027.", es: "Vivo en Madrid. Busco prácticas para 2027." },
     /** {n}: cuántos hay en content/projects */
     work: { en: "See the {n} projects", es: "Ver los {n} proyectos" },
+    projects: { en: "See the projects", es: "Ver los proyectos" },
     facts: { en: "In figures", es: "En cifras" },
+  },
+  /** Quién es, justo debajo de la portada. Los datos (puesto, carrera, idiomas, herramientas) salen del perfil. */
+  profile: {
+    title: { en: "Profile", es: "Perfil" },
+    lead: {
+      en: "I have worked in operations since 2024 while studying engineering. What joins the two is the software I build: tools that take manual work off a team.",
+      es: "Trabajo en operaciones desde 2024 y estudio ingeniería a la vez. Lo que une las dos cosas es el software que construyo: herramientas que le quitan trabajo manual a un equipo.",
+    },
+    now: { en: "Right now", es: "Ahora mismo" },
+    work: { en: "Work", es: "Trabajo" },
+    studies: { en: "Studies", es: "Estudios" },
+    moreWork: { en: "What I do at PropHero", es: "Qué hago en PropHero" },
+    moreStudies: { en: "What I study at ETSII", es: "Qué estudio en la ETSII" },
+    lives: { en: "Based in", es: "Vivo en" },
+    wants: { en: "Looking for", es: "Busco" },
+    wantsText: { en: "Internships in 2027", es: "Prácticas para 2027" },
+    uses: { en: "I work with", es: "Trabajo con" },
+    /** ids de content/profile.ts */
+    stack: ["llm-apis", "claude-code", "n8n", "excel-vba", "python", "sql", "nextjs", "supabase"],
+    allTools: { en: "Where I have used each one", es: "Dónde he usado cada una" },
+    off: { en: "Outside work", es: "Fuera del trabajo" },
+    offText: { en: "Drums, DJing, golf and sailing", es: "Batería, DJ, golf y vela" },
   },
   /** Las cuatro cifras de la portada: salen del perfil (métricas de cada puesto y matrículas de honor). */
   facts: {
@@ -58,12 +86,9 @@ export const v2 = {
   },
   method: {
     title: { en: "How I work", es: "Cómo trabajo" },
-    seen: { en: "See it in", es: "Se ve en" },
-    /** `proof`: los proyectos que lo demuestran */
     steps: [
       {
         id: "detecto",
-        proof: ["launch-readiness", "contract-revenue", "revenue-dashboard"],
         name: { en: "Detect", es: "Detecto" },
         lead: { en: "First I look for what people keep doing by hand.", es: "Primero busco lo que se repite a mano." },
         text: {
@@ -73,7 +98,6 @@ export const v2 = {
       },
       {
         id: "automatizo",
-        proof: ["weekly-report", "leadership-brief", "payout-system"],
         name: { en: "Automate", es: "Automatizo" },
         lead: { en: "Then I turn it into a system.", es: "Después lo convierto en un sistema." },
         text: {
@@ -83,12 +107,11 @@ export const v2 = {
       },
       {
         id: "mido",
-        proof: ["payout-system", "quant-vol-stack"],
         name: { en: "Measure", es: "Mido" },
         lead: { en: "And I check that the change shows.", es: "Y compruebo que el cambio se nota." },
         text: {
-          en: "The two columns are the payment cycle at Classy Night Society before and after my system: 80% shorter.",
-          es: "Las dos columnas son el ciclo de pagos de Classy Night Society antes y después de mi sistema: un 80\u00a0% menos.",
+          en: "Before and after, with the same yardstick. The payment cycle at Classy Night Society came out 80% shorter.",
+          es: "Antes y después, con la misma vara. El ciclo de pagos de Classy Night Society quedó en un 80\u00a0% menos.",
         },
       },
     ],
@@ -103,25 +126,29 @@ export const v2 = {
   /**
    * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
    * que la v2 sea la portada, esto pasa al perfil. Lo de PropHero resume sus fichas de content/projects: a propósito en
-   * genérico, sin nombres internos ni cifras de la empresa. El 6 es cuántas hay.
+   * genérico, sin nombres internos ni cifras de la empresa. Cuántos hay en marcha se cuenta solo, con el estado de cada ficha.
    */
   jobs: {
     prophero: {
+      summary: {
+        en: "I am the bridge between Operations and Technology at a proptech: I find the manual work in each workflow and turn it into internal tools, which I build with AI coding agents.",
+        es: "Hago de puente entre Operaciones y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas, que construyo con agentes de programación.",
+      },
       bullets: [
         {
           en: "I am the bridge between Operations and Technology: I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
           es: "Soy el puente entre Operaciones y Tecnología: acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
         },
         {
-          en: "In production: the weekly project report, which drafts itself from the team's notes, and a tracker that shows what each launch still needs.",
-          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo, y un tracker que dice qué le falta a cada lanzamiento.",
+          en: "In production: the weekly project report, which drafts itself from the team's notes, a tracker that shows what each launch still needs, and the renovation queue.",
+          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo; un tracker que dice qué le falta a cada lanzamiento, y la cola de entrada en obra.",
         },
         {
-          en: "Being validated with their users: a revenue dashboard that matches the team's figures with Finance's, revenue worked out from each contract, a partner pipeline and a brief for leadership.",
-          es: "En validación con sus usuarios: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos calculados según contrato, un embudo de captación y un resumen para dirección.",
+          en: "Being validated: a revenue dashboard that matches the team's figures with Finance's, revenue by contract, the dates each client is given, a partner pipeline and a leadership brief.",
+          es: "En validación: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos según contrato, los plazos de cada cliente, la captación y un resumen para dirección.",
         },
       ],
-      metrics: [{ value: 6, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
+      metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
     },
   } satisfies Record<string, Partial<Experience>>,
   /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
@@ -185,7 +212,7 @@ export const v2 = {
     /** en el pie y en el menú */
     name: { en: "Try the demos", es: "Demos para probar" },
     /** desde la galería y desde la pieza de la portada; {n}: cuántas hay */
-    all: { en: "Try all {n}", es: "Probar las {n}" },
+    all: { en: "Try the {n} demos", es: "Probar las {n} demos" },
     ui: {
       pick: { en: "Pick one", es: "Elige una" },
       work: { en: "From the project", es: "Del proyecto" },
@@ -206,7 +233,7 @@ export const v2 = {
       copy: { en: "Copy the link", es: "Copiar el enlace" },
       copied: { en: "Copied", es: "Copiado" },
       print: { en: "Print ten cards", es: "Imprimir diez tarjetas" },
-      how: { en: "Two A4 pages, printed on both sides. Each card is 85 × 55 mm.", es: "Dos páginas A4, a doble cara. Cada tarjeta mide 85 × 55 mm." },
+      how: { en: "Two A4 pages, printed on both sides. Each card is 85\u00a0×\u00a055 mm.", es: "Dos páginas A4, a doble cara. Cada tarjeta mide 85\u00a0×\u00a055 mm." },
       /** {x}: la dirección */
       code: { en: "QR code that opens {x}", es: "Código QR que abre {x}" },
       front: { en: "Front", es: "Anverso" },
@@ -232,7 +259,7 @@ export const v2 = {
       },
       {
         name: { en: "It tells a must from a nice-to-have", es: "Distingue lo que pide de lo que valora" },
-        text: { en: "The company's introduction and the benefits are not requirements, so it skips them. What the posting calls a plus is marked as one.", es: "La presentación de la empresa y los beneficios no son requisitos, así que se los salta. Lo que la oferta pone como valorable sale marcado." },
+        text: { en: "It skips the company's introduction and the benefits, and marks what is only a plus. In “Java, C++ or Python”, one is enough.", es: "Se salta la presentación de la empresa y los beneficios, y marca lo que solo es valorable. En «Java, C++ o Python», basta con una." },
       },
       {
         name: { en: "It is my Shortlist, the other way round", es: "Es mi Shortlist, al revés" },
@@ -257,7 +284,7 @@ export const v2 = {
     studies: { en: "At school", es: "En los estudios" },
     whole: { en: "See the project", es: "Ver el proyecto" },
     sources: {
-      prophero: { en: "All six are on this site, each with its status.", es: "Los seis están en esta web, cada uno con su estado." },
+      prophero: { en: "They are all on this site, each with its status. Pilots do not count.", es: "Están todos en esta web, cada uno con su estado. Los pilotos no cuentan." },
       "grupo-lalala": { en: "From the CV. Approximate, for the whole company.", es: "Del CV. Aproximadas, de toda la empresa." },
       induforum: { en: "From the CV. Employers that take part in each edition of the fair.", es: "Del CV. Empresas que participan en cada edición de la feria." },
       "classy-night-society": { en: "From the CV. The payment cycle before and after the system.", es: "Del CV. El ciclo de pagos antes y después del sistema." },
@@ -296,7 +323,7 @@ export const v2 = {
     whole: { en: "The whole project", es: "El proyecto entero" },
     next: { en: "Next note", es: "Siguiente nota" },
   },
-  /** La galería de la portada. */
+  /** La ventana de la portada y la página con todos. */
   projects: {
     title: { en: "Projects", es: "Proyectos" },
     intro: {
@@ -316,6 +343,14 @@ export const v2 = {
     none: { en: "No project mentions “{q}”.", es: "Ningún proyecto menciona «{q}»." },
     clear: { en: "Show them all", es: "Ver todos" },
     here: { en: "What I have built here", es: "Lo que he construido aquí" },
+    /** en un puesto con muchos; {n}: los que no caben */
+    moreHere: { en: "and {n} more", es: "y {n} más" },
+    /** la ventana de la portada: unos pocos, y de todo */
+    few: { en: "To start with: tools a company works with, open source, research and engineering.", es: "Para empezar: herramientas con las que trabaja una empresa, código abierto, investigación e ingeniería." },
+    /** {n}: cuántos hay */
+    see: { en: "See all {n} projects", es: "Ver los {n} proyectos" },
+    /** en su página; al compartir el enlace */
+    meta: { en: "Tools in production, open source, research and engineering work, each with its page and a demo.", es: "Herramientas en producción, código abierto, investigación y trabajos de ingeniería, cada uno con su página y una demo." },
   },
   /** La página de un proyecto. */
   work: {
@@ -369,16 +404,23 @@ export const v2 = {
     carbono: { en: "Carbon", es: "Carbono" },
     sodio: { en: "Sodium", es: "Sodio" },
     madrid: { en: "Madrid", es: "Madrid" },
+    honor: { en: "Top 5%", es: "El 5\u00a0% de arriba" },
   } satisfies Record<string, L>,
   education: {
     title: { en: "Education", es: "Formación" },
     honours: { en: "Matrícula de Honor, the top distinction (at most 5% of each class), in Statistics and in Design of Experiments and Regression.", es: "Matrícula de Honor, que se da como mucho al 5\u00a0% de cada clase, en Estadística y en Diseño de Experimentos y Regresión." },
+    /** desde el curso, a lo que hizo en él */
+    course: { en: "The models I built in the course", es: "Los modelos que hice en el curso" },
+    /** el rótulo del «2» */
+    honoursFigure: { en: "Matrículas de Honor, in Statistics and in Design of Experiments and Regression. At most 5% of each class get one.", es: "Matrículas de Honor, en Estadística y en Diseño de Experimentos y Regresión. Se dan como mucho al 5\u00a0% de cada clase." },
     exchange: { en: "Exchange at École des Ponts ParisTech, September to December 2027.", es: "Intercambio en la École des Ponts ParisTech, de septiembre a diciembre de 2027." },
   },
   skills: {
     title: { en: "Tools, and where I have used them", es: "Herramientas y dónde las he usado" },
     skill: { en: "Tool", es: "Herramienta" },
     used: { en: "Used in", es: "Usada en" },
+    /** dónde más, además de lo que dice el perfil, que también usa la v1 */
+    extra: { operations: ["prophero"] } as Partial<Record<string, RefId[]>>,
     /** lleva a la galería con esa herramienta en el buscador */
     more: { en: "and {n} more", es: "y {n} más" },
     also: { en: "Also", es: "También" },

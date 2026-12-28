@@ -23,18 +23,18 @@ const T = {
     capex: "Inversión frente a la estimada",
     bone: "Coste del hueso",
     aid: "Ayuda a la inversión",
-    aids: [[0, "No"], [0.1, "10 %"], [0.2, "20 %"], [0.3, "30 %"]] as const,
+    aids: [[0, "No"], [0.1, "10\u00a0%"], [0.2, "20\u00a0%"], [0.3, "30\u00a0%"]] as const,
     reset: "Volver al caso de la memoria",
     irr: "TIR real",
-    npv: "VAN al 8 %",
+    npv: "VAN al 8\u00a0%",
     pay: "Se recupera en",
     years: (n: string) => `${n} años`,
     never: "no se recupera",
     from: "desde que arranca",
     min: "Precio mínimo",
     minSub: "para no perder dinero",
-    yes: "Sale a cuenta: rinde más del 8 % que se le pide.",
-    no: "No sale a cuenta: rinde menos del 8 % que se le pide.",
+    yes: "Sale a cuenta: rinde más del 8\u00a0% que se le pide.",
+    no: "No sale a cuenta: rinde menos del 8\u00a0% que se le pide.",
     cash: "Dinero acumulado, en millones de euros",
     this: "tu caso",
     memo: "memoria",
@@ -142,7 +142,7 @@ export default function Plant({ lang }: DemoProps) {
         </>
       }
     >
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {r.npv > 0 ? t.yes : t.no}
       </p>
       <Tiles
@@ -208,7 +208,7 @@ export default function Plant({ lang }: DemoProps) {
         <p className="soft">{t.mcHint}</p>
         {runs.length ? (
           <div className="plot">
-            <p className="say-big" aria-live="polite">
+            <p className="say-big" role="status">
               {runs.length >= RUNS ? t.mcText(num(lang, good), num(lang, runs.length)) : "…"}
             </p>
             <svg viewBox={`0 0 ${w} ${HH}`} width={w} height={HH} aria-hidden="true">

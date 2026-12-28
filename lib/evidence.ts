@@ -3,7 +3,7 @@ import { profile, refLabels } from "@/content/profile";
 import { works } from "@/content/projects";
 import type { Locale } from "@/content/types";
 import { formatMonth } from "./i18n";
-import { versionPath, workPath } from "./site";
+import { versionPath, workPath, worksPath } from "./site";
 import { experience, jobAt } from "./works";
 
 /** Lo que hay en esta web de cada cosa que puede pedir una oferta, ya en un idioma. */
@@ -26,6 +26,7 @@ const SHOWN = 4;
 
 export function topics(lang: Locale): Topic[] {
   const home = versionPath("v2", lang);
+  const all = worksPath(lang);
   // lo que aún es un plan no prueba nada
   const built = works.filter((w) => !w.plan);
   return asks.map((a: Ask) => {
@@ -46,7 +47,7 @@ export function topics(lang: Locale): Topic[] {
       name: a.name[lang],
       level,
       at: [...jobs, ...shown.map((w) => ({ label: w.name[lang], href: workPath(lang, w.id) })), ...good, ...(level === "studied" || !list.length ? studies : [])],
-      ...(list.length > shown.length ? { more: { n: list.length - shown.length, href: a.field ? `${home}?tema=${a.field}#projects` : label && !first.length ? `${home}?con=${encodeURIComponent(label)}#projects` : `${home}#projects` } } : {}),
+      ...(list.length > shown.length ? { more: { n: list.length - shown.length, href: a.field ? `${all}?tema=${a.field}` : label && !first.length ? `${all}?con=${encodeURIComponent(label)}` : all } } : {}),
       ...(a.also ? { also: a.also[lang] } : {}),
       works: real.map((w) => w.id),
     };

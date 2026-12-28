@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,idiomas,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -68,10 +68,11 @@ const context = async (o) => {
   if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
   return c;
 };
-/** Las páginas de los proyectos, en el orden de la galería. */
-const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+/** La página con todos los proyectos y, en su orden, las de cada uno. */
+const WORKS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "projects" : "proyectos"}`);
+const works = async (page) => [...new Set([...(await (await fetch(BASE + page)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
 const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
-const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
+const [ES, EN] = [some(await works(WORKS[0])), some(await works(WORKS[1]))];
 /** Los enlaces de una lista de la portada. */
 const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
 const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
@@ -122,16 +123,38 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0], PAINS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
-    for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
+    for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1201, 1280, 1920]) {
       await p.setViewportSize({ width: w, height: 800 });
       await p.waitForTimeout(120);
       const x = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (x > 0) over.push(`a ${w}px se sale ${x}px`);
+      // lo que se lee en una sección acaba dentro de ella: lo que sobrara quedaría debajo de la siguiente
+      const under = await p.evaluate(() =>
+        __v("main section").flatMap((s) => {
+          const end = s.getBoundingClientRect().bottom + 6; // el aire de un enlace dentro de un renglón asoma 3 px
+          const e = [...s.querySelectorAll("h1, h2, h3, h4, p, a, li, dd, button")].find((e) => e.checkVisibility() && e.getBoundingClientRect().height > 1 && e.getBoundingClientRect().bottom > end);
+          return e ? [`«${e.textContent.trim().slice(0, 30)}» (${s.id || s.className})`] : [];
+        }),
+      );
+      if (under.length) over.push(`a ${w}px se queda debajo de lo siguiente: ${under.slice(0, 3).join(", ")}`);
+      // en la cabecera, cada cosa en un renglón
+      const two = await p.evaluate(() => __v(".hd a, .hd button").filter((e) => e.getBoundingClientRect().height > 50).map((e) => e.textContent));
+      if (two.length) over.push(`a ${w}px la cabecera se parte: ${two.join(", ")}`);
+      // en el móvil, lo que se pulsa mide 40 px de alto o más. Menos los enlaces de dentro de una frase, y las hojas del dossier y la tarjeta, que son la muestra de un papel
+      const small = w !== 390 ? [] : await p.evaluate(() => {
+        const say = (e) => (e.getAttribute("aria-label") || e.textContent || e.name || "").replace(/\s+/g, " ").trim();
+        return __v("a[href], button, select, input, textarea, summary")
+          .filter((e) => !e.disabled && !e.closest(".a4, .face, .skip, .sr-only") && !(getComputedStyle(e).display === "inline" && e.closest("p, li, dd, td, figcaption")?.textContent.trim().length > say(e).length + 3))
+          .map((e) => [say(e).slice(0, 24), Math.round((e.closest("label") ?? e).getBoundingClientRect().height)])
+          .filter(([, h]) => h < 40)
+          .map(([n, h]) => `«${n}» ${h}px`);
+      });
+      if (small.length) over.push(`para el dedo son pequeños: ${[...new Set(small)].slice(0, 4).join(", ")}`);
     }
-    say(!over.length, `${u}: de 320 a 1920px no se sale nada`, over.join(" | "));
+    say(!over.length, `${u}: de 320 a 1920px no se sale ni se tapa nada, y en el móvil se acierta con el dedo`, over.join(" | "));
     await c.close();
   }
 });
@@ -348,7 +371,11 @@ await part("aspecto", async () => {
       if (!(await p.evaluate(() => matchMedia("(forced-colors: active)").matches))) wrong.push("no se ha activado");
       if (await p.evaluate(() => __v(".poster, .stage").length)) wrong.push("queda la foto detrás del texto");
       const paper = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      await p.goto(BASE + WORKS[0], { waitUntil: "load" });
+      await p.waitForTimeout(500);
       if ((await p.evaluate(() => getComputedStyle(__v('.chips [aria-pressed="true"]')[0], "::after").backgroundColor)) === paper) wrong.push("no se ve qué filtro está puesto");
+      await p.goto(BASE + LAB[0] + "?pieza=byhand", { waitUntil: "load" });
+      await p.waitForSelector(".try .balls i", { timeout: 6000 }).catch(() => wrong.push("no se abre la pieza de la cuenta"));
       if (!(await p.evaluate(() => __v(".try .balls i").every((e) => getComputedStyle(e).backgroundImage !== "none" || getComputedStyle(e).boxShadow !== "none")))) wrong.push("se pierden las bolas de la cuenta");
       await p.goto(BASE + PAINS[0] + "?tengo=weekly-report", { waitUntil: "load" });
       await p.waitForTimeout(500);
@@ -393,7 +420,7 @@ await part("galeria", async () => {
     [1280, 800],
     [390, 780],
   ]) {
-    const { p, c, errs } = await open(paths[0] + "?foto", w, h);
+    const { p, c, errs } = await open(WORKS[0] + "?foto", w, h);
     const count = () => p.locator(".wall li, .ledger tbody tr").count();
     const wrong = [];
     for (const x of await p.locator(".gal-bar .chips").first().locator("button").all()) {
@@ -512,14 +539,39 @@ const linked = async (u, twin) => {
   return wrong;
 };
 
+// la portada es un portfolio entero, no un catálogo: sus apartados, en su orden, y los proyectos, una ventana que no se lleva el recorrido
+await part("portada", async () => {
+  const ORDER = ["top", "profile", "experience", "prophero", "education", "method", "projects", "skills", "volunteering", "notes", "contact"];
+  for (const [i, u] of paths.entries()) {
+    const wrong = await linked(u, paths[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u + "?foto", w, h);
+      const r = await p.evaluate((ids) => {
+        const box = (id) => document.getElementById(id)?.getBoundingClientRect();
+        return { at: ids.map((id) => (box(id) ? Math.round(box(id).top + scrollY) : -1)), share: box("projects").height / document.documentElement.scrollHeight, tiles: document.querySelectorAll("#projects .wall li").length, nav: [...document.querySelectorAll(".hd-nav a")].map((a) => a.getAttribute("href")) };
+      }, ORDER);
+      const odd = ORDER.filter((_, k) => r.at[k] < 0 || (k && r.at[k] <= r.at[k - 1]));
+      if (odd.length) wrong.push(`a ${w}px falta o está fuera de su sitio: ${odd.join(", ")}`);
+      if (r.share > 0.18) wrong.push(`a ${w}px los proyectos ocupan el ${Math.round(r.share * 100)} % de la página`);
+      if (r.tiles < 4 || r.tiles > 8) wrong.push(`${r.tiles} proyectos en la ventana`);
+      const lost = r.nav.filter((x) => !ORDER.includes(x.slice(1)));
+      if (lost.length) wrong.push(`la cabecera lleva a ${lost.join(", ")}`);
+      wrong.push(...errs);
+      await c.close();
+    }
+    say(!wrong.length, `${u}: perfil, trayectoria, formación, método, proyectos, herramientas y contacto`, wrong.slice(0, 5).join(" | "));
+  }
+});
+
 // 8 a. las páginas por puesto, las notas y la de las cifras
 for (const [name, [es, en]] of [
+  ["indice", WORKS.map((u) => [u])],
   ["puestos", ROLES],
   ["notas", NOTES],
   ["cifras", NUMBERS.map((u) => [u])],
 ])
   await part(name, async () => {
-    say(es.length === en.length && es.length > (name === "cifras" ? 0 : 3), `${es.length} ${name}, en los dos idiomas`);
+    if (es.length > 1 || en.length > 1) say(es.length === en.length && es.length > 3, `${es.length} ${name}, en los dos idiomas`);
     for (const [i, u] of [...es, ...en].entries()) {
       const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, { puestos: 1, cifras: 2 }[name] ?? 0)), ...(await linked(u, [...en, ...es][i]))];
       say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
@@ -755,10 +807,10 @@ await part("probar", async () => {
     const wrong = await linked(u, LAB[1 - i]);
     for (const [w, h] of [DESK, HAND]) {
       const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
-      const list = await p.locator(".lab .opts button").allTextContents();
+      const list = await p.locator(".lab-list .opts button").allTextContents();
       const homes = new Set();
       for (const [k, name] of list.entries()) {
-        if (w > 500) await p.locator(".lab .opts button").nth(k).click();
+        if (w > 500) await p.locator(".lab-list .opts button").nth(k).click();
         else await p.locator(".lab select").selectOption({ label: name });
         await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, name, { timeout: 5000 }).catch(() => wrong.push(`«${name}» no se abre`));
         await p.waitForTimeout(120);
@@ -766,6 +818,20 @@ await part("probar", async () => {
         if (x.wide > 0 || x.broken) wrong.push(`«${name}» a ${w}px: ${x.broken ? "texto roto" : `se sale ${x.wide}px`}`);
         if (!(await exists(x.href))) wrong.push(`«${name}» lleva a ${x.href}, que no existe`);
         homes.add(x.href);
+        // dentro de esta página la demo se lee igual y no pierde ningún mando
+        const off = await p.evaluate(() => {
+          const lost = [...document.querySelectorAll(".lab-piece :is(button, input, select, textarea)")].filter((e) => !e.getClientRects().length).length;
+          const rgb = (c) => c.match(/[\d.]+/g).map(Number);
+          const light = (c) => [0.2126, 0.7152, 0.0722].reduce((n, k, i) => n + k * (c[i] <= 10 ? c[i] / 3294.6 : ((c[i] / 255 + 0.055) / 1.055) ** 2.4), 0);
+          const under = (e) => (e ? ((c) => (c.length < 4 || c[3] > 0.9 ? c : under(e.parentElement)))(rgb(getComputedStyle(e).backgroundColor)) : [255, 255, 255]);
+          const dim = [...document.querySelectorAll(".lab-piece *")].filter((e) => {
+            if (!e.getClientRects().length || e.closest("svg, :disabled, .sr-only") || ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) return false;
+            const [a, b] = [light(rgb(getComputedStyle(e).color)), light(under(e))].sort((x, y) => y - x);
+            return (a + 0.05) / (b + 0.05) < (parseFloat(getComputedStyle(e).fontSize) >= 24 ? 3 : 4.5);
+          });
+          return [lost ? `${lost} mandos escondidos` : "", ...dim.map((e) => `no se lee «${e.textContent.trim().slice(0, 30)}»`)].filter(Boolean);
+        });
+        if (off.length) wrong.push(`«${name}» a ${w}px: ${off.slice(0, 2).join(", ")}`);
       }
       if (homes.size !== list.length) wrong.push(`${list.length} piezas y ${homes.size} sitios`);
       // de la última se vuelve a la primera, y la primera no ensucia la dirección
@@ -781,6 +847,55 @@ await part("probar", async () => {
     }
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
+});
+
+// los dos idiomas dicen lo mismo: las mismas partes y los mismos números, y nada escrito en el otro. Y en cada página, ningún id repetido ni enlace a una
+// parte que no está. Los textos, uno a uno, en scripts/check-data.mjs
+await part("idiomas", async () => {
+  const { p, c } = await open(paths[1], 800, 600);
+  const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
+  for (const [es, en] of twins) {
+    const wrong = await p.evaluate(
+      async ([es, en]) => {
+        const out = [];
+        const read = async (u) => {
+          const d = new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html");
+          // cada id, una vez; y cada enlace a una parte de la misma página, a una que esté
+          const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);
+          const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+          if (twice) out.push(`dos cosas con id «${twice}» en ${u}`);
+          const loose = [...d.querySelectorAll("a[href]")].map((e) => new URL(e.getAttribute("href"), new URL(u, location.origin))).find((h) => h.pathname === u && h.hash.length > 1 && !h.hash.includes("=") && !ids.includes(decodeURIComponent(h.hash.slice(1))));
+          if (loose) out.push(`${loose.hash} no lleva a ningún sitio en ${u}`);
+          const m = d.querySelector("main");
+          m.querySelectorAll("script, style, svg, textarea").forEach((e) => e.remove());
+          return m;
+        };
+        const [a, b] = [await read(es), await read(en)];
+        for (const q of ["h1", "h2", "h3", "h4", "section", "a", "button", "img", "figure", "li", "dt", "dd", "p", "input"]) {
+          const [x, y] = [a, b].map((m) => m.querySelectorAll(q).length);
+          if (x !== y) out.push(`${q}: ${x} y ${y}`);
+        }
+        // sin nombres (3D, 316L, 3.º B), direcciones ni minutos de lectura; en el CV, la nota de aquí no dice «sobre 10»
+        const text = (m) => m.innerHTML.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\S+\.(?:com|app|dev)\S*|\d+ min\b|\b[A-Za-z]+-?\d[\w.]*|\b\d+(?!M\b)[A-Z]\w*|\d+\.?[ºª]|9[.,]41(?:\/10)?/g, " ");
+        const count = (m, re, tidy) => (text(m).match(re) ?? []).map(tidy).reduce((n, x) => n.set(x, (n.get(x) ?? 0) + 1), new Map());
+        const x = count(a, /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g, (n) => n.replaceAll(".", "").replace(",", "."));
+        const y = count(b, /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, (n) => n.replaceAll(",", ""));
+        const odd = [...new Set([...x.keys(), ...y.keys()])].filter((n) => x.get(n) !== y.get(n));
+        if (odd.length) out.push(`números: ${odd.slice(0, 5).map((n) => `${n} (${x.get(n) ?? 0} y ${y.get(n) ?? 0})`).join(", ")}`);
+        // una frase con más palabras de las corrientes del otro idioma que del suyo
+        const words = { es: /(?<![\p{L}])(?:el|la|los|las|de|del|que|con|una|un|para|por|cada|se|su|lo|al|más|sin|cuando|está)(?![\p{L}])/giu, en: /(?<![\p{L}])(?:the|of|and|to|with|for|is|are|that|what|which|every|each|from|by|how|when|its|on)(?![\p{L}])/giu };
+        const n = (t, l) => (t.match(words[l]) ?? []).length;
+        for (const [m, own, other] of [[a, "es", "en"], [b, "en", "es"]]) {
+          const lost = [...m.querySelectorAll("p, li, dt, dd, h1, h2, h3, h4, a, button, span, figcaption, label, th, td")].filter((e) => !e.children.length && !e.closest("[lang]") && n(e.textContent, other) >= 2 && n(e.textContent, other) > n(e.textContent, own));
+          if (lost.length) out.push(`en ${own}: «${lost[0].textContent.trim().slice(0, 60)}»`);
+        }
+        return out;
+      },
+      [es, en],
+    );
+    say(!wrong.length, `${es} y ${en} dicen lo mismo`, wrong.slice(0, 4).join(" | "));
+  }
+  await c.close();
 });
 
 // en un minuto: pasa sola, se para en cuanto alguien toma el mando, y se puede ir a cualquier escena
@@ -820,12 +935,15 @@ await part("minuto", async () => {
       await p.waitForFunction((t) => !t.includes(document.querySelector(".player > button").textContent), [play, stop], { timeout: 9000 }).catch(() => wrong.push("al acabar no ofrece verla otra vez"));
       await main.click();
       if (!(await reach(0))) wrong.push("no vuelve a empezar");
-      for (const href of await p.evaluate(() => [...document.querySelectorAll(".scene a[href^='/']")].map((a) => a.getAttribute("href")))) if (!(await exists(href.split("#")[0]))) wrong.push(`${href} no existe`);
+      for (const href of await p.evaluate(() => [...document.querySelectorAll(".scene a[href^='/']")].map((a) => a.getAttribute("href")))) {
+        const [to, part] = href.split("#");
+        if (!(await exists(to)) || (part && !(await (await fetch(BASE + to)).text()).includes(`id="${part}"`))) wrong.push(`${href} no existe`);
+      }
       await p.evaluate(axe);
       wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
       await c.close();
     }
-    for (const [w, h] of [DESK, HAND, [375, 553], [844, 390], [320, 256]]) wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w} × ${h}: ${t}`));
+    for (const [w, h] of [DESK, HAND, [375, 553], [667, 375], [844, 390], [320, 256]]) wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w} × ${h}: ${t}`));
     // con menos movimiento no se mueve sola, y con el zoom al máximo los mandos no tapan el texto
     const calm = await open(u, 320, 256);
     await calm.p.waitForTimeout(1200);
@@ -1172,7 +1290,7 @@ if (live && gl)
 // 11. un paseo con el 3D en directo: de la portada a un proyecto, por todos los demás, atrás y a una sección de la portada
 if (live && gl)
   await part("paseo", async () => {
-    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1200, 700, { reducedMotion: "no-preference" });
+    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1280, 720, { reducedMotion: "no-preference" });
     await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
     // el mismo lienzo durante todo el paseo: si se desmontara, las bolas no podrían volar de una página a otra
     await p.evaluate(() => (window.__lienzo = document.querySelector(".stage canvas")));

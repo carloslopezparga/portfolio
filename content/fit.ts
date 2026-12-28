@@ -58,7 +58,7 @@ export const asks: Ask[] = [
   {
     id: "automation",
     name: { es: "Automatización de procesos", en: "Process automation" },
-    words: "process automation, workflow automation, automation*, automate*, automating, automatiz*, automatis*, workflow*, flujo* de trabajo",
+    words: "process automation, workflow automation, digital transformation, transformacion digital, automation*, automate*, automating, automatiz*, automatis*, workflow*, flujo* de trabajo",
     works: ["weekly-report", "payout-system", "launch-readiness"],
     field: "automation",
   },
@@ -121,7 +121,7 @@ export const asks: Ask[] = [
   { id: "maths", name: { es: "Álgebra y ecuaciones diferenciales", en: "Linear algebra and differential equations" }, words: "linear algebra, algebra lineal, differential equations, ecuaciones diferenciales, calculus, calculo diferencial", studies: ["upm"] },
   { id: "algorithms", name: { es: "Algoritmos", en: "Algorithms" }, words: "algorithm*, algoritmo*, data structures, estructuras de datos", works: ["cs50-ai"] },
   { id: "realtime", name: { es: "Datos en tiempo real", en: "Real-time data" }, words: "real-time, realtime, tiempo real, websocket*", works: ["quant-vol-stack", "odds-arbitrage"] },
-  { id: "excel", name: { es: "Excel y hojas de cálculo", en: "Excel and spreadsheets" }, words: "excel, vba, macros, google sheets, hoja* de calculo, spreadsheet*, tablas dinamicas, pivot table*, ms office, microsoft office, paquete office", works: ["payout-system", "machined-part"], uses: ["excel-vba", "Excel", "Google Sheets"] },
+  { id: "excel", name: { es: "Excel y hojas de cálculo", en: "Excel and spreadsheets" }, words: "excel, vba, macros, google sheets, hoja* de calculo, spreadsheet*, tablas dinamicas, pivot table*, buscarv, vlookup, xlookup, ms office, microsoft office, paquete office", works: ["payout-system", "machined-part"], uses: ["excel-vba", "Excel", "Google Sheets"] },
   { id: "airtable", name: { es: "Airtable", en: "Airtable" }, words: "airtable", uses: ["Airtable"] },
 
   // ---- programar
@@ -163,7 +163,7 @@ export const asks: Ask[] = [
   {
     id: "product",
     name: { es: "Producto y requisitos", en: "Product and requirements" },
-    words: "product manage*, product manager*, product owner*, gestion de producto, product ops, product operation*, operaciones de producto, product build*, product engineer*, product develop*, desarrollo de producto, forward deployed, roadmap*, gather* requirements, business requirements, requisitos de negocio, requisitos funcionales, toma de requisitos, escribir los requisitos, write requirements, writing requirements, user stor*, historias de usuario, product discovery, user research, prototyp*, prototip*, mvp*",
+    words: "product manage*, product manager*, product owner*, gestion de producto, product ops, product operation*, operaciones de producto, product build*, product engineer*, product develop*, desarrollo de producto, forward deployed, roadmap*, gather* requirements, business requirements, requisitos de negocio, requisitos funcionales, toma de requisitos, escribir los requisitos, escribir requisitos, escribiras requisitos, escribiras los requisitos, definir requisitos, write requirements, writing requirements, define requirements, requirements gathering, user stor*, historias de usuario, product discovery, user research, prototyp*, prototip*, mvp*",
     jobs: ["prophero"],
     works: ["weekly-report", "launch-readiness", "handover-demo"],
   },
@@ -198,7 +198,7 @@ export const asks: Ask[] = [
   {
     id: "present",
     name: { es: "Presentar a quien decide", en: "Presenting to decision makers" },
-    words: "powerpoint, google slides, presentations, presentaciones, pitch deck*, storytelling, executive communication, comunicacion ejecutiva",
+    words: "powerpoint, google slides, presentations, presentaciones, presentation skills, habilidades de presentacion, pitch deck*, storytelling, executive communication, comunicacion ejecutiva",
     jobs: ["prophero"],
     works: ["leadership-brief", "oleacarb"],
   },
@@ -214,7 +214,7 @@ export const asks: Ask[] = [
   {
     id: "finance",
     name: { es: "Ingresos, costes e inversión", en: "Revenue, cost and investment" },
-    words: "financial model*, modelo* financiero*, modelizacion financiera, modelado financiero, financial analy*, analisis financiero, valuation*, valoracion de empresas, business plan*, plan de negocio, profit and loss, cuenta de resultados, unit economics, cash flow*, flujo* de caja, presupuestos, budgeting, cost analysis, analisis de costes, pricing, margenes, invoic*, facturacion, revenue*, ingresos, corporate finance, finanzas corporativas, investment analy*, analisis de inversion*",
+    words: "financial model*, modelo* financiero*, modelizacion financiera, modelado financiero, financial analy*, analisis financiero, business plan*, plan de negocio, profit and loss, cuenta de resultados, unit economics, cash flow*, flujo* de caja, presupuestos, budgeting, cost analysis, analisis de costes, pricing, margenes, invoic*, facturacion, revenue*, ingresos, investment analy*, analisis de inversion*",
     exact: "P&L, ROI, IRR, TIR, NPV, VAN, CAPEX, OPEX, EBITDA",
     works: ["oleacarb", "contract-revenue", "revenue-dashboard", "machined-part"],
   },
@@ -257,6 +257,8 @@ export const asks: Ask[] = [
   { id: "angular-vue", name: { es: "Angular y Vue", en: "Angular and Vue" }, words: "angular*, vue, vue.js, vuejs, nuxt*" },
   { id: "django", name: { es: "Django, Flask y FastAPI", en: "Django, Flask and FastAPI" }, words: "django, flask, fastapi" },
   { id: "distributed", name: { es: "Sistemas distribuidos", en: "Distributed systems" }, words: "distributed systems, sistemas distribuidos, microservice*, microservicio*, system design" },
+  { id: "nosql", name: { es: "MongoDB, Redis y NoSQL", en: "MongoDB, Redis and NoSQL" }, words: "nosql, no-sql, mongodb, redis, dynamodb, cassandra, elasticsearch" },
+  { id: "linux", name: { es: "Linux y Bash", en: "Linux and Bash" }, words: "linux, unix, bash, shell script*" },
   { id: "docker", name: { es: "Docker y Kubernetes", en: "Docker and Kubernetes" }, words: "docker, kubernetes, k8s, terraform, ansible, helm" },
   { id: "cloud", name: { es: "AWS, Azure o Google Cloud", en: "AWS, Azure or Google Cloud" }, words: "aws, amazon web services, azure, gcp, google cloud*" },
   { id: "big-data", name: { es: "Spark, dbt, Snowflake y similares", en: "Spark, dbt, Snowflake and the like" }, words: "apache spark, pyspark, hadoop, kafka, airflow, dbt, snowflake, databricks, bigquery, redshift, data warehouse*, data lake*, data engineer*", exact: "Spark" },
@@ -267,10 +269,20 @@ export const asks: Ask[] = [
   { id: "r", name: { es: "R", en: "R" }, words: "rstudio, lenguaje r", exact: "R" },
   { id: "sas", name: { es: "SAS, Stata o SPSS", en: "SAS, Stata or SPSS" }, words: "stata, spss", exact: "SAS" },
   { id: "bi-tools", name: { es: "Power BI, Tableau o Looker", en: "Power BI, Tableau or Looker" }, words: "power bi, powerbi, tableau, looker, qlik*, metabase" },
+  {
+    id: "deals",
+    name: { es: "Banca de inversión y valoración de empresas", en: "Investment banking and company valuation" },
+    words: "investment banking, banca de inversion, m&a, mergers and acquisitions, fusiones y adquisiciones, private equity, capital riesgo, venture capital, corporate finance, finanzas corporativas, transaction services, valuation*, valoracion de empresas, dcf, lbo, comparable compan*, pitch book*, pitchbook*",
+  },
+  { id: "consulting", name: { es: "Experiencia en consultoría", en: "Consulting experience" }, words: "experience in consulting, consulting experience, experiencia en consultoria, experiencia previa en consultoria, management consulting experience, experience in management consulting, experiencia en big four, big four experience" },
   { id: "bloomberg", name: { es: "Bloomberg y FactSet", en: "Bloomberg and FactSet" }, words: "bloomberg, factset, refinitiv, capital iq" },
   { id: "erp", name: { es: "SAP y otros ERP", en: "SAP and other ERPs" }, words: "erp, erps, oracle, netsuite, dynamics 365, odoo", exact: "SAP" },
   { id: "salesforce", name: { es: "Salesforce o HubSpot", en: "Salesforce or HubSpot" }, words: "salesforce, hubspot, pipedrive, zoho" },
+  { id: "pm-tools", name: { es: "Jira, Notion o Asana", en: "Jira, Notion or Asana" }, words: "jira, confluence, asana, trello, monday.com, clickup", exact: "Notion" },
+  { id: "agile", name: { es: "Scrum y metodologías ágiles", en: "Scrum and agile methods" }, words: "agile, scrum*, kanban, metodologia* agil*, metodologias agiles, entornos agiles" },
   { id: "figma", name: { es: "Figma", en: "Figma" }, words: "figma, adobe xd" },
+  { id: "engines", name: { es: "Unity, Unreal o TouchDesigner", en: "Unity, Unreal or TouchDesigner" }, words: "unity3d, unreal engine, unreal, touchdesigner, godot", exact: "Unity" },
+  { id: "image-ai", name: { es: "Generar imagen y vídeo con IA", en: "Image and video generation with AI" }, words: "midjourney, stable diffusion, comfyui, dall-e, runway ml, image generation, video generation, generacion de imagen*, generacion de video*" },
   { id: "adobe", name: { es: "Adobe Creative Suite", en: "Adobe Creative Suite" }, words: "photoshop, indesign, after effects, adobe premiere, premiere pro, adobe creative*, cinema 4d, adobe illustrator" },
   { id: "marketing", name: { es: "Marketing digital", en: "Digital marketing" }, words: "marketing digital, digital marketing, performance marketing, growth marketing, email marketing, content marketing, google ads, meta ads, paid media, social media, redes sociales, community manager, copywriting, seo", exact: "SEM" },
   { id: "accounting", name: { es: "Contabilidad y auditoría", en: "Accounting and audit" }, words: "accounting, contabilidad, auditoria*, auditor*, ifrs, gaap" },
@@ -279,7 +291,8 @@ export const asks: Ask[] = [
   { id: "web3", name: { es: "Blockchain", en: "Blockchain" }, words: "blockchain, solidity, smart contract*, web3, defi" },
   { id: "embedded", name: { es: "Sistemas embebidos y PLC", en: "Embedded systems and PLCs" }, words: "embedded system*, sistemas embebidos, firmware, fpga, plc, plcs, scada, arduino" },
   { id: "cad-tools", name: { es: "SolidWorks, CATIA o AutoCAD", en: "SolidWorks, CATIA or AutoCAD" }, words: "solidworks, catia, autocad, solid edge, siemens nx, ansys, revit" },
-  { id: "lean", name: { es: "Lean y Six Sigma", en: "Lean and Six Sigma" }, words: "lean manufacturing, lean six sigma, six sigma, kaizen" },
+  { id: "process-sim", name: { es: "Aspen y simuladores de proceso", en: "Aspen and process simulators" }, words: "aspen plus, aspen hysys, hysys, aspentech, chemcad" },
+  { id: "lean", name: { es: "Lean y Six Sigma", en: "Lean and Six Sigma" }, words: "lean manufacturing, lean management, lean six sigma, six sigma, kaizen" },
 ];
 
 /** Idiomas: con lo que dice el perfil. Los que no están allí salen como ausentes. */
@@ -307,19 +320,19 @@ export const soft =
 
 /** Frases que parecen un requisito y no lo son: se tapan antes de leer. «…» es cualquier cosa hasta el final de la frase. */
 export const noise =
-  "reporting to…, reports to…, report to…, reportando a…, reportar a…, reportaras a…, excel at, excel in, proteccion de datos, data protection, base de datos de candidatos, go-to-market, r&d, r & d, r+d, visa sponsorship, high degree of, a degree of, sistema operativo, sistemas operativos, operating system*, equal opportunit*, igualdad de oportunidades, french market, german market, italian market, italian food";
+  "reporting to…, reports to…, report to…, reportando a…, reportar a…, reportaras a…, excel at, excel in, proteccion de datos, data protection, base de datos de candidatos, go-to-market, r&d, r & d, r+d, visa sponsorship, high degree of, a degree of, sistema operativo, sistemas operativos, operating system*, equal opportunit*, igualdad de oportunidades, leadership team*, senior leadership, equipo* directivo*, transport* plus, plus de transporte, french market, german market, italian market, italian food";
 
 /** Títulos de una oferta: de aquí hasta el siguiente se pide. */
 export const need =
-  "requisito*, requirement*, required, minimum, basic, que buscamos, a quien buscamos, buscamos, what we're looking for, what we are looking for, who you are, about you, sobre ti, tu perfil, perfil, perfil buscado, del puesto, para el puesto, your profile, qualification*, key skills, required skills, technical skills, must have*, must-have*, imprescindible*, que haras, que vas a hacer, tu dia a dia, what you'll do, what you will do, responsibilities, responsabilidades, funciones, tus funciones, tareas, tus tareas, the role, the job, the position, el puesto, el rol, descripcion*, job description, que pedimos, que necesitas, que necesitamos, what you need, what you'll need, what you bring, que aportas, conocimientos, formacion y experiencia, formacion academica, experiencia, experience";
+  "requisito*, requirement*, required, minimum, basic, que buscamos, a quien buscamos, buscamos, what we're looking for, what we are looking for, who you are, about you, sobre ti, tu perfil, perfil, perfil buscado, del puesto, para el puesto, your profile, qualification*, key skills, required skills, technical skills, must have*, must-have*, imprescindible*, que haras, que vas a hacer, tu dia a dia, what you'll do, what you will do, responsibilities, responsabilidades, funciones, tus funciones, tareas, tus tareas, the role, the job, the position, el puesto, el rol, descripcion*, job description, role description, position description, role overview, your role, your mission, tu rol, tu mision, tasks, your tasks, key tasks, candidate profile, perfil del candidato, skills, que esperamos de ti, que pedimos, que necesitas, que necesitamos, what you need, what you'll need, what you bring, que aportas, conocimientos, formacion y experiencia, formacion academica, experiencia, experience";
 
 /** De aquí hasta el siguiente, no: es la presentación de la empresa o lo que ofrece. */
 export const skip =
-  "sobre nosotros, quienes somos, sobre la empresa, sobre la compania, about us, about the company, who we are, our story, our mission, nuestra mision, nuestra historia, que ofrecemos, que te ofrecemos, te ofrecemos, ofrecemos, lo que ofrecemos, beneficios, benefits, what we offer, what you'll get, what you get, perks, why join*, why work with us, por que unirte, proceso de seleccion, hiring process, interview process, recruitment process, application process, como aplicar, how to apply, equal opportunity, privacidad, privacy";
+  "sobre nosotros, quienes somos, sobre la empresa, sobre la compania, descripcion de la empresa, about us, about the company, company description, who we are, our story, our mission, nuestra mision, nuestra historia, que ofrecemos, que te ofrecemos, te ofrecemos, ofrecemos, lo que ofrecemos, se ofrece, que te llevas, que ganas, que te damos, condiciones, beneficios, benefits, what we offer, what you'll get, what you get, perks, why join*, why work with us, what's in it for you, por que unirte, por que nosotros, por que elegirnos, por que trabajar con nosotros, proceso de seleccion, hiring process, interview process, recruitment process, application process, como aplicar, how to apply, equal opportunity, privacidad, privacy";
 
 /** Y de aquí hasta el siguiente, o en la misma frase, se valora pero no hace falta. */
 export const plus =
-  "nice to have*, nice-to-have*, bonus, bonus points, preferred, preferable, preferably, a plus, big plus, desirable, valorable*, valorara*, se valora*, valoramos, valoraremos, deseable*, plus, ideally, idealmente, no imprescindible, preferible*, preferiblemente, puntos extra, would be great";
+  "nice to have*, nice-to-have*, bonus, bonus points, extra points, preferred, preferable, preferably, a plus, big plus, huge plus, strong plus, plus:, plus if, un plus, an advantage, advantageous, an asset, desirable, optional, valorable*, valorara*, se valora*, valoramos, valoraremos, deseable*, ideally, idealmente, no imprescindible, no excluyente, opcional*, preferible*, preferiblemente, puntos extra, suma puntos, sumaras puntos, y si ademas, si ademas, would be great";
 
 /** Y si la frase dice esto, lo que nombra no se pide. */
 export const waived = "no … required, no … needed, no … necessary, no es necesari*, no necesitas, no hace falta, no se requiere, no se necesita, not required, not necessary, not needed, no need for, you don't need, don't need to, sin experiencia previa en";

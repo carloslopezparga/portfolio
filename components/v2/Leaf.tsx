@@ -206,7 +206,7 @@ export function RecordLeaf({ lang }: { lang: Locale }) {
                   <dt>
                     {x.provider} {x.name} <small>{x.date ? formatMonth(x.date, lang) : null}</small>
                   </dt>
-                  <dd>{t(x.detail)}.</dd>
+                  <dd lang="en">{t(x.detail)}.</dd>
                 </div>
               ))}
               <div>

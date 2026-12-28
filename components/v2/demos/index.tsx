@@ -27,6 +27,9 @@ const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   cutting: dynamic(() => import("./Cutting")),
   events: dynamic(() => import("./Events")),
   arbitrage: dynamic(() => import("./Arbitrage")),
+  queue: dynamic(() => import("./Queue")),
+  days: dynamic(() => import("./Days")),
+  control: dynamic(() => import("./Control")),
   // las de las notas
   edge: dynamic(() => import("./Edge")),
   paths: dynamic(() => import("./Paths")),

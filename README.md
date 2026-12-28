@@ -13,7 +13,7 @@ The site has two complete, independent versions that share the same content.
 | | Where | What it is |
 | --- | --- | --- |
 | **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
-| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 20 projects, each with its own page and something to try, and one page with all 25 demos; a one-minute version that plays by itself; one page for each kind of job; a page that reads a job posting and says where I fit; the projects by the problem they solve, to tick yours and write to me with it; the questions I would get in an interview, answered; a dossier that turns the projects you pick into a PDF, one sheet each; a card with a QR code; short notes; the CV on one page; and an agent that also answers with the AI off |
+| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. The front page is a whole portfolio (who I am, experience, education, how I work, a window with six projects, skills, volunteering, notes and contact) and every part opens a page of its own: all the projects, each with something to try, and all the demos together; a one-minute version that plays by itself; one page for each kind of job; a page that reads a job posting and says where I fit; the projects by the problem they solve, to tick yours and write to me with it; the questions I would get in an interview, answered; a dossier that turns the projects you pick into a PDF, one sheet each; a card with a QR code; short notes; the CV on one page; and an agent that also answers with the AI off |
 
 [![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
 
@@ -27,7 +27,7 @@ The points' physics (how the cursor stirs them, the spring that brings them back
 
 ## Run it
 
-Node 20.9 or later (`npm run check:agent` and `npm run check:fit` need 22.18 or later).
+Node 20.9 or later (`check:agent`, `check:fit` and `check:data` need 22.18 or later).
 
 ```bash
 npm install
@@ -39,6 +39,7 @@ npx tsc --noEmit      # type-check only
 npm run todos         # lists every TODO still missing in content/profile.ts
 npm run check:agent   # checks the agent's prompt, request limits and UI whitelist; no network, no keys
 npm run check:fit     # checks how a pasted job posting is read (lib/fit.ts); no network, no keys
+npm run check:data    # checks that both languages of v2 say the same, and that every figure in a summary has a source; no network, no keys
 npm run check         # goes over v2 in a real browser; needs a running build (scripts/v2/check.mjs)
 npm run proyecto      # makes the images a project card is missing (scripts/v2/render.mjs)
 npm run check:palettes  # checks the six palettes of /paletas (tokens, generated CSS, AA contrast); --md prints the table

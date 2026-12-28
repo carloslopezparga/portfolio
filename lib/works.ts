@@ -4,7 +4,7 @@ import { type Experience, has, type Locale, type RefId, type StackRef } from "@/
 import { v2 } from "@/content/v2";
 import { formatRange } from "./i18n";
 import { formatMetric } from "./metrics";
-import { versionPath, workPath } from "./site";
+import { workPath, worksPath } from "./site";
 
 export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" ? profile.stack.find((x) => x.id === s)!.label[lang] : s.label);
 
@@ -56,14 +56,14 @@ export const tiles = (lang: Locale) =>
 export function uses(id: (typeof profile.stack)[number]["id"], lang: Locale) {
   const list = works.filter((w) => !w.plan && (w.stack.includes(id) || (id === "automation" && w.fields.includes("automation"))));
   const said = new Set<string>([...workIds, ...(list.some((w) => w.place === "prophero") ? ["prophero"] : []), ...(list.some((w) => w.place === "company") ? ["classy-night-society"] : []), "this-site"]);
-  const refs = profile.stack.find((s) => s.id === id)!.usedIn.map((u) => (typeof u === "string" ? u : (u as { id: RefId }).id));
+  const refs = [...(v2.skills.extra[id] ?? []), ...profile.stack.find((s) => s.id === id)!.usedIn.map((u) => (typeof u === "string" ? u : (u as { id: RefId }).id))];
   return { find: id === "automation" ? FIELDS.automation[lang] : stackLabel(id, lang), works: list.map((w) => ({ id: w.id, name: w.name[lang], href: workPath(lang, w.id) })), others: refs.filter((r) => !said.has(r)).map((r) => refLabels[r][lang]) };
 }
 
-/** La galería con una herramienta en el buscador, si la usa más de un proyecto. */
+/** Todos los proyectos con una herramienta en el buscador, si la usa más de uno. */
 export function others(s: StackRef, lang: Locale): string | null {
   const label = stackLabel(s, lang);
-  return works.filter((w) => w.stack.some((x) => stackLabel(x, lang) === label)).length > 1 ? `${versionPath("v2", lang)}?con=${encodeURIComponent(label)}#projects` : null;
+  return works.filter((w) => w.stack.some((x) => stackLabel(x, lang) === label)).length > 1 ? `${worksPath(lang)}?con=${encodeURIComponent(label)}` : null;
 }
 
 /** Filtros que tienen algún proyecto, en orden. */

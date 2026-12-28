@@ -38,12 +38,12 @@ const T = {
     edge: "Ventaja",
     per: "por contrato",
     buy: (s: string) => `El simulador compraría ${s}, con dinero ficticio.`,
-    no: "El simulador no opera: la ventaja no llega a los 3 ¢ que exige.",
+    no: "El simulador no opera: la ventaja no llega a los 3\u00a0¢ que exige.",
     open: "precio de apertura",
     now: "ahora",
     t: "t de Student",
     norm: "normal",
-    note: "La fórmula y los parámetros son los del repositorio. Que aquí salga ventaja no quiere decir que la haya: con las reglas congeladas, en 10.752 mercados nuevos fue del 0,0 %. No es asesoramiento financiero.",
+    note: "La fórmula y los parámetros son los del repositorio. Que aquí salga ventaja no quiere decir que la haya: con las reglas congeladas, en 10.752 mercados nuevos fue del 0,0\u00a0%. No es asesoramiento financiero.",
   },
   en: {
     title: pieces.probability.en,
@@ -169,7 +169,7 @@ export default function Probability({ lang }: DemoProps) {
           { label: `${t.edge} (${side})`, value: `${edge > 0 ? "+" : ""}${cents(edge)}`, sub: t.per },
         ]}
       />
-      <p className="say-big" aria-live="polite">
+      <p className="say-big" role="status">
         {edge >= EDGE ? t.buy(side) : t.no}
       </p>
     </Panel>

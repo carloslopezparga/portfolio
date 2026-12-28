@@ -42,7 +42,7 @@ export const machinedPart: Work = {
     { prefix: { es: "~", en: "~€" }, value: 12, suffix: { es: "\u00a0€", en: "" }, label: { es: "coste de cada pieza", en: "cost of each part" } },
   ],
   source: { es: "Del trabajo de la asignatura de Fabricación: un coste calculado, no el de un taller.", en: "From the Manufacturing course project: a calculated cost, not a workshop's quote." },
-  stack: [{ label: "Excel" }, { label: "CAD" }, "operations"],
+  stack: [{ label: "Excel" }, { label: "CAD" }],
   demo: "cutting",
   figure: { es: "La misma pieza en sus cuatro fases, del cilindro en bruto a la pieza acabada.", en: "The same part in its four phases, from raw cylinder to finished piece." },
 };
