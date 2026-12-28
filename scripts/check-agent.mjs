@@ -29,6 +29,9 @@ const { systemPrompt } = await import("../lib/agent/system-prompt.ts");
 const { validateAction } = await import("../lib/agent/tools.ts");
 const { asPage, asRole, asSite, idsFor } = await import("../lib/agent/site.ts");
 const { works } = await import("../content/projects/index.ts");
+const { roles } = await import("../content/roles.ts");
+const { notes } = await import("../content/notes.ts");
+const { cvPath, figuresPath, notePath, rolePath } = await import("../lib/site.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
 
 let passed = 0;
@@ -132,6 +135,12 @@ check(`v2: the ${works.length} project cards are in the facts, with their id, st
   }
   assert.ok(!/TODO|\bundefined\b(?! stages)|\[object|NaN/.test(prompt2), "a value did not turn into text");
   assert.ok(!/(\+\d{2}[\s\d]{8,}|\b\d{3}[\s.-]?\d{3}[\s.-]?\d{3}\b)/.test(facts2), "looks like a phone number");
+});
+
+check("v2: the CV, the figures, every kind of job and every note are in the facts, with their address in both languages", () => {
+  const list = [[cvPath("en"), cvPath("es")], [figuresPath("en"), figuresPath("es")], ...roles.map((r) => [rolePath("en", r.slug.en), rolePath("es", r.slug.es)]), ...notes.map((n) => [notePath("en", n.slug.en), notePath("es", n.slug.es)])];
+  for (const path of list.flat()) assert.ok(facts2.includes(path), `missing ${path}`);
+  assert.ok(!systemPrompt("v1").includes(cvPath("es")), "v1 is told about pages it does not link to");
 });
 
 check("v2: every [id] it is told about is one its tools accept, and v1 ids it does not have are refused", () => {

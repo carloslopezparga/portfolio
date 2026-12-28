@@ -86,16 +86,27 @@ function ready(lang: "en" | "es"): ReadyAnswer[] {
     { q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: [job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" "), go: { type: "highlight", targetId: "prophero" } },
     { q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
     { q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
+    { q: t({ en: "Can I see his CV?", es: "¿Puedo ver su CV?" }), a: t({ en: `Yes, [on one page](${cvPath("en")}). You can download the PDF from there too.`, es: `Sí, [en una página y en español](${cvPath("es")}). Desde ahí se descarga también el PDF, que está en inglés.` }) },
     { q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
     { q: t({ en: "Which languages does he speak?", es: "¿Qué idiomas habla?" }), a: `${profile.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
   ];
+}
+
+/** Las páginas que no son proyectos: por dónde se las conoce dentro, su dirección en este idioma y en el otro. */
+function twins(lang: "en" | "es"): Record<string, [here: string, other: string]> {
+  const flip = lang === "en" ? "es" : "en";
+  return Object.fromEntries([
+    ["cv", [cvPath(lang), cvPath(flip)]],
+    ["figures", [figuresPath(lang), figuresPath(flip)]],
+    ...roles.map((r) => [r.slug[lang], [rolePath(lang, r.slug[lang]), rolePath(flip, r.slug[flip])]]),
+    ...notes.map((n) => [n.slug[lang], [notePath(lang, n.slug[lang]), notePath(flip, n.slug[flip])]]),
+  ]);
 }
 
 export default async function V2Layout({ children, params }: LayoutProps<"/v2/[lang]">) {
   const { lang: asked } = await params;
   // un idioma que no existe (/v2/xx) sigue necesitando <html>: la página es la que responde «no existe»
   const lang = hasLocale(asked) ? asked : "en";
-  const flip = lang === "en" ? "es" : "en";
   const N = v2.nav;
   const S = v2.stops;
   const nav = [
@@ -127,7 +138,7 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
             name={profile.name}
             nav={nav}
             answers={ready(lang)}
-            twins={Object.fromEntries([["cv", cvPath(flip)], ["figures", figuresPath(flip)], ...roles.map((r) => [r.slug[lang], rolePath(flip, r.slug[flip])]), ...notes.map((n) => [n.slug[lang], notePath(flip, n.slug[flip])])])}
+            twins={twins(lang)}
             t={{ main: N.main[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
           />
           {children}

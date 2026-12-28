@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
-import { work } from "@/content/projects";
+import { work, works } from "@/content/projects";
 import { type Role, roleBySlug } from "@/content/roles";
+import { LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { MAX_MESSAGES, MAX_QUESTION } from "@/lib/agent/request";
+import { workPath } from "@/lib/site";
 import { dispatchUI, type UIAction } from "@/lib/ui-bus";
 import { stackLabel } from "@/lib/works";
 
@@ -15,6 +18,32 @@ export interface ReadyAnswer {
   go?: UIAction;
 }
 type Turn = { who: "you"; text: string } | { who: "it"; text: string; ready?: "cv" | "card"; busy?: boolean; fail?: "offline" | "rate" | "error" | "refusal" };
+
+/** En una respuesta, [palabras](dirección) es un enlace. */
+const LINK = /\[([^\]]+)\]\(([^)\s]*)\)/;
+
+/** El texto de una respuesta. Solo se enlaza a páginas de esta web que existen: con cualquier otra dirección se quedan las palabras. */
+function Answer({ text, pages, onGo }: { text: string; pages: string[]; onGo: () => void }) {
+  // lo que llega a medias no se enseña como corchetes
+  const cut = text.replace(/\[([^\]]*)(\](\([^)]*)?)?$/, "$1").split(LINK);
+  return (
+    <p>
+      {cut.map((x, i) =>
+        i % 3 === 0 ? (
+          x
+        ) : i % 3 === 1 ? (
+          pages.includes(cut[i + 1]) || works.some((w) => LOCALES.some((l) => workPath(l, w.id) === cut[i + 1])) ? (
+            <Link key={i} href={cut[i + 1]} onClick={onGo}>
+              {x}
+            </Link>
+          ) : (
+            x
+          )
+        ) : null,
+      )}
+    </p>
+  );
+}
 
 /** Lo que se puede contestar de un proyecto con su ficha en la mano. */
 function about(id: string, lang: "en" | "es"): { name: string; list: ReadyAnswer[] } | null {
@@ -48,7 +77,7 @@ function fits(r: Role, lang: "en" | "es"): { name: string; list: ReadyAnswer[] }
  * página de un proyecto (`page`) o de un puesto (`role`), primero las suyas. Lo que se escribe va a /api/chat, el mismo agente que la v1. La
  * conversación no se guarda en ningún sitio.
  */
-export default function Ask({ lang, answers, page, role, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; page?: string; role?: string; onClose: () => void }) {
+export default function Ask({ lang, answers, pages, page, role, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; pages: string[]; page?: string; role?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -136,6 +165,10 @@ export default function Ask({ lang, answers, page, role, onClose }: { lang: "en"
     }
   };
 
+  // en un móvil el panel tapa la página a la que lleva el enlace: se cierra
+  const left = () => {
+    if (window.matchMedia("(max-width: 760px)").matches) onClose();
+  };
   const mail = <a href={`mailto:${profile.email}`}>{profile.email}</a>;
   return (
     <dialog ref={ref} className="ask" aria-label={c.title[lang]} data-lenis-prevent>
@@ -154,7 +187,7 @@ export default function Ask({ lang, answers, page, role, onClose }: { lang: "en"
             </p>
           ) : (
             <div key={i} className="it" aria-live={i === turns.length - 1 && !t.busy ? "polite" : "off"}>
-              {t.text ? <p>{t.text}</p> : null}
+              {t.text ? <Answer text={t.text} pages={pages} onGo={left} /> : null}
               {t.busy && !t.text ? <p className="dim">{c.thinking[lang]}…</p> : null}
               {t.ready ? <p className="dim">{(t.ready === "card" ? c.readyCard : c.readyTag)[lang]}</p> : null}
               {t.fail === "offline" || t.fail === "error" ? (

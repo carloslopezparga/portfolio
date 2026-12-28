@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,puestos,notas,cifras,cv,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -243,6 +243,40 @@ await part("teclado", async () => {
       seen.add(f.n);
     }
     say(seen.size >= total && !lost.length, `teclado ${u}: ${seen.size} de ${total} elementos, con el foco a la vista`, lost.slice(0, 5).join(" | "));
+    await c.close();
+  }
+});
+
+// 5 bis. los enlaces del agente: con palabras, solo a páginas que existen, y en un móvil el panel se aparta al seguirlos.
+// Lo que se escribe se contesta aquí mismo, sin llamar a la IA.
+await part("agente", async () => {
+  for (const [w, h] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    const { p, c, errs } = await open(paths[0] + "?foto", w, h);
+    const ask = async () => {
+      if (w < 500) await p.click(".hd-menu");
+      await p.locator(".hd-ask").filter({ visible: true }).first().click();
+      await p.waitForSelector(".ask");
+    };
+    let sent = null;
+    const said = `Mira [las cifras](${NUMBERS[0]}), [un sitio que no existe](/es/v2/nada) y [otra web](https://example.com/cv). También [un proyecto](${ES[0]}) y [su CV](${CV[0].slice(0, 5)}`;
+    await p.route("**/api/chat", (r) => {
+      sent = r.request().postDataJSON();
+      return r.fulfill({ status: 200, contentType: "application/x-ndjson", body: said.match(/.{1,9}/gs).map((v) => JSON.stringify({ t: "text", v })).join("\n") + "\n" });
+    });
+    await ask();
+    await p.fill(".ask input", "¿Qué cifras hay?");
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(() => /su CV/.test(document.querySelector(".ask .it")?.textContent ?? ""));
+    const got = await p.evaluate(() => ({ text: document.querySelector(".ask .it p").textContent, links: [...document.querySelectorAll(".ask .it a")].map((a) => a.getAttribute("href")) }));
+    say(!/[[\]]/.test(got.text) && got.links.join() === [NUMBERS[0], ES[0]].join() && sent?.site === "v2", `agente a ${w}px: enlaza solo a páginas que existen y no enseña corchetes`, JSON.stringify(got).slice(0, 220));
+    await p.locator(".ask-ready button", { hasText: "CV" }).click();
+    await p.locator(".ask .it a").last().click();
+    await p.waitForURL("**" + CV[0]);
+    await p.waitForTimeout(400);
+    say((await p.locator(".ask").count()) === (w < 500 ? 0 : 1) && !errs.length, `agente a ${w}px: la respuesta del CV lleva al CV${w < 500 ? " y el panel se aparta" : ""}`, errs.join(" | "));
     await c.close();
   }
 });
