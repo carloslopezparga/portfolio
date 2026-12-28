@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { compilar } from "./contenido/index.mjs";
 import { Avisos } from "./contenido/leer.mjs";
+import { citas, minuto, nota, preguntas, puesto } from "./contenido/otros.mjs";
 import { orden, proyecto } from "./contenido/proyectos.mjs";
 
 let pasan = 0;
@@ -114,6 +115,50 @@ check("la lista del orden: uno que no está, uno repetido y uno que falta", () =
   const r = mira("# Orden\n\n1. [C](c.md)\n");
   assert.deepEqual(r.ids, ["c", "a", "b"]);
   assert.match(r.dudas[0].texto, /a\.md y b\.md no están en la lista/);
+});
+
+const SABEN = { proyectos: ["weekly-report", "oleacarb"], notas: ["agent"], demos: ["edge"], fichas: { oleacarb: { figures: [{ label: { es: "TIR real del proyecto" } }], shots: [{ id: "planta" }] } } };
+const con2 = (leer, texto) => {
+  const avisos = new Avisos();
+  return { x: leer(avisos, texto), ...avisos };
+};
+
+check("una pregunta: a dónde lleva, y un proyecto que no existe", () => {
+  const texto = "# Preguntas\n\nEsto es para quien edita.\n\n## ¿Qué?\n> What?\n\n- **Dirección:** que\n- **En una línea:** Esto. | This.\n- **Se ve en:** proyecto oleacarb, nota agent, página cifras, portada trayectoria\n\nAsí.\n\n> Like so.\n";
+  const r = con2((a, t) => preguntas("preguntas.md", t, a, SABEN), texto);
+  assert.deepEqual(r.fallos, []);
+  assert.deepEqual(r.x[0].see, [{ work: "oleacarb" }, { note: "agent" }, { page: "figures" }, { home: "experience" }]);
+  dice(con2((a, t) => preguntas("preguntas.md", t, a, SABEN), texto.replace("oleacarb", "oleocarb")), /No hay ningún proyecto «oleocarb»\. ¿Querías decir «oleacarb»\?/, 10);
+  dice(con2((a, t) => preguntas("preguntas.md", t, a, SABEN), texto.replace("nota agent", "agent")), /Se escribe así: proyecto weekly-report/);
+});
+
+check("una nota: su pieza, y lo que le falta", () => {
+  const texto = "# Título\n> Title\n\n- **Dirección:** una | one\n- **En una frase:** Una. | One.\n- **Fecha:** diciembre de 2026\n- **Proyecto:** oleacarb\n\nEntrada.\n\n> Opening.\n\n## Parte\n> Part\n\nTexto.\n\n> Text.\n\n- **Demo:** edge\n";
+  const lee1 = (t) => con2((a, x) => nota("n.md", "una", x, a, SABEN), t);
+  const r = lee1(texto);
+  assert.deepEqual(r.fallos, []);
+  assert.deepEqual([r.x.date, r.x.parts.length, r.x.parts[0].title, r.x.parts[1].demo], ["2026-12", 2, undefined, "edge"]);
+  dice(lee1(texto.replace("**Demo:** edge", "**Demo:** hedge")), /¿Querías decir «edge»\?/);
+  dice(lee1(texto.replace("- **Proyecto:** oleacarb\n", "")), /Falta el dato «Proyecto»/);
+  dice(lee1(texto.replace("una | one", "Una Nota | one")), /no sirve de dirección/);
+});
+
+check("un puesto: la cifra se nombra por su rótulo", () => {
+  const texto = "# Puesto\n> Job\n\n- **Dirección:** a | b\n- **En la lista:** A. | B.\n- **Se anuncia como:** X\n- **Figura:** oleacarb\n- **Con qué:** Python\n- **Más proyectos:** weekly-report\n\n## Bajo el título\n\nUno.\n\n> One.\n\n## Pruebas\n\n### oleacarb\n\n- **Cifra:** TIR real del proyecto\n- **Captura:** planta\n\nDos.\n\n> Two.\n\n## Qué más lo respalda\n\n### formación\n\nTres.\n\n> Three.\n";
+  const lee1 = (t) => con2((a, x) => puesto("p.md", "puesto", x, a, SABEN), t);
+  const r = lee1(texto);
+  assert.deepEqual(r.fallos, []);
+  assert.deepEqual([r.x.proof[0].figure, r.x.proof[0].shot, r.x.back[0].at], [0, "planta", "education"]);
+  dice(lee1(texto.replace("TIR real", "TIR rial")), /¿Querías decir «TIR real del proyecto»\?/);
+});
+
+check("una escena que lleva a la portada necesita su botón; una cita, permiso para su idioma", () => {
+  const escena = "# Minuto\n\n## Uno\n> One\n\n- **Figura:** portada\n- **Lleva a:** portada formación\n\nTexto.\n\n> Text.\n";
+  dice(con2((a, t) => minuto("minuto.md", t, a, SABEN), escena), /le falta «Botón»/);
+  const cita = "# Citas\n\n## Ana Pérez\n\n- **Puesto:** Directora, Empresa | Director, Company\n- **La dijo en:** español\n\nTal cual.\n\n> As is.\n";
+  const r = con2((a, t) => citas("citas.md", t, a), cita);
+  assert.deepEqual([r.fallos.length, r.x[0].who, r.x[0].said], [0, "Ana Pérez", "es"]);
+  dice(con2((a, t) => citas("citas.md", t, a), cita.replace("español", "francés")), /no vale en «La dijo en»/);
 });
 
 console.log(`\n${pasan} pruebas, todas bien.`);

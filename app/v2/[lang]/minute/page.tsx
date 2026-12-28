@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/minute"
 /** Lo que se tarda en leer una escena, a unas cuatro palabras y media por segundo, más un respiro para mirar la figura. */
 const hold = (s: string) => Math.round(1000 * Math.max(4, s.split(/\s+/).length / 4.5 + 0.7));
 
-/** Lo más fuerte, en un minuto y sin tocar nada. Las escenas están en content/minute.ts. */
+/** Lo más fuerte, en un minuto y sin tocar nada. Las escenas están en contenido/minuto.md. */
 export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minute">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();

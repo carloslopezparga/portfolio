@@ -25,9 +25,9 @@ const inner = (en: string, es: string) => (lang: "en" | "es", slug: string) => {
 };
 /** Un proyecto (content/projects) */
 export const workPath = inner("projects", "proyectos");
-/** Un tipo de puesto (content/roles.ts) */
+/** Un tipo de puesto (contenido/puestos) */
 export const rolePath = inner("for", "para");
-/** Una nota (content/notes.ts) */
+/** Una nota (contenido/notas) */
 export const notePath = inner("notes", "notas");
 /** Una etapa: PropHero, la ETSII (content/chapters.ts) */
 export const chapterPath = inner("background", "trayectoria");
@@ -45,9 +45,9 @@ export const fitPath = single("fit", "encaje");
 export const dossierPath = single("dossier", "dossier");
 /** Todas las piezas interactivas. Con ?pieza=<id>, una de ellas. */
 export const labPath = single("try", "probar");
-/** Quién es, en nueve escenas que pasan solas (content/minute.ts) */
+/** Quién es, en nueve escenas que pasan solas (contenido/minuto.md) */
 export const minutePath = single("minute", "minuto");
-/** Las preguntas de una entrevista (content/questions.ts). Cada una, en #<id>. */
+/** Las preguntas de una entrevista (contenido/preguntas.md). Cada una, en #<id>. */
 export const questionsPath = single("questions", "preguntas");
 /** Los proyectos, por el problema que resuelven (content/problems.ts). Con ?tengo=<id>.<id>, ya marcados. */
 export const problemsPath = single("problems", "problemas");

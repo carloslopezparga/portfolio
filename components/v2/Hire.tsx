@@ -5,7 +5,7 @@ import type { L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { dossierPath, fitPath, questionsPath, rolePath } from "@/lib/site";
 
-/** Por dónde empezar según a quién se busque: las páginas por puesto (content/roles.ts) y tres atajos. */
+/** Por dónde empezar según a quién se busque: las páginas por puesto (contenido/puestos) y tres atajos. */
 export function Hire({ lang }: { lang: "en" | "es" }) {
   const t = <T,>(x: L<T>) => x[lang];
   return (
