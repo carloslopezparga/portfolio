@@ -63,6 +63,17 @@ export function Check({ children, hint, checked, onChange, disabled }: { childre
   );
 }
 
+/** Un grupo de casillas. No es un <fieldset>: Safari deja su rótulo con el ancho de antes al girar el móvil. */
+export function Checks({ label, children }: { label?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className="chks" role={label ? "group" : undefined} aria-labelledby={label ? id : undefined}>
+      {label ? <p id={id}>{label}</p> : null}
+      {children}
+    </div>
+  );
+}
+
 /** Una entre varias. */
 export function Pick<T extends string | number>({ label, options, value, onChange, hidden }: { label: string; options: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void; hidden?: boolean }) {
   return (

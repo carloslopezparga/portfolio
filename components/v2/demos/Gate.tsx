@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, type DemoProps, Panel } from "./kit";
+import { Check, Checks, type DemoProps, Panel } from "./kit";
 
 /** La ficha que no deja firmar si falta algo, y el traspaso que se crea al firmar. */
 const FIELDS = [
@@ -90,14 +90,13 @@ export default function Gate({ lang }: DemoProps) {
       note={t.note}
       controls={
         <>
-          <fieldset className="chks">
-            <legend>{t.fields}</legend>
+          <Checks label={t.fields}>
             {FIELDS.map((f) => (
               <Check key={f.id} checked={have.includes(f.id)} onChange={(on) => back(on ? [...have, f.id] : have.filter((x) => x !== f.id))}>
                 {f.name[lang]}
               </Check>
             ))}
-          </fieldset>
+          </Checks>
           <Check
             checked={pilot}
             hint={t.pilotHint}
