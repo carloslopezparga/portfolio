@@ -604,7 +604,8 @@ await part("dossier", async () => {
             n: leaves.length,
             names: leaves.slice(1, -1).map((a) => a.querySelector("h3").textContent),
             index: [...document.querySelectorAll(".a4-index li")].map((l) => l.textContent),
-            over: leaves.filter((a) => a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
+            // no se sale nada, y lo de dentro, ya encogido, mide lo mismo que la hoja
+            over: leaves.filter((a) => Math.abs(a.firstElementChild.getBoundingClientRect().height - a.getBoundingClientRect().height) > 2.5 || a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
             // el pie de la última línea no puede pisar el texto
             tight: leaves.filter((a) => a.querySelector(".a4-foot") && a.querySelector(".a4-foot").getBoundingClientRect().top < a.querySelector(".a4-foot").previousElementSibling.getBoundingClientRect().bottom - 1).map((a) => a.querySelector("h3").textContent),
             lost: [...document.querySelectorAll(".a4 img")].filter((im) => !im.naturalWidth).map((im) => im.src),
@@ -722,7 +723,7 @@ await part("tarjeta", async () => {
         seen.add(url);
       }
       if (seen.size !== (await doors.count())) wrong.push("dos opciones abren lo mismo");
-      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
+      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1 || Math.abs(d.getBoundingClientRect().height - d.parentElement.getBoundingClientRect().height) > 1.5), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
       if (x.wide > 0) wrong.push(`a ${w}px se sale ${x.wide}px`);
       if (x.over) wrong.push(`a ${w}px no cabe en la tarjeta`);
       const card = await fetch(BASE + x.vcf);

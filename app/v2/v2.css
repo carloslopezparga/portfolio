@@ -811,9 +811,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
    sin unidades; donde no se entiende, el milímetro se encoge solo y los renglones pueden cambiar un poco */
 @supports (scale: tan(atan2(100cqw, 1px))) {
   .a4.a4, .face.face { --u: 3.78px; }
-  .a4-in, .face > div { width: var(--w); transform: scale(tan(atan2(100cqw, var(--w)))); transform-origin: 0 0; }
+  .a4 > .a4-in, .face.face > div { width: var(--w); transform: scale(tan(atan2(100cqw, var(--w)))); transform-origin: 0 0; }
   .a4 > .a4-in { --w: 793.8px; height: 1122.66px; }
-  .face > div { --w: 321.3px; height: 207.9px; }
+  .face.face > div { --w: 321.3px; height: 207.9px; }
 }
 .a4 { --u: calc(100cqw / 210); --ink: #0e1723; --ink-2: #445163; --rule: #cdd5de; --signal: #0a5a82; container-type: inline-size; contain: layout paint; position: relative; width: 100%; max-width: 780px; aspect-ratio: 210 / 297; overflow: hidden; background: #fff; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .a4-in { display: flex; flex-direction: column; height: 100%; font-size: calc(3.1 * var(--u)); line-height: 1.4; }
@@ -1397,7 +1397,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .a4:last-child { break-after: auto; }
   .a4.a4 { --u: calc(100cqw / 210); }
   .face.face { --u: calc(100cqw / 85); }
-  .a4 > .a4-in, .face > div { width: auto; height: 100%; transform: none; }
+  .a4 > .a4-in, .face.face > div { width: auto; height: 100%; transform: none; }
   /* la tarjeta: diez por hoja, los anversos en una y los reversos en otra */
   .kard.try { display: block !important; margin: 0; padding: 0; background: none; }
   .kard .try-side, .kard .faces { display: none; }
