@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MotionButton } from "@/components/v2/Chrome";
 import { Demo } from "@/components/v2/demos";
 import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { Foot } from "@/components/v2/Foot";
 import { minutes, nextNote, noteBySlug, notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { work } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatMonth, hasLocale } from "@/lib/i18n";
-import { LAUNCHED, notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { today } from "@/lib/today";
+import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => notes.map((n) => ({ lang, note: n.slug[lang] })));
@@ -47,7 +46,6 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
   /** la figura que la abre, que suele ser la de su proyecto */
   const f = work(n.figure ?? n.work)!;
   const after = nextNote(n);
-  const year = new Date(await today()).getUTCFullYear();
 
   return (
     <>
@@ -126,15 +124,7 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
             <span className="name">{t(after.title)}</span>
             <span className="lead">{t(after.line)}</span>
           </Link>
-          <footer data-foot="">
-            <p>
-              © {year} {profile.name}.
-            </p>
-            <p>
-              <MotionButton pause={t(v2.nav.pause)} resume={t(v2.nav.resume)} />
-              {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(v2.nav.other)}</a>}
-            </p>
-          </footer>
+          <Foot lang={lang} />
         </section>
       </main>
       <PageIn />

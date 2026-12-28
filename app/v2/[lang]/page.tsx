@@ -10,6 +10,7 @@ import { Poster } from "@/components/v2/Poster";
 import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
 import { notes } from "@/content/notes";
+import { Years } from "@/components/v2/Years";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
 import { roles } from "@/content/roles";
@@ -155,6 +156,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         <header className="head" id="experience" data-nav="experience">
           <h2>{t(v2.experience.title)}</h2>
           <p>{t(v2.experience.intro)}</p>
+          <Years lang={lang} />
         </header>
         {JOBS.map(([id, stop]) => {
           const e = job(id);

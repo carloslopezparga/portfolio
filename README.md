@@ -46,6 +46,7 @@ npm run check:palettes  # checks the six palettes of /paletas (tokens, generated
 
 - **Profile:** everything lives in **`content/profile.ts`**, with both languages side by side (`{ en, es }`). It mirrors the CV, which is the source of truth: when the CV changes, update both. Unknown data is a string starting with `TODO:`. It is never shown, and the sentence, metric or card simply disappears until you fill it in.
 - **Projects, kinds of job and notes (v2):** one card per project in `content/projects/`, the job pages in `content/roles.ts` and the notes in `content/notes.ts`. The gallery, the filters, every page and what the agent knows come from there. How to add or update one: [`docs/v2/PROYECTOS.md`](docs/v2/PROYECTOS.md) (Spanish).
+- **What a job posting can ask for (v2's «Do I fit your opening?»):** `content/fit.ts`: each topic, the words postings use for it and where it shows on the site. After editing it, `npm run check:fit`.
 - **CV:** `public/cv/CV_Carlos_Lopez_Parga.pdf` (English). Every «Download CV» button and the agent's `download_cv` tool download this file. To update it, upload a new PDF with the same name. v2 also has the CV as a page, in both languages, built from the profile (`/v2/cv`, `/es/v2/cv`).
 - **Interface copy:** buttons, labels and agent messages are in `lib/copy.ts`.
 - **Agent instructions:** built from the profile in `lib/agent/system-prompt.ts`.

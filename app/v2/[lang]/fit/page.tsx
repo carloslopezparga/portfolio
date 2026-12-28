@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Fit from "@/components/v2/Fit";
 import { PageIn } from "@/components/v2/page";
+import { Foot } from "@/components/v2/Foot";
 import { asks, samples } from "@/content/fit";
 import { profile } from "@/content/profile";
 import { work } from "@/content/projects";
@@ -11,8 +12,7 @@ import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
 import { TERMS } from "@/lib/fit";
 import { hasLocale } from "@/lib/i18n";
-import { fitPath, LAUNCHED, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { today } from "@/lib/today";
+import { fitPath, SITE_URL, versionPath, workPath } from "@/lib/site";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -39,7 +39,6 @@ export default async function FitPage({ params }: PageProps<"/v2/[lang]/fit">) {
   if (!hasLocale(lang)) notFound();
   const t = <T,>(x: L<T>) => x[lang];
   const c = v2.fit;
-  const year = new Date(await today()).getUTCFullYear();
   const all = topics(lang);
   const fill = (s: string) => s.replace("{n}", String(TERMS)).replace("{m}", String(asks.length)).replace("{k}", String(all.filter((x) => x.level === "none").length));
 
@@ -83,15 +82,7 @@ export default async function FitPage({ params }: PageProps<"/v2/[lang]/fit">) {
             </section>
           </div>
         </div>
-        <footer data-foot="">
-          <p>
-            © {year} {profile.name}.
-          </p>
-          <p>
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(v2.nav.other)}</a>}
-          </p>
-        </footer>
+        <Foot lang={lang} still />
       </main>
       <PageIn />
     </>

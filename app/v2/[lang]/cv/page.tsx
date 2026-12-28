@@ -5,13 +5,13 @@ import { PageIn } from "@/components/v2/page";
 import { Portrait } from "@/components/v2/Portrait";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Education, Volunteering } from "@/components/v2/Record";
+import { Foot } from "@/components/v2/Foot";
 import { profile } from "@/content/profile";
 import { work, works } from "@/content/projects";
 import { has, type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
-import { CV_URL, cvPath, LAUNCHED, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { today } from "@/lib/today";
+import { CV_URL, cvPath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { experience, madeAt } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
@@ -40,7 +40,6 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
   const p = profile;
   const c = v2.cv;
   const home = versionPath("v2", lang);
-  const year = new Date(await today()).getUTCFullYear();
   const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
   const out = (label: string, url: string) => (
     <div>
@@ -192,16 +191,7 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
             </section>
           </div>
         </div>
-        <footer data-foot="">
-          <p>
-            © {year} {p.name}.
-          </p>
-          {LAUNCHED ? null : (
-            <p>
-              <a href={versionPath("v1", lang)}>{t(v2.nav.other)}</a>
-            </p>
-          )}
-        </footer>
+        <Foot lang={lang} still />
       </main>
       <PageIn />
     </>

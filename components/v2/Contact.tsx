@@ -1,15 +1,13 @@
-import { MotionButton } from "@/components/v2/Chrome";
 import { CopyEmail } from "@/components/v2/CopyEmail";
+import { Foot } from "@/components/v2/Foot";
 import { profile } from "@/content/profile";
 import type { L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { bookingUrl } from "@/lib/booking";
-import { CV_URL, LAUNCHED, versionPath } from "@/lib/site";
-import { today } from "@/lib/today";
+import { CV_URL } from "@/lib/site";
 
 /** El final de la portada y de las páginas por puesto: el correo, el CV y los perfiles, junto al globo. */
 export async function Contact({ lang, subject }: { lang: "en" | "es"; subject?: string }) {
-  const year = new Date(await today()).getUTCFullYear();
   const t = <T,>(x: L<T>) => x[lang];
   const p = profile;
   const c = v2.contact;
@@ -44,15 +42,7 @@ export async function Contact({ lang, subject }: { lang: "en" | "es"; subject?: 
           {link(p.links.github, "GitHub")}
         </p>
       </div>
-      <footer data-foot="">
-        <p>
-          © {year} {p.name}. {t(c.offclock)}
-        </p>
-        <p>
-          <MotionButton pause={t(v2.nav.pause)} resume={t(v2.nav.resume)} />
-          {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(v2.nav.other)}</a>}
-        </p>
-      </footer>
+      <Foot lang={lang} say={t(c.offclock)} />
     </section>
   );
 }

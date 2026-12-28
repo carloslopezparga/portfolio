@@ -6,6 +6,7 @@ import "../v2.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import type { ReadyAnswer } from "@/components/v2/Ask";
 import { Chrome, MotionButton } from "@/components/v2/Chrome";
+import { extras } from "@/components/v2/Foot";
 import { Stage } from "@/components/v2/Stage";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
@@ -139,9 +140,10 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
             lang={lang}
             name={profile.name}
             nav={nav}
+            more={extras(lang)}
             answers={ready(lang)}
             twins={twins(lang)}
-            t={{ main: N.main[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
+            t={{ main: N.main[lang], more: N.more[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
           />
           {children}
         </SmoothScroll>

@@ -28,6 +28,7 @@ export const v2 = {
     pause: { en: "Stop the animations", es: "Parar las animaciones" },
     resume: { en: "Play the animations", es: "Reanudar las animaciones" },
     other: { en: "Previous version", es: "Versión anterior" },
+    more: { en: "More pages", es: "Más páginas" },
   },
   stops: {
     top: { en: "Home", es: "Inicio" },
@@ -95,6 +96,9 @@ export const v2 = {
   experience: {
     title: { en: "Experience", es: "Experiencia" },
     intro: { en: "Operations first, then the technology that makes them run on their own.", es: "Primero las operaciones; después, la tecnología que hace que funcionen solas." },
+    /** en la línea de años */
+    today: { en: "today", es: "hoy" },
+    away: { en: "École des Ponts", es: "École des Ponts" },
   },
   /**
    * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
@@ -169,6 +173,7 @@ export const v2 = {
   figures: {
     title: { en: "The figures, and where they come from", es: "Las cifras, y de dónde salen" },
     short: { en: "All the figures, with their source", es: "Todas las cifras, con su fuente" },
+    name: { en: "All the figures", es: "Todas las cifras" },
     lead: { en: "Every figure on this site, in one place. The ones you can check link to where to check them.", es: "Todas las de esta web, en un solo sitio. Las que se pueden comprobar llevan a donde se comprueban." },
     work: { en: "At work", es: "En el trabajo" },
     projects: { en: "In the projects", es: "En los proyectos" },

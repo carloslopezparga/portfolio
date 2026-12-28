@@ -17,9 +17,10 @@ export interface ChromeProps {
   lang: "en" | "es";
   name: string;
   nav: { id: string; label: string; main?: boolean }[];
-  t: Record<"main" | "menu" | "close" | "home" | "lang" | "langShort" | "cv" | "agent", string>;
+  /** las páginas que no cuelgan de una sección, para el menú del móvil */
+  more: { href: string; label: string }[];
+  t: Record<"main" | "more" | "menu" | "close" | "home" | "lang" | "langShort" | "cv" | "agent", string>;
   answers: ReadyAnswer[];
-  /** el CV, cada página por puesto y cada nota, y la misma en el otro idioma */
   /** las páginas que no son proyectos: su dirección en este idioma y en el otro */
   twins: Record<string, [here: string, other: string]>;
 }
@@ -28,7 +29,7 @@ export interface ChromeProps {
  * Cabecera, menú y panel del agente. Vive en el layout, así que la conversación sigue abierta al cambiar de página. También
  * ejecuta lo que pide el agente (ir a una sección, resaltar, abrir un proyecto), aunque esté en otra página.
  */
-export function Chrome({ lang, name, nav, t, answers, twins }: ChromeProps) {
+export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps) {
   const lenis = useLenis();
   const router = useRouter();
   const seg = useSelectedLayoutSegments();
@@ -177,6 +178,13 @@ export function Chrome({ lang, name, nav, t, answers, twins }: ChromeProps) {
         </button>
         <nav aria-label={t.main}>
           {nav.map((n) => item(n.id, n.label))}
+        </nav>
+        <nav aria-label={t.more} className="menu-more">
+          {more.map((x) => (
+            <Link key={x.href} href={x.href} onClick={() => menu.current?.close()}>
+              {x.label}
+            </Link>
+          ))}
         </nav>
         <div className="menu-act">{actions}</div>
       </dialog>

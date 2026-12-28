@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MotionButton } from "@/components/v2/Chrome";
 import { Demo } from "@/components/v2/demos";
 import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Shots } from "@/components/v2/Shots";
+import { Foot } from "@/components/v2/Foot";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
@@ -15,8 +15,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { LAUNCHED, notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { today } from "@/lib/today";
+import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { nextOf, others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
@@ -50,7 +49,6 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const after = nextOf(w);
   const told = notes.filter((n) => n.work === w.id);
   const home = versionPath("v2", lang);
-  const year = new Date(await today()).getUTCFullYear();
   const month = (d: NonNullable<typeof w.from>) => formatRange(d, d, lang).split(" – ")[0];
   const when = w.when ? t(w.when) : w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : month(w.from)) : w.to ? month(w.to) : null;
 
@@ -256,15 +254,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <span className="name">{t(after.name)}</span>
             <span className="lead">{t(after.line)}</span>
           </Link>
-          <footer data-foot="">
-            <p>
-              © {year} {profile.name}.
-            </p>
-            <p>
-              <MotionButton pause={t(v2.nav.pause)} resume={t(v2.nav.resume)} />
-              {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(v2.nav.other)}</a>}
-            </p>
-          </footer>
+          <Foot lang={lang} />
         </section>
       </main>
       <PageIn />
