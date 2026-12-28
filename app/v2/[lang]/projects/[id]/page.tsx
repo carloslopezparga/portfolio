@@ -1,0 +1,216 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { MotionButton } from "@/components/v2/Chrome";
+import { PageIn } from "@/components/v2/page";
+import { Poster } from "@/components/v2/Poster";
+import { profile } from "@/content/profile";
+import { STATES, work, works } from "@/content/projects";
+import { type L, LOCALES } from "@/content/types";
+import { v2 } from "@/content/v2";
+import { formatRange, hasLocale } from "@/lib/i18n";
+import { formatMetric } from "@/lib/metrics";
+import { LAUNCHED, versionPath, workPath } from "@/lib/site";
+import { today } from "@/lib/today";
+import { nextOf, stackLabel } from "@/lib/works";
+
+export function generateStaticParams() {
+  return LOCALES.flatMap((lang) => works.map((w) => ({ lang, id: w.id })));
+}
+
+export async function generateMetadata({ params }: PageProps<"/v2/[lang]/projects/[id]">): Promise<Metadata> {
+  const { lang, id } = await params;
+  const w = work(id);
+  if (!w || !hasLocale(lang)) return {};
+  const title = `${w.name[lang]}. ${profile.name}`;
+  const description = w.line[lang];
+  const url = workPath(lang, id);
+  const images = [{ url: `/v2/portadas/${id}-og.jpg`, width: 1200, height: 630, alt: w.figure[lang] }];
+  return {
+    title,
+    description,
+    alternates: { canonical: url, languages: { en: workPath("en", id), es: workPath("es", id), "x-default": workPath("en", id) } },
+    openGraph: { type: "article", url, title, description, locale: lang === "en" ? "en_US" : "es_ES", siteName: profile.name, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+/** La página de un proyecto. Todo sale de su ficha (content/projects/<id>.ts): lo que la ficha no dice, aquí no sale. */
+export default async function WorkPage({ params }: PageProps<"/v2/[lang]/projects/[id]">) {
+  const { lang, id } = await params;
+  const w = work(id);
+  if (!w || !hasLocale(lang)) notFound();
+  const t = <T,>(x: L<T>) => x[lang];
+  const c = v2.work;
+  const after = nextOf(w);
+  const home = versionPath("v2", lang);
+  const year = new Date(await today()).getUTCFullYear();
+  const when = w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : formatRange(w.from, w.from, lang).split(" – ")[0]) : w.to ? formatRange(w.to, w.to, lang).split(" – ")[0] : null;
+
+  return (
+    <>
+      <Poster id={w.id} />
+      <main id="main" className="work">
+        <section className="open" data-stop={w.id} data-nav="projects">
+          <div className="open-in">
+            <p className="crumb">
+              <Link href={`${home}#projects`}>
+                <span aria-hidden="true">← </span>
+                {t(c.back)}
+              </Link>
+            </p>
+            <h1>{t(w.name)}</h1>
+            <p className="lead">{t(w.line)}</p>
+            <dl className="card">
+              <div>
+                <dt>{t(c.where)}</dt>
+                <dd>{t(w.where)}</dd>
+              </div>
+              <div>
+                <dt>{t(c.state)}</dt>
+                <dd>
+                  <span className={w.state === "live" ? "st on" : "st"}>{t(STATES[w.state])}</span>
+                </dd>
+              </div>
+              {when ? (
+                <div>
+                  <dt>{t(c.when)}</dt>
+                  <dd>{when}</dd>
+                </div>
+              ) : null}
+            </dl>
+            {w.links ? (
+              <p className="acts">
+                {w.links.map((l, i) => (
+                  <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className={i ? "btn-2" : "btn"}>
+                    {t(c.links[l.kind])}
+                    <span aria-hidden="true">&nbsp;↗</span>
+                  </a>
+                ))}
+              </p>
+            ) : null}
+          </div>
+          <p className="fig-cap">
+            <b>{t(c.figure)}</b> {t(w.figure)}
+          </p>
+        </section>
+
+        <article className="paper" data-cover="" data-nav="projects">
+          <div className="wrap">
+            <dl className="turn">
+              <div>
+                <dt>{t(w.ask?.[0] ?? c.before)}</dt>
+                <dd>{t(w.before)}</dd>
+              </div>
+              <div>
+                <dt>{t(w.ask?.[1] ?? c.now)}</dt>
+                <dd>{t(w.now)}</dd>
+              </div>
+            </dl>
+
+            <section className="row">
+              <h2>{t(c.problem)}</h2>
+              <p className="say">{t(w.problem)}</p>
+            </section>
+            <section className="row">
+              <h2>{t(c.built)}</h2>
+              <div className="say">
+                {w.built.map((b) => (
+                  <p key={b.en}>{t(b)}</p>
+                ))}
+                {w.role ? (
+                  <p className="part">
+                    <b>{t(c.role)}.</b> {t(w.role)}
+                  </p>
+                ) : null}
+              </div>
+            </section>
+
+            <section className="steps" data-n={w.steps.length}>
+              <h2>{t(c.steps)}</h2>
+              <ol>
+                {w.steps.map((s) => (
+                  <li key={s.name.en}>
+                    <h3>{t(s.name)}</h3>
+                    <p>{t(s.text)}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="row">
+              <h2>{t(c.choices)}</h2>
+              <dl className="why">
+                {w.choices.map((s) => (
+                  <div key={s.name.en}>
+                    <dt>{t(s.name)}</dt>
+                    <dd>{t(s.text)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {w.figures ? (
+              <section className="row">
+                <h2>{t(c.figures)}</h2>
+                <div>
+                  <dl className="figs" data-n={w.figures.length}>
+                    {w.figures.map((m) => (
+                      <div key={m.label.en}>
+                        <dt>{t(m.label)}</dt>
+                        <dd>{formatMetric(m, lang)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {w.source ? <p className="fine">{t(w.source)}</p> : null}
+                </div>
+              </section>
+            ) : null}
+
+            {w.limits || w.next ? (
+              <section className="row">
+                <h2>{t(w.limits ? c.limits : c.next)}</h2>
+                <div className="say">
+                  {w.limits ? <p>{t(w.limits)}</p> : null}
+                  {w.next ? (
+                    <p>
+                      {w.limits ? <b>{t(c.next)}. </b> : null}
+                      {t(w.next)}
+                    </p>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+
+            <section className="row">
+              <h2>{t(c.stack)}</h2>
+              <ul className="mats">
+                {w.stack.map((s) => (
+                  <li key={typeof s === "string" ? s : s.label}>{stackLabel(s, lang)}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </article>
+
+        <section className="then" data-stop={after.id} data-nav="projects">
+          <Link href={workPath(lang, after.id)} data-figure={after.id}>
+            <span className="lbl">{t(c.more)}</span>
+            <span className="name">{t(after.name)}</span>
+            <span className="lead">{t(after.line)}</span>
+          </Link>
+          <footer data-foot="">
+            <p>
+              © {year} {profile.name}.
+            </p>
+            <p>
+              <MotionButton pause={t(v2.nav.pause)} resume={t(v2.nav.resume)} />
+              {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(v2.nav.other)}</a>}
+            </p>
+          </footer>
+        </section>
+      </main>
+      <PageIn />
+    </>
+  );
+}

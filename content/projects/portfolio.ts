@@ -1,0 +1,52 @@
+import type { Work } from "./types";
+
+export const thisSite: Work = {
+  id: "portfolio",
+  name: { es: "Esta web y su agente", en: "This site and its agent" },
+  line: { es: "Todas sus figuras están hechas con las mismas bolas de acero, y un agente contesta por mí.", en: "Every figure is made with the same steel beads, and an agent answers for me." },
+  place: "own",
+  where: { es: "Proyecto propio, código abierto", en: "Own project, open source" },
+  fields: ["web", "ai"],
+  state: "building",
+  from: "2026-10",
+  before: { es: "Un CV no contesta preguntas, y abrir repositorios lleva tiempo.", en: "A CV answers no questions, and opening repositories takes time." },
+  now: { es: "Se puede preguntar, tocar cada proyecto y ver cómo funciona.", en: "You can ask, try every project and see how it works." },
+  problem: {
+    es: "Quien contrata tiene unos minutos. Hay que enseñar qué sé hacer deprisa, sin que la página pese, falle en un móvil o deje fuera a alguien que usa el teclado o un lector de pantalla.",
+    en: "People who hire have a few minutes. The site has to show what I can do quickly, without being heavy, breaking on a phone or leaving out anyone who uses a keyboard or a screen reader.",
+  },
+  built: [
+    {
+      es: "Una web en dos idiomas con un solo objeto 3D: 9.600 bolas de acero que se reorganizan en una figura distinta para cada sección y cada proyecto. El motor es propio, sobre three.js, con su luz, sus reflejos y su cámara.",
+      en: "A site in two languages with a single 3D object: 9,600 steel beads that rearrange into a different figure for every section and every project. The engine is my own, on top of three.js, with its own light, reflections and camera.",
+    },
+    {
+      es: "El agente contesta a partir de los datos de esta página y puede llevar a quien pregunta hasta el sitio del que habla. Solo tiene una lista cerrada de acciones, con límites por persona y por día.",
+      en: "The agent answers from the data on this page and can take whoever asks to the place it is talking about. It only has a closed list of actions, with limits per person and per day.",
+    },
+  ],
+  steps: [
+    { name: { es: "Primero, una foto", en: "First, a photo" }, text: { es: "La página se lee desde el primer instante: la figura está ahí como imagen.", en: "The page is readable from the first moment: the figure is there as an image." } },
+    { name: { es: "Luego, el 3D", en: "Then, the 3D" }, text: { es: "Se prepara a trozos cuando el navegador está libre, para no parar la lectura.", en: "It gets ready in pieces while the browser is idle, so reading never stops." } },
+    { name: { es: "Se mide a sí mismo", en: "It measures itself" }, text: { es: "Si el equipo no llega, baja de calidad y, si hace falta, vuelve a las fotos.", en: "If the device cannot keep up, it lowers the quality and, if need be, goes back to photos." } },
+    { name: { es: "Y se comprueba", en: "And it is checked" }, text: { es: "Contraste, teclado, movimiento reducido y tres navegadores, con un programa que lo repasa todo.", en: "Contrast, keyboard, reduced motion and three browsers, with a program that goes over everything." } },
+  ],
+  choices: [
+    {
+      name: { es: "Un objeto, no un catálogo de efectos", en: "One object, not a catalogue of effects" },
+      text: { es: "Las bolas no aparecen ni desaparecen: vuelan de una figura a la siguiente. Es la misma idea que cuenta la web, poner orden en lo que ya hay.", en: "The beads never appear or vanish: they fly from one figure to the next. It is the idea the site is about: putting order into what is already there." },
+    },
+    {
+      name: { es: "Reflejos calculados, no fotografiados", en: "Reflections computed, not photographed" },
+      text: { es: "Preparar los reflejos como lo hace la librería paraba la página. Cada píxel los calcula ahora con una fórmula ajustada contra la integral exacta.", en: "Preparing reflections the way the library does it stalled the page. Every pixel now works them out with a formula fitted against the exact integral." },
+    },
+    {
+      name: { es: "Siempre se puede volver", en: "There is always a way back" },
+      text: { es: "La versión anterior sigue entera. Cambiar de una a otra es cambiar una palabra.", en: "The previous version is still there, complete. Switching between them means changing one word." },
+    },
+  ],
+  stack: ["nextjs", { label: "TypeScript" }, { label: "three.js" }, { label: "GLSL" }, "llm-apis", { label: "Playwright" }, "claude-code"],
+  links: [{ kind: "code", url: "https://github.com/carloslopezparga/portfolio" }],
+  figure: { es: "Una página despiezada: el texto delante, la interfaz en medio y el 3D detrás.", en: "A page taken apart: text in front, interface in the middle and 3D behind." },
+  demo: "beads",
+};

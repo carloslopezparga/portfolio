@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { LAUNCHED, SITE_VERSION, versionPath } from "./lib/site";
+import { LAUNCHED, SITE_VERSION, versionPath, workPath } from "./lib/site";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
         { source: versionPath("v1", "en"), destination: "/en" },
         { source: versionPath("v2", "en"), destination: "/v2/en" },
         { source: versionPath("v2", "es"), destination: "/v2/es" },
+        { source: workPath("en", ":id"), destination: "/v2/en/projects/:id" },
+        { source: workPath("es", ":id"), destination: "/v2/es/projects/:id" },
         { source: "/es/v2/:rest+", destination: "/v2/es/:rest+" },
         ...(SITE_VERSION === "v2" ? [{ source: versionPath("v1", "es"), destination: "/es" }] : []),
         { source: "/paletas", destination: "/es/paletas" },
@@ -47,7 +49,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // the front page's own path (/v1 or /v2) goes to the front page, so shared links survive a change of SITE_VERSION
     const own = (["en", "es"] as const).map((lang) => ({ source: `${lang === "es" ? "/es" : ""}/${SITE_VERSION}`, destination: versionPath(SITE_VERSION, lang), permanent: false }));
-    return [{ source: "/en", destination: "/", permanent: true }, ...own];
+    const works = SITE_VERSION === "v2" ? [{ source: "/v2/projects/:id", destination: workPath("en", ":id"), permanent: false }, { source: "/es/v2/proyectos/:id", destination: workPath("es", ":id"), permanent: false }] : [];
+    return [{ source: "/en", destination: "/", permanent: true }, ...own, ...works];
   },
   // Until launch, every response carries noindex (robots.ts and metadata do the same).
   // The palette samples keep it after launch too: they are internal.

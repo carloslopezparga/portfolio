@@ -3,9 +3,9 @@ import { Beads } from "./beads";
 import { FIGURES, type FigureId } from "./figures";
 import { Post } from "./post";
 import { depthCue } from "./solid";
-import { type MarkId, STATIONS } from "../stops";
+import type { MarkId } from "../stops";
 import { figureOf, FOV, mix, resolve, type View } from "./stations";
-import type { Figure, Tier } from "./types";
+import type { Figure, Make, Tier } from "./types";
 import { smooth } from "./util";
 
 export interface WorldOptions {
@@ -14,15 +14,18 @@ export interface WorldOptions {
   /** deja el lienzo listo para capturarlo (solo en los scripts de imágenes) */
   capture?: boolean;
 }
-const ORDER = [...new Set(STATIONS.map(figureOf))];
+/** Segundos que tarda la cámara en ir de una página a otra, y figuras que se guardan montadas por si se vuelve. */
+const TRIP = 1.5;
+const KEEP = 7;
 const ZERO = new Vector2();
 const V = new Vector3();
 /** Devuelve el hilo a la página un momento. */
 const rest = (ms = 0) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
- * Un solo objeto que se reorganiza. Hay una cámara, un juego de bolas de acero y siete figuras; el scroll dice en qué parada
- * se está, la cámara va con él y, a mitad de camino entre dos figuras, las bolas vuelan de una a la otra.
+ * Un solo objeto que se reorganiza. Hay una cámara, un juego de bolas de acero y una figura por parada; el scroll dice en qué
+ * parada se está, la cámara va con él y, a mitad de camino entre dos figuras, las bolas vuelan de una a la otra. Al cambiar de
+ * página pasa lo mismo: el mundo no se cierra, solo recibe otra lista de paradas (route).
  */
 export class World {
   readonly renderer: WebGLRenderer;
@@ -47,7 +50,13 @@ export class World {
   private ps = new Vector2();
   private seen = new Vector2();
   private hasPointer = false;
-  private now: FigureId = ORDER[0];
+  private now: FigureId = "proceso";
+  /** paradas de la página, por su nombre */
+  private ids: string[] = [];
+  private makers = new Map<FigureId, Make>();
+  private asked = new Map<FigureId, Promise<boolean>>();
+  /** viaje de una página a otra: de dónde salió la cámara y cuánto lleva */
+  private trip: { from: View; t: number } | null = null;
   /** segundos que lleva en escena la figura actual */
   private e = 0;
   time = 0;
@@ -90,23 +99,76 @@ export class World {
     this.scene.add(this.rig, this.beads.mesh);
   }
 
-  /** Prepara una figura (si no lo está). Devuelve true cuando ha hecho trabajo. */
+  /** Trae el código de una figura. Devuelve si ya se puede montar. */
+  load(id: FigureId): Promise<boolean> {
+    let job = this.asked.get(id);
+    if (!job) {
+      job = FIGURES[id]().then(
+        (make) => (this.makers.set(id, make), true),
+        () => (this.asked.delete(id), false), // sin red: se volverá a pedir
+      );
+      this.asked.set(id, job);
+    }
+    return job;
+  }
+  /** Lo mismo, por el nombre de la parada: para adelantar la de un enlace sobre el que está el ratón. */
+  hint(stop: string) {
+    void this.load(figureOf(stop));
+  }
+
+  /** Monta una figura (si no lo está). Su código tiene que haber llegado. */
   build(id: FigureId): boolean {
-    if (this.built.has(id)) return false;
-    const f = FIGURES[id](this.beads.n, this.o.tier === "low");
+    const make = this.makers.get(id);
+    if (this.built.has(id) || !make) return this.built.has(id);
+    const f = make(this.beads.n, this.o.tier === "low");
     f.group.visible = false;
     this.scene.add(f.group);
     this.built.set(id, f);
     return true;
   }
+
+  /** Página nueva: sus paradas y en cuál se está. Si ya había una, la cámara viaja y las bolas vuelan a la figura nueva. */
+  async route(ids: string[], u: number) {
+    const from = this.running && this.ids.length ? this.view() : null;
+    await this.load(figureOf(ids[Math.min(ids.length - 1, Math.max(0, Math.round(u)))]));
+    if (this.gone) return;
+    this.ids = ids;
+    this.reframe();
+    this.u = this.target = u;
+    this.trip = from && { from, t: 0 };
+    this.touched = performance.now();
+    // las que ya no salen en esta página se sueltan, menos las últimas
+    const use = new Set(ids.map(figureOf));
+    const old = [...this.built.keys()].filter((id) => !use.has(id) && id !== this.now);
+    for (const id of old.slice(0, Math.max(0, old.length - KEEP))) this.drop(id);
+  }
+
+  private drop(id: FigureId) {
+    const f = this.built.get(id)!;
+    this.scene.remove(f.group);
+    f.group.traverse((o) => (o as Mesh).geometry?.dispose?.());
+    f.mats.forEach((m) => m.dispose());
+    this.built.delete(id);
+  }
+
+  /** otro hueco de pantalla para la figura (solo en los scripts de imágenes) */
+  area?: [number, number, number, number];
+  private reframe() {
+    this.views = this.ids.map((id) => resolve(id, this.camera.aspect, this.area));
+  }
+  private get here() {
+    return figureOf(this.ids[Math.min(this.ids.length - 1, Math.max(0, Math.round(this.u)))]);
+  }
+
   /**
    * La siguiente figura que falta, empezando por las cercanas, con sus programas ya estrenados: si no, el primer fotograma
    * en que aparece da un tirón. Devuelve si quedan más.
    */
   async buildNext(): Promise<boolean> {
-    const i = ORDER.indexOf(this.now);
-    const left = ORDER.filter((id) => !this.built.has(id)).sort((a, b) => Math.abs(ORDER.indexOf(a) - i) - Math.abs(ORDER.indexOf(b) - i));
-    if (!left.length) return false;
+    const order = [...new Set(this.ids.map(figureOf))];
+    const i = order.indexOf(this.now);
+    const left = order.filter((id) => !this.built.has(id)).sort((a, b) => Math.abs(order.indexOf(a) - i) - Math.abs(order.indexOf(b) - i));
+    if (!left.length || !(await this.load(left[0])) || this.gone) return false;
     this.build(left[0]);
     const g = this.built.get(left[0])!.group;
     await this.post.compile(g, this.camera, this.scene);
@@ -136,11 +198,11 @@ export class World {
   /**
    * Prepara el primer fotograma sin parar la página: a trozos, y dejando paso entre uno y otro a quien esté leyendo.
    * where dice en qué punto del recorrido está quien lee, que habrá seguido bajando mientras tanto.
-   * Antes de llamarla hay que dar el tamaño (resize): cambiarlo con trabajo pendiente en la gráfica obliga a esperar a que acabe.
+   * Antes de llamarla hay que dar el tamaño (resize) y la página (route): cambiar el tamaño con trabajo pendiente en la gráfica obliga a esperar a que acabe.
    */
   async warm(where?: () => number) {
     await rest();
-    this.now = figureOf(STATIONS[Math.round(this.u)]);
+    this.now = this.here;
     this.build(this.now);
     const parts = [this.beads.mesh, this.built.get(this.now)!.group];
     // primero se encargan todos los programas, que se compilan a la vez, y después se estrena cada uno por separado
@@ -159,6 +221,7 @@ export class World {
     }
     if (this.gone) return;
     if (where) this.u = this.target = where();
+    if (this.here !== this.now) await this.load(this.here);
     this.still(this.time);
   }
 
@@ -179,9 +242,7 @@ export class World {
   still(t: number, e = 6) {
     this.time = t;
     this.e = e;
-    const s = STATIONS[Math.round(this.u)];
-    this.now = figureOf(s);
-    this.build(this.now);
+    if (this.build(this.here)) this.now = this.here;
     for (const [id, f] of this.built) for (const m of f.mats) m.u.uShow.value = id === this.now ? 1 : 0;
     this.built.get(this.now)!.beads(t, e, this.beads.slots, this.view().k);
     this.beads.settle();
@@ -196,7 +257,7 @@ export class World {
     this.renderer.setSize(this.w, this.h, false);
     this.post.resize(Math.round(this.w * dpr), Math.round(this.h * dpr));
     this.camera.aspect = this.w / this.h;
-    this.views = STATIONS.map((id) => resolve(id, this.camera.aspect));
+    this.reframe();
   }
 
   pointer(nx: number, ny: number, on = true) {
@@ -208,11 +269,13 @@ export class World {
 
   /** El encuadre en el punto del recorrido en que se está. */
   view(): View {
-    const n = STATIONS.length - 1;
+    const n = this.ids.length - 1;
     const u = Math.min(n, Math.max(0, this.u));
-    const i = Math.min(n - 1, Math.floor(u));
-    const same = figureOf(STATIONS[i]) === figureOf(STATIONS[i + 1]);
-    return mix(this.views[i], this.views[i + 1], u - i, same ? 0.06 : 0.16);
+    const i = Math.max(0, Math.min(n - 1, Math.floor(u)));
+    const j = Math.min(n, i + 1);
+    const same = figureOf(this.ids[i]) === figureOf(this.ids[j]);
+    const v = mix(this.views[i], this.views[j], u - i, same ? 0.06 : 0.16);
+    return this.trip ? mix(this.trip.from, v, this.trip.t / TRIP, 0.14) : v;
   }
 
   private place(v: View) {
@@ -242,15 +305,18 @@ export class World {
     this.e += dt;
     const t = this.time;
     this.ps.lerp(this.hasPointer ? this.p : ZERO, dt ? 1 - Math.exp(-dt * 4) : 1);
+    if (this.trip && (this.trip.t += dt) >= TRIP) this.trip = null;
     const v = this.view();
     this.place(v);
 
-    const want = figureOf(STATIONS[Math.min(STATIONS.length - 1, Math.max(0, Math.round(this.u)))]);
+    const want = this.here;
     if (want !== this.now) {
-      this.build(want);
-      this.now = want;
-      this.e = 0;
-      this.beads.depart();
+      // si su código aún no ha llegado, la figura de antes se queda hasta que llegue
+      if (this.build(want)) {
+        this.now = want;
+        this.e = 0;
+        this.beads.depart();
+      } else void this.load(want);
     }
     for (const [id, f] of this.built) {
       const on = id === this.now;
@@ -276,7 +342,7 @@ export class World {
 
   /** Coloca los rótulos: solo los de la figura en escena, cuando ya está formada y la cámara está cerca de su parada. */
   private label(t: number) {
-    const near = 1 - smooth(0.16, 0.42, Math.abs(this.u - Math.round(this.u)));
+    const near = this.trip ? 0 : 1 - smooth(0.16, 0.42, Math.abs(this.u - Math.round(this.u)));
     for (const [id, f] of this.built)
       for (const m of f.marks ?? []) {
         const show = id === this.now ? near * smooth(0, 0.6, this.e - (m.from ?? 1)) : 0;
@@ -313,6 +379,7 @@ export class World {
       this.u += (this.target - this.u) * (1 - Math.exp(-dt * 7));
       if (Math.abs(this.target - this.u) < 0.0004) this.u = this.target;
       else this.touched = now;
+      if (this.trip) this.touched = now;
       this.frame(dt);
       this.budget(now, ms);
     };

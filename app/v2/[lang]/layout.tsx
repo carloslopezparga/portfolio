@@ -4,8 +4,12 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../v2.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import type { ReadyAnswer } from "@/components/v2/Ask";
+import { Chrome, MotionButton } from "@/components/v2/Chrome";
+import { Stage } from "@/components/v2/Stage";
 import { profile } from "@/content/profile";
-import { LOCALES } from "@/content/types";
+import { work, works } from "@/content/projects";
+import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { robotsMeta, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
@@ -69,10 +73,37 @@ function person(lang: "en" | "es") {
   }).replace(/</g, "\\u003c");
 }
 
+/** Respuestas preparadas del agente: salen de los datos, sin IA. Cada una lleva al sitio del que habla. */
+function ready(lang: "en" | "es"): ReadyAnswer[] {
+  const t = (x: L) => x[lang];
+  const job = profile.experience.find((e) => e.id === "prophero")!;
+  const mf = work("motionforge")!;
+  const done = works.filter((w) => w.fields.includes("automation") && ["live", "done", "open"].includes(w.state)).slice(0, 4);
+  return [
+    { q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: [job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" "), go: { type: "highlight", targetId: "prophero" } },
+    { q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
+    { q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
+    { q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
+    { q: t({ en: "Which languages does he speak?", es: "¿Qué idiomas habla?" }), a: `${profile.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
+  ];
+}
+
 export default async function V2Layout({ children, params }: LayoutProps<"/v2/[lang]">) {
   const { lang: asked } = await params;
   // un idioma que no existe (/v2/xx) sigue necesitando <html>: la página es la que responde «no existe»
   const lang = hasLocale(asked) ? asked : "en";
+  const N = v2.nav;
+  const S = v2.stops;
+  const nav = [
+    { id: "top", label: S.top[lang] },
+    { id: "projects", label: S.projects[lang], main: true },
+    { id: "method", label: S.method[lang] },
+    { id: "experience", label: S.experience[lang], main: true },
+    { id: "education", label: S.education[lang], main: true },
+    { id: "skills", label: S.skills[lang], main: true },
+    { id: "volunteering", label: S.volunteering[lang] },
+    { id: "contact", label: S.contact[lang], main: true },
+  ];
   return (
     <html lang={lang} suppressHydrationWarning className={sans.variable}>
       <head>
@@ -80,7 +111,21 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: person(lang) }} />
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          <a href="#main" className="skip">
+            {N.skip[lang]}
+          </a>
+          <MotionButton className="skip skip-2" pause={N.pause[lang]} resume={N.resume[lang]} />
+          <Stage marks={Object.fromEntries(Object.entries(v2.marks).map(([k, x]) => [k, x[lang]])) as Record<keyof typeof v2.marks, string>} />
+          <Chrome
+            lang={lang}
+            name={profile.name}
+            nav={nav}
+            answers={ready(lang)}
+            t={{ main: N.main[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
+          />
+          {children}
+        </SmoothScroll>
         <Suspense fallback={null}>
           <Analytics />
           <SpeedInsights />
