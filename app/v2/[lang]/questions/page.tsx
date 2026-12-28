@@ -13,6 +13,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { cvPath, figuresPath, fitPath, labPath, notePath, questionsPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { partPath } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/questio
 function place(s: Question["see"][number], lang: "en" | "es"): { href: string; label: string; figure?: string } {
   if ("work" in s) return { href: workPath(lang, s.work), label: work(s.work)!.name[lang], figure: s.work };
   if ("note" in s) return { href: notePath(lang, note(s.note)!.slug[lang]), label: note(s.note)!.title[lang] };
-  if ("home" in s) return { href: `${versionPath("v2", lang)}#${s.home}`, label: s.label[lang] };
+  if ("home" in s) return { href: partPath(s.home, lang), label: s.label[lang] };
   const pages = { figures: [figuresPath, v2.figures.name], fit: [fitPath, v2.fit.title], lab: [labPath, v2.lab.name], cv: [cvPath, v2.cv.see] } as const;
   const [path, label] = pages[s.page];
   return { href: path(lang), label: label[lang] };

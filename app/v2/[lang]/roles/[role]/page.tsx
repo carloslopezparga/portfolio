@@ -14,7 +14,7 @@ import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { CV_URL, dossierPath, fitPath, notePath, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { others, stackLabel } from "@/lib/works";
+import { others, partPath, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => roles.map((r) => ({ lang, role: r.slug[lang] })));
@@ -46,7 +46,7 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
   const c = v2.roles;
   const home = versionPath("v2", lang);
   const subject = t(c.subject).replace("{x}", t(r.name));
-  const to = (at: string) => (work(at) ? workPath(lang, at) : `${home}#${at}`);
+  const to = (at: string) => (work(at) ? workPath(lang, at) : partPath(at, lang));
   const picture = ({ work: w, shot }: Proof) => {
     const src = shot ? `/v2/capturas/${w.id}/${shot}` : `/v2/portadas/${w.id}`;
     const small = shot ? `${src}-800.webp 800w` : `${src}-640.webp 640w`;

@@ -158,6 +158,10 @@ Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera 
 
 **Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, el orden de la portada, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las demos, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
+En GitHub va repartido en siete máquinas y tarda unos seis minutos ([`comprobar.yml`](../../.github/workflows/comprobar.yml)). Después de fusionar se repite solo en los motores de Safari y Firefox; a mano, *Actions → Comprobar → Run workflow*. Lo que falla se lee en la propia página de la comprobación.
+
+**Peso:** la parte `peso` pone un tope a lo que se descarga al llegar y después de leer la página entera, sin contar el 3D. Si una mejora de verdad pide más, se sube el tope en `scripts/v2/check.mjs` y se dice por qué en la PR.
+
 ## Cambiar algo
 
 - **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en [`contenido/citas.md`](../../contenido/citas.md). Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las herramientas; mientras no haya, no se nota que falta.

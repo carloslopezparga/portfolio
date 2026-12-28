@@ -13,7 +13,7 @@ import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { figuresPath, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { experience, jobAt, madeAt } from "@/lib/works";
+import { experience, madeAt, partPath } from "@/lib/works";
 
 /** La figura que la abre: las dos columnas del ciclo de pagos. */
 const STOP = "payout-system";
@@ -107,7 +107,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
                 {experience
                   .filter((e) => e.metrics?.length)
                   .map((e) => (
-                    <Block key={e.id} name={e.company} href={`${home}#${jobAt[e.id]}`} items={e.metrics!} source={t(c.sources[e.id as keyof typeof c.sources])} lang={lang} />
+                    <Block key={e.id} name={e.company} href={partPath(e.id, lang)} items={e.metrics!} source={t(c.sources[e.id as keyof typeof c.sources])} lang={lang} />
                   ))}
               </div>
             </section>
@@ -122,7 +122,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
             <section className="row">
               <h2>{t(c.studies)}</h2>
               <div className="ledge">
-                <Block name={t(v2.education.title)} href={`${home}#education`} items={c.marks} source={t(c.sources.studies)} lang={lang} />
+                <Block name={t(v2.education.title)} href={partPath("education", lang)} items={c.marks} source={t(c.sources.studies)} lang={lang} />
               </div>
             </section>
           </div>
