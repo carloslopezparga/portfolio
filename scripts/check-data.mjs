@@ -1,4 +1,4 @@
-// Checks the texts of v2 without a browser: both languages say the same (numbers, placeholders, final stops), each one is written its
+// Checks the texts of v2 without a browser: no id is used twice, both languages say the same (numbers, placeholders, final stops), each one is written its
 // own way (10,2 % and «» in Spanish, 10.2% and “” in English), and every figure quoted in a summary is on a project card or in the
 // profile. No network, no keys.
 //   npm run check:data
@@ -68,6 +68,20 @@ const none = (list) => assert.ok(!list.length, list.slice(0, 40).map((x) => `   
 const plain = (s) => s.replace(/https?:\S+|\b[A-Za-z]+-?\d[\w.]*|\b\d+(?!M\b)[A-Z][A-Za-z]*\b/g, " ");
 const NUM = { es: /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g, en: /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g };
 const numbers = (s, lang) => (plain(s).match(NUM[lang]) ?? []).map((x) => (lang === "es" ? x.replaceAll(".", "").replace(",", ".") : x.replaceAll(",", ""))).map(Number);
+
+check("nothing in a list shares its name with something else in it", () => {
+  // the id is the address on the page (#id), the file of its pictures and the key of its list
+  const wrong = [];
+  const seen = new Set();
+  (function dig(v, path) {
+    if (!v || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
+    const ids = Array.isArray(v) ? v.map((x) => x?.id).filter(Boolean) : [];
+    for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) wrong.push(`${path}: ${id}, ${ids.filter((x) => x === id).length} times`);
+    for (const [k, x] of Object.entries(v)) dig(x, `${path}.${k}`);
+  })(Object.fromEntries(Object.entries(mods).map(([k, m]) => [k, { ...m }])), "content");
+  none(wrong);
+});
 
 check("both languages are there", () => none(all.filter((x) => !x.es.trim() !== !x.en.trim()).map((x) => x.path)));
 

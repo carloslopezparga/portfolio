@@ -102,7 +102,7 @@ export const questions: Question[] = [
     ask: /si (un dia )?(no estas?|se va|te vas|falta)|quien (lo |las? )?mantiene|mantenimiento|maintain|if (he|you) leaves?|handover plan|\bmanuales?\b|\bmanuals?\b/,
   },
   {
-    id: "equipo",
+    id: "dirigir",
     q: { es: "¿Has dirigido a gente?", en: "Have you led people?" },
     short: { es: "Sí: un equipo de ocho, y voluntarios.", en: "Yes: a team of eight, and volunteers." },
     a: [

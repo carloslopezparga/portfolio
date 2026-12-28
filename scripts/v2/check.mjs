@@ -840,20 +840,28 @@ await part("probar", async () => {
   }
 });
 
-// los dos idiomas dicen lo mismo: las mismas partes y los mismos números, y nada escrito en el otro. Los textos, uno a uno, en scripts/check-data.mjs
+// los dos idiomas dicen lo mismo: las mismas partes y los mismos números, y nada escrito en el otro. Y en cada página, ningún id repetido ni enlace a una
+// parte que no está. Los textos, uno a uno, en scripts/check-data.mjs
 await part("idiomas", async () => {
   const { p, c } = await open(paths[1], 800, 600);
   const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
   for (const [es, en] of twins) {
     const wrong = await p.evaluate(
       async ([es, en]) => {
+        const out = [];
         const read = async (u) => {
-          const m = new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html").querySelector("main");
+          const d = new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html");
+          // cada id, una vez; y cada enlace a una parte de la misma página, a una que esté
+          const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);
+          const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+          if (twice) out.push(`dos cosas con id «${twice}» en ${u}`);
+          const loose = [...d.querySelectorAll("a[href]")].map((e) => new URL(e.getAttribute("href"), new URL(u, location.origin))).find((h) => h.pathname === u && h.hash.length > 1 && !h.hash.includes("=") && !ids.includes(decodeURIComponent(h.hash.slice(1))));
+          if (loose) out.push(`${loose.hash} no lleva a ningún sitio en ${u}`);
+          const m = d.querySelector("main");
           m.querySelectorAll("script, style, svg, textarea").forEach((e) => e.remove());
           return m;
         };
         const [a, b] = [await read(es), await read(en)];
-        const out = [];
         for (const q of ["h1", "h2", "h3", "h4", "section", "a", "button", "img", "figure", "li", "dt", "dd", "p", "input"]) {
           const [x, y] = [a, b].map((m) => m.querySelectorAll(q).length);
           if (x !== y) out.push(`${q}: ${x} y ${y}`);
