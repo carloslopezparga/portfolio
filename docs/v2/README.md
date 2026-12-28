@@ -82,6 +82,8 @@ Los títulos y el orden están en `content/pieces.ts`; de qué proyecto o de qu�
 
 El código lo dibuja `lib/qr.ts`, sin dependencias. Lleva la dirección de la web en ese momento: **antes de imprimir tarjetas en papel, que esté decidido el dominio.**
 
+La portada para el perfil de LinkedIn sale de la misma figura: `node scripts/v2/render.mjs banner <carpeta>`, en los dos idiomas. Deja libre la esquina de abajo, que es donde va la foto.
+
 ## El CV en una página
 
 `/es/v2/cv` y `/v2/cv`: experiencia, proyectos escogidos, formación, herramientas, idiomas y voluntariado, seguidos y sin figuras ni 3D. Es para quien solo quiere el CV, y es la versión en español: el PDF que se descarga, el de Carlos, está en inglés. Se imprime en dos hojas.
