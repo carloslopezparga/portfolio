@@ -13,6 +13,15 @@ export interface Point {
   text: L;
 }
 
+/** Una captura de verdad del proyecto, de 1.600 × 1.000: public/v2/capturas/<proyecto>/<id>.webp (scripts/v2/captura.mjs). */
+export interface Shot {
+  id: string;
+  /** Rótulo corto: es el botón que la elige. */
+  name: L;
+  /** Qué se ve, en una o dos frases. Si los datos son de ejemplo, se dice aquí. */
+  text: L;
+}
+
 /**
  * La ficha de un proyecto. Con ella se montan solas la galería, los filtros, la página del proyecto, los enlaces desde la
  * experiencia y las herramientas, y lo que sabe el agente. Para añadir uno: docs/v2/PROYECTOS.md.
@@ -33,6 +42,8 @@ export interface Work {
   /** Mes en que empezó y, si terminó, en que terminó. Si no se sabe, se deja fuera. */
   from?: DateISO;
   to?: DateISO;
+  /** En vez de las dos anteriores, si solo se sabe más o menos. */
+  when?: L;
   /** Antes y ahora, en una frase cada uno. En los de investigación, la pregunta y la respuesta (`ask`). */
   before: L;
   now: L;
@@ -48,18 +59,24 @@ export interface Work {
   steps: Point[];
   /** Decisiones que lo explican (de 2 a 4): qué y por qué. */
   choices: Point[];
-  figures?: Metric[];
+  /** `prefix` y `suffix` pueden cambiar con el idioma: 71,24 M€ y €71.24M. */
+  figures?: (Omit<Metric, "prefix"> & { prefix?: string | L })[];
   /** De dónde salen las cifras. */
   source?: L;
   /** Lo que no hace, o lo que no demuestra. */
   limits?: L;
   next?: L;
   stack: StackRef[];
-  links?: { kind: "site" | "demo" | "film" | "code"; url: string }[];
+  /** Todavía es un diseño: lo que nombra `stack` es lo que llevará, así que no cuenta como herramienta usada ni como prueba. */
+  plan?: boolean;
+  /** `url`: una dirección, o una por idioma. */
+  links?: { kind: "site" | "demo" | "film" | "code"; url: string | L }[];
+  /** Capturas: solo de lo que ya es público. */
+  shots?: Shot[];
   /** Qué representa la figura de acero. */
   figure: L;
   /** Pieza interactiva de su página, si la tiene (components/v2/demos). */
   demo?: DemoId;
 }
 
-export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand";
+export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events" | "arbitrage" | "edge" | "paths" | "guard" | "stall" | "merge";

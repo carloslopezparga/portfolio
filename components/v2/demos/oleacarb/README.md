@@ -1,0 +1,1 @@
+Copia sin cambios del modelo económico de [oleacarb-project](https://github.com/carloslopezparga/oleacarb-project/tree/main/src/lib) (`model.ts`, `realista.ts`, `sim.ts` y `montecarlo.ts`), el mismo que reproduce los casos de prueba de la memoria. Si allí cambia, se vuelve a copiar entero: aquí no se toca.

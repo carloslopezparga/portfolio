@@ -5,7 +5,7 @@ export const oleacarb: Work = {
   name: { es: "OleaCarb", en: "OleaCarb" },
   line: { es: "Una planta que convierte hueso de aceituna en material para baterías de sodio.", en: "A plant that turns olive pits into material for sodium batteries." },
   place: "university",
-  where: { es: "Proyecto de equipo en la ETSII-UPM", en: "Team project at ETSII-UPM" },
+  where: { es: "Proyecto de equipo que dirigí, ETSII-UPM", en: "Team project I led, ETSII-UPM" },
   fields: ["engineering", "web"],
   state: "done",
   from: "2026-09",
@@ -22,7 +22,7 @@ export const oleacarb: Work = {
       en: "The project's interactive site, with the figures of the final report: a live process diagram, a plan and a 3D model of the plant, mass and energy balances, a schedule and an economic simulator with Monte Carlo.",
     },
   ],
-  role: { es: "El diseño de la planta es del Grupo T1 de Proyectos. Esta web está en mi GitHub.", en: "The plant design is by project group T1. This website lives on my GitHub." },
+  role: { es: "Fui el director de proyecto de un equipo de ocho. El diseño de la planta es de todos; esta web está en mi GitHub.", en: "I was project director for a team of eight. The plant design belongs to all of us; this website lives on my GitHub." },
   steps: [
     { name: { es: "Entra el hueso", en: "Pits come in" }, text: { es: "24.157 toneladas al año, en una parcela de 200 × 200 metros en Mancha Real (Jaén).", en: "24,157 tonnes a year, on a 200 × 200 metre plot in Mancha Real (Jaén)." } },
     { name: { es: "Se convierte en carbono", en: "They become carbon" }, text: { es: "Siete etapas, con tres hornos de pirólisis.", en: "Seven stages, with three pyrolysis furnaces." } },
@@ -45,7 +45,7 @@ export const oleacarb: Work = {
   ],
   figures: [
     { value: 4071, label: { es: "t/año de hard carbon", en: "t/yr of hard carbon" } },
-    { value: 71.24, decimals: 2, suffix: "\u00a0M€", label: { es: "inversión en la planta (±30\u00a0%)", en: "plant investment (±30%)" } },
+    { prefix: { es: "", en: "€" }, value: 71.24, decimals: 2, suffix: { es: "\u00a0M€", en: "M" }, label: { es: "inversión en la planta (±30\u00a0%)", en: "plant investment (±30%)" } },
     { value: 13.59, decimals: 2, suffix: { en: "%", es: "\u00a0%" }, label: { es: "TIR real del proyecto", en: "real project IRR" } },
   ],
   source: {
@@ -57,6 +57,14 @@ export const oleacarb: Work = {
     { kind: "site", url: "https://oleacarb.vercel.app" },
     { kind: "film", url: "https://oleacarb.vercel.app/video" },
     { kind: "code", url: "https://github.com/carloslopezparga/oleacarb-project" },
+  ],
+  shots: [
+    { id: "portada", name: { es: "Portada", en: "Front page" }, text: { es: "La portada, con las cifras de la memoria final.", en: "The front page, with the figures from the final report. The site is in Spanish." } },
+    { id: "viaje", name: { es: "Una tonelada", en: "One tonne" }, text: { es: "El viaje de una tonelada de hueso por la planta. Aquí, la carbonización a 1.300\u00a0°C, con lo que pasa dentro del material.", en: "One tonne of pits on its way through the plant. Here, carbonisation at 1,300\u00a0°C, with what happens inside the material." } },
+    { id: "proceso", name: { es: "Proceso", en: "Process" }, text: { es: "El diagrama de proceso, con sus 16 corrientes. Cada una abre su ficha.", en: "The process diagram, with its 16 streams. Each one opens its details." } },
+    { id: "planta", name: { es: "Planta en 3D", en: "Plant in 3D" }, text: { es: "La maqueta de la planta, en el navegador. Cada edificio explica qué hace y qué equipos lleva.", en: "The plant model, in the browser. Each building explains what it does and what equipment it holds." } },
+    { id: "balances", name: { es: "Balances", en: "Balances" }, text: { es: "Adónde va cada tonelada de hueso al cabo del año. El mismo diagrama enseña la energía.", en: "Where every tonne of pits goes over a year. The same diagram shows the energy." } },
+    { id: "simulador", name: { es: "Simulador", en: "Simulator" }, text: { es: "El simulador económico: se mueve un supuesto y cambian el VAN, la TIR y el año en que se recupera la inversión.", en: "The economic simulator: move an assumption and the NPV, the IRR and the payback year change." } },
   ],
   figure: { es: "El hard carbon por dentro: láminas de carbono mal apiladas y el sodio que entra entre ellas.", en: "Hard carbon from the inside: loosely stacked carbon sheets, with sodium moving in between." },
   demo: "plant",

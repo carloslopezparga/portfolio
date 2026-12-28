@@ -59,8 +59,16 @@ export const quantVolStack: Work = {
     es: "No demuestra beneficios, y el simulador es optimista: ejecuta al precio que acaba de leer, sin latencia ni cola. Nada de esto es asesoramiento financiero.",
     en: "It does not show profit, and the simulator is optimistic: it fills at the price it has just read, with no latency or queue. None of this is financial advice.",
   },
-  stack: ["python", "stats", { label: "HAR" }, { label: "t de Student" }, { label: "WebSockets" }, { label: "pytest" }],
-  links: [{ kind: "code", url: "https://github.com/carloslopezparga/quant-vol-stack" }],
+  stack: ["python", "stats", { label: "HAR" }, { label: "WebSockets" }, { label: "pytest" }],
+  links: [
+    { kind: "demo", url: { es: "https://motionforge-gamma.vercel.app/taller/quant-vol-stack#panel", en: "https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel" } },
+    { kind: "code", url: "https://github.com/carloslopezparga/quant-vol-stack" },
+  ],
+  shots: [
+    { id: "nucleo", name: { es: "El núcleo", en: "The core" }, text: { es: "Qué entra en el modelo, qué probabilidad calcula y qué decide en cada mercado. En modo demo, con precios inventados.", en: "What goes into the model, the probability it works out and what it decides in each market. In demo mode, with made-up prices. The dashboard is in Spanish." } },
+    { id: "panel", name: { es: "El panel", en: "The dashboard" }, text: { es: "El modelo frente al libro de órdenes. El saldo es ficticio y los precios son los de la demo: no son resultados.", en: "The model against the order book. The balance is fake money and the prices are the demo's: these are not results." } },
+    { id: "suerte", name: { es: "¿Suerte o ventaja?", en: "Luck or edge?" }, text: { es: "Las pruebas que dicen si una racha podría ser casualidad. También en modo demo.", en: "The tests that tell whether a streak could be chance. Also in demo mode." } },
+  ],
   figure: { es: "La probabilidad de cerrar al alza según el precio y el tiempo que queda. Ilustrativa, con un precio simulado.", en: "The probability of closing up, by price and time left. Illustrative, with a simulated price." },
   demo: "probability",
 };

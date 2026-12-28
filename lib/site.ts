@@ -18,11 +18,32 @@ export function versionPath(version: "v1" | "v2", lang: "en" | "es"): string {
   return version === SITE_VERSION ? base || "/" : `${base}/${version}`;
 }
 
-/** La página de un proyecto de la v2: /v2/projects/<id> en inglés y /es/v2/proyectos/<id> en español (sin «v2» cuando es la portada). */
-export function workPath(lang: "en" | "es", id: string): string {
+/** Una página de dentro de la v2: /v2/<en>/<slug> en inglés y /es/v2/<es>/<slug> en español (sin «v2» cuando es la portada). */
+const inner = (en: string, es: string) => (lang: "en" | "es", slug: string) => {
   const base = versionPath("v2", lang);
-  return `${base === "/" ? "" : base}/${lang === "en" ? "projects" : "proyectos"}/${id}`;
-}
+  return `${base === "/" ? "" : base}/${lang === "en" ? en : es}/${slug}`;
+};
+/** Un proyecto (content/projects) */
+export const workPath = inner("projects", "proyectos");
+/** Un tipo de puesto (content/roles.ts) */
+export const rolePath = inner("for", "para");
+/** Una nota (content/notes.ts) */
+export const notePath = inner("notes", "notas");
+/** Las páginas sueltas: una dirección por idioma */
+const single = (en: string, es: string) => (lang: "en" | "es") => `${versionPath("v2", lang) === "/" ? "" : versionPath("v2", lang)}/${lang === "en" ? en : es}`;
+/** El CV en una página */
+export const cvPath = single("cv", "cv");
+/** Todas las cifras, con su fuente */
+export const figuresPath = single("figures", "cifras");
+/** ¿Encajo en tu oferta? */
+export const fitPath = single("fit", "encaje");
+/** Los proyectos en un PDF. Con ?puesto=<id> o ?fichas=<id>.<id>, ya elegidos. */
+export const dossierPath = single("dossier", "dossier");
+/** Todas las piezas interactivas. Con ?pieza=<id>, una de ellas. */
+export const labPath = single("try", "probar");
+/** La tarjeta, y el contacto que se guarda en la agenda */
+export const cardPath = single("card", "tarjeta");
+export const vcardPath = single("contact.vcf", "contacto.vcf");
 
 /** Carlos's own CV (English only), uploaded to public/cv/. Every CV button and the agent's download_cv point here. */
 export const CV_URL = "/cv/CV_Carlos_Lopez_Parga.pdf";

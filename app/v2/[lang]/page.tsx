@@ -1,22 +1,26 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import { MotionButton } from "@/components/v2/Chrome";
-import { CopyEmail } from "@/components/v2/CopyEmail";
+import { Fragment, type ReactNode } from "react";
+import { Contact } from "@/components/v2/Contact";
+import { Demo } from "@/components/v2/demos";
 import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
+import { Portrait } from "@/components/v2/Portrait";
 import { Poster } from "@/components/v2/Poster";
+import { Education, Volunteering } from "@/components/v2/Record";
 import type { HOME } from "@/components/v2/stops";
-import { profile, refLabels } from "@/content/profile";
-import { STATES, works } from "@/content/projects";
+import { notes } from "@/content/notes";
+import { pieces } from "@/content/pieces";
+import { Years } from "@/components/v2/Years";
+import { profile } from "@/content/profile";
+import { STATES, work, works } from "@/content/projects";
+import { roles } from "@/content/roles";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
-import { bookingUrl } from "@/lib/booking";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, LAUNCHED, versionPath, workPath } from "@/lib/site";
-import { today } from "@/lib/today";
-import { experience, filters, tiles } from "@/lib/works";
+import { cvPath, dossierPath, fitPath, figuresPath, labPath, notePath, rolePath, workPath } from "@/lib/site";
+import { experience, facts, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
 /** Cada trabajo y su engranaje. */
@@ -39,7 +43,7 @@ function Figures({ items, lang }: { items?: Metric[]; lang: Lang }) {
 /** Una parada: el texto a la izquierda y la figura a la derecha (en el móvil, la figura arriba). */
 function Act({ stop, nav, target, children }: { stop: (typeof HOME)[number]; nav: string; target?: string; children: ReactNode }) {
   return (
-    <section className="act" data-stop={stop} data-nav={nav} data-target-id={target}>
+    <section className="act" id={stop} data-stop={stop} data-nav={nav} data-target-id={target}>
       <div className="act-text">{children}</div>
     </section>
   );
@@ -48,29 +52,17 @@ function Act({ stop, nav, target, children }: { stop: (typeof HOME)[number]; nav
 export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const year = new Date(await today()).getUTCFullYear();
   const t = <T,>(x: L<T>) => x[lang];
   const p = profile;
   const job = (id: string) => experience.find((e) => e.id === id)!;
-  const booking = bookingUrl();
-  const upm = p.education.find((e) => e.id === "upm")!;
-  const school = p.education.find((e) => e.id === "retamar")!;
-  const link = (href: string, label: string) => (
-    <a href={href} target="_blank" rel="noreferrer">
-      {label}
-      <span aria-hidden="true"> ↗</span>
-    </a>
-  );
-  const metric = (id: string, i = 0) => formatMetric(job(id).metrics![i], lang);
-  const facts = [
-    { n: metric("classy-night-society"), text: t(v2.facts.payouts) },
-    { n: metric("prophero"), text: t(v2.facts.tools) },
-    { n: metric("grupo-lalala"), text: t(v2.facts.events) },
-    { n: String((upm.chips ?? []).filter((c) => has(c) && /Matrícula/.test(c.label.en)).length), text: t(v2.facts.honours) },
+  // cada cifra lleva a donde se explica
+  const four = facts(lang);
+  const lead: { n: string; text: string; href: string; only?: string }[] = [
+    { ...four.payouts, href: workPath(lang, "payout-system") },
+    { ...four.tools, href: "#projects", only: "prophero" },
+    { ...four.events, href: "#lalala" },
+    { ...four.honours, href: "#education" },
   ];
-  /** Los proyectos hechos en cada trabajo, para enlazarlos desde la experiencia. */
-  const made = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
-  const N = v2.nav;
   const P = v2.projects;
 
   return (
@@ -84,22 +76,23 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               {t(p.tagline)}
             </h1>
             <div className="hero-side">
+              <Portrait sizes="112px" />
               <p>{t(v2.hero.who)}</p>
               <p>{t(v2.hero.now)}</p>
               <div className="acts">
                 <a href="#projects" className="btn">
                   {t(v2.hero.work).replace("{n}", String(works.length))}
                 </a>
-                <a href={CV_URL} download className="btn-2">
-                  {t(N.cv)}
-                </a>
+                <Link href={cvPath(lang)} className="btn-2">
+                  {t(v2.cv.see)}
+                </Link>
               </div>
             </div>
           </div>
           <dl className="facts" aria-label={t(v2.hero.facts)}>
-            {facts.map((f) => (
+            {lead.map((f) => (
               <div key={f.text}>
-                <dt>{f.text}</dt>
+                <dt>{f.href.startsWith("#") ? <a href={f.href} data-only={f.only}>{f.text}</a> : <Link href={f.href}>{f.text}</Link>}</dt>
                 <dd>{f.n}</dd>
               </div>
             ))}
@@ -107,9 +100,28 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         </section>
 
         <section className="show" id="projects" data-nav="projects" data-target-id="projects" data-cover="">
+          <nav className="hire" aria-labelledby="hire">
+            <h2 id="hire">{t(v2.roles.title)}</h2>
+            <ul>
+              {roles.map((r) => (
+                <li key={r.id}>
+                  <Link href={rolePath(lang, r.slug[lang])}>
+                    <b>{t(r.name)}</b> <span>{t(r.line)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Link href={fitPath(lang)}>{t(v2.fit.link)}</Link>
+              <Link href={dossierPath(lang)}>{t(v2.dossier.title)}</Link>
+            </p>
+          </nav>
           <header>
             <h2>{t(P.title)}</h2>
-            <p>{t(P.intro)}</p>
+            <p>
+              {t(P.intro)}{" "}
+              <Link href={labPath(lang)}>{t(v2.lab.all).replace("{n}", String(Object.keys(pieces).length))}</Link>
+            </p>
           </header>
           <Gallery
             tiles={tiles(lang)}
@@ -127,6 +139,20 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 {t(s.lead)}
               </h3>
               <p className="lead">{t(s.text)}</p>
+              <p className="seen">
+                {t(v2.method.seen)}{" "}
+                {s.proof.map((id, i) => (
+                  <Fragment key={id}>
+                    {i ? ", " : null}
+                    <Link href={workPath(lang, id)}>{t(work(id)!.name)}</Link>
+                  </Fragment>
+                ))}
+              </p>
+              {s.id === "mido" ? (
+                <p className="seen">
+                  <Link href={figuresPath(lang)}>{t(v2.figures.short)}</Link>
+                </p>
+              ) : null}
             </Act>
           ))}
         </div>
@@ -134,10 +160,11 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         <header className="head" id="experience" data-nav="experience">
           <h2>{t(v2.experience.title)}</h2>
           <p>{t(v2.experience.intro)}</p>
+          <Years lang={lang} />
         </header>
         {JOBS.map(([id, stop]) => {
           const e = job(id);
-          const mine = made(id);
+          const mine = madeAt(id);
           // con muchos proyectos enlazados, la lista ya cuenta lo que dirían los demás puntos
           const points = e.bullets.filter(has).slice(0, mine.length > 2 ? 1 : undefined);
           return (
@@ -181,47 +208,23 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
 
         <div className="paper" data-cover="">
           <div className="wrap">
-            <section className="row" id="education" data-nav="education">
-              <h2>{t(v2.education.title)}</h2>
-              <div className="cv">
-                <article data-target-id="upm">
-                  <h3>{t(upm.institution)}</h3>
-                  <p className="when">{formatRange(upm.start, upm.end, lang)}</p>
-                  <div>
-                    <p>{t(upm.degree)}</p>
-                    <ul className="pts">
-                      <li>{t(v2.education.honours)}</li>
-                      <li data-target-id="erasmus">{t(v2.education.exchange)}</li>
-                      {(upm.notes ?? []).map((n) => (
-                        <li key={n.id} data-target-id={n.id}>
-                          {t(n.label)}. {t(n.detail)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-                {p.courses.map((c) => (
-                  <article key={c.id} data-target-id={c.id}>
-                    <h3>
-                      {c.provider} {c.name}
-                    </h3>
-                    <p className="when">{c.date ? formatRange(c.date, c.date, lang).split(" – ")[0] : null}</p>
-                    <div>
-                      <p>{t(c.detail)}.</p>
-                    </div>
-                  </article>
-                ))}
-                <article data-target-id={school.id}>
-                  <h3>{t(school.institution)}</h3>
-                  <p className="when">{formatRange(school.end!, school.end, lang).split(" – ")[0]}</p>
-                  <div>
-                    <p>
-                      {t(school.degree)}. {[...(school.chips ?? []).filter(has).map((c) => t(c.label)), ...(upm.chips ?? []).filter(has).map((c) => t(c.label)).filter((c) => c.startsWith("EvAU"))].join(". ")}.
-                    </p>
-                  </div>
-                </article>
+            <section className="row" id="notes" data-nav="notes">
+              <div>
+                <h2>{t(v2.notes.title)}</h2>
+                <p className="under">{t(v2.notes.intro)}</p>
               </div>
+              <ul className="index big-index">
+                {notes.map((n) => (
+                  <li key={n.id}>
+                    <Link href={notePath(lang, n.slug[lang])} data-figure={n.figure ?? n.work}>
+                      <b>{t(n.title)}</b> <span>{t(n.line)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
+
+            <Education lang={lang} />
 
             <section className="row" id="skills" data-nav="skills">
               <h2>{t(v2.skills.title)}</h2>
@@ -242,12 +245,32 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                       </tr>
                       {p.stack
                         .filter((s) => s.domain === d.id)
-                        .map((s) => (
-                          <tr key={s.id} data-target-id={s.id}>
-                            <th scope="row">{t(s.label)}</th>
-                            <td>{s.usedIn.map((u) => refLabels[typeof u === "string" ? u : (u as { id: keyof typeof refLabels }).id][lang]).join(", ")}</td>
-                          </tr>
-                        ))}
+                        .map((s) => {
+                          const { works: list, others, find } = uses(s.id, lang);
+                          const more = list.length > 5 ? list.length - 4 : 0;
+                          return (
+                            <tr key={s.id} data-target-id={s.id}>
+                              <th scope="row">{t(s.label)}</th>
+                              <td>
+                                {list.slice(0, more ? 4 : undefined).map((w, i) => (
+                                  <span key={w.id}>
+                                    {i ? ", " : null}
+                                    <Link href={w.href}>{w.name}</Link>
+                                  </span>
+                                ))}
+                                {more ? (
+                                  <>
+                                    {" "}
+                                    <a href="#projects" data-find={find}>
+                                      {t(v2.skills.more).replace("{n}", String(more))}
+                                    </a>
+                                  </>
+                                ) : null}
+                                {others.length ? `${list.length ? ", " : ""}${others.join(", ")}` : null}
+                              </td>
+                            </tr>
+                          );
+                        })}
                     </tbody>
                   ))}
                 </table>
@@ -270,56 +293,14 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               </div>
             </section>
 
-            <section className="row" id="volunteering" data-nav="volunteering">
-              <h2>{t(v2.volunteering.title)}</h2>
-              <div className="cv">
-                {p.volunteering.map((o) => (
-                  <article key={o.id} data-target-id={o.id}>
-                    <h3>{t(o.title)}</h3>
-                    <p className="when">{has(o.start) && has(o.end) ? formatRange(o.start, o.end, lang) : null}</p>
-                    <div>
-                      <p>{t(o.description)}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+            <Volunteering lang={lang} />
+
+            {/* antes de hablar, la cuenta de quien lee: la misma pieza que en el sistema de pagos */}
+            <Demo id="byhand" lang={lang} />
           </div>
         </div>
 
-        <section className="contact" id="contact" data-stop="contacto" data-nav="contact">
-          <div className="contact-in">
-            <h2 className="big">{t(v2.contact.title)}</h2>
-            <p className="lead">{t(v2.contact.text)}</p>
-            <a href={`mailto:${p.email}`} className="mail">
-              {p.email}
-            </a>
-            <div className="acts">
-              <CopyEmail email={p.email} copy={t(v2.contact.copy)} copied={t(v2.contact.copied)} />
-              {booking ? (
-                <a href={booking} target="_blank" rel="noreferrer" className="btn-2" data-target-id="booking">
-                  {t(v2.contact.book)}
-                </a>
-              ) : null}
-              <a href={CV_URL} download className="btn-2">
-                {t(N.cv)}
-              </a>
-            </div>
-            <p className="links">
-              {link(p.links.linkedin, "LinkedIn")}
-              {link(p.links.github, "GitHub")}
-            </p>
-          </div>
-          <footer data-foot="">
-            <p>
-              © {year} {p.name}. {t(v2.contact.offclock)}
-            </p>
-            <p>
-              <MotionButton pause={t(N.pause)} resume={t(N.resume)} />
-              {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(N.other)}</a>}
-            </p>
-          </footer>
-        </section>
+        <Contact lang={lang} />
       </main>
       <PageIn />
     </>

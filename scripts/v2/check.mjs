@@ -1,13 +1,15 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * las páginas de todos los proyectos y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
- * errores, y que, cuando no puede ir, queden las fotos. Sale con código 1 si algo falla.
+ * el CV, el dossier, la tarjeta, las demos juntas, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
+ * pase por todas las paradas y de una página a otra sin errores, y que, cuando no puede ir, queden las fotos. Sale con código 1
+ * si algo falla.
  *
- *   npm i --no-save playwright axe-core      (no son dependencias de la web)
+ *   npm i --no-save playwright axe-core jsqr   (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
 import fs from "node:fs";
@@ -64,15 +66,28 @@ const context = async (o) => {
   if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
   return c;
 };
-/** Las páginas de los proyectos, tal como las enlaza la galería. */
-const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
-const [ES, EN] = [await works(paths[0]), await works(paths[1])];
+/** Las páginas de los proyectos, en el orden de la galería. */
+const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
+const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
+/** Los enlaces de una lista de la portada. */
+const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
+const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
+const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</ul>")));
+const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
+const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
+const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
+const DOSS = paths.map((h) => `${h === "/" ? "" : h}/dossier`);
+const LAB = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "try" : "probar"}`);
+const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
   p.on("console", (m) => m.type() === "error" && !/404|_vercel/.test(m.text()) && errs.push(m.text().slice(0, 200)));
+  // lo que la página pide y no existe (los guiones de Vercel solo están en Vercel)
+  p.on("response", (r) => r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes("/_vercel/") && errs.push(`${r.status()} ${r.url().slice(BASE.length)}`));
   await p.goto(BASE + url, { waitUntil: "load" });
   await p.waitForTimeout(600);
   return { p, c, errs };
@@ -101,7 +116,8 @@ await part("axe", async () => {
 
 // 2. nada se sale por los lados
 await part("ancho", async () => {
-  for (const u of [paths[0], ...ES.slice(0, 2)]) {
+  // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -122,7 +138,7 @@ const lum = (r, g, b) => {
 };
 const contrast = async (u, w, h) => {
   const { p, c } = await open(u + "?foto", w, h);
-  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}" });
+  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}body.sin text,body.sin tspan{fill:transparent!important}" });
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   const worst = new Map();
   for (let y = 0; y < H - h * 0.5; y += h * 0.5) {
@@ -140,8 +156,10 @@ const contrast = async (u, w, h) => {
         const r = document.createRange();
         r.selectNodeContents(n);
         // lo que en ese momento queda detrás de la barra de filtros no cuenta
-        const seen = (q) => !document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.closest(".gal-bar") || e.closest(".gal-bar");
-        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
+        const seen = (q) => e.closest(".gal-bar") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar"));
+        // ni lo que queda fuera de una lista que se desplaza por dentro
+        const box = e.closest(".doss-list, .lab .opts")?.getBoundingClientRect();
+        for (const q of r.getClientRects()) if ((!box || (q.top >= box.top && q.bottom <= box.bottom)) && q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: e instanceof SVGElement ? s.fill : s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
       }
       return o;
     });
@@ -173,7 +191,7 @@ const contrast = async (u, w, h) => {
 };
 await part("contraste", async () => {
   // los últimos: iPhone SE con las barras de Safari, móviles tumbados y un portátil con zoom del 200 % y del 400 %
-  const sizes = [
+  const sizes = process.env.TAM?.split(",").map((x) => x.split("x").map(Number)) ?? [
     [1440, 900],
     [390, 844],
     [820, 1180],
@@ -208,7 +226,7 @@ await part("teclado", async () => {
   }
 
   // 5. con el tabulador se llega a todo, siempre se ve dónde se está y no se queda atrapado
-  for (const u of [...paths, ES[0], EN[3]]) {
+  for (const u of [...paths, ES[0], EN[3], CV[0]]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("dialog:not([open])")).length);
     const seen = new Set();
@@ -231,6 +249,55 @@ await part("teclado", async () => {
       seen.add(f.n);
     }
     say(seen.size >= total && !lost.length, `teclado ${u}: ${seen.size} de ${total} elementos, con el foco a la vista`, lost.slice(0, 5).join(" | "));
+    await c.close();
+  }
+});
+
+// 5 bis. los enlaces del agente: con palabras, solo a páginas que existen, y en un móvil el panel se aparta al seguirlos.
+// Lo que se escribe se contesta aquí mismo, sin llamar a la IA.
+await part("agente", async () => {
+  for (const [w, h] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    const { p, c, errs } = await open(paths[0] + "?foto", w, h);
+    const ask = async () => {
+      if (w < 500) await p.click(".hd-menu");
+      await p.locator(".hd-ask").filter({ visible: true }).first().click();
+      await p.waitForSelector(".ask");
+    };
+    let sent = null;
+    const said = `Mira [las cifras](${NUMBERS[0]}), [un sitio que no existe](/es/v2/nada) y [otra web](https://example.com/cv). También [un proyecto](${ES[0]}) y [su CV](${CV[0].slice(0, 5)}`;
+    await p.route("**/api/chat", (r) => {
+      sent = r.request().postDataJSON();
+      return r.fulfill({ status: 200, contentType: "application/x-ndjson", body: said.match(/.{1,9}/gs).map((v) => JSON.stringify({ t: "text", v })).join("\n") + "\n" });
+    });
+    await ask();
+    await p.fill(".ask input", "¿Qué cifras hay?");
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(() => /su CV/.test(document.querySelector(".ask .it")?.textContent ?? ""));
+    const got = await p.evaluate(() => ({ text: document.querySelector(".ask .it p").textContent, links: [...document.querySelectorAll(".ask .it a")].map((a) => a.getAttribute("href")) }));
+    say(!/[[\]]/.test(got.text) && got.links.join() === [NUMBERS[0], ES[0]].join() && sent?.site === "v2", `agente a ${w}px: enlaza solo a páginas que existen y no enseña corchetes`, JSON.stringify(got).slice(0, 220));
+    // con la IA apagada contesta con los datos de la web, no vuelve a llamar y, si no lo sabe, lo dice
+    await p.unroute("**/api/chat");
+    let calls = 0;
+    await p.route("**/api/chat", (r) => (calls++, r.fulfill({ status: 503, contentType: "application/json", body: '{"error":"offline"}' })));
+    const type = async (q) => {
+      const n = await p.locator(".ask .it").count();
+      await p.fill(".ask input", q);
+      await p.keyboard.press("Enter");
+      await p.waitForFunction((n) => document.querySelectorAll(".ask .it").length > n && !/Pensando/.test([...document.querySelectorAll(".ask .it")].at(-1).textContent), n);
+      return p.evaluate(() => ({ text: [...document.querySelectorAll(".ask .it")].at(-1).textContent, links: [...document.querySelectorAll(".ask .it")].at(-1).querySelectorAll("a").length }));
+    };
+    const [py, sql, no] = [await type("¿Sabe Python?"), await type("¿y SQL?"), await type("asdf qwer")];
+    say(/^Python: se ve en/.test(py.text) && py.links > 2 && /sin IA/.test(py.text) && /^SQL/.test(sql.text) && calls === 1 && /apagada/.test(no.text) && no.links === 1, `agente a ${w}px: sin IA contesta con los datos de la web`, `${py.text.slice(0, 90)} · ${calls} llamadas · ${no.text.slice(0, 60)}`);
+    errs.splice(0, errs.length, ...errs.filter((e) => !/503/.test(e)));
+    say((await p.locator(".ask-ready button").count()) === 3, `agente a ${w}px: con la conversación empezada deja sitio a las respuestas`);
+    await type("¿Puedo ver su CV?");
+    await p.locator(".ask .it a").last().click();
+    await p.waitForURL("**" + CV[0]);
+    await p.waitForTimeout(400);
+    say((await p.locator(".ask").count()) === (w < 500 ? 0 : 1) && !errs.length, `agente a ${w}px: la respuesta del CV lleva al CV${w < 500 ? " y el panel se aparta" : ""}`, errs.join(" | "));
     await c.close();
   }
 });
@@ -266,6 +333,29 @@ await part("aspecto", async () => {
     let far = 0;
     for (let k = 0; k < shots[i].length; k++) if (Math.abs(shots[i][k] - shots[i + 2][k]) > 6) far++;
     say(far / shots[i].length < 0.001, `mismo aspecto en claro y en oscuro a ${w}px`, far ? `${((far / shots[i].length) * 100).toFixed(3)} % distinto` : "");
+  }
+  // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
+  {
+    const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
+    if (await p.evaluate(() => CSS.supports("animation-timeline: view()"))) {
+      const seen = [];
+      for (const k of [0.36, 0.42, 0.48, 0.54]) {
+        await p.evaluate((k) => {
+          const r = __v("#lalala")[0].getBoundingClientRect();
+          window.scrollTo({ top: r.bottom + scrollY - innerHeight * (1 - k), behavior: "instant" });
+        }, k);
+        // un equipo cargado puede tardar en pintar: se espera a que cambie, hasta un segundo
+        const now = () => p.evaluate(() => +getComputedStyle(__v("#lalala .act-text")[0]).opacity);
+        let o = await now();
+        for (let t = 0; t < 10 && (t < 1 || o === seen.at(-1)); t++) {
+          await p.waitForTimeout(100);
+          o = await now();
+        }
+        seen.push(o);
+      }
+      say(seen.every((x, i) => x > 0.05 && x < 0.98 && (!i || x < seen[i - 1])), "los textos se van poco a poco con el scroll", seen.map((x) => x.toFixed(2)).join(" · "));
+    }
+    await c.close();
   }
   const { p, c } = await open(paths[0], 1440, 900, { forcedColors: "active", colorScheme: "light", reducedMotion: "no-preference" });
   // los colores los pone el sistema; axe mira los de la hoja de estilos y se equivoca
@@ -321,44 +411,465 @@ await part("galeria", async () => {
   }
 });
 
+/** Cuántas hojas ocupa en papel (solo Chrome sabe sacar el PDF). */
+const sheets = async (p) => (kind === "chromium" ? (await p.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length : null);
+/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas y contraste. */
+const inner = async (u, sizes, deep, paper) => {
+  const wrong = [];
+  for (const [w, h] of sizes) {
+    const { p, c, errs } = await open(u + "?foto", w, h);
+    wrong.push(...errs);
+    await p.evaluate(axe);
+    wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+    const x = await p.evaluate(() => ({
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      photo: document.querySelector(".poster img")?.naturalWidth > 0,
+      desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
+      og: document.querySelector("meta[property='og:image']")?.content,
+      robots: document.querySelector("meta[name=robots]")?.content,
+    }));
+    if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
+    if (!x.photo) wrong.push("sin foto");
+    if (x.desc < 30) wrong.push("sin descripción");
+    if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
+    if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
+    // dos paradas, la suya y la del final, y al llegar abajo se ve la foto de la segunda
+    const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
+    if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
+    await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await p.waitForTimeout(450);
+    if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura que toca");
+    wrong.push(...errs.filter((e) => !wrong.includes(e)));
+    const n = paper && w > 500 ? await sheets(p) : null;
+    if (n && n !== paper) wrong.push(`en papel son ${n} hojas`);
+    await c.close();
+    if (deep) {
+      const { low } = await contrast(u, w, h);
+      wrong.push(...low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+  }
+  return wrong;
+};
+const DESK = [1440, 900];
+const HAND = [390, 844];
+
 // 8. las páginas de los proyectos, todas y en los dos idiomas
 await part("proyectos", async () => {
   for (const [i, u] of [...ES, ...EN].entries()) {
-    const wrong = [];
-    const sizes =
-      i < ES.length
-        ? [
-            [1440, 900],
-            [390, 844],
-          ]
-        : [[1440, 900]];
-    for (const [w, h] of sizes) {
-      const { p, c, errs } = await open(u + "?foto", w, h);
-      wrong.push(...errs);
-      await p.evaluate(axe);
-      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
-      const x = await p.evaluate(() => ({
-        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        photo: document.querySelector(".poster img")?.naturalWidth > 0,
-        desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
-        og: document.querySelector("meta[property='og:image']")?.content,
-        robots: document.querySelector("meta[name=robots]")?.content,
-      }));
-      if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
-      if (!x.photo) wrong.push("sin foto");
-      if (x.desc < 30) wrong.push("sin descripción");
-      if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
-      if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
-      await c.close();
-      if (i < ES.length) {
-        const { low } = await contrast(u, w, h);
-        wrong.push(...low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
-      }
-    }
+    const wrong = await inner(u, i < ES.length ? [DESK, HAND] : [DESK], i < ES.length, 1);
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
   const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
   say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
+});
+
+const known = new Map();
+/** Existe la página y, si lleva ancla, algo con ese id. */
+const exists = async (href) => {
+  const [page, id] = href.split("#");
+  if (!known.has(page)) known.set(page, await fetch(BASE + page).then(async (r) => (r.ok ? r.text() : null)));
+  const html = known.get(page);
+  return html !== null && (!id || html.includes(`id="${id}"`));
+};
+
+/** Que carguen sus imágenes, que exista todo a lo que enlaza y que el botón de idioma lleve a su gemela. */
+const linked = async (u, twin) => {
+  const wrong = [];
+  const { p, c } = await open(u + "?foto", ...DESK);
+  const x = await p.evaluate(async () => {
+    for (const im of document.querySelectorAll("main img")) {
+      im.loading = "eager";
+      await im.decode().catch(() => {});
+    }
+    return { links: [...document.querySelectorAll('main a[href^="/"]')].map((a) => a.getAttribute("href")), lost: [...document.querySelectorAll("main img")].filter((im) => !im.naturalWidth).map((im) => im.src), other: document.querySelector(".hd-lang").getAttribute("href") };
+  });
+  if (x.lost.length) wrong.push(`imágenes que faltan: ${x.lost.join(", ")}`);
+  for (const href of new Set(x.links)) if (!(await exists(href))) wrong.push(`no existe ${href}`);
+  if (x.other !== twin) wrong.push(`el otro idioma lleva a ${x.other}`);
+  await c.close();
+  return wrong;
+};
+
+// 8 a. las páginas por puesto, las notas y la de las cifras
+for (const [name, [es, en]] of [
+  ["puestos", ROLES],
+  ["notas", NOTES],
+  ["cifras", NUMBERS.map((u) => [u])],
+])
+  await part(name, async () => {
+    say(es.length === en.length && es.length > (name === "cifras" ? 0 : 3), `${es.length} ${name}, en los dos idiomas`);
+    for (const [i, u] of [...es, ...en].entries()) {
+      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, { puestos: 1, cifras: 2 }[name] ?? 0)), ...(await linked(u, [...en, ...es][i]))];
+      say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+    }
+  });
+
+// 8 b. el CV: sin figuras ni 3D que descargar, legible, y en papel son dos hojas
+await part("cv", async () => {
+  for (const [i, u] of CV.entries()) {
+    const wrong = await linked(u, CV[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      const got = [];
+      p.on("request", (r) => got.push(r.url()));
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      await p.waitForTimeout(2500);
+      if (await p.evaluate(() => __v("[data-stop], .stage img, .stage[data-live]").length)) wrong.push("carga figuras");
+      if (got.some((x) => /figuras/.test(x))) wrong.push("descarga figuras");
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== 2) wrong.push(`en papel son ${n} hojas`);
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// ¿Encajo en tu oferta?: cómo lee, en scripts/check-fit.mjs; aquí, la página: los ejemplos, la propia, el enlace, el papel y que no se envía nada
+await part("encaje", async () => {
+  for (const [i, u] of FIT.entries()) {
+    const wrong = await linked(u, FIT[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      const sent = [];
+      p.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+      await p.evaluate(() => {
+        window.__copied = "";
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const now = () => p.evaluate(() => ({ said: document.querySelector(".say-big").textContent, rows: Object.fromEntries(["done", "studied", "none"].map((k) => [k, [...document.querySelectorAll(`.fit-group:has(h3 i[data-level="${k}"]) dt`)].map((e) => e.firstChild.textContent)])), beads: document.querySelectorAll(".fit .balls i").length }));
+      const tabs = p.locator(".fit .pick button");
+      for (let k = 0; k < (await tabs.count()) - 1; k++) {
+        await tabs.nth(k).click();
+        await p.waitForTimeout(150);
+        const x = await now();
+        if (!x.rows.done.length || !x.rows.none.length || x.beads !== Object.values(x.rows).flat().length) wrong.push(`ejemplo ${k + 1}: ${JSON.stringify(x).slice(0, 160)}`);
+        const { over, bad } = await p.evaluate(async () => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, bad: /undefined|NaN|\[object/.test(document.querySelector(".fit").textContent) }));
+        if (over > 0 || bad) wrong.push(`ejemplo ${k + 1}: ${over ? `se sale ${over}px` : "texto roto"}`);
+      }
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n > 1) wrong.push(`en papel son ${n} hojas`);
+      // la propia
+      await tabs.last().click();
+      await p.waitForTimeout(120);
+      if (!(await p.evaluate(() => document.activeElement.tagName === "TEXTAREA" && !document.activeElement.value))) wrong.push("«La tuya» no deja la caja vacía y lista");
+      await p.keyboard.type("- Python, Java, pandas zanahoria");
+      await p.waitForTimeout(250);
+      let x = await now();
+      if (x.rows.done.join() !== "Python" || x.rows.none.join() !== "Java" || x.rows.studied.length !== 1) wrong.push(`la propia: ${JSON.stringify(x.rows)}`);
+      const acts = p.locator(".fit .acts button");
+      await acts.nth(0).click();
+      const sum = await p.evaluate(() => window.__copied);
+      await acts.nth(1).click();
+      const link = await p.evaluate(() => window.__copied);
+      if (!/Python/.test(sum) || !/Java/.test(sum) || /zanahoria/.test(sum + link) || !link.endsWith("#pide=python.java.pandas")) wrong.push(`lo que copia: ${sum.slice(0, 80)} · ${link}`);
+      await p.fill(".fit textarea", "zanahoria");
+      await p.waitForTimeout(200);
+      x = await now();
+      if (x.beads || (await acts.count())) wrong.push("dice algo de un texto que no reconoce");
+      if (sent.some((r) => /zanahoria/i.test(r))) wrong.push("lo que se escribe sale del navegador");
+      // un resultado en un enlace
+      const q = await c.newPage();
+      await q.goto(BASE + u + "#pide=python.erp+.-de.-fr");
+      await q.waitForFunction(() => document.querySelectorAll(".fit .balls i").length === 2, null, { timeout: 4000 }).catch(() => wrong.push("no lee el enlace"));
+      if (await q.evaluate(() => document.querySelector(".fit textarea").value)) wrong.push("el enlace trae un texto");
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// el dossier: por puesto, a mano y por enlace; que ninguna hoja se salga del A4, en los dos idiomas, y que el PDF tenga las páginas que dice
+await part("dossier", async () => {
+  for (const [i, u] of DOSS.entries()) {
+    const wrong = await linked(u, DOSS[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      await p.evaluate(() => {
+        window.__copied = "";
+        window.__prints = 0;
+        window.print = () => void window.__prints++;
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const now = () =>
+        p.evaluate(async () => {
+          for (const im of document.querySelectorAll(".a4 img")) await im.decode().catch(() => {});
+          const leaves = [...document.querySelectorAll(".a4")];
+          return {
+            said: document.querySelector(".doss-out p").textContent,
+            n: leaves.length,
+            names: leaves.slice(1, -1).map((a) => a.querySelector("h3").textContent),
+            index: [...document.querySelectorAll(".a4-index li")].map((l) => l.textContent),
+            // no se sale nada, y lo de dentro, ya encogido, mide lo mismo que la hoja
+            over: leaves.filter((a) => Math.abs(a.firstElementChild.getBoundingClientRect().height - a.getBoundingClientRect().height) > 2.5 || a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
+            // el pie de la última línea no puede pisar el texto
+            tight: leaves.filter((a) => a.querySelector(".a4-foot") && a.querySelector(".a4-foot").getBoundingClientRect().top < a.querySelector(".a4-foot").previousElementSibling.getBoundingClientRect().bottom - 1).map((a) => a.querySelector("h3").textContent),
+            lost: [...document.querySelectorAll(".a4 img")].filter((im) => !im.naturalWidth).map((im) => im.src),
+            broken: /undefined(?! stages)|NaN|\[object/.test(document.querySelector(".doss").textContent),
+            wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        });
+      const right = (x, what) => {
+        const pages = Number(/(\d+) (?:páginas|pages)/.exec(x.said)?.[1]);
+        if (x.n !== pages || x.index.length !== x.n - 2) wrong.push(`${what}: dice ${x.said} y son ${x.n} hojas`);
+        if (x.over.length || x.tight.length) wrong.push(`${what}: no cabe ${[...new Set([...x.over, ...x.tight])].join(", ")}`);
+        if (x.lost.length || x.broken || x.wide > 0) wrong.push(`${what}: ${x.lost.length ? `faltan ${x.lost.join(", ")}` : x.broken ? "texto roto" : `se sale ${x.wide}px`}`);
+      };
+      right(await now(), "al entrar");
+      const tabs = p.locator(".doss .pick button");
+      for (let k = 1; k < (await tabs.count()) - 1; k++) {
+        await tabs.nth(k).click();
+        right(await now(), await tabs.nth(k).textContent());
+        if (!/^\?puesto=[a-z]+$/.test(new URL(p.url()).search)) wrong.push(`el enlace no guarda el puesto: ${p.url()}`);
+      }
+      // a mano: ninguno, dos en orden y todos
+      await tabs.last().click();
+      if ((await now()).n !== 1 || !(await p.locator(".doss-out .btn").isDisabled())) wrong.push("sin proyectos, deja guardar");
+      const boxes = p.locator(".doss-list input");
+      for (const k of [4, 1]) await boxes.nth(k).check();
+      let x = await now();
+      const names = await p.locator(".doss-list label").allTextContents();
+      if (x.names.join() !== [names[4], names[1]].join()) wrong.push(`el orden no es el de marcar: ${x.names.join(", ")}`);
+      await p.fill("#doss-to", "Zanahorias & Cía");
+      if (!/Zanahorias & Cía/.test(await p.locator(".a4-front").textContent())) wrong.push("la portada no lleva para quién es");
+      await p.locator(".doss-out .btn").click();
+      await p.waitForTimeout(100);
+      if ((await p.evaluate(() => window.__prints)) !== 1) wrong.push("«Guardar en PDF» no abre el diálogo");
+      await p.locator(".doss-out .btn-txt").click();
+      const link = await p.evaluate(() => window.__copied);
+      if (!/\?fichas=[a-z0-9-]+\.[a-z0-9-]+$/.test(link) || /anahoria/i.test(link)) wrong.push(`lo que copia: ${link}`);
+      for (let k = 0; k < (await boxes.count()); k++) await boxes.nth(k).check();
+      x = await now();
+      right(x, "con todos");
+      if (x.n !== names.length + 2) wrong.push(`con todos, ${x.n} hojas`);
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== x.n) wrong.push(`el PDF tiene ${n} páginas y son ${x.n} hojas`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      // por enlace
+      const q = await c.newPage();
+      await q.goto(link.replace(/^https?:\/\/[^/]+/, BASE));
+      await q.waitForFunction((y) => [...document.querySelectorAll(".a4 h3")].slice(1, -1).map((e) => e.textContent).join() === y, [names[4], names[1]].join(), { timeout: 4000 }).catch(() => wrong.push("no lee el enlace"));
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// todas las piezas juntas: cada una se abre con el título que dice la lista, lleva a su proyecto o a su nota y cabe; y el enlace abre la que pide
+await part("probar", async () => {
+  for (const [i, u] of LAB.entries()) {
+    const wrong = await linked(u, LAB[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      const list = await p.locator(".lab .opts button").allTextContents();
+      const homes = new Set();
+      for (const [k, name] of list.entries()) {
+        if (w > 500) await p.locator(".lab .opts button").nth(k).click();
+        else await p.locator(".lab select").selectOption({ label: name });
+        await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, name, { timeout: 5000 }).catch(() => wrong.push(`«${name}» no se abre`));
+        await p.waitForTimeout(120);
+        const x = await p.evaluate(() => ({ href: document.querySelector(".lab-from a").getAttribute("href"), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, broken: /undefined|NaN|\[object/.test(document.querySelector(".lab-piece").textContent) }));
+        if (x.wide > 0 || x.broken) wrong.push(`«${name}» a ${w}px: ${x.broken ? "texto roto" : `se sale ${x.wide}px`}`);
+        if (!(await exists(x.href))) wrong.push(`«${name}» lleva a ${x.href}, que no existe`);
+        homes.add(x.href);
+      }
+      if (homes.size !== list.length) wrong.push(`${list.length} piezas y ${homes.size} sitios`);
+      // de la última se vuelve a la primera, y la primera no ensucia la dirección
+      await p.locator(".lab-next button").click();
+      await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, list[0], { timeout: 5000 }).catch(() => wrong.push("la siguiente a la última no es la primera"));
+      if (new URL(p.url()).search) wrong.push(`la primera deja ${p.url()}`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      await p.goto(BASE + u + "?pieza=beads");
+      await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, list[2], { timeout: 5000 }).catch(() => wrong.push("no lee el enlace"));
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// la tarjeta: el código, leído con otro programa, abre la página elegida; el contacto que se guarda y las dos páginas para imprimir
+await part("tarjeta", async () => {
+  const jsqr = need("jsqr").default ?? need("jsqr");
+  const scan = async (el) => {
+    const { data, info } = await sharp(await el.screenshot()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    return jsqr(new Uint8ClampedArray(data), info.width, info.height)?.data;
+  };
+  for (const [i, u] of CARD.entries()) {
+    const wrong = await linked(u, CARD[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      await p.evaluate(() => {
+        window.__copied = "";
+        Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const doors = p.locator(".kard .pick button");
+      const seen = new Set();
+      for (let k = 0; k < (await doors.count()); k++) {
+        await doors.nth(k).click();
+        await p.waitForTimeout(80);
+        const url = await p.locator(".face-back p a").first().getAttribute("href");
+        const got = await scan(p.locator(w > 500 ? ".faces .qr" : ".kard-code .qr"));
+        if (got !== url) wrong.push(`a ${w}px, «${await doors.nth(k).textContent()}» se lee ${got} y es ${url}`);
+        if (!(await exists(new URL(url).pathname))) wrong.push(`el código abre ${url}, que no existe`);
+        seen.add(url);
+      }
+      if (seen.size !== (await doors.count())) wrong.push("dos opciones abren lo mismo");
+      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1 || Math.abs(d.getBoundingClientRect().height - d.parentElement.getBoundingClientRect().height) > 1.5), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
+      if (x.wide > 0) wrong.push(`a ${w}px se sale ${x.wide}px`);
+      if (x.over) wrong.push(`a ${w}px no cabe en la tarjeta`);
+      const card = await fetch(BASE + x.vcf);
+      const text = await card.text();
+      if (!/^text\/vcard/.test(card.headers.get("content-type")) || !/^BEGIN:VCARD\r\n[^]*\r\nEND:VCARD\r\n$/.test(text) || !/\r\nEMAIL[^:]*:\S+@\S+\r\n/.test(text) || /\r\n(TEL|ADR)/.test(text)) wrong.push(`el contacto: ${text.slice(0, 120)}`);
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== 2) wrong.push(`en papel son ${n} páginas`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
+// las capturas: todas se cargan, se eligen, se abren a pantalla completa, caben y se cierran con Escape
+await part("capturas", async () => {
+  let n = 0;
+  for (const u of [...ES, EN[0]])
+    for (const [w, h] of [
+      [1280, 800],
+      [390, 780],
+      [844, 390],
+    ]) {
+      const { p, c, errs } = await open(u + "?foto", w, h);
+      const box = p.locator(".shots");
+      if (await box.count()) {
+        n++;
+        const wrong = [];
+        const all = await box.locator(".opts button").count();
+        const loaded = async (q) => p.waitForFunction((q) => [...document.querySelectorAll(q)].some((i) => i.complete && i.naturalWidth && i.alt), q, { timeout: 6000 }).then(() => true, () => false);
+        await box.scrollIntoViewIfNeeded();
+        for (let i = 0; i < Math.max(1, all); i++) {
+          if (all) await box.locator(".opts button").nth(i).click();
+          if (!(await loaded(".shot img[data-on]"))) wrong.push(`la ${i + 1} no carga`);
+        }
+        await box.locator(".shot").click();
+        if (!(await loaded(".big-shot[open] img"))) wrong.push("a pantalla completa no carga");
+        const fit = async () =>
+          p.evaluate(() => {
+            const r = (q) => document.querySelector(q).getBoundingClientRect();
+            const i = r(".big-shot-view img");
+            const cap = r(".big-shot-cap");
+            const top = r(".big-shot-bar").bottom - 1;
+            const end = (cap.height ? cap.top : innerHeight) + 1;
+            return i.top >= top && i.bottom <= end && i.left >= -1 && i.height > 200 ? "" : `mal puesta: ${[i.top, i.bottom, i.left, top, end].map(Math.round)}`;
+          });
+        wrong.push(await fit());
+        if (all) {
+          const name = () => p.locator("#big-shot").innerText();
+          const was = await name();
+          await p.keyboard.press("ArrowRight");
+          if ((await name()) === was) wrong.push("las flechas no cambian de captura");
+          await loaded(".big-shot[open] img");
+          wrong.push(await fit());
+        }
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(150);
+        if (await p.evaluate(() => document.querySelector(".big-shot").open || document.activeElement.className !== "shot")) wrong.push("Escape no la cierra o el foco no vuelve");
+        const bad = [...wrong.filter(Boolean), ...errs];
+        say(!bad.length, `capturas de ${u} a ${w}px: ${all || 1}`, bad.join(" | "));
+      }
+      await c.close();
+    }
+  say(process.env.IDS || n > 12, `${n} repasos de capturas`);
+});
+
+await part("piezas", async () => {
+  for (const u of [...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())]) {
+    const wrong = [];
+    const { p, c, errs } = await open(u + "?foto", u.startsWith("/es") ? 1280 : 390, 900);
+    const box = p.locator(".try");
+    if (!(await box.count())) {
+      say(true, `${u}: sin pieza interactiva`);
+      await c.close();
+      continue;
+    }
+    await box.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(250);
+    const look = async (what) => {
+      const t = await box.innerText();
+      const odd = /undefined|NaN|Infinity|\[object|null/.exec(t);
+      if (odd) wrong.push(`${what}: «${odd[0]}»`);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 0) wrong.push(`${what}: se sale ${over}px`);
+      return t;
+    };
+    const first = await look("al entrar");
+    let changed = false;
+    const n = await box.locator("input[type=range]").count();
+    for (let i = 0; i < n; i++) {
+      const r = box.locator("input[type=range]").nth(i);
+      const label = await r.evaluate((e) => e.closest("label").querySelector("span").textContent);
+      await r.focus();
+      for (const key of ["Home", "End", "ArrowLeft", "ArrowLeft"]) {
+        await p.keyboard.press(key);
+        await p.waitForTimeout(25);
+        changed = (await look(`${label} (${key})`)) !== first || changed;
+      }
+    }
+    for (const what of ["input[type=checkbox]", "button"]) {
+      const m = await box.locator(what).count();
+      for (let i = 0; i < m; i++) {
+        const e = box.locator(what).nth(i);
+        if (!(await e.count()) || (await e.isDisabled())) continue;
+        const label = (await e.evaluate((x) => (x.closest("label") ?? x).textContent)).trim().slice(0, 30);
+        await e.click();
+        await p.waitForTimeout(60);
+        changed = (await look(label)) !== first || changed;
+      }
+    }
+    if (!changed) wrong.push("al tocarla no cambia nada");
+    await p.evaluate(axe);
+    wrong.push(...(await p.evaluate(() => window.axe.run(document.querySelector(".try"), { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+    say(!wrong.length && !errs.length, `pieza de ${u}`, [...new Set([...wrong, ...errs])].slice(0, 4).join(" | "));
+    await c.close();
+  }
+});
+
+// 8 ter. las cuentas de las piezas que usan un modelo de verdad, contra las cifras de sus fichas
+await part("cuentas", async () => {
+  const out = path.join(ROOT, ".next", "cuentas.mjs");
+  await need("esbuild").build({
+    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { readings, split } from "./components/v2/demos/odds"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    outfile: out,
+    alias: { "@": ROOT },
+    logLevel: "error",
+  });
+  const m = await import(`file://${out}?${Date.now()}`);
+  fs.rmSync(out);
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  const r = m.simulate({ price_hc: 8, char_yield: 0.32, mill: 0.75, ms: 21500, capex_f: 1, p_bone: 150, aid_ier: 0 });
+  const [hc, capex, irr] = m.work("oleacarb").figures.map((f) => f.value);
+  say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
+  // el arbitraje: el reparto suma el dinero que hay y cobra lo mismo en todos los resultados; y ni sale siempre ni no sale nunca
+  const seen = m.readings(400).map((q) => m.split(q, 1000));
+  const fair = seen.every(({ legs, sum }) => near(legs.reduce((a, l) => a + l.stake, 0), 1000, 0.02) && legs.every((l) => near(l.back, 1000 / sum, 0.05)));
+  const gaps = seen.filter((x) => x.sum < 1).length;
+  say(fair && gaps > 8 && gaps < 80, "Detector de arbitraje: el reparto cobra lo mismo en todos los resultados", `${gaps} huecos en 400 lecturas`);
+  // valores de tabla de la t de Student y de la normal
+  say(near(m.tsf(2.776445, 4), 0.025, 1e-6) && near(m.tsf(-1.637744, 3), 0.9, 1e-6) && near(m.nsf(1.959964), 0.025, 1e-6) && near(m.tpdf(0, 4), 0.375, 1e-9), "Quant Vol Stack: la t de Student cuadra con las tablas");
 });
 
 // 9. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores
@@ -428,9 +939,8 @@ if (live)
         await p.addInitScript(fake, o);
         let cut = 0;
         if (o.corta) {
-          // pasa lo que pide el HTML; lo que la página se baja después, no
-          const html = await (await fetch(BASE + paths[0])).text();
-          await p.route(/_next\/static\/chunks\//, (r) => (html.includes(r.request().url().split("/").pop().split("?")[0]) ? r.continue() : (cut++, r.abort())));
+          // pasa todo menos lo que dibuja en 3D
+          await p.route(/_next\/static\/chunks\/.*\.js/, async (r) => (/WebGLRenderer|gl_Position/.test(await (await fetch(r.request().url())).text()) ? (cut++, r.abort()) : r.continue()));
         }
         await p.goto(BASE + paths[0]);
         await p.waitForTimeout(2500);

@@ -10,6 +10,7 @@ import { machinedPart } from "./machined-part";
 import { mailAutopilot } from "./mail-autopilot";
 import { motionforge } from "./motionforge";
 import { office3d } from "./office-3d";
+import { oddsArbitrage } from "./odds-arbitrage";
 import { oleacarb } from "./oleacarb";
 import { partnerPipeline } from "./partner-pipeline";
 import { payoutSystem } from "./payout-system";
@@ -38,6 +39,7 @@ export const works: Work[] = [
   leadershipBrief,
   contractRevenue,
   thisSite,
+  oddsArbitrage,
   partnerPipeline,
   handover,
   githubProfile,

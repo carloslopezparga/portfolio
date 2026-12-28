@@ -1,5 +1,5 @@
 <p align="center">
-<img src="docs/hero.svg" width="100%" alt="Carlos López Parga: I turn manual operations into automated systems. Bilingual personal site with a 3D point cloud and an AI agent (Anthropic SDK) that answers questions about my work, downloads the CV and opens booking.">
+<img src="docs/hero.webp" width="100%" alt="Carlos López Parga: I turn manual operations into automated systems. Loose steel beads enter a network and come out in even batches.">
 </p>
 
 Next.js 16 (App Router, Cache Components), TypeScript, Tailwind 4, three.js, GSAP (one demo), Motion (⌘K), Lenis, the Anthropic SDK and sharp. Fonts: Chakra Petch, IBM Plex Sans and IBM Plex Mono.
@@ -13,7 +13,7 @@ The site has two complete, independent versions that share the same content.
 | | Where | What it is |
 | --- | --- | --- |
 | **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
-| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section |
+| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 20 projects, each with its own page and something to try, and one page with all 25 demos; one page for each kind of job; a page that reads a job posting and says where I fit; a dossier that turns the projects you pick into a PDF, one sheet each; a card with a QR code; short notes; the CV on one page; and an agent that also answers with the AI off |
 
 [![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
 
@@ -27,7 +27,7 @@ The points' physics (how the cursor stirs them, the spring that brings them back
 
 ## Run it
 
-Node 20.9 or later (`npm run check:agent` needs 22.18 or later).
+Node 20.9 or later (`npm run check:agent` and `npm run check:fit` need 22.18 or later).
 
 ```bash
 npm install
@@ -38,15 +38,18 @@ npm run lint
 npx tsc --noEmit      # type-check only
 npm run todos         # lists every TODO still missing in content/profile.ts
 npm run check:agent   # checks the agent's prompt, request limits and UI whitelist; no network, no keys
+npm run check:fit     # checks how a pasted job posting is read (lib/fit.ts); no network, no keys
 npm run check:palettes  # checks the six palettes of /paletas (tokens, generated CSS, AA contrast); --md prints the table
 ```
 
 ## Edit the content
 
 - **Profile:** everything lives in **`content/profile.ts`**, with both languages side by side (`{ en, es }`). It mirrors the CV, which is the source of truth: when the CV changes, update both. Unknown data is a string starting with `TODO:`. It is never shown, and the sentence, metric or card simply disappears until you fill it in.
-- **CV:** `public/cv/CV_Carlos_Lopez_Parga.pdf` (English). Every CV button and the agent's `download_cv` tool download this file. To update it, upload a new PDF with the same name.
+- **Projects, kinds of job and notes (v2):** one card per project in `content/projects/`, the job pages in `content/roles.ts` and the notes in `content/notes.ts`. The gallery, the filters, every page and what the agent knows come from there. How to add or update one: [`docs/v2/PROYECTOS.md`](docs/v2/PROYECTOS.md) (Spanish).
+- **What a job posting can ask for (v2's «Do I fit your opening?»):** `content/fit.ts`: each topic, the words postings use for it and where it shows on the site. After editing it, `npm run check:fit`.
+- **CV:** `public/cv/CV_Carlos_Lopez_Parga.pdf` (English). Every «Download CV» button and the agent's `download_cv` tool download this file. To update it, upload a new PDF with the same name. v2 also has the CV as a page, in both languages, built from the profile (`/v2/cv`, `/es/v2/cv`).
 - **Interface copy:** buttons, labels and agent messages are in `lib/copy.ts`.
-- **Agent instructions:** built from the profile in `lib/agent/system-prompt.ts`.
+- **Agent instructions:** built from the profile in `lib/agent/system-prompt.ts`. When the AI is off or cannot be reached, v2 answers from the site's own data (`lib/agent/local.ts`) and says so.
 
 ## Logos, photos and demos
 

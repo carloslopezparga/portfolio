@@ -6,13 +6,16 @@ import "../v2.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import type { ReadyAnswer } from "@/components/v2/Ask";
 import { Chrome, MotionButton } from "@/components/v2/Chrome";
+import { extras } from "@/components/v2/Foot";
 import { Stage } from "@/components/v2/Stage";
+import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { work, works } from "@/content/projects";
+import { roles } from "@/content/roles";
 import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
-import { robotsMeta, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
+import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, notePath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
 import { experience } from "@/lib/works";
 import { sans } from "../fonts";
 
@@ -46,9 +49,9 @@ export async function generateMetadata({ params }: LayoutProps<"/v2/[lang]">): P
       description: v2.meta.description[l],
       locale: l === "en" ? "en_US" : "es_ES",
       siteName: profile.name,
-      images: [{ url: `/v2/og-${l}.jpg`, width: 1200, height: 630, alt: v2.meta.ogAlt[l] }],
+      images: [{ url: `/v2/og/portada-${l}.jpg`, width: 1200, height: 630, alt: v2.meta.ogAlt[l] }],
     },
-    twitter: { card: "summary_large_image", title, description: v2.meta.description[l], images: [{ url: `/v2/og-${l}.jpg`, alt: v2.meta.ogAlt[l] }] },
+    twitter: { card: "summary_large_image", title, description: v2.meta.description[l], images: [{ url: `/v2/og/portada-${l}.jpg`, alt: v2.meta.ogAlt[l] }] },
   };
 }
 
@@ -81,12 +84,29 @@ function ready(lang: "en" | "es"): ReadyAnswer[] {
   const mf = work("motionforge")!;
   const done = works.filter((w) => w.fields.includes("automation") && ["live", "done", "open"].includes(w.state)).slice(0, 4);
   return [
-    { q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: [job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" "), go: { type: "highlight", targetId: "prophero" } },
-    { q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
-    { q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
-    { q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
-    { q: t({ en: "Which languages does he speak?", es: "¿Qué idiomas habla?" }), a: `${profile.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
+    { id: "prophero", q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: [job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" "), go: { type: "highlight", targetId: "prophero" } },
+    { id: "automated", q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
+    { id: "first", q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
+    { id: "cv", q: t({ en: "Can I see his CV?", es: "¿Puedo ver su CV?" }), a: t({ en: `Yes, [on one page](${cvPath("en")}). You can download the PDF from there too.`, es: `Sí, [en una página y en español](${cvPath("es")}). Desde ahí se descarga también el PDF, que está en inglés.` }) },
+    { id: "fit", q: t({ en: "Does he fit my opening?", es: "¿Encaja en mi oferta?" }), a: t({ en: `[Paste it here](${fitPath("en")}) and you will see what it asks for, where he has done it and what is missing. The posting stays in your browser.`, es: `[Pégala aquí](${fitPath("es")}) y verás qué pide, dónde lo ha hecho y qué le falta. La oferta no sale de tu navegador.` }) },
+    { id: "when", q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },
+    { id: "languages", q: t({ en: "Which languages does he speak?", es: "¿Qué idiomas habla?" }), a: `${profile.languages.map((x) => `${t(x.name)}: ${t(x.level)}`).join(". ")}.`, go: { type: "scroll_to", sectionId: "skills" } },
   ];
+}
+
+/** Las páginas que no son proyectos: por dónde se las conoce dentro, su dirección en este idioma y en el otro. */
+function twins(lang: "en" | "es"): Record<string, [here: string, other: string]> {
+  const flip = lang === "en" ? "es" : "en";
+  return Object.fromEntries([
+    ["cv", [cvPath(lang), cvPath(flip)]],
+    ["dossier", [dossierPath(lang), dossierPath(flip)]],
+    ["lab", [labPath(lang), labPath(flip)]],
+    ["card", [cardPath(lang), cardPath(flip)]],
+    ["figures", [figuresPath(lang), figuresPath(flip)]],
+    ["fit", [fitPath(lang), fitPath(flip)]],
+    ...roles.map((r) => [r.slug[lang], [rolePath(lang, r.slug[lang]), rolePath(flip, r.slug[flip])]]),
+    ...notes.map((n) => [n.slug[lang], [notePath(lang, n.slug[lang]), notePath(flip, n.slug[flip])]]),
+  ]);
 }
 
 export default async function V2Layout({ children, params }: LayoutProps<"/v2/[lang]">) {
@@ -100,6 +120,7 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
     { id: "projects", label: S.projects[lang], main: true },
     { id: "method", label: S.method[lang] },
     { id: "experience", label: S.experience[lang], main: true },
+    { id: "notes", label: S.notes[lang] },
     { id: "education", label: S.education[lang], main: true },
     { id: "skills", label: S.skills[lang], main: true },
     { id: "volunteering", label: S.volunteering[lang] },
@@ -122,8 +143,10 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
             lang={lang}
             name={profile.name}
             nav={nav}
+            more={extras(lang)}
             answers={ready(lang)}
-            t={{ main: N.main[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
+            twins={twins(lang)}
+            t={{ main: N.main[lang], more: N.more[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
           />
           {children}
         </SmoothScroll>

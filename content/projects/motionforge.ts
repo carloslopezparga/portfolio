@@ -55,6 +55,10 @@ export const motionforge: Work = {
     { kind: "site", url: "https://motionforge-gamma.vercel.app" },
     { kind: "code", url: "https://github.com/carloslopezparga/motionforge" },
   ],
+  shots: [
+    { id: "portada", name: { es: "Portada", en: "Front page" }, text: { es: "La portada de la web. La escena se dibuja en directo en el navegador; abajo, su línea de tiempo.", en: "The site's front page, in Spanish. The scene is drawn live in the browser; below it, its timeline." } },
+    { id: "galeria", name: { es: "Galería de formatos", en: "Format gallery" }, text: { es: "Los siete formatos, cada uno con sus plantillas. Las marcas de los ejemplos son inventadas.", en: "The seven formats, each with its templates. The brands in the examples are made up." } },
+  ],
   figure: { es: "El mismo objeto en siete instantes: cada marco es un fotograma.", en: "The same object at seven moments: each frame is a film frame." },
   demo: "formats",
 };
