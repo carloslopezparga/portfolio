@@ -137,7 +137,9 @@ if (cmd === "fotos") {
   }
 } else if (cmd === "giros") {
   // empieza en la misma imagen que la portada y la cámara rodea la figura mientras trabaja
-  const [W, H, FPS, N, TURN] = [720, 540, 30, 84, 0.5];
+  const [W, H, FPS, N] = [720, 540, 30, 84];
+  /** cuánto gira, en radianes; las que de frente no se entienden giran menos, o al revés */
+  const TURN = { "cs50-ai": -0.3, motionforge: 0.25 };
   const ids = a[0] ? a[0].split(",") : workIds;
   const { p, close } = await open(W, H);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "v2-giro-"));
@@ -147,7 +149,7 @@ if (cmd === "fotos") {
     await p.evaluate(() => (window.yaw0 = window.W.views[0].yaw));
     for (let f = 0; f < N; f++) {
       const k = f / (N - 1);
-      await p.evaluate(([dt, turn]) => ((window.W.views[0].yaw = window.yaw0 + turn), window.step(dt)), [f ? 1 / FPS : 0, TURN * k * k * (3 - 2 * k)]);
+      await p.evaluate(([dt, turn]) => ((window.W.views[0].yaw = window.yaw0 + turn), window.step(dt)), [f ? 1 / FPS : 0, (TURN[id] ?? 0.5) * k * k * (3 - 2 * k)]);
       fs.writeFileSync(path.join(tmp, `${String(f).padStart(3, "0")}.png`), await grab(p));
     }
     const out = path.join(ROOT, "public/v2/portadas", id + ".mp4");
