@@ -47,6 +47,10 @@ export const githubProfile: Work = {
     { kind: "site", url: "https://github.com/carloslopezparga" },
     { kind: "code", url: "https://github.com/carloslopezparga/carloslopezparga/tree/main/scripts/blender" },
   ],
+  shots: [
+    { id: "linea", name: { es: "La cabecera", en: "The header" }, text: { es: "La línea que abre el perfil: entra trabajo desordenado y sale en bloques iguales. Escrita en Python y renderizada con Blender.", en: "The line that opens the profile: messy work goes in and even blocks come out. Written in Python and rendered with Blender." } },
+    { id: "maquinas", name: { es: "Las máquinas", en: "The machines" }, text: { es: "Una por proyecto. Arriba, Quant Vol Stack y OleaCarb; en medio, MotionForge y CoolEvolve; abajo, Shortlist y el handover de viviendas.", en: "One per project. At the top, Quant Vol Stack and OleaCarb; in the middle, MotionForge and CoolEvolve; at the bottom, Shortlist and the home handover." } },
+  ],
   figure: { es: "Una imagen que pasa del ruido a la forma, casilla a casilla.", en: "An image going from noise to shape, tile by tile." },
   demo: "noise",
 };

@@ -43,6 +43,11 @@ export const handover: Work = {
     { kind: "demo", url: "https://handover-demo.vercel.app" },
     { kind: "code", url: "https://github.com/carloslopezparga/handover-demo" },
   ],
+  shots: [
+    { id: "embudo", name: { es: "El embudo", en: "The pipeline" }, text: { es: "Cada vivienda en su etapa, con lo que le falta a la vista. Direcciones y precios inventados.", en: "Every home at its stage, with what it lacks in plain sight. Made-up addresses and prices. The demo is in Spanish." } },
+    { id: "ficha", name: { es: "La ficha", en: "The record" }, text: { es: "Faltan dos campos y el botón de avanzar está cerrado. La lista lleva a cada uno.", en: "Two fields are missing and the button to move on is locked. The list takes you to each one." } },
+    { id: "traspaso", name: { es: "El traspaso", en: "The handover" }, text: { es: "Lo que recibe el equipo de obra. Este se firmó en modo piloto sin un dato y volvió, con el motivo.", en: "What the works team receives. This one was signed in pilot mode with a field missing and came back, with the reason." } },
+  ],
   figure: { es: "Un arco por el que solo pasan los cubos completos.", en: "A gate that only lets complete cubes through." },
   demo: "gate",
 };
