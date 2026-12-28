@@ -121,6 +121,15 @@ Una por proyecto. Arriba, Quant Vol Stack y OleaCarb; en medio, MotionForge y Co
 
 > One per project. At the top, Quant Vol Stack and OleaCarb; in the middle, MotionForge and CoolEvolve; at the bottom, Shortlist and the home handover.
 
+### Una prueba del robot
+> A test of the robot
+
+![](<Captura de pantalla 2026-12-28.png>)
+
+Una captura subida suelta, con espacios en el nombre.
+
+> A screenshot uploaded on its own, with spaces in its name.
+
 ## La figura
 
 Una imagen que pasa del ruido a la forma, casilla a casilla.
