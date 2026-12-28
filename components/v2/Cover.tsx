@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { getPrefs } from "@/lib/prefs";
 
 /**
- * La portada de un proyecto. Con ratón, al pasar por encima (o al llegar con el teclado) la figura se pone en marcha: un vídeo
+ * La portada de un proyecto. Con ratón, al pasar por encima, la figura se pone en marcha: un vídeo
  * corto que empieza en la misma imagen. Solo se descarga entonces, y no si se ha pedido menos movimiento o ahorro de datos.
  */
 export function Cover({ id, sizes }: { id: string; sizes: string }) {
