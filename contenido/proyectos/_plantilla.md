@@ -124,4 +124,14 @@ Qué viene ahora.
 - **Demo:** https://… (en español) | https://… (en inglés)
 - **Vídeo:** https://…
 - **Código:** https://github.com/…
+
+## Capturas
+(solo de lo que ya es público; la imagen se arrastra a su línea y un robot la prepara)
+### Qué se ve
+> What it shows
+
+(aquí, la imagen)
+
+Una frase que lo cuente.
+> One sentence about it.
 -->

@@ -75,6 +75,8 @@ async function paper(id) {
   fs.mkdirSync(out, { recursive: true });
   const shot = works.find((w) => w.id === id).shots?.[0].id;
   for (const [from, to, width] of [[`portadas/${id}.webp`, `${id}.jpg`, 960], ...(shot ? [[`capturas/${id}/${shot}.webp`, `${id}-captura.jpg`, 1280]] : [])]) {
+    // un proyecto nuevo todavía no tiene su portada: se hace después, con lo demás
+    if (!fs.existsSync(path.join(ROOT, "public/v2", from))) continue;
     await sharp(path.join(ROOT, "public/v2", from)).resize(width).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(out, to));
     console.log(`papel/${to}`, Math.round(fs.statSync(path.join(out, to)).size / 1024), "KB");
   }
