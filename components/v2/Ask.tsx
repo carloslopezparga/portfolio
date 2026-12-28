@@ -70,6 +70,8 @@ export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es
   const ready = (r: ReadyAnswer, from: "cv" | "card") => {
     setTurns((t) => [...t, { who: "you", text: r.q }, { who: "it", text: r.a, ready: from }]);
     if (r.go) window.setTimeout(() => dispatchUI(r.go!), 500);
+    // el botón pulsado desaparece: el foco pasa a la conversación, donde está la respuesta
+    window.requestAnimationFrame(() => body.current?.focus({ preventScroll: true }));
   };
 
   const send = async () => {
