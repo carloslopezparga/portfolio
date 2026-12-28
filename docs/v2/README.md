@@ -37,6 +37,12 @@ Es un portfolio entero, no un catálogo. Va en el orden en que se conoce a algui
 
 `SOLO=portada node scripts/v2/check.mjs` comprueba ese orden y que los proyectos no se lleven más de una quinta parte de la página.
 
+## Una etapa, entera
+
+`/es/v2/trayectoria/prophero` y `/es/v2/trayectoria/etsii-upm` (`/v2/background/…`): lo que la portada resume de un trabajo o de unos estudios, con todo lo que hay detrás. La de PropHero reparte sus nueve proyectos por la parte del trabajo en la que entra cada uno, de captar a dirigir, con la pregunta que contesta; después, las decisiones que se repiten y en qué ficha se ve cada una, lo que falta y con qué están hechos. La de la ETSII va de la asignatura al proyecto. En papel son dos hojas y una.
+
+Los textos de la etapa están en `content/chapters.ts`. Lo demás sale de las fichas: un proyecto entra en su tramo con `leg`, y con él llegan su estado, su antes y su ahora, sus límites y sus herramientas. `npm run check:data` avisa si un proyecto de PropHero no tiene tramo o si una etapa cita una decisión que ya no está en su ficha. Una etapa solo tiene página si hay con qué llenarla: Grupo Lalala, Induforum y Classy se quedan en la portada mientras no haya más que contar en público.
+
 ## Los proyectos
 
 `/es/v2/proyectos` y `/v2/projects` los tienen todos, con filtros, buscador y vista en lista, y cada uno tiene su página: `/es/v2/proyectos/<id>` y `/v2/projects/<id>`. Con `?tema=prophero` o `?con=Supabase` se abre ya filtrada. Todo sale de una ficha por proyecto en `content/projects/`.

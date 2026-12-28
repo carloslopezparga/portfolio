@@ -47,7 +47,7 @@ jobs:
       matrix:
         que:
           - { nombre: "Páginas, teclado y accesibilidad", partes: "portada,indice,idiomas,axe,ancho,teclado,agente,aspecto,galeria,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas" }
-          - { nombre: "Proyectos, puestos y notas", partes: "proyectos,puestos,notas,capturas,piezas,cuentas" }
+          - { nombre: "Proyectos, puestos y notas", partes: "proyectos,etapas,puestos,notas,capturas,piezas,cuentas" }
           - { nombre: "Contraste", partes: "contraste" }
     env:
       NAVEGADOR: ${{ inputs.navegador || 'chromium' }}

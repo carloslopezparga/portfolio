@@ -7,6 +7,7 @@ export const contractRevenue: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["data", "automation"],
+  leg: "collect",
   state: "review",
   from: "2026-11",
   pain: { area: "money", es: "Para comprobar una cifra hay que abrir el contrato y rehacer la cuenta.", en: "To check a figure, someone has to open the contract and redo the sum." },

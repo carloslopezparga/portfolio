@@ -7,6 +7,7 @@ export const launchReadiness: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["automation", "data"],
+  leg: "sell",
   state: "live",
   from: "2026-11",
   pain: { area: "track", es: "No sabemos qué falta para lanzar, ni si llegamos a la fecha.", en: "We do not know what is missing before launch, or whether we will make the date." },

@@ -13,7 +13,7 @@ export interface Scene {
   text: L;
   /** el proyecto que se abre desde la escena */
   work?: string;
-  /** o la parte de la portada en la que se cuenta */
+  /** o la etapa con página propia (content/chapters.ts) o la parte de la portada donde se cuenta */
   part?: { id: string; label: L };
 }
 
@@ -55,7 +55,7 @@ export const scenes: Scene[] = [
   },
   {
     stop: "etsii",
-    part: { id: "education", label: v2.profile.moreStudies },
+    part: { id: "upm", label: v2.profile.moreStudies },
     title: { es: "Ingeniería Industrial, con dos Matrículas de Honor.", en: "Industrial Engineering, with two top distinctions." },
     text: {
       es: "En Estadística y en Diseño de Experimentos y Regresión. En septiembre de 2027 me voy de intercambio a la École des Ponts ParisTech.",

@@ -12,7 +12,7 @@ import { has, type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { CV_URL, cvPath, dossierPath, SITE_URL, versionPath, workPath, worksPath } from "@/lib/site";
-import { experience, madeAt } from "@/lib/works";
+import { chapterAt, experience, madeAt } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -96,9 +96,10 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
               <div className="cv">
                 {experience.map((e) => {
                   const mine = madeAt(e.id);
+                  const whole = chapterAt(e.id, lang);
                   return (
                     <article key={e.id} data-target-id={e.id}>
-                      <h3>{e.company}</h3>
+                      <h3>{whole ? <Link href={whole}>{e.company}</Link> : e.company}</h3>
                       <p className="when">{formatRange(e.start, e.end, lang)}</p>
                       <div>
                         <p>

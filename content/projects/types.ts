@@ -10,6 +10,9 @@ export type State = "live" | "review" | "ready" | "open" | "building" | "researc
 /** De qué va el problema que resuelve: los grupos de la página de los problemas (content/problems.ts). */
 export type Area = "repeat" | "money" | "track" | "explain" | "decide";
 
+/** En qué parte del trabajo entra, en la página de su etapa (content/chapters.ts). En PropHero, de captar a dirigir; en la ETSII, qué tipo de encargo fue. */
+export type Leg = "find" | "renovate" | "sell" | "collect" | "run" | "plant" | "research" | "part";
+
 /** Un punto con título: un paso de «Cómo funciona» o una decisión. */
 export interface Point {
   name: L;
@@ -41,6 +44,8 @@ export interface Work {
   /** Dónde, tal como se lee: «PropHero», «Proyecto propio», «TFG en la ETSII-UPM». */
   where: L;
   fields: Field[];
+  /** Con él, sale en la página de su etapa: /es/v2/trayectoria/prophero o /etsii-upm. */
+  leg?: Leg;
   state: State;
   /** Mes en que empezó y, si terminó, en que terminó. Si no se sabe, se deja fuera. */
   from?: DateISO;

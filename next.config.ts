@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, LAUNCHED, minutePath, notePath, problemsPath, questionsPath, rolePath, SITE_VERSION, vcardPath, versionPath, workPath, worksPath } from "./lib/site";
+import { cardPath, chapterPath, cvPath, dossierPath, figuresPath, fitPath, labPath, LAUNCHED, minutePath, notePath, problemsPath, questionsPath, rolePath, SITE_VERSION, vcardPath, versionPath, workPath, worksPath } from "./lib/site";
 
 /** Las páginas de dentro de la v2: su sitio en app/v2/[lang]/ y su dirección en cada idioma. */
 const INNER: [string, (lang: "en" | "es") => string][] = [
@@ -7,6 +7,7 @@ const INNER: [string, (lang: "en" | "es") => string][] = [
   ["projects/:slug", (l) => workPath(l, ":slug")],
   ["roles/:slug", (l) => rolePath(l, ":slug")],
   ["notes/:slug", (l) => notePath(l, ":slug")],
+  ["background/:slug", (l) => chapterPath(l, ":slug")],
   ["cv", cvPath],
   ["figures", figuresPath],
   ["fit", fitPath],

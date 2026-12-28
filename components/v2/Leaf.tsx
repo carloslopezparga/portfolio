@@ -33,10 +33,10 @@ export function WorkLeaf({ w, lang }: { w: Work; lang: Locale }) {
       <div className="a4-top" data-shot={shot ? "" : undefined}>
         {shot ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`${PAPER}/${w.id}-captura.jpg`} alt={t(shot.name)} width={1280} height={800} decoding="async" />
+          <img src={`${PAPER}/${w.id}-captura.jpg`} alt={t(shot.name)} width={1280} height={800} fetchPriority="low" decoding="async" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`${PAPER}/${w.id}.jpg`} alt="" width={960} height={720} decoding="async" />
+          <img src={`${PAPER}/${w.id}.jpg`} alt="" width={960} height={720} fetchPriority="low" decoding="async" />
         )}
         <div>
           <h3>

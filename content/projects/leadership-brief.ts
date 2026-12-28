@@ -7,6 +7,7 @@ export const leadershipBrief: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["ai", "automation"],
+  leg: "run",
   state: "ready",
   from: "2026-12",
   pain: { area: "track", es: "Dirección pregunta cómo va y le mandamos una tabla enorme.", en: "Management asks how it is going and we send them a huge table." },

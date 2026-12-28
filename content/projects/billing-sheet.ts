@@ -7,6 +7,7 @@ export const billingSheet: Work = {
   place: "prophero",
   where: { es: "PropHero", en: "PropHero" },
   fields: ["data", "automation"],
+  leg: "collect",
   state: "prototype",
   from: "2026-12",
   pain: { area: "money", es: "Antes de facturar, las cifras se copian a mano de una hoja a otra.", en: "Before billing, the figures are copied by hand from one sheet to another." },

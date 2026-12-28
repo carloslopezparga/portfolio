@@ -58,6 +58,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-ofertas` | con el lector de ofertas nuevo, antes del repaso de accesibilidad y móvil (#53) |
 | `respaldo/portfolio-2026-12-28-dedo` | con lo que se toca más grande, antes de la prueba de los dos idiomas y del repaso de demos y textos (#54) |
 | `respaldo/portfolio-2026-12-28-idiomas` | con todo eso, antes del repaso en los motores de Safari y Firefox (#55) |
+| `respaldo/portfolio-2026-12-28-safari` | con ese repaso, antes de las páginas de PropHero y de la ETSII (#56) |
 
 ## Qué toca la v2 de lo que ya había
 

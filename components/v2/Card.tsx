@@ -72,7 +72,7 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
     <div className="face face-front">
       <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/v2/papel/tarjeta.jpg" alt="" width={1020} height={660} decoding="async" />
+        <img src="/v2/papel/tarjeta.jpg" alt="" width={1020} height={660} fetchPriority="low" decoding="async" />
         <b>{name}</b>
         <span>{line}</span>
       </div>

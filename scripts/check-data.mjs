@@ -27,7 +27,7 @@ register("data:text/javascript," + encodeURIComponent(hooks), import.meta.url);
 /** The cards, the profile and the notes, each told in full: where every figure comes from. */
 const SOURCES = ["projects/index", "profile", "notes"];
 /** What sums them up. */
-const SUMMARIES = ["minute", "roles", "questions", "problems", "v2"];
+const SUMMARIES = ["minute", "chapters", "roles", "questions", "problems", "v2"];
 const OTHERS = ["pieces", "quotes", "fit"];
 /** Differences that are meant: in Spain a school mark is out of 10 without saying so, 3.12 is a version of Python and a card is measured in millimetres. */
 const MEANT = { numbers: ["retamar.chips", "job-hunt-copilot.built"], figures: ["v2.card.ui.how"] };
@@ -144,6 +144,30 @@ check("every figure in a summary is on a card or in the profile", () => {
   const wrong = [];
   for (const name of SUMMARIES)
     for (const x of own(name)) for (const n of numbers(x.es, "es")) if ((n >= 10 || n % 1) && !known.has(n) && !meant("figures", x)) wrong.push(`${x.path}: ${n} in «${x.es.slice(0, 110)}»`);
+  none(wrong);
+});
+
+check("every project of a chapter has its stretch, every stretch has a project, and what a chapter quotes is still on the cards", () => {
+  const { chapters, legsOf, pointOf } = mods.chapters;
+  const { works } = mods["projects/index"];
+  const wrong = [];
+  const legs = chapters.flatMap((c) => c.path.legs.map((l) => l.id));
+  for (const w of works) {
+    if (w.leg && !legs.includes(w.leg)) wrong.push(`${w.id}: no chapter has a stretch called ${w.leg}`);
+    if (w.place === "prophero" && !w.leg) wrong.push(`${w.id}: a PropHero project without its \`leg\` does not show on the PropHero page`);
+  }
+  for (const c of chapters) {
+    for (const l of legsOf(c)) if (!l.works.length) wrong.push(`${c.id}: nothing in ${l.id}`);
+    for (const [id, name] of (c.habits?.list ?? []).flatMap((h) => h.seen)) {
+      try {
+        pointOf(id, name);
+      } catch (err) {
+        wrong.push(err.message);
+      }
+    }
+    for (const s of c.subjects?.list ?? []) if (!works.some((w) => w.id === s.at)) wrong.push(`${c.id}: ${s.at} is not a project`);
+    for (const id of c.asked) if (!mods.questions.questions.some((q) => q.id === id)) wrong.push(`${c.id}: ${id} is not a question`);
+  }
   none(wrong);
 });
 
