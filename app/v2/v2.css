@@ -634,7 +634,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .then > a > span { width: min(43%, 600px); }
 .then .name { font-size: clamp(40px, 5.4vw, 84px); font-weight: 300; line-height: 1.02; letter-spacing: -0.035em; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.12em; transition: text-decoration-color 0.25s; }
 .then > a:hover .name { text-decoration-color: var(--signal); }
-.then .lead { margin-top: 20px; }
+.then .name { text-wrap: balance; }
+.then .lead { margin-top: 20px; text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- papel: lo que se lee como un informe */
 .paper { position: relative; z-index: 2; background: var(--paper); color: var(--paper-ink); --signal: var(--paper-signal); --ink-2: var(--paper-2); --rule: var(--paper-rule); scroll-margin-top: calc(var(--hd) - 1px); }
