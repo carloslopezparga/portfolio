@@ -6,6 +6,7 @@ export const FIGURES = {
   medida: () => import("./medida").then((m) => m.medida),
   engranajes: () => import("./engranajes").then((m) => m.engranajes),
   globo: () => import("./globo").then((m) => m.globo),
+  campana: () => import("./campana").then((m) => m.campana),
   superficie: () => import("./superficie").then((m) => m.superficie),
   laminas: () => import("./laminas").then((m) => m.laminas),
   hojas: () => import("./hojas").then((m) => m.hojas),
