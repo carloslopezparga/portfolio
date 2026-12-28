@@ -1172,6 +1172,8 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .why > div { grid-template-columns: 1fr; }
   .hire ul { grid-template-columns: 1fr 1fr; gap: 0 18px; }
   .hire a { min-height: 66px; padding: 11px 0; align-content: center; }
+  .hire > p { gap: 0 28px; margin-top: 14px; }
+  .hire > p a { height: auto; min-height: 44px; padding: 9px 0; }
   .hire span { display: none; }
   .hire b { font-size: 16px; }
   .proofs a, .index a { grid-template-columns: 1fr; }
