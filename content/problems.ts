@@ -1,19 +1,12 @@
+import { AREAS } from "./labels.mjs";
 import { STATES, type Work, works } from "./projects";
 import type { Area } from "./projects/types";
 import type { L } from "./types";
 
 /**
- * Los proyectos, por el problema que resuelven. La frase de cada uno está en su ficha (`pain`), en boca de quien lo tiene, y sin
- * ella no sale. Aquí van los grupos, en el orden en que se leen, y los rótulos de la página: /es/v2/problemas y /v2/problems.
+ * Los proyectos, por el problema que resuelven: /es/v2/problemas y /v2/problems. La frase de cada uno está en su ficha (`pain`), en
+ * boca de quien lo tiene, y sin ella no sale. Los grupos, en el orden en que se leen, son los AREAS de labels.mjs.
  */
-export const AREAS: Record<Area, L> = {
-  repeat: { es: "Trabajo que se repite", en: "Work that keeps coming back" },
-  money: { es: "Cuentas y pagos", en: "Sums and payments" },
-  track: { es: "Saber cómo va", en: "Knowing where things stand" },
-  explain: { es: "Que se entienda", en: "Getting it across" },
-  decide: { es: "Decidir con números", en: "Deciding with numbers" },
-};
-
 type Solved = Work & { pain: NonNullable<Work["pain"]> };
 export const solved = works.filter((w): w is Solved => !!w.pain);
 export const byArea = (Object.keys(AREAS) as Area[]).map((id) => ({ id, name: AREAS[id], works: solved.filter((w) => w.pain.area === id) })).filter((g) => g.works.length);

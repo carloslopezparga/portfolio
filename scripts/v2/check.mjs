@@ -8,7 +8,8 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,idiomas,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=peso,portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,idiomas,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * TROZO=1/2 para repasar solo la mitad de los proyectos (así GitHub los reparte entre dos máquinas).
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -53,8 +54,12 @@ const part = async (name, run) => {
 };
 
 let bad = 0;
+const lost = [];
 const say = (ok, what, more = "") => {
-  if (!ok) bad++;
+  if (!ok) {
+    bad++;
+    lost.push(`${what} ${more}`.trim());
+  }
   console.log(ok ? "bien " : "FALLA", what, more);
 };
 const b = await browser.launch(
@@ -72,6 +77,11 @@ const context = async (o) => {
 const WORKS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "projects" : "proyectos"}`);
 const works = async (page) => [...new Set([...(await (await fetch(BASE + page)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
 const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
+/** La parte que le toca a esta máquina, con TROZO=1/2. */
+const mine = (list) => {
+  const [k, n] = (process.env.TROZO || "1/1").split("/").map(Number);
+  return list.filter((_, i) => i % n === k - 1);
+};
 const [ES, EN] = [some(await works(WORKS[0])), some(await works(WORKS[1]))];
 /** Los enlaces de una lista de la portada. */
 const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
@@ -88,6 +98,8 @@ const MINUTE = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "minute" : "minu
 const QUESTIONS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "questions" : "preguntas"}`);
 const PAINS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "problems" : "problemas"}`);
 const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
+const DESK = [1440, 900];
+const HAND = [390, 844];
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
@@ -100,6 +112,45 @@ const open = async (url, w, h, o = {}) => {
   await p.waitForTimeout(600);
   return { p, c, errs };
 };
+
+// 0. lo que pesa: hasta que se puede leer y, después, bajando hasta el final. Comprimido y sin el 3D, que viene luego y solo si el equipo puede
+await part("peso", async () => {
+  if (kind !== "chromium" || process.env.IDS) return;
+  /** KB que no se pueden pasar: lo que hay hoy y un poco de aire. Si una mejora de verdad pide más, se cambia aquí y se dice por qué en la PR. */
+  const ARRIVE = { js: 185, css: 30, letra: 45, foto: 320, todo: 620 };
+  const READ = { js: 260, foto: 1100, todo: 1700 };
+  const kb = (n) => Math.round(n / 1024);
+  for (const [u, w, h] of [paths[0], STAGES[0][0], ES[0], CV[0]].flatMap((u) => [[u, ...DESK], [u, ...HAND]])) {
+    const { p, c } = await open("/robots.txt", w, h, { deviceScaleFactor: w < 500 ? 3 : 1 });
+    const cdp = await c.newCDPSession(p);
+    const seen = new Map();
+    const got = { js: 0, css: 0, letra: 0, foto: 0, todo: 0 };
+    await cdp.send("Network.enable");
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+    cdp.on("Network.responseReceived", (e) => seen.set(e.requestId, e));
+    cdp.on("Network.loadingFinished", (e) => {
+      const r = seen.get(e.requestId);
+      if (!r || r.response.url.includes("/_vercel/")) return;
+      // por lo que es, y no por quién lo pide: lo que se adelanta de otra página cuenta igual
+      const what = [["foto", /^image/], ["js", /javascript/], ["css", /css/], ["letra", /font/]].find(([, re]) => re.test(r.response.mimeType))?.[0];
+      got.todo += e.encodedDataLength;
+      if (what) got[what] += e.encodedDataLength;
+    });
+    const over = (most) => Object.keys(most).filter((k) => kb(got[k]) > most[k]).map((k) => `${k} no puede pasar de ${most[k]} KB`);
+    const list = () => `${Object.entries(got).map(([k, n]) => `${k} ${kb(n)}`).join(", ")} KB`;
+    await p.goto(BASE + u + "?foto", { waitUntil: "load" });
+    await p.waitForTimeout(1200);
+    say(!over(ARRIVE).length, `${u} a ${w}px, al llegar: ${list()}`, over(ARRIVE).join(" | "));
+    const end = await p.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < end; y += 700) {
+      await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
+      await p.waitForTimeout(120);
+    }
+    await p.waitForTimeout(900);
+    say(!over(READ).length, `${u} a ${w}px, leída entera: ${list()}`, over(READ).join(" | "));
+    await c.close();
+  }
+});
 
 // 1. axe, con el agente y el menú abiertos
 const scan = async (p, what, rules = {}) => {
@@ -501,13 +552,11 @@ const inner = async (u, sizes, deep, paper) => {
   }
   return wrong;
 };
-const DESK = [1440, 900];
-const HAND = [390, 844];
 
 // 8. las páginas de los proyectos, todas y en los dos idiomas
 await part("proyectos", async () => {
-  for (const [i, u] of [...ES, ...EN].entries()) {
-    const wrong = await inner(u, i < ES.length ? [DESK, HAND] : [DESK], i < ES.length, 1);
+  for (const u of mine([...ES, ...EN])) {
+    const wrong = await inner(u, ES.includes(u) ? [DESK, HAND] : [DESK], ES.includes(u), 1);
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
   const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
@@ -1104,7 +1153,7 @@ await part("capturas", async () => {
 });
 
 await part("piezas", async () => {
-  for (const u of [...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())]) {
+  for (const u of mine([...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())])) {
     const wrong = [];
     const { p, c, errs } = await open(u + "?foto", u.startsWith("/es") ? 1280 : 390, 900);
     const box = p.locator(".try");
@@ -1369,5 +1418,7 @@ if (live && gl)
   });
 
 await b.close();
+// en GitHub, lo que falla se ve arriba, en la página de la comprobación, sin abrir el registro
+if (process.env.GITHUB_ACTIONS) for (const x of lost.slice(0, 10)) console.log(`::error title=${kind}::${x.replace(/%/g, "%25").replace(/\r?\n/g, "%0A").slice(0, 900)}`);
 console.log(bad ? `\n${bad} cosas por arreglar` : "\nTodo bien");
 process.exit(bad ? 1 : 0);

@@ -41,11 +41,11 @@ Es un portfolio entero, no un catálogo. Va en el orden en que se conoce a algui
 
 `/es/v2/trayectoria/prophero` y `/es/v2/trayectoria/etsii-upm` (`/v2/background/…`): lo que la portada resume de un trabajo o de unos estudios, con todo lo que hay detrás. La de PropHero reparte sus nueve proyectos por la parte del trabajo en la que entra cada uno, de captar a dirigir, con la pregunta que contesta; después, las decisiones que se repiten y en qué ficha se ve cada una, lo que falta y con qué están hechos. La de la ETSII va de la asignatura al proyecto. En papel son dos hojas y una.
 
-Los textos de la etapa están en `content/chapters.ts`. Lo demás sale de las fichas: un proyecto entra en su tramo con `leg`, y con él llegan su estado, su antes y su ahora, sus límites y sus herramientas. `npm run check:data` avisa si un proyecto de PropHero no tiene tramo o si una etapa cita una decisión que ya no está en su ficha. Una etapa solo tiene página si hay con qué llenarla: Grupo Lalala, Induforum y Classy se quedan en la portada mientras no haya más que contar en público.
+Los textos de la etapa están en `content/chapters.ts`. Lo demás sale de las fichas: un proyecto entra en su tramo con el dato «Tramo», y con él llegan su estado, su antes y su ahora, sus límites y sus herramientas. `npm run check:data` avisa si un proyecto de PropHero no tiene tramo o si una etapa cita una decisión que ya no está en su ficha. Una etapa solo tiene página si hay con qué llenarla: Grupo Lalala, Induforum y Classy se quedan en la portada mientras no haya más que contar en público.
 
 ## Los proyectos
 
-`/es/v2/proyectos` y `/v2/projects` los tienen todos, con filtros, buscador y vista en lista, y cada uno tiene su página: `/es/v2/proyectos/<id>` y `/v2/projects/<id>`. Con `?tema=prophero` o `?con=Supabase` se abre ya filtrada. Todo sale de una ficha por proyecto en `content/projects/`.
+`/es/v2/proyectos` y `/v2/projects` los tienen todos, con filtros, buscador y vista en lista, y cada uno tiene su página: `/es/v2/proyectos/<id>` y `/v2/projects/<id>`. Con `?tema=prophero` o `?con=Supabase` se abre ya filtrada. Todo sale de un archivo de texto por proyecto, en [`contenido/proyectos/`](../../contenido/proyectos/README.md).
 
 Las páginas de lo que es público enseñan **capturas de verdad** (`Shots.tsx`, imágenes en `public/v2/capturas/`), que se abren a pantalla completa. Y cada página tiene **una pieza para tocar** (`components/v2/demos/`): una semana del informe, un embudo en el que cada bola es un contacto, el modelo económico de OleaCarb o la probabilidad de Quant Vol Stack con sus parámetros de verdad. Los datos inventados lo dicen en la propia pieza. Al final de la página, la ficha se puede guardar en PDF: sale en una hoja, con las reglas de impresión de `v2.css`.
 
@@ -53,7 +53,7 @@ El agente sabe en qué página está quien pregunta: en la de un proyecto, sus r
 
 Sin la IA (sin `ANTHROPIC_API_KEY`, pasado el tope del día o sin red) no se queda mudo: busca la respuesta en los datos de la web (`lib/agent/local.ts`). Conoce los proyectos y las empresas por su nombre, las herramientas y los temas de `content/fit.ts`, los idiomas, los estudios y las preguntas típicas de una entrevista, y dice siempre que contesta sin IA. Lo que no sabe, no lo adivina.
 
-**Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
+**Cómo añadir uno o ponerlo al día: [la guía de `contenido/`](../../contenido/README.md).** Lo que además es código (figura, capturas, demo): [PROYECTOS.md](PROYECTOS.md).
 
 ## En un minuto
 
@@ -83,7 +83,7 @@ Están en `content/questions.ts`. Como las notas, van con el nombre de Carlos: *
 
 `/es/v2/problemas` y `/v2/problems`: los mismos proyectos, contados por quien tiene el problema («Cada semana alguien pierde una mañana escribiendo el informe»). Quien lee marca los que le suenan y la barra de abajo le escribe el correo con ellos o le lleva a sus fichas en PDF. Lo marcado va en la dirección (`?tengo=weekly-report.payout-system`), así que se puede mandar ya marcado.
 
-La frase de cada uno es `pain`, en la ficha del proyecto: sin ella, no sale. Los grupos y los rótulos están en `content/problems.ts`. Con la IA apagada, el agente también tira de ahí: a quien le cuenta un problema suyo le enseña el proyecto que resuelve uno parecido (`TROUBLE`, en `lib/agent/local.ts`).
+La frase de cada uno es «Lo que diría quien tiene el problema», en el archivo del proyecto: sin ella, no sale. Los rótulos de la página están en `content/problems.ts`, y los grupos, en `content/labels.mjs`. Con la IA apagada, el agente también tira de ahí: a quien le cuenta un problema suyo le enseña el proyecto que resuelve uno parecido (`TROUBLE`, en `lib/agent/local.ts`).
 
 ## ¿Encajo en tu oferta?
 

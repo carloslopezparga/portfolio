@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/project
   };
 }
 
-/** Todos los proyectos, con filtros, buscador y vista en lista. La portada solo enseña los primeros (content/projects/index.ts). */
+/** Todos los proyectos, con filtros, buscador y vista en lista. La portada solo enseña los primeros (contenido/proyectos). */
 export default async function ProjectsPage({ params }: PageProps<"/v2/[lang]/projects">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();

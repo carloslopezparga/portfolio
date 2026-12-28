@@ -5,7 +5,7 @@ name: Imágenes
 on:
   push:
     branches-ignore: [main, "respaldo/**"]
-    paths: ["content/**", "components/v2/world/**"]
+    paths: ["contenido/**", "content/**", "components/v2/world/**"]
   workflow_dispatch:
     inputs:
       cuales:

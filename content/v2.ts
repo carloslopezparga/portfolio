@@ -1,6 +1,6 @@
 /**
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
- * los de cada proyecto, en su ficha de content/projects/.
+ * los de cada proyecto, en su ficha de contenido/proyectos/.
  */
 import { isRunning, works } from "./projects";
 import type { Experience, L, Metric, RefId } from "./types";
@@ -50,7 +50,7 @@ export const v2 = {
     // \u2060: que «ETSII-UPM» no se parta en dos renglones
     who: { en: "I study Industrial Engineering at ETSII-\u2060UPM and work at PropHero as a Tech Operations Intern.", es: "Estudio Ingeniería Industrial en la ETSII-\u2060UPM y trabajo en PropHero como Tech Operations Intern." },
     now: { en: "Based in Madrid. Open to internships in 2027.", es: "Vivo en Madrid. Busco prácticas para 2027." },
-    /** {n}: cuántos hay en content/projects */
+    /** {n}: cuántos hay en contenido/proyectos */
     work: { en: "See the {n} projects", es: "Ver los {n} proyectos" },
     projects: { en: "See the projects", es: "Ver los proyectos" },
     facts: { en: "In figures", es: "En cifras" },
@@ -125,7 +125,7 @@ export const v2 = {
   },
   /**
    * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
-   * que la v2 sea la portada, esto pasa al perfil. Lo de PropHero resume sus fichas de content/projects: a propósito en
+   * que la v2 sea la portada, esto pasa al perfil. Lo de PropHero resume sus fichas de contenido/proyectos: a propósito en
    * genérico, sin nombres internos ni cifras de la empresa. Cuántos hay en marcha se cuenta solo, con el estado de cada ficha.
    */
   jobs: {

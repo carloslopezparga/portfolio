@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/dossier
   };
 }
 
-/** Cuántos lleva la selección de entrada: los primeros de content/projects/index.ts. */
+/** Cuántos lleva la selección de entrada: los primeros de contenido/proyectos. */
 const FIRST = 6;
 
 /** Los proyectos en un PDF: se eligen, se ven en hojas A4 y se guardan desde el diálogo de imprimir. */

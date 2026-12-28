@@ -1,0 +1,90 @@
+# Cambiar lo que dice la web, sin tocar código
+
+Aquí están los textos de la versión nueva del portfolio (`/es/v2` y `/v2`). Se cambian desde GitHub, también desde el móvil. Lo demás (páginas, filtros, buscador, imágenes, PDF, lo que contesta el agente) sale solo de aquí.
+
+## Cómo se cambia algo
+
+1. Abre el archivo ([¿cuál?](#qué-archivo-es)) y pulsa el lápiz.
+2. Cambia el texto. Pestaña **Preview** para ver cómo queda.
+3. **Commit changes…** → **Create a new branch… and start a pull request** → **Propose changes** → **Create pull request**.
+4. Espera a que la lista de comprobaciones esté en verde. Tarda unos siete minutos. En la misma página, Vercel deja un enlace para ver la web con tu cambio.
+5. **Merge pull request**. En dos o tres minutos está publicado.
+
+Si algo no se entiende, la primera comprobación («Código, agente y fichas») se pone en rojo y dice el archivo, la línea y cómo arreglarlo: *«en validasión» no vale en «Estado». ¿Querías decir «En validación»?* Mientras tanto no cambia nada en la web.
+
+Para deshacer un cambio ya publicado: en esa pull request, botón **Revert**.
+
+## Qué archivo es
+
+| Quiero cambiar… | Archivo |
+| --- | --- |
+| un proyecto: su estado, sus textos, sus fechas | su archivo, en [`proyectos/`](proyectos/) |
+| qué proyectos salen primero | [la lista de `proyectos/`](proyectos/README.md) |
+
+## Las cuatro costumbres
+
+**El inglés va debajo del español**, en una línea que empieza por `>`. Vale para los párrafos y para los títulos:
+
+```markdown
+## Ahora
+
+Sale solo cada lunes.
+
+> It goes out by itself every Monday.
+```
+
+**Los datos van en la lista de arriba**, como `- **Estado:** en producción`. Si cambian con el idioma, `español | inglés`.
+
+**Los títulos no se cambian.** `## Antes` o `## Cómo funciona` dicen qué es cada cosa, y son los mismos que se leen en la web. Los que llevan tres almohadillas (`###`) sí: son los nombres de los pasos, de las decisiones y de las capturas.
+
+**Lo que no se sabe, no se pone.** Un apartado que sobra se quita entero, con su título.
+
+Las comillas, el signo menos y el espacio entre una cifra y su `%` se arreglan solos. Lo que escribas entre `<!--` y `-->` no sale en ningún sitio.
+
+## Lo más habitual
+
+### Un proyecto ha avanzado
+
+En su archivo, tres cosas:
+
+- **Estado**, uno de estos: `en construcción`, `en validación`, `listo para activar`, `en producción`, `publicado`, `en investigación`, `prototipo` o `terminado`. El número de proyectos en marcha de la portada se cuenta solo.
+- **Ahora**: qué pasa hoy, en una frase.
+- **Lo que no hace** y **Lo siguiente**: quitar lo que ya no sea verdad.
+
+### Añadir un proyecto
+
+1. En [`proyectos/`](proyectos/), **Add file → Create new file**. El nombre es la dirección de su página: `mi-proyecto.md`. No se cambia después.
+2. Copia dentro [la plantilla](proyectos/_plantilla.md) y rellénala.
+3. Ponlo en [la lista](proyectos/README.md), en el sitio que merezca. Si se te olvida, sale el último.
+4. Propón el cambio, como arriba. Un robot hace sus imágenes y las añade a la misma pull request.
+
+### Quitar uno sin borrarlo
+
+Cambia el nombre de su archivo para que empiece por un guion bajo (`_mi-proyecto.md`) y quita su línea de la lista. Para que vuelva, al revés.
+
+### Los datos de un proyecto
+
+| Dato | Qué admite |
+| --- | --- |
+| **Estado** | los de arriba |
+| **Dónde** | lo que se lee en la web: `PropHero`, o `Proyecto propio \| Own project` |
+| **Hecho en** | `PropHero`, `otra empresa`, `por mi cuenta` o `la universidad` |
+| **Temas** | uno o varios, con comas: `IA`, `automatización`, `datos`, `web y 3D`, `ingeniería` |
+| **Tramo** | en qué parte de la página de PropHero sale: `captar`, `reformar`, `vender`, `facturar y cobrar` o `dirigir`. En la de la ETSII: `diseñar una planta`, `investigar` o `fabricar una pieza` |
+| **Tipo de problema** | `trabajo que se repite`, `cuentas y pagos`, `saber cómo va`, `que se entienda` o `decidir con números` |
+| **Empezó**, **Terminó** | `noviembre de 2026`. Si solo se sabe más o menos, **Cuándo**: `Entre 2024 y 2025 \| Between 2024 and 2025` |
+| **Hecho con** | herramientas, con comas. Si todavía es un diseño, **Se hará con**: así no cuenta como experiencia |
+| **Demo** | el nombre de su pieza interactiva, si la tiene |
+
+## Las reglas de la casa
+
+- **Nada inventado.** Cifras, solo si se pueden comprobar, y diciendo de dónde salen.
+- **Lo de una empresa, en genérico.** Qué hace la herramienta y qué decisiones hay detrás. Sin nombres de personas, de clientes ni de sistemas internos, sin importes y sin capturas.
+- **Corto.** La frase de un proyecto, por debajo de 90 caracteres.
+- **El repositorio es público.** Lo que se escribe aquí lo puede leer cualquiera, aunque la web no se haya lanzado.
+
+## Lo que no se cambia aquí
+
+La portada (v1 o v2), el lanzamiento, el dominio y el `noindex` están en [`lib/site.ts`](../lib/site.ts) y los decide Carlos. Las figuras de acero, las demos y el diseño son código: con Claude Code, `/proyecto` y contarle qué ha cambiado.
+
+<!-- Quien toque el código: scripts/contenido lee estos archivos y escribe content/generado/, que es lo que importa la web. Un dato o un apartado nuevo se añade en scripts/contenido y en su tipo, y se prueba en scripts/check-contenido.mjs. -->
