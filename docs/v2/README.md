@@ -78,7 +78,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 En [`muestras/`](muestras/):
 
-- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, una de proyecto y una nota.
+- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, una de proyecto, una nota y el CV.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
 - `portada.mp4` y `medida.mp4`: dos figuras en movimiento.
 - `opciones-acento.jpg`: el mismo diseño con tres acentos. Está puesto el A. Para cambiarlo: `HEX.signal` en `components/v2/world/util.ts`, `--signal` en `app/v2/v2.css` y rehacer las fotos.
