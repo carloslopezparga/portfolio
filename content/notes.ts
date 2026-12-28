@@ -307,6 +307,7 @@ export const notes: Note[] = [
   },
 ];
 
+export const note = (id: string) => notes.find((n) => n.id === id);
 export const noteBySlug = (lang: "en" | "es", slug: string) => notes.find((n) => n.slug[lang] === slug);
 export const nextNote = (n: Note) => notes[(notes.indexOf(n) + 1) % notes.length];
 /** Minutos de lectura, a 180 palabras por minuto y con uno para la pieza. */

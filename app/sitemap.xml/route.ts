@@ -1,13 +1,13 @@
 import { notes } from "@/content/notes";
 import { workIds } from "@/content/projects";
 import { roles } from "@/content/roles";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, LAUNCHED, minutePath, notePath, rolePath, SITE_URL, SITE_VERSION, versionPath, workPath } from "@/lib/site";
+import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, LAUNCHED, minutePath, questionsPath, notePath, rolePath, SITE_URL, SITE_VERSION, versionPath, workPath } from "@/lib/site";
 
 /** No sitemap until launch (404); afterwards the front page (and, when it is v2, the CV, the figures, the fit page and every project, role and note) in both languages, with hreflang alternates. */
 export function GET() {
   if (!LAUNCHED) return new Response("Not found", { status: 404 });
   const both = (path: (lang: "en" | "es") => string) => ({ en: path("en"), es: path("es") });
-  const inner = [cvPath, minutePath, dossierPath, labPath, cardPath, figuresPath, fitPath, ...workIds.map((id) => (l: "en" | "es") => workPath(l, id)), ...roles.map((r) => (l: "en" | "es") => rolePath(l, r.slug[l])), ...notes.map((n) => (l: "en" | "es") => notePath(l, n.slug[l]))];
+  const inner = [cvPath, minutePath, questionsPath, dossierPath, labPath, cardPath, figuresPath, fitPath, ...workIds.map((id) => (l: "en" | "es") => workPath(l, id)), ...roles.map((r) => (l: "en" | "es") => rolePath(l, r.slug[l])), ...notes.map((n) => (l: "en" | "es") => notePath(l, n.slug[l]))];
   const pages = [both((l) => versionPath(SITE_VERSION, l)), ...(SITE_VERSION === "v2" ? inner.map(both) : [])];
   const urls = pages.flatMap(({ en, es }) => {
     const alt = [["en", en], ["es", es], ["x-default", en]].map(([l, p]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}${p}"/>`).join("");
