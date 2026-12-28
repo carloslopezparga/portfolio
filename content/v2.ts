@@ -255,7 +255,7 @@ export const v2 = {
       },
       {
         name: { en: "It tells a must from a nice-to-have", es: "Distingue lo que pide de lo que valora" },
-        text: { en: "The company's introduction and the benefits are not requirements, so it skips them. What the posting calls a plus is marked as one.", es: "La presentación de la empresa y los beneficios no son requisitos, así que se los salta. Lo que la oferta pone como valorable sale marcado." },
+        text: { en: "It skips the company's introduction and the benefits, and marks what is only a plus. In “Java, C++ or Python”, one is enough.", es: "Se salta la presentación de la empresa y los beneficios, y marca lo que solo es valorable. En «Java, C++ o Python», basta con una." },
       },
       {
         name: { en: "It is my Shortlist, the other way round", es: "Es mi Shortlist, al revés" },

@@ -85,7 +85,7 @@ La frase de cada uno es `pain`, en la ficha del proyecto: sin ella, no sale. Los
 
 **Para una candidatura:** pegar la oferta, pulsar «Copiar el enlace» y ponerlo en el correo. Quien lo abra verá el resultado para esa oferta. El enlace lleva los temas, no el texto. «Imprimir o guardar» lo deja en una hoja.
 
-Todo lo que reconoce está en `content/fit.ts`: por cada tema, con qué palabras lo piden las ofertas y dónde se ve. Las pruebas salen de las fichas: al añadir un proyecto que nombre Python, sale solo en Python. Lo que no está en la web también se busca, para que salga como ausente; si un día deja de faltar (Power BI, por ejemplo), basta con ponerle su prueba. Cómo lee (títulos de la oferta, valorables, beneficios), en `lib/fit.ts`. Después de tocar cualquiera de los dos, `npm run check:fit`.
+Todo lo que reconoce está en `content/fit.ts`: por cada tema, con qué palabras lo piden las ofertas y dónde se ve. Las pruebas salen de las fichas: al añadir un proyecto que nombre Python, sale solo en Python. Lo que no está en la web también se busca, para que salga como ausente; si un día deja de faltar (Power BI, por ejemplo), basta con ponerle su prueba. Cómo lee (títulos de la oferta, valorables, beneficios, listas en las que basta con una), en `lib/fit.ts`. Después de tocar cualquiera de los dos, `npm run check:fit`.
 
 ## El dossier: los proyectos en un PDF
 

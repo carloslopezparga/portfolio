@@ -25,7 +25,7 @@ register("data:text/javascript," + encodeURIComponent(hooks), import.meta.url);
 const { asks, samples, tongues } = await import("../content/fit.ts");
 const { works } = await import("../content/projects/index.ts");
 const { profile } = await import("../content/profile.ts");
-const { read, toHash, fromHash } = await import("../lib/fit.ts");
+const { read, settle, toHash, fromHash } = await import("../lib/fit.ts");
 const { topics } = await import("../lib/evidence.ts");
 
 let passed = 0;
@@ -121,6 +121,39 @@ check("a nice-to-have is marked as one, by its heading or in its own sentence", 
   is("- Docker is a plus", "docker+");
   is("Nice to have\n- French", "-fr+");
   is("Preferred qualifications\n- SQL\nMinimum qualifications\n- Python", "sql+ python");
+});
+
+check("a nice-to-have can be only part of a sentence", () => {
+  is("- Python (C++ or R is a plus)", "python cpp+ r+");
+  is("- Python (imprescindible), SQL (deseable)", "python sql+");
+  is("- Fluent in English and Spanish, German is a plus", "-en -es -de+");
+  is("- Inglés alto, francés valorable", "-en -fr+");
+  is("- Python, se valora SQL", "python sql+");
+  is("- SQL, Python or R is a plus", "sql+ python+ r+");
+});
+
+check("a list item that says «valorable» is not a heading, and «Aspen Plus» is not a nice-to-have", () => {
+  is("Requisitos\nPython\nConocimientos de SAP valorables\nInglés medio", "python erp+ -en");
+  is("- Simulación de procesos en Aspen Plus", "simulation process-sim");
+  is("Python\nY si además…\nSabes SQL", "python sql+");
+  is("Plus\nSQL", "sql+");
+});
+
+check("when one of a list is enough, the others are not missing", () => {
+  const level = Object.fromEntries(topics("en").map((x) => [x.id, x.level]));
+  const left = (text) => {
+    const r = settle(read(text), (id) => level[id]);
+    return [r.asks.map((h) => h.id).join(" "), ...Object.entries(r.instead).map(([k, v]) => `${k} for ${v.join(", ")}`)].join(" | ");
+  };
+  assert.equal(left("- Java, C++ or Python"), "python | python for Java, C++");
+  assert.equal(left("- One or more of: Java, Go, Python"), "python | python for Java");
+  assert.equal(left("- Dominio de al menos uno de estos lenguajes: C++, Java, Python"), "python | python for C++, Java");
+  assert.equal(left("- React, Svelte o Vue"), "react svelte | react for Vue");
+  assert.equal(left("- PyTorch or TensorFlow"), "ml | ml for PyTorch");
+  // si pide las dos, o la nombra suelta en otro sitio, sí falta
+  assert.equal(left("- Java, C++ and Python"), "java cpp python");
+  assert.equal(left("- Java or Python\n- Java"), "java python");
+  assert.equal(left("- Docker or AWS"), "docker cloud");
 });
 
 check("what the posting waives is not asked for", () => {
