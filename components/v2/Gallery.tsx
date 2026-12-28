@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { getPrefs } from "@/lib/prefs";
 import { spans } from "./rows";
@@ -37,10 +37,17 @@ export interface GalleryCopy {
 
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+/** ?con=Supabase abre la galería con esa búsqueda: es como llega quien pulsa una herramienta en la página de un proyecto. */
+const asked = () => new URLSearchParams(window.location.search).get("con") ?? "";
+const never = () => () => {};
+
 /** Los proyectos: en galería o en lista, con filtros y buscador. Sin JavaScript salen todos, en galería. */
 export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: string; label: string }[]; t: GalleryCopy }) {
   const [tag, setTag] = useState("");
-  const [query, setQuery] = useState("");
+  const url = useSyncExternalStore(never, asked, () => "");
+  /** null: nadie ha escrito nada todavía, vale lo que diga la dirección */
+  const [typed, setQuery] = useState<string | null>(null);
+  const query = typed ?? url;
   const [list, setList] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const q = useDeferredValue(query);
@@ -49,6 +56,18 @@ export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: s
     return tiles.filter((x) => (!tag || x.tags.includes(tag)) && words.every((w) => x.text.includes(w)));
   }, [tiles, tag, q]);
   const cols = spans(shown.length);
+
+  // «y 7 más», en la tabla de herramientas, trae a la galería con esa herramienta en el buscador; la cifra de PropHero, con su filtro
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.<HTMLElement>("[data-find], [data-only]");
+      if (!a) return;
+      setTag(a.dataset.only ?? "");
+      setQuery(a.dataset.find ?? "");
+    };
+    document.addEventListener("click", click);
+    return () => document.removeEventListener("click", click);
+  }, []);
 
   /** Cambia lo que se ve dejando que las piezas viajen a su sitio nuevo, donde el navegador sabe. */
   const move = (change: () => void) => {

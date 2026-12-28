@@ -153,6 +153,12 @@ export const v2 = {
     stack: { en: "Made with", es: "Hecho con" },
     figure: { en: "The figure:", es: "La figura:" },
     more: { en: "Next project", es: "Siguiente proyecto" },
+    ask: { en: "Something like this in your team?", es: "¿Algo así en tu equipo?" },
+    askText: { en: "If there is a process that still depends on someone doing it by hand, tell me about it.", es: "Si hay un proceso que sigue dependiendo de que alguien lo haga a mano, cuéntamelo." },
+    write: { en: "Write to me", es: "Escríbeme" },
+    /** {x}: el nombre del proyecto */
+    subject: { en: "About {x}", es: "Sobre {x}" },
+    print: { en: "Save this page as a PDF", es: "Guardar esta ficha en PDF" },
     links: { site: { en: "Website", es: "Web" }, demo: { en: "Open the demo", es: "Abrir la demo" }, film: { en: "Watch the film", es: "Ver el vídeo" }, code: { en: "Code", es: "Código" } },
   },
   /** Rótulos sobre las figuras. Son un apoyo visual: el texto de la sección ya lo cuenta. */
@@ -175,6 +181,8 @@ export const v2 = {
     title: { en: "Tools, and where I have used them", es: "Herramientas y dónde las he usado" },
     skill: { en: "Tool", es: "Herramienta" },
     used: { en: "Used in", es: "Usada en" },
+    /** lleva a la galería con esa herramienta en el buscador */
+    more: { en: "and {n} more", es: "y {n} más" },
     also: { en: "Also", es: "También" },
     languages: { en: "Languages", es: "Idiomas" },
   },

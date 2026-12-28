@@ -5,15 +5,16 @@ import { MotionButton } from "@/components/v2/Chrome";
 import { Demo } from "@/components/v2/demos";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { PrintButton } from "@/components/v2/PrintButton";
 import { profile } from "@/content/profile";
 import { STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { LAUNCHED, versionPath, workPath } from "@/lib/site";
+import { LAUNCHED, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { today } from "@/lib/today";
-import { nextOf, stackLabel } from "@/lib/works";
+import { nextOf, others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => works.map((w) => ({ lang, id: w.id })));
@@ -52,6 +53,11 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
     <>
       <Poster id={w.id} />
       <main id="main" className="work">
+        {/* solo en papel: de quién es la ficha y dónde está */}
+        <p className="only-print">
+          <b>{profile.name}</b> {profile.email} {SITE_URL.replace(/^https?:\/\//, "")}
+          {workPath(lang, w.id)}
+        </p>
         <section className="open" data-stop={w.id} data-nav="projects">
           <div className="open-in">
             <p className="crumb">
@@ -188,10 +194,24 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <section className="row">
               <h2>{t(c.stack)}</h2>
               <ul className="mats">
-                {w.stack.map((s) => (
-                  <li key={typeof s === "string" ? s : s.label}>{stackLabel(s, lang)}</li>
-                ))}
+                {w.stack.map((s) => {
+                  const href = others(s, lang);
+                  return <li key={typeof s === "string" ? s : s.label}>{href ? <Link href={href}>{stackLabel(s, lang)}</Link> : stackLabel(s, lang)}</li>;
+                })}
               </ul>
+            </section>
+
+            <section className="row asks">
+              <h2>{t(c.ask)}</h2>
+              <div className="say">
+                <p>{t(c.askText)}</p>
+                <p className="acts">
+                  <a className="btn-ink" href={`mailto:${profile.email}?subject=${encodeURIComponent(t(c.subject).replace("{x}", t(w.name)))}`}>
+                    {t(c.write)}
+                  </a>
+                  <PrintButton className="btn-line">{t(c.print)}</PrintButton>
+                </p>
+              </div>
             </section>
           </div>
         </article>

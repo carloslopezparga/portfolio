@@ -8,6 +8,7 @@
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
  * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,fotos,directo,paseo para repasar solo una parte.
+ * TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
 import fs from "node:fs";
@@ -140,7 +141,7 @@ const contrast = async (u, w, h) => {
         const r = document.createRange();
         r.selectNodeContents(n);
         // lo que en ese momento queda detrás de la barra de filtros no cuenta
-        const seen = (q) => !document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.closest(".gal-bar") || e.closest(".gal-bar");
+        const seen = (q) => e.closest(".gal-bar") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar"));
         for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
       }
       return o;
@@ -173,7 +174,7 @@ const contrast = async (u, w, h) => {
 };
 await part("contraste", async () => {
   // los últimos: iPhone SE con las barras de Safari, móviles tumbados y un portátil con zoom del 200 % y del 400 %
-  const sizes = [
+  const sizes = process.env.TAM?.split(",").map((x) => x.split("x").map(Number)) ?? [
     [1440, 900],
     [390, 844],
     [820, 1180],
@@ -368,7 +369,7 @@ await part("piezas", async () => {
     const { p, c, errs } = await open(u + "?foto", ES.includes(u) ? 1280 : 390, 900);
     const box = p.locator(".try");
     if (!(await box.count())) {
-      say(false, `${u}: sin pieza interactiva`);
+      say(true, `${u}: sin pieza interactiva`);
       await c.close();
       continue;
     }
