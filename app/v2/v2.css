@@ -1028,8 +1028,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .lab { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 8.8fr); gap: 28px clamp(28px, 3.4vw, 56px); scroll-margin-top: calc(var(--hd) + 24px); }
 .lab-list > label { display: none; }
 .lab-list > label span, .lab-from, .lab-next { font-size: 16px; color: var(--ink-2); }
-.lab .opts button { font-size: 16px; min-height: 42px; }
-.lab .opts button:hover, .lab .opts button[aria-pressed="true"] { color: var(--paper-ink); }
+/* solo la lista: dos demos llevan dentro otra igual, sobre oscuro */
+.lab-list .opts button { font-size: 16px; min-height: 42px; }
+.lab-list .opts button:hover, .lab-list .opts button[aria-pressed="true"] { color: var(--paper-ink); }
 .lab-from { min-height: 1.6em; }
 .lab-from a, .lab-next .btn-txt { color: var(--paper-ink); font-weight: 500; }
 .lab-from a { text-decoration-color: var(--paper-2); }
@@ -1042,11 +1043,11 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .lab-next { margin-top: 10px; }
 @media (min-width: 761px) and (min-height: 600px) {
   .lab-list { position: sticky; top: calc(var(--hd) + 24px); align-self: start; }
-  .lab .opts { max-height: calc(100svh - var(--hd) - 48px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--paper-rule) transparent; padding-right: 10px; }
+  .lab-list .opts { max-height: calc(100svh - var(--hd) - 48px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--paper-rule) transparent; padding-right: 10px; }
 }
 @media (max-width: 760px) {
   .lab { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .lab .opts { display: none; }
+  .lab-list .opts { display: none; }
   .lab-list > label { display: grid; gap: 6px; }
   .lab-list select { width: 100%; min-height: 50px; padding: 0 40px 0 14px; -webkit-appearance: none; appearance: none; border: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--paper-ink); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230e1723' stroke-width='1.6'%3E%3Cpath d='m1 1.4 5 5 5-5'/%3E%3C/svg%3E") calc(100% - 16px) center no-repeat; color: var(--paper-ink); font: inherit; font-size: 17px; }
   .lab .try { margin-inline: calc(var(--gut) * -1); }
@@ -1381,7 +1382,18 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   /* al llegar al pie, el globo entero queda por debajo de los enlaces: lo que ocupan el texto y el pie, más el hueco de la figura */
   .contact { min-height: calc(43.5svh + 880px); padding-top: calc(var(--hd) + 9svh); }
   .contact::before { inset: 0 0 auto; height: 78svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.7) 70%, transparent); }
-  /* lo que se toca con el dedo: 44 px de alto */
+  .ledge article { grid-template-columns: minmax(0, 1fr); }
+  .work .paper .ledge .figs { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .vitae header { grid-template-columns: minmax(0, 1fr); }
+  .vitae .crumb { position: static; }
+  .vitae h1 { margin-top: 8px; }
+  .card-side { margin-top: 36px; }
+  .card-side .portrait { width: 132px; }
+  .kit > div { grid-template-columns: 1fr; }
+  .ask { inset: auto 12px 12px; width: auto; }
+}
+/* lo que se toca con el dedo: 44 px de alto. Solo en pantalla: una hoja de papel también es estrecha */
+@media screen and (max-width: 760px), screen and (max-aspect-ratio: 95/100) {
   [data-foot] { display: grid; }
   [data-foot] nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
   [data-foot] button, [data-foot] a, .contact .mail { min-height: 44px; }
@@ -1393,15 +1405,6 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .card dd a { padding-block: 11px; margin-block: -11px; }
   .reach a, .backs a, .ledge h3 a, .cure-at a, .seen a, .tools td > span:only-child > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
   .years a, .stt { min-height: 44px; }
-  .ledge article { grid-template-columns: minmax(0, 1fr); }
-  .work .paper .ledge .figs { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .vitae header { grid-template-columns: minmax(0, 1fr); }
-  .vitae .crumb { position: static; }
-  .vitae h1 { margin-top: 8px; }
-  .card-side { margin-top: 36px; }
-  .card-side .portrait { width: 132px; }
-  .kit > div { grid-template-columns: 1fr; }
-  .ask { inset: auto 12px 12px; width: auto; }
 }
 /* móvil tumbado: la captura, lo más grande que quepa */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
