@@ -302,7 +302,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .steps ol::before { content: ""; position: absolute; inset: 60px 0 auto; height: 1px; background: var(--rule); }
 .steps ol::after { content: ""; position: absolute; left: 0; top: 60px; width: 18px; height: 18px; margin-top: -8.5px; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 6%, #cfd8e3 22%, #8492a5 54%, #39465a 82%, #5f6e83 100%); }
 @supports (animation-timeline: view()) {
-  html:not([data-motion="reduce"]) .steps ol::after { animation: roll linear both; animation-timeline: --steps; animation-range: contain 0% contain 78%; }
+  html:not([data-motion="reduce"]) .steps ol::after { animation: roll 1s linear both; animation-timeline: --steps; animation-range: contain 0% contain 78%; }
   .steps ol { view-timeline: --steps; }
   @keyframes roll { to { left: calc(100% - 18px); } }
 }
@@ -771,8 +771,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .ask input::placeholder { color: var(--ink-2); opacity: 1; }
 
 /* ---------------------------------------------------------------- los textos entran y salen con el scroll, donde el navegador sabe */
+/* el «1s» no es un tiempo: con un recorrido de scroll significa «todo el tramo». Sin él, al compactar el CSS se convierte en 0s y el texto desaparece de golpe */
 @supports (animation-timeline: view()) {
-  html:not([data-motion="reduce"]) .act .act-text { animation: txt linear both, bye linear both; animation-timeline: --act; animation-range: entry 12% entry 62%, exit 34% exit 62%; }
+  html:not([data-motion="reduce"]) .act .act-text { animation: txt 1s linear both, bye 1s linear both; animation-timeline: --act; animation-range: entry 12% entry 62%, exit 34% exit 62%; }
   html:not([data-motion="reduce"]) .act { view-timeline: --act; }
   @keyframes txt { from { opacity: 0; } }
   @keyframes bye { to { opacity: 0; } }

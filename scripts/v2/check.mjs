@@ -279,6 +279,23 @@ await part("aspecto", async () => {
     for (let k = 0; k < shots[i].length; k++) if (Math.abs(shots[i][k] - shots[i + 2][k]) > 6) far++;
     say(far / shots[i].length < 0.001, `mismo aspecto en claro y en oscuro a ${w}px`, far ? `${((far / shots[i].length) * 100).toFixed(3)} % distinto` : "");
   }
+  // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
+  {
+    const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
+    if (await p.evaluate(() => CSS.supports("animation-timeline: view()"))) {
+      const seen = [];
+      for (const k of [0.36, 0.42, 0.48, 0.54]) {
+        await p.evaluate((k) => {
+          const r = __v("#lalala")[0].getBoundingClientRect();
+          window.scrollTo({ top: r.bottom + scrollY - innerHeight * (1 - k), behavior: "instant" });
+        }, k);
+        await p.waitForTimeout(150);
+        seen.push(await p.evaluate(() => +getComputedStyle(__v("#lalala .act-text")[0]).opacity));
+      }
+      say(seen.every((x, i) => x > 0.05 && x < 0.98 && (!i || x < seen[i - 1])), "los textos se van poco a poco con el scroll", seen.map((x) => x.toFixed(2)).join(" · "));
+    }
+    await c.close();
+  }
   const { p, c } = await open(paths[0], 1440, 900, { forcedColors: "active", colorScheme: "light", reducedMotion: "no-preference" });
   // los colores los pone el sistema; axe mira los de la hoja de estilos y se equivoca
   await scan(p, "colores forzados 1440px", { "color-contrast": { enabled: false } });
