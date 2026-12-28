@@ -1,6 +1,6 @@
 # Cambiar lo que dice la web, sin tocar código
 
-Aquí están los textos de la versión nueva del portfolio (`/es/v2` y `/v2`). Se cambian desde GitHub, también desde el móvil. Lo demás (páginas, filtros, buscador, imágenes, PDF, lo que contesta el agente) sale solo de aquí.
+Aquí están los textos del portfolio: todos los de la versión nueva (`/es/v2` y `/v2`) y, de la de siempre, los datos de Carlos. Se cambian desde GitHub, también desde el móvil. Lo demás (páginas, filtros, buscador, imágenes, PDF, lo que contesta el agente) sale solo de aquí.
 
 ## Cómo se cambia algo
 
@@ -18,6 +18,10 @@ Para deshacer un cambio ya publicado: en esa pull request, botón **Revert**.
 
 | Quiero cambiar… | Archivo |
 | --- | --- |
+| el correo, los idiomas, el titular, el resumen o la disponibilidad | [`perfil.md`](perfil.md) |
+| un trabajo: el puesto, las fechas o lo que hago | [`trabajos.md`](trabajos.md) |
+| los estudios, un curso o el intercambio | [`estudios.md`](estudios.md) |
+| el voluntariado | [`voluntariado.md`](voluntariado.md) |
 | un proyecto: su estado, sus textos, sus fechas | su archivo, en [`proyectos/`](proyectos/) |
 | qué proyectos salen primero | [la lista de `proyectos/`](proyectos/README.md) |
 | lo que contesto en una entrevista | [`preguntas.md`](preguntas.md) |
@@ -57,6 +61,10 @@ En su archivo, tres cosas:
 - **Estado**, uno de estos: `en construcción`, `en validación`, `listo para activar`, `en producción`, `publicado`, `en investigación`, `prototipo` o `terminado`. El número de proyectos en marcha de la portada se cuenta solo.
 - **Ahora**: qué pasa hoy, en una frase.
 - **Lo que no hace** y **Lo siguiente**: quitar lo que ya no sea verdad.
+
+### Un trabajo termina, o cambia un idioma
+
+En [`trabajos.md`](trabajos.md), debajo de «Empezó», añade `- **Terminó:** febrero de 2027`. En [`perfil.md`](perfil.md), cada idioma tiene su «Nivel». Estos cuatro archivos (perfil, trabajos, estudios y voluntariado) los usan las dos versiones, el CV en una página y el agente: se cambia una vez y cambia en todas partes. El CV en PDF, no: es un archivo aparte (`public/cv/`).
 
 ### Añadir un proyecto
 

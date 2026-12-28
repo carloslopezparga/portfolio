@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Avisos } from "./leer.mjs";
 import { citas, minuto, nota, preguntas, puesto } from "./otros.mjs";
+import { estudios, perfil, trabajos, voluntariado } from "./perfil.mjs";
 import { orden, proyecto } from "./proyectos.mjs";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -30,13 +31,13 @@ function escribe(nombre, tipo, valor) {
   return true;
 }
 
-/** Los nombres de las demos: los de DemoId, en content/projects/types.ts. */
-const demos = () => [...lee("content/projects/types.ts").split("export type DemoId =")[1].split(";")[0].matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+/** Los nombres que conoce el código, de sus tipos: las demos, los trabajos, los centros y los cursos. */
+const nombres = (archivo, desde) => [...lee(archivo).split(desde)[1].split(";")[0].matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
 
 /** Lee todos los textos. Devuelve los avisos; si no hay fallos, además escribe. */
 export function compilar() {
   const avisos = new Avisos();
-  const piezas = demos();
+  const piezas = nombres("content/projects/types.ts", "export type DemoId =");
   const ids = (carpeta) => textos(carpeta).map((f) => f.slice(0, -3));
   const saben = { demos: piezas, proyectos: ids("proyectos"), notas: ids("notas") };
   /** Una carpeta con un archivo por cosa, en el orden de la lista de su README. */
@@ -45,7 +46,7 @@ export function compilar() {
     const todo = Object.fromEntries(ids(nombre).map((id) => [id, leer(`${de}/${id}.md`, id, lee(de, `${id}.md`), avisos, { ...saben, ...mas })]));
     return orden(`${de}/README.md`, lee(de, "README.md"), avisos, Object.keys(todo)).map((id) => todo[id]);
   };
-  const suelto = (nombre, leer) => leer(`contenido/${nombre}.md`, lee("contenido", `${nombre}.md`), avisos, saben);
+  const suelto = (nombre, leer, mas = {}) => leer(`contenido/${nombre}.md`, lee("contenido", `${nombre}.md`), avisos, { ...saben, ...mas });
 
   const fichas = carpeta("proyectos", proyecto);
   const sale = {
@@ -56,10 +57,21 @@ export function compilar() {
     minuto: ["escenas", 'import type { Scene } from "../minute";', "Scene", suelto("minuto", minuto)],
     citas: ["citas", 'import type { Quote } from "../quotes";', "Quote", suelto("citas", citas)],
   };
+  const TIPOS = "content/types.ts";
+  const { education, courses, future } = suelto("estudios", estudios, { centros: nombres(TIPOS, "export interface Education {"), cursos: nombres(TIPOS, "export interface Course {") });
+  const quien = {
+    quien: ['Pick<Profile, "name" | "email" | "links" | "location" | "tagline" | "summary" | "availability" | "languages"> & { lead: L; now: L; off: L }', suelto("perfil", perfil)],
+    trabajos: ['Omit<Experience, "brand">[]', suelto("trabajos", trabajos, { trabajos: nombres(TIPOS, "export type ExperienceId =") })],
+    estudios: ['Omit<Education, "brand">[]', education],
+    cursos: ['Omit<Course, "brand">[]', courses],
+    proximo: ["FuturePlan", future],
+    voluntariado: ['Omit<Volunteering, "accent">[]', suelto("voluntariado", voluntariado)],
+  };
   let cambios = 0;
   if (!avisos.fallos.length) {
     mkdirSync(A, { recursive: true });
     for (const [archivo, [nombre, importa, tipo, valor]] of Object.entries(sale)) cambios += escribe(`${archivo}.ts`, `${importa}\n`, `export const ${nombre}: ${tipo}[] = ${JSON.stringify(valor, null, 1)};`);
+    cambios += escribe("perfil.ts", 'import type { Course, Education, Experience, FuturePlan, L, Profile, Volunteering } from "../types";\n', Object.entries(quien).map(([nombre, [tipo, valor]]) => `export const ${nombre}: ${tipo} = ${JSON.stringify(valor, null, 1)};`).join("\n"));
   }
   return { avisos, cambios };
 }

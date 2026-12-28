@@ -125,7 +125,7 @@ La portada para el perfil de LinkedIn sale de la misma figura: `node scripts/v2/
 
 `/es/v2/cv` y `/v2/cv`: experiencia, proyectos escogidos, formación, herramientas, idiomas y voluntariado, seguidos y sin figuras ni 3D. Es para quien solo quiere el CV, y es la versión en español: el PDF que se descarga, el de Carlos, está en inglés. Se imprime en dos hojas.
 
-No tiene textos propios. Sale de `content/profile.ts` y de las fichas; los proyectos que lleva se eligen en `content/v2.ts` (`cv.works`).
+No tiene textos propios. Sale de [`contenido/`](../../contenido/README.md) (`perfil.md`, `trabajos.md`, `estudios.md`, `voluntariado.md` y las fichas); los proyectos que lleva se eligen en `content/v2.ts` (`cv.works`).
 
 ## Las cifras, con su fuente
 
@@ -142,7 +142,7 @@ Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera 
 - **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace.
 - **Letra:** IBM Plex Sans, una familia. Titulares en 300, texto en 400, datos destacados en 500 o 600.
 - **3D con motivo:** si la figura no explica nada de la sección, no va.
-- **Datos:** los de Carlos salen de `content/profile.ts` y los de cada proyecto, de su ficha. `content/v2.ts` tiene los titulares, el método, los botones y lo que la v2 cuenta de PropHero más al día que la v1.
+- **Datos:** todo lo que se dice de Carlos y de cada proyecto está en [`contenido/`](../../contenido/README.md), en Markdown. `content/v2.ts` tiene los titulares, el método y los botones; `content/chapters.ts`, los textos de las páginas de PropHero y de la ETSII, y `content/profile.ts`, lo que no es texto (logos, colores, herramientas) y las tarjetas de la v1.
 
 ## Cómo está hecho
 

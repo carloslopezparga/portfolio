@@ -1,7 +1,8 @@
 /**
- * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
- * los de cada proyecto, en su ficha de contenido/proyectos/.
+ * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: lo que se dice de Carlos y de cada proyecto está
+ * en contenido/.
  */
+import { quien } from "./generado/perfil";
 import { isRunning, works } from "./projects";
 import type { Experience, L, Metric, RefId } from "./types";
 
@@ -49,7 +50,7 @@ export const v2 = {
   hero: {
     // \u2060: que «ETSII-UPM» no se parta en dos renglones
     who: { en: "I study Industrial Engineering at ETSII-\u2060UPM and work at PropHero as a Tech Operations Intern.", es: "Estudio Ingeniería Industrial en la ETSII-\u2060UPM y trabajo en PropHero como Tech Operations Intern." },
-    now: { en: "Based in Madrid. Open to internships in 2027.", es: "Vivo en Madrid. Busco prácticas para 2027." },
+    now: quien.now,
     /** {n}: cuántos hay en contenido/proyectos */
     work: { en: "See the {n} projects", es: "Ver los {n} proyectos" },
     projects: { en: "See the projects", es: "Ver los proyectos" },
@@ -58,10 +59,7 @@ export const v2 = {
   /** Quién es, justo debajo de la portada. Los datos (puesto, carrera, idiomas, herramientas) salen del perfil. */
   profile: {
     title: { en: "Profile", es: "Perfil" },
-    lead: {
-      en: "I have worked in operations since 2024 while studying engineering. What joins the two is the software I build: tools that take manual work off a team.",
-      es: "Trabajo en operaciones desde 2024 y estudio ingeniería a la vez. Lo que une las dos cosas es el software que construyo: herramientas que le quitan trabajo manual a un equipo.",
-    },
+    lead: quien.lead,
     now: { en: "Right now", es: "Ahora mismo" },
     work: { en: "Work", es: "Trabajo" },
     studies: { en: "Studies", es: "Estudios" },
@@ -75,7 +73,7 @@ export const v2 = {
     stack: ["llm-apis", "claude-code", "n8n", "excel-vba", "python", "sql", "nextjs", "supabase"],
     allTools: { en: "Where I have used each one", es: "Dónde he usado cada una" },
     off: { en: "Outside work", es: "Fuera del trabajo" },
-    offText: { en: "Drums, DJing, golf and sailing", es: "Batería, DJ, golf y vela" },
+    offText: quien.off,
   },
   /** Las cuatro cifras de la portada: salen del perfil (métricas de cada puesto y matrículas de honor). */
   facts: {
@@ -123,33 +121,9 @@ export const v2 = {
     today: { en: "today", es: "hoy" },
     away: { en: "École des Ponts", es: "École des Ponts" },
   },
-  /**
-   * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
-   * que la v2 sea la portada, esto pasa al perfil. Lo de PropHero resume sus fichas de contenido/proyectos: a propósito en
-   * genérico, sin nombres internos ni cifras de la empresa. Cuántos hay en marcha se cuenta solo, con el estado de cada ficha.
-   */
+  /** Lo que la v2 añade a un puesto y no se escribe: cuántos proyectos de PropHero hay en marcha, contados con el estado de cada uno. */
   jobs: {
-    prophero: {
-      summary: {
-        en: "I am the bridge between Operations and Technology at a proptech: I find the manual work in each workflow and turn it into internal tools, which I build with AI coding agents.",
-        es: "Hago de puente entre Operaciones y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas, que construyo con agentes de programación.",
-      },
-      bullets: [
-        {
-          en: "I am the bridge between Operations and Technology: I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
-          es: "Soy el puente entre Operaciones y Tecnología: acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
-        },
-        {
-          en: "In production: the weekly project report, which drafts itself from the team's notes, a tracker that shows what each launch still needs, and the renovation queue.",
-          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo; un tracker que dice qué le falta a cada lanzamiento, y la cola de entrada en obra.",
-        },
-        {
-          en: "Being validated: a revenue dashboard that matches the team's figures with Finance's, revenue by contract, the dates each client is given, a partner pipeline and a leadership brief.",
-          es: "En validación: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos según contrato, los plazos de cada cliente, la captación y un resumen para dirección.",
-        },
-      ],
-      metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
-    },
+    prophero: { metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }] },
   } satisfies Record<string, Partial<Experience>>,
   /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
   cv: {

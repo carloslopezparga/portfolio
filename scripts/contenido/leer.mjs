@@ -28,8 +28,14 @@ function lejos(a, b) {
 /** La opción que más se parece a lo escrito, si alguna se parece. */
 export function parecida(dicho, opciones) {
   const x = llano(dicho);
-  const [d, o] = opciones.map((o) => [Math.min(lejos(x, llano(o)), llano(o).startsWith(x) && x.length > 3 ? 1 : 99), o]).sort((a, b) => a[0] - b[0])[0] ?? [99];
-  return d <= Math.max(2, Math.round(x.length / 3)) ? o : null;
+  /** Empiezan igual: «disponible» y «disponibilidad» */
+  const raiz = (o) => {
+    let n = 0;
+    while (n < o.length && o[n] === x[n]) n++;
+    return n > 3 && n >= 0.6 * Math.min(x.length, o.length);
+  };
+  const [d, o] = opciones.map((o) => [Math.min(lejos(x, llano(o)), raiz(llano(o)) ? 2 + Math.abs(o.length - x.length) / 100 : 99), o]).sort((a, b) => a[0] - b[0])[0] ?? [99];
+  return d < 3 || d <= Math.round(x.length / 3) ? o : null;
 }
 
 /** Las comillas de cada idioma, el signo menos y el espacio que no deja partir una cifra de su unidad. */

@@ -1,5 +1,5 @@
 import { chapters } from "@/content/chapters";
-import { profile, refLabels } from "@/content/profile";
+import { jobs, profile, refLabels } from "@/content/profile";
 import { FIELDS, PLACES, STATES, type Work, workIds, works } from "@/content/projects";
 import { type Experience, has, type Locale, type RefId, type StackRef } from "@/content/types";
 import { v2 } from "@/content/v2";
@@ -16,7 +16,7 @@ export function dates(w: Work, lang: Locale) {
 }
 
 /** Los puestos, con lo que la v2 cuenta de otra manera. */
-export const experience: Experience[] = profile.experience.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
+export const experience: Experience[] = jobs.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
 
 /** Las cuatro cifras de la portada, que son también las de la última hoja del dossier. Salen del perfil. */
 export function facts(lang: Locale): Record<keyof typeof v2.facts, { n: string; text: string }> {
