@@ -1001,6 +1001,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .a4-index { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: calc(5 * var(--u)) calc(7 * var(--u)); margin-top: auto; font-size: calc(3.5 * var(--u)); line-height: 1.32; }
 .a4-index[data-cols="4"] { --n: 4; }
 .a4-index[data-cols="5"] { --n: 5; font-size: calc(3.1 * var(--u)); gap: calc(3 * var(--u)) calc(5 * var(--u)); }
+.a4-index[data-cols="6"] { --n: 6; font-size: calc(2.9 * var(--u)); gap: calc(4 * var(--u)); }
 .a4-index img { display: block; width: 100%; height: auto; }
 .a4-index b { font-weight: 500; }
 .a4-index span { color: var(--signal); font-variant-numeric: tabular-nums; }
