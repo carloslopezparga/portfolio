@@ -8,7 +8,7 @@
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
  * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,fotos,directo,paseo para repasar solo una parte.
- * TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
+ * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
 import fs from "node:fs";
@@ -67,13 +67,16 @@ const context = async (o) => {
 };
 /** Las páginas de los proyectos, en el orden de la galería. */
 const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
-const [ES, EN] = [await works(paths[0]), await works(paths[1])];
+const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
+const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
   p.on("console", (m) => m.type() === "error" && !/404|_vercel/.test(m.text()) && errs.push(m.text().slice(0, 200)));
+  // lo que la página pide y no existe (los guiones de Vercel solo están en Vercel)
+  p.on("response", (r) => r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes("/_vercel/") && errs.push(`${r.status()} ${r.url().slice(BASE.length)}`));
   await p.goto(BASE + url, { waitUntil: "load" });
   await p.waitForTimeout(600);
   return { p, c, errs };
@@ -123,7 +126,7 @@ const lum = (r, g, b) => {
 };
 const contrast = async (u, w, h) => {
   const { p, c } = await open(u + "?foto", w, h);
-  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}" });
+  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}body.sin text,body.sin tspan{fill:transparent!important}" });
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   const worst = new Map();
   for (let y = 0; y < H - h * 0.5; y += h * 0.5) {
@@ -142,7 +145,7 @@ const contrast = async (u, w, h) => {
         r.selectNodeContents(n);
         // lo que en ese momento queda detrás de la barra de filtros no cuenta
         const seen = (q) => e.closest(".gal-bar") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar"));
-        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
+        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: e instanceof SVGElement ? s.fill : s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
       }
       return o;
     });
@@ -350,6 +353,13 @@ await part("proyectos", async () => {
       if (x.desc < 30) wrong.push("sin descripción");
       if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
       if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
+      // dos paradas, la suya y la del siguiente, y al final se ve la foto del siguiente
+      const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
+      if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
+      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await p.waitForTimeout(450);
+      if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura del siguiente");
+      wrong.push(...errs.filter((e) => !wrong.includes(e)));
       await c.close();
       if (i < ES.length) {
         const { low } = await contrast(u, w, h);

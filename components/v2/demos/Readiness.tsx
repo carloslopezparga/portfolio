@@ -129,8 +129,8 @@ export default function Readiness({ lang }: DemoProps) {
                   <tspan className="soft">{small ? `  ${q.team[lang]}` : ""}</tspan>
                 </text>
                 <line x1={x(WEEKS)} x2={x(0)} y1={y} y2={y} className="grid" />
-                {bad ? <line x1={x(q.due)} x2={x(left)} y1={y} y2={y} className="due" data-stop={q.stops ? "" : undefined} /> : null}
-                <circle cx={x(q.due)} cy={y} r={7} className={fine ? "dot full" : bad ? "dot bad" : "dot"} data-stop={bad && q.stops ? "" : undefined} />
+                {bad ? <line x1={x(q.due)} x2={x(left)} y1={y} y2={y} className="due" data-halt={q.stops ? "" : undefined} /> : null}
+                <circle cx={x(q.due)} cy={y} r={7} className={fine ? "dot full" : bad ? "dot bad" : "dot"} data-halt={bad && q.stops ? "" : undefined} />
               </g>
             );
           })}

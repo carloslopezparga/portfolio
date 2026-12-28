@@ -429,9 +429,9 @@ fieldset.chks .chk:first-of-type { border-top: 1px solid var(--rule); }
 .plot .dot.full { fill: #dbe4ee; stroke: none; }
 .plot .dot.on { fill: var(--signal); stroke: var(--navy-2); }
 .plot .dot.bad { stroke: #f0b84e; stroke-width: 2.5; }
-.plot .dot.bad[data-stop] { stroke: #f07a63; fill: #f07a63; }
+.plot .dot.bad[data-halt] { stroke: #f07a63; fill: #f07a63; }
 .plot .due { stroke: #f0b84e; stroke-width: 3; }
-.plot .due[data-stop] { stroke: #f07a63; }
+.plot .due[data-halt] { stroke: #f07a63; }
 .plot .pt { fill: #aeb9c8; fill-opacity: 0.8; }
 .plot .pt.off { fill: none; stroke: #8f9db0; stroke-opacity: 0.75; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; font-size: 15px; color: var(--ink-2); }
