@@ -619,6 +619,13 @@ await part("portada", async () => {
     }
     say(!wrong.length, `${u}: perfil, trayectoria, formación, método, proyectos, herramientas y contacto`, wrong.slice(0, 5).join(" | "));
   }
+  // al quitarle el final a la dirección de una etapa, un puesto o una nota se llega a su parte de la portada
+  for (const [list, id] of [[STAGES, "experience"], [ROLES, "projects"], [NOTES, "notes"]])
+    for (const [i, home] of paths.entries()) {
+      const up = list[i][0].replace(/\/[^/]+$/, "");
+      const to = (await fetch(BASE + up, { redirect: "manual" })).headers.get("location");
+      say(to?.endsWith(`${home === "/" ? "/" : home}#${id}`), `${up} lleva a #${id}`, to ?? "no lleva a ningún sitio");
+    }
 });
 
 // 8 a. las páginas por puesto, las notas y la de las cifras

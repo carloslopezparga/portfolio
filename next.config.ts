@@ -20,6 +20,13 @@ const INNER: [string, (lang: "en" | "es") => string][] = [
   ["contact.vcf", vcardPath],
 ];
 
+/** Lo que queda al quitarle el final a una dirección (/es/v2/notas), que no es ninguna página: a su parte de la portada. */
+const PARENTS: [(lang: "en" | "es") => string, string][] = [
+  [(l) => chapterPath(l, ""), "experience"],
+  [(l) => rolePath(l, ""), "projects"],
+  [(l) => notePath(l, ""), "notes"],
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   experimental: {
@@ -68,7 +75,8 @@ const nextConfig: NextConfig = {
     // the front page's own path (/v1 or /v2) goes to the front page, so shared links survive a change of SITE_VERSION
     const own = (["en", "es"] as const).map((lang) => ({ source: `${lang === "es" ? "/es" : ""}/${SITE_VERSION}`, destination: versionPath(SITE_VERSION, lang), permanent: false }));
     const inner = SITE_VERSION === "v2" ? INNER.flatMap(([, path]) => [{ source: `/v2${path("en")}`, destination: path("en"), permanent: false }, { source: path("es").replace("/es/", "/es/v2/"), destination: path("es"), permanent: false }]) : [];
-    return [{ source: "/en", destination: "/", permanent: true }, ...own, ...inner];
+    const parents = PARENTS.flatMap(([path, id]) => (["en", "es"] as const).map((l) => ({ source: path(l).replace(/\/$/, ""), destination: `${versionPath("v2", l)}#${id}`, permanent: false })));
+    return [{ source: "/en", destination: "/", permanent: true }, ...own, ...inner, ...parents];
   },
   // Until launch, every response carries noindex (robots.ts and metadata do the same).
   // The palette samples keep it after launch too: they are internal.
