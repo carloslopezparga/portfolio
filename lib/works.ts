@@ -9,6 +9,9 @@ export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" 
 /** Los puestos, con lo que la v2 cuenta de otra manera. */
 export const experience: Experience[] = profile.experience.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
 
+/** Los proyectos hechos en cada trabajo. */
+export const madeAt = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
+
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Lo que la galería necesita de cada ficha, ya en un idioma. */

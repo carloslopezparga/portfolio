@@ -119,6 +119,21 @@ export const v2 = {
       metrics: [{ value: 6, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
     },
   } satisfies Record<string, Partial<Experience>>,
+  /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
+  cv: {
+    see: { en: "View CV", es: "Ver el CV" },
+    home: { en: "Home", es: "Inicio" },
+    pdf: { en: "Download the PDF", es: "Descargar el PDF (en inglés)" },
+    print: { en: "Print or save this page", es: "Imprimir o guardar esta página" },
+    works: ["motionforge", "quant-vol-stack", "oleacarb", "job-hunt-copilot", "cooling-agent", "cs50-ai"],
+    projects: { en: "Selected projects", es: "Proyectos escogidos" },
+    /** {n}: cuántos hay */
+    all: { en: "See all {n}", es: "Ver los {n}" },
+    courses: { en: "Courses", es: "Asignaturas" },
+    tools: { en: "Tools", es: "Herramientas" },
+    also: { en: "Other", es: "Otras" },
+    off: { en: "Outside work", es: "Fuera del trabajo" },
+  },
   /** Las páginas por puesto (content/roles.ts) y su lista en la portada. */
   roles: {
     title: { en: "If you are hiring for", es: "Si buscas a alguien para" },

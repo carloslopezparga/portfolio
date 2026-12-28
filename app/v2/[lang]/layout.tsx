@@ -14,7 +14,7 @@ import { roles } from "@/content/roles";
 import { has, LOCALES, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
-import { notePath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
+import { cvPath, notePath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath } from "@/lib/site";
 import { experience } from "@/lib/works";
 import { sans } from "../fonts";
 
@@ -127,7 +127,7 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
             name={profile.name}
             nav={nav}
             answers={ready(lang)}
-            twins={Object.fromEntries([...roles.map((r) => [r.slug[lang], rolePath(flip, r.slug[flip])]), ...notes.map((n) => [n.slug[lang], notePath(flip, n.slug[flip])])])}
+            twins={Object.fromEntries([["cv", cvPath(flip)], ...roles.map((r) => [r.slug[lang], rolePath(flip, r.slug[flip])]), ...notes.map((n) => [n.slug[lang], notePath(flip, n.slug[flip])])])}
             t={{ main: N.main[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
           />
           {children}

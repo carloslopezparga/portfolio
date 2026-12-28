@@ -154,6 +154,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .head h2 { font-size: clamp(44px, 6.4vw, 96px); letter-spacing: -0.035em; line-height: 1; }
 .head p { margin-top: 18px; max-width: 30em; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
 .act { position: relative; min-height: 128svh; max-width: calc(var(--max) + var(--gut) * 2); margin: 0 auto; padding: calc(var(--hd) + 11svh) var(--gut) 10svh; }
+/* los trabajos comparten figura y solo cambia el engranaje que se ilumina: no hace falta tanto recorrido */
+.act:where([data-nav="experience"]) { min-height: 100svh; }
 /* velo bajo el texto: asegura el contraste cuando la figura pasa por detrás */
 .act::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 100vw; margin-left: -50vw; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(var(--navy-rgb) / 0.95), rgb(var(--navy-rgb) / 0.86) 36%, rgb(var(--navy-rgb) / 0.4) 48%, transparent 58%); -webkit-mask: linear-gradient(transparent, #000 16svh, #000 calc(100% - 14svh), transparent); mask: linear-gradient(transparent, #000 16svh, #000 calc(100% - 14svh), transparent); }
 .act-text { position: sticky; top: calc(var(--hd) + 11svh); width: min(41%, 540px); display: grid; gap: 22px; justify-items: start; }
@@ -662,6 +664,32 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .pair h3 { margin-bottom: 8px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--paper-signal); }
 .pair p, .pair ul { color: var(--ink-2); }
 
+/* ---------------------------------------------------------------- el CV en una página: papel de arriba abajo, sin figuras */
+.vitae .wrap { padding-top: calc(var(--hd) + clamp(20px, 4svh, 44px)); }
+.vitae header { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 0 clamp(32px, 5vw, 88px); align-items: end; padding-bottom: clamp(52px, 9svh, 92px); }
+.vitae header > .crumb, .vitae h1 { grid-column: 1 / -1; }
+.vitae .crumb a:hover { color: var(--paper-ink); }
+.vitae h1 { margin-top: clamp(20px, 4svh, 40px); font-size: clamp(44px, 7vw, 104px); font-weight: 300; line-height: 1; letter-spacing: -0.04em; }
+.vitae .about { margin-top: clamp(24px, 4.5svh, 44px); }
+.vitae .about .lead { max-width: 32em; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; color: var(--paper-ink); }
+.vitae .about .lead + p { margin-top: 10px; color: var(--ink-2); }
+.vitae .acts { margin-top: 28px; gap: 12px; }
+.vitae .acts > * { margin: 0; min-height: 48px; text-decoration: none; }
+.reach { display: grid; }
+.reach > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
+.reach > div:last-child { border-bottom: 1px solid var(--rule); }
+.reach dt { color: var(--ink-2); }
+.reach a { text-decoration-color: var(--paper-rule); overflow-wrap: anywhere; transition: text-decoration-color 0.2s; }
+.reach a:hover { text-decoration-color: var(--signal); }
+.vitae .row + .row { margin-top: clamp(44px, 7svh, 76px); }
+.vitae .row > h2, .vitae .row > div > h2 { font-size: clamp(27px, 2.4vw, 36px); line-height: 1.12; }
+.index small { font-size: inherit; white-space: nowrap; color: var(--paper-ink); }
+.kit > div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.kit > div:first-child { padding-top: 2px; }
+.kit dt { font-weight: 500; }
+.kit dd { color: var(--ink-2); text-wrap: pretty; }
+.vitae > [data-foot] { position: relative; z-index: 2; margin: 0; border: 0; background: var(--navy); }
+
 /* ---------------------------------------------------------------- contacto */
 .contact { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-top: calc(var(--hd) + 12svh); }
 .contact::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(var(--navy-rgb) / 0.8), rgb(var(--navy-rgb) / 0.6) 34%, transparent 52%); }
@@ -851,6 +879,11 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .contact { min-height: 122svh; padding-top: calc(var(--hd) + 9svh); }
   .contact::before { inset: 0 0 auto; height: 78svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.7) 70%, transparent); }
   [data-foot] { display: grid; }
+  .vitae header { grid-template-columns: minmax(0, 1fr); }
+  .vitae .crumb { position: static; }
+  .vitae h1 { margin-top: 8px; }
+  .reach { margin-top: 36px; }
+  .kit > div { grid-template-columns: 1fr; }
   .ask { inset: auto 12px 12px; width: auto; }
 }
 /* móvil tumbado: la captura, lo más grande que quepa */
@@ -1016,4 +1049,30 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .pair { display: grid; grid-template-columns: 1.4fr 1fr; margin-top: 8pt; font-size: 9pt; }
   .mail { font-size: 12pt; }
   [data-foot] { border: 0; margin-top: 8pt; padding: 0; font-size: 8pt; }
+  /* el CV: dos A4, con la experiencia y los proyectos en el primero */
+  .vitae .paper .wrap, .vitae header { display: block; padding: 0; }
+  .vitae h1 { margin: 0; font-size: 25pt; font-weight: 400; letter-spacing: -0.025em; }
+  .vitae .about { margin: 5pt 0 0; }
+  .vitae .about .lead, .vitae .about .lead + p { max-width: none; margin: 0; font-size: 10pt; line-height: 1.42; }
+  .vitae .reach { display: flex; flex-wrap: wrap; gap: 0 16pt; margin: 5pt 0 0; }
+  .vitae .reach > div, .vitae .reach > div:last-child { display: block; padding: 0; border: 0; font-size: 9.5pt; }
+  .vitae .reach dt { display: none; }
+  .vitae .reach a { text-decoration: none; }
+  .vitae .row, .vitae .row + .row { display: grid; grid-template-columns: 82pt 1fr; gap: 0 14pt; margin: 11pt 0 0; padding: 7pt 0 0; border-top: 0.5pt solid #999; }
+  .vitae .row#education { break-before: page; margin: 0; border: 0; }
+  .vitae .row > h2, .vitae .row > div > h2 { margin: 0; padding: 0; border: 0; font-size: 11pt; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+  .vitae .cv article, .vitae .cv article:first-child { gap: 1pt 10pt; padding: 0 0 7pt; border: 0; break-inside: avoid; }
+  .vitae .cv h3 { font-size: 10.5pt; font-weight: 600; letter-spacing: 0; }
+  .vitae .cv .when { font-size: 9pt; line-height: 1.5; }
+  .vitae .cv article > div { grid-column: 1 / -1; gap: 2pt; max-width: none; font-size: 9.5pt; line-height: 1.42; }
+  .vitae .pts { gap: 2pt; }
+  .vitae .pts li { padding-left: 10pt; }
+  .vitae .pts li::before { width: 5pt; }
+  .vitae .index li { break-inside: avoid; }
+  .vitae .index a, .vitae .index li:first-child a { grid-template-columns: 92pt 1fr; padding: 0 0 4pt; font-size: 9.5pt; line-height: 1.42; }
+  .vitae .index b { font-size: 9.5pt; line-height: 1.42; }
+  .vitae .kit > div, .vitae .kit > div:first-child { grid-template-columns: 92pt 1fr; gap: 0 10pt; padding: 0 0 3pt; border: 0; font-size: 9.5pt; line-height: 1.42; break-inside: avoid; }
+  .vitae .kit dt { font-weight: 600; }
+  .vitae .row > p { font-size: 9.5pt; }
+  .vitae > [data-foot] { display: none !important; }
 }

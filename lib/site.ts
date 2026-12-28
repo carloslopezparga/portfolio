@@ -29,6 +29,8 @@ export const workPath = inner("projects", "proyectos");
 export const rolePath = inner("for", "para");
 /** Una nota (content/notes.ts) */
 export const notePath = inner("notes", "notas");
+/** El CV en una página */
+export const cvPath = (lang: "en" | "es") => `${versionPath("v2", lang) === "/" ? "" : versionPath("v2", lang)}/cv`;
 
 /** Carlos's own CV (English only), uploaded to public/cv/. Every CV button and the agent's download_cv point here. */
 export const CV_URL = "/cv/CV_Carlos_Lopez_Parga.pdf";

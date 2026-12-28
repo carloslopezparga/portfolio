@@ -19,7 +19,7 @@ export interface ChromeProps {
   nav: { id: string; label: string; main?: boolean }[];
   t: Record<"main" | "menu" | "close" | "home" | "lang" | "langShort" | "cv" | "agent", string>;
   answers: ReadyAnswer[];
-  /** cada página por puesto y cada nota, y la misma en el otro idioma */
+  /** el CV, cada página por puesto y cada nota, y la misma en el otro idioma */
   twins: Record<string, string>;
 }
 
@@ -35,7 +35,7 @@ export function Chrome({ lang, name, nav, t, answers, twins }: ChromeProps) {
   /** en la portada, las secciones son anclas; en las demás páginas, enlaces a la portada */
   const home = seg.length ? versionPath("v2", lang) : "";
   const flip = lang === "en" ? "es" : "en";
-  const other = work ? workPath(flip, work) : ((seg[1] && twins[seg[1]]) || versionPath("v2", flip));
+  const other = work ? workPath(flip, work) : (twins[seg[1] ?? seg[0]] ?? versionPath("v2", flip));
   const page = useSyncExternalStore(pages.subscribe, pages.get, () => 0);
   const [active, setActive] = useState("top");
   const [Ask, setAsk] = useState<AskC | null>(null);

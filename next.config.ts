@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
-import { LAUNCHED, notePath, rolePath, SITE_VERSION, versionPath, workPath } from "./lib/site";
+import { cvPath, LAUNCHED, notePath, rolePath, SITE_VERSION, versionPath, workPath } from "./lib/site";
 
-/** Las páginas de dentro de la v2: su carpeta en app/v2/[lang]/ y su dirección en cada idioma. */
-const INNER = [
-  ["projects", workPath],
-  ["roles", rolePath],
-  ["notes", notePath],
-] as const;
+/** Las páginas de dentro de la v2: su sitio en app/v2/[lang]/ y su dirección en cada idioma. */
+const INNER: [string, (lang: "en" | "es") => string][] = [
+  ["projects/:slug", (l) => workPath(l, ":slug")],
+  ["roles/:slug", (l) => rolePath(l, ":slug")],
+  ["notes/:slug", (l) => notePath(l, ":slug")],
+  ["cv", cvPath],
+];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -43,7 +44,7 @@ const nextConfig: NextConfig = {
         { source: versionPath("v1", "en"), destination: "/en" },
         { source: versionPath("v2", "en"), destination: "/v2/en" },
         { source: versionPath("v2", "es"), destination: "/v2/es" },
-        ...INNER.flatMap(([dir, path]) => (["en", "es"] as const).map((lang) => ({ source: path(lang, ":slug"), destination: `/v2/${lang}/${dir}/:slug` }))),
+        ...INNER.flatMap(([at, path]) => (["en", "es"] as const).map((lang) => ({ source: path(lang), destination: `/v2/${lang}/${at}` }))),
         { source: "/es/v2/:rest+", destination: "/v2/es/:rest+" },
         ...(SITE_VERSION === "v2" ? [{ source: versionPath("v1", "es"), destination: "/es" }] : []),
         { source: "/paletas", destination: "/es/paletas" },
@@ -55,7 +56,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     // the front page's own path (/v1 or /v2) goes to the front page, so shared links survive a change of SITE_VERSION
     const own = (["en", "es"] as const).map((lang) => ({ source: `${lang === "es" ? "/es" : ""}/${SITE_VERSION}`, destination: versionPath(SITE_VERSION, lang), permanent: false }));
-    const inner = SITE_VERSION === "v2" ? INNER.flatMap(([, path]) => [{ source: `/v2${path("en", ":slug")}`, destination: path("en", ":slug"), permanent: false }, { source: path("es", ":slug").replace("/es/", "/es/v2/"), destination: path("es", ":slug"), permanent: false }]) : [];
+    const inner = SITE_VERSION === "v2" ? INNER.flatMap(([, path]) => [{ source: `/v2${path("en")}`, destination: path("en"), permanent: false }, { source: path("es").replace("/es/", "/es/v2/"), destination: path("es"), permanent: false }]) : [];
     return [{ source: "/en", destination: "/", permanent: true }, ...own, ...inner];
   },
   // Until launch, every response carries noindex (robots.ts and metadata do the same).
@@ -64,7 +65,7 @@ const nextConfig: NextConfig = {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     // …and so does the version of the site that is not the front page.
     const other = SITE_VERSION === "v1" ? "v2" : "v1";
-    if (LAUNCHED) return ["/paletas", "/:lang/paletas", versionPath(other, "en"), versionPath(other, "es"), ...(other === "v2" ? INNER.flatMap(([, path]) => [path("en", ":slug"), path("es", ":slug")]) : [])].map((source) => ({ source, headers: noindex }));
+    if (LAUNCHED) return ["/paletas", "/:lang/paletas", versionPath(other, "en"), versionPath(other, "es"), ...(other === "v2" ? INNER.flatMap(([, path]) => [path("en"), path("es")]) : [])].map((source) => ({ source, headers: noindex }));
     return [{ source: "/:path*", headers: noindex }];
   },
 };
