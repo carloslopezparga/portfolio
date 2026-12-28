@@ -73,6 +73,9 @@ html[data-turn] main { animation: in 0.5s linear; }
   .marks-h { display: none; }
   .marks-v { display: block; inset: auto; left: 50%; width: max(100vw, 46.205lvh); aspect-ratio: 828 / 1792; top: calc((100lvh - max(100lvh, 216.425vw)) * 0.28); translate: -50% 0; }
   .marks-v[data-stop-id="contacto"] { top: calc((100lvh - max(100lvh, 216.425vw)) * 0.78); }
+  /* el de Madrid se queda: ahí el globo va por debajo del texto */
+  .marks span:not([data-mark="madrid"]) b { transition: opacity 0.2s; }
+  .stage[data-under] .marks span:not([data-mark="madrid"]) b { opacity: 0; }
 }
 main { position: relative; z-index: 1; }
 
