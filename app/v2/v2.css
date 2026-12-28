@@ -258,6 +258,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .card > div { display: grid; grid-template-columns: 5.2em 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid var(--rule); }
 .card > div:last-child { border-bottom: 1px solid var(--rule); }
 .card dt { color: var(--ink-2); }
+.card a { text-decoration-color: rgb(206 220 238 / 0.45); transition: text-decoration-color 0.2s; }
+.card a:hover { text-decoration-color: var(--signal); }
 .fig-cap { align-self: flex-end; width: fit-content; max-width: min(46%, 32em); padding: 10px 16px; background: rgb(var(--navy-rgb) / 0.86); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
 .fig-cap b { font-weight: 500; color: var(--ink); }
 
@@ -272,11 +274,19 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .say b { font-weight: 600; color: var(--paper-ink); }
 .row + .steps, .steps + .row { margin-top: clamp(64px, 11svh, 120px); }
 .steps { padding-top: 28px; border-top: 1px solid var(--paper-ink); }
-.steps ol { counter-reset: s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(20px, 2.6vw, 44px); margin-top: clamp(32px, 6svh, 60px); }
+/* una bola recorre los pasos según se lee */
+.steps ol::before { content: ""; position: absolute; inset: 60px 0 auto; height: 1px; background: var(--rule); }
+.steps ol::after { content: ""; position: absolute; left: 0; top: 60px; width: 18px; height: 18px; margin-top: -8.5px; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 6%, #cfd8e3 22%, #8492a5 54%, #39465a 82%, #5f6e83 100%); }
+@supports (animation-timeline: view()) {
+  html:not([data-motion="reduce"]) .steps ol::after { animation: roll linear both; animation-timeline: --steps; animation-range: contain 0% contain 78%; }
+  .steps ol { view-timeline: --steps; }
+  @keyframes roll { to { left: calc(100% - 18px); } }
+}
+.steps ol { position: relative; counter-reset: s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(20px, 2.6vw, 44px); margin-top: clamp(32px, 6svh, 60px); }
 .steps[data-n="3"] ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .steps[data-n="5"] ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .steps li { counter-increment: s; }
-.steps li::before { content: counter(s); display: block; margin-bottom: 18px; font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; color: var(--paper-signal); }
+.steps li::before { content: counter(s); display: block; margin-bottom: 34px; font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; color: var(--paper-signal); }
 .steps h3 { font-size: 19px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
 .steps p { margin-top: 8px; color: var(--ink-2); text-wrap: pretty; }
 .why > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 6px 36px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
@@ -675,6 +685,7 @@ fieldset.chks .chk:first-of-type { border-top: 1px solid var(--rule); }
   .turn > div:first-child { padding: 0; }
   .say { font-size: 18.5px; }
   .steps ol, .steps[data-n] ol { grid-template-columns: 1fr; gap: 0; margin-top: 24px; }
+  .steps ol::before, .steps ol::after { display: none; }
   .steps li { display: grid; grid-template-columns: 44px 1fr; padding: 18px 0; border-top: 1px solid var(--rule); }
   .steps li::before { grid-row: 1 / 3; margin: 0; font-size: 30px; }
   .steps li p { grid-column: 2; margin-top: 4px; }
@@ -810,6 +821,7 @@ fieldset.chks .chk:first-of-type { border-top: 1px solid var(--rule); }
   .say .part { font-size: 9pt; }
   .work .steps { padding-top: 6pt; border-top: 0.5pt solid #999; }
   .steps ol, .steps[data-n] ol { grid-template-columns: repeat(auto-fit, minmax(110pt, 1fr)); gap: 6pt 14pt; margin-top: 5pt; }
+  .steps ol::before, .steps ol::after { display: none; }
   .steps li { display: block; padding: 0; border: 0; break-inside: avoid; }
   .steps li::before { display: inline; margin: 0 4pt 0 0; font-size: 10.5pt; font-weight: 600; }
   .steps li h3 { display: inline; }

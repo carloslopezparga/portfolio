@@ -7,7 +7,7 @@ import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { profile } from "@/content/profile";
-import { STATES, work, works } from "@/content/projects";
+import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
@@ -72,7 +72,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <dl className="card">
               <div>
                 <dt>{t(c.where)}</dt>
-                <dd>{t(w.where)}</dd>
+                <dd>{PLACES[w.place] ? <Link href={`${home}?tema=${w.place}#projects`}>{t(w.where)}</Link> : t(w.where)}</dd>
               </div>
               <div>
                 <dt>{t(c.state)}</dt>
@@ -86,6 +86,17 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                   <dd>{when}</dd>
                 </div>
               ) : null}
+              <div>
+                <dt>{t(c.topics)}</dt>
+                <dd>
+                  {w.fields.map((f, i) => (
+                    <span key={f}>
+                      {i ? ", " : null}
+                      <Link href={`${home}?tema=${f}#projects`}>{t(FIELDS[f])}</Link>
+                    </span>
+                  ))}
+                </dd>
+              </div>
             </dl>
             {w.links ? (
               <p className="acts">

@@ -140,6 +140,7 @@ export const v2 = {
     state: { en: "Status", es: "Estado" },
     where: { en: "Where", es: "Dónde" },
     when: { en: "When", es: "Cuándo" },
+    topics: { en: "Topics", es: "Temas" },
     before: { en: "Before", es: "Antes" },
     now: { en: "Now", es: "Ahora" },
     problem: { en: "The problem", es: "El problema" },
