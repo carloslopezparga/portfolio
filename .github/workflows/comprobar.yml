@@ -51,6 +51,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      # después de fusionar no hay prisa: que no le quite las máquinas a la siguiente PR
+      max-parallel: ${{ github.event_name == 'push' && 4 || 8 }}
       matrix:
         navegador: ${{ fromJSON(github.event_name == 'push' && '["webkit","firefox"]' || format('["{0}"]', inputs.navegador || 'chromium')) }}
         # repartido para que ninguna máquina pase de unos cinco minutos: cada parte dice al final lo que ha tardado
