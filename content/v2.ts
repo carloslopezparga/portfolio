@@ -331,6 +331,7 @@ export const v2 = {
     limits: { en: "What it does not do", es: "Lo que no hace" },
     next: { en: "What comes next", es: "Lo siguiente" },
     stack: { en: "Made with", es: "Hecho con" },
+    open: { en: "The code is public. Last change: {d}.", es: "El código es público. Último cambio: {d}." },
     /** si todavía es un diseño */
     plan: { en: "To be made with", es: "Se hará con" },
     figure: { en: "The figure:", es: "La figura:" },

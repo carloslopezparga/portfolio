@@ -9,7 +9,7 @@ export const handover: Work = {
   fields: ["automation"],
   state: "prototype",
   from: "2026-10",
-  before: { es: "Una vivienda firmada con datos que faltan hay que perseguirla a mano.", en: "A signed home with missing data has to be chased by hand." },
+  before: { es: "Se firma con datos sin rellenar y luego hay que perseguirlos a mano.", en: "Homes are signed with gaps in the data, and someone then chases them by hand." },
   now: { es: "Si falta un dato, no se puede firmar, y la ficha dice cuál.", en: "If a field is missing it cannot be signed, and the record says which." },
   problem: {
     es: "Cuando un equipo pasa el trabajo a otro con la información a medias, el segundo pierde tiempo preguntando y el primero pierde tiempo contestando.",

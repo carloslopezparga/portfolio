@@ -1,0 +1,52 @@
+# Las imágenes de un proyecto las hace GitHub: se sube la ficha a una rama y este robot añade a esa misma rama la foto de la
+# página, la portada de la galería, su vídeo, la hoja del PDF y la imagen que sale al compartir el enlace. Si no falta nada, no hace nada.
+name: Imágenes
+
+on:
+  push:
+    branches-ignore: [main, "respaldo/**"]
+    paths: ["content/**", "components/v2/world/**"]
+  workflow_dispatch:
+    inputs:
+      cuales:
+        description: "Las que rehacer, separadas por comas (weekly-report,puesto-ai). Vacío: las que falten."
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: imagenes-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  imagenes:
+    name: Hacer las que falten
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npm i --no-save esbuild playwright
+      - id: lista
+        env:
+          CUALES: ${{ inputs.cuales }}
+        run: echo "ids=${CUALES:-$(node scripts/v2/render.mjs faltan)}" >> "$GITHUB_OUTPUT"
+      - if: steps.lista.outputs.ids != ''
+        env:
+          IDS: ${{ steps.lista.outputs.ids }}
+          CHROME: /usr/bin/google-chrome
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          node scripts/v2/render.mjs proyecto "$IDS"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/v2 components/v2/marks.json scripts/v2/og.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Imágenes: $IDS"
+          git push
+          # lo que sube un robot no despierta a los demás: se le pide a mano que lo revise
+          gh workflow run comprobar.yml --ref "$GITHUB_REF_NAME" || true

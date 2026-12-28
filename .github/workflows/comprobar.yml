@@ -1,0 +1,68 @@
+# Lo que tiene que pasar antes de fusionar: el código, lo que contesta el agente, y la v2 en un navegador de verdad.
+name: Comprobar
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      navegador:
+        description: Navegador
+        type: choice
+        options: [chromium, webkit, firefox]
+        default: chromium
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobar-${{ github.head_ref || github.ref_name }}-${{ inputs.navegador || 'chromium' }}
+  cancel-in-progress: true
+
+jobs:
+  codigo:
+    name: Código, agente y fichas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check:agent
+      - run: npm run check:fit
+      - name: Cada ficha tiene sus imágenes
+        run: |
+          npm i --no-save esbuild playwright
+          faltan=$(node scripts/v2/render.mjs faltan)
+          if [ -n "$faltan" ]; then echo "::error::Faltan imágenes de $faltan (node scripts/v2/render.mjs proyecto)"; exit 1; fi
+
+  web:
+    name: ${{ matrix.que.nombre }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        que:
+          - { nombre: "Páginas, teclado y accesibilidad", partes: "axe,ancho,teclado,agente,aspecto,galeria,cifras,cv,encaje,dossier,tarjeta,probar" }
+          - { nombre: "Proyectos, puestos y notas", partes: "proyectos,puestos,notas,capturas,piezas,cuentas" }
+          - { nombre: "Contraste", partes: "contraste" }
+    env:
+      NAVEGADOR: ${{ inputs.navegador || 'chromium' }}
+      SOLO: ${{ matrix.que.partes }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm i --no-save playwright axe-core jsqr
+      - if: env.NAVEGADOR != 'chromium'
+        run: npx playwright install --with-deps "$NAVEGADOR"
+      - run: npm run build
+      - name: Revisar la v2
+        run: |
+          (npx next start -p 3100 > web.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3100/es/v2 && break; sleep 1; done
+          [ "$NAVEGADOR" = chromium ] && export CHROME=/usr/bin/google-chrome
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1500x1000x24" node scripts/v2/check.mjs

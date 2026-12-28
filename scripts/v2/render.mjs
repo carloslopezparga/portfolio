@@ -3,6 +3,8 @@
  * el resultado no depende de lo rápido que sea el equipo).
  *
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
+ *   node scripts/v2/render.mjs proyecto [proyecto,proyecto]           → todo lo de un proyecto: fotos, portada, giro, imagen de compartir y hoja del PDF. Sin nombres, lo que falte
+ *   node scripts/v2/render.mjs faltan                                 → los que no tienen alguna imagen, o han cambiado de nombre o de frase
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
  *   node scripts/v2/render.mjs papel [proyecto,proyecto]              → public/v2/papel/<proyecto>{,-captura}.jpg: lo mismo, y la primera captura, para el PDF
@@ -17,6 +19,7 @@
  * CHROME=/ruta/chrome para usar un navegador ya instalado. Para los vídeos hace falta ffmpeg.
  */
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import { createRequire } from "node:module";
@@ -105,8 +108,45 @@ const trip = (q, span, hold) => {
   return i >= span ? span : i + Math.max(0, (x - i - hold) / (1 - hold));
 };
 
+const text = (x, lang) => (typeof x === "string" ? x : x[lang]);
+/** Lo que se ve al compartir un enlace: la figura a la derecha y, encima, de qué va la página, en la misma letra que la web. */
+const CARDS = [
+  { id: "portada", stop: "portada", title: { en: "I turn manual operations into automated systems.", es: "Convierto operaciones manuales en sistemas automatizados." } },
+  ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
+  ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
+  ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
+  { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
+  { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
+  { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "Each one, with its own demo.", es: "Cada uno, con su demo." } },
+  { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
+];
+/** El texto con el que se hizo cada una, para saber cuáles se han quedado viejas. */
+const OG = path.join(ROOT, "scripts/v2/og.json");
+const print = (c) => createHash("sha1").update(JSON.stringify([c.stop, c.title, c.line ?? ""])).digest("hex").slice(0, 10);
+const made = () => (fs.existsSync(OG) ? JSON.parse(fs.readFileSync(OG, "utf8")) : {});
+
+/** Las imágenes que tiene que tener cada proyecto para salir completo. */
+const FILES = (w) => [`figuras/${w.id}-h.webp`, `figuras/${w.id}-v.webp`, `portadas/${w.id}.webp`, `portadas/${w.id}-640.webp`, `portadas/${w.id}.mp4`, `og/${w.id}-en.jpg`, `og/${w.id}-es.jpg`, `papel/${w.id}.jpg`, ...(w.shots?.length ? [`papel/${w.id}-captura.jpg`] : [])];
+const bare = () => works.filter((w) => FILES(w).some((f) => !fs.existsSync(path.join(ROOT, "public/v2", f)))).map((w) => w.id);
+/** Lo que falta: proyectos sin alguna imagen, y tarjetas de compartir cuyo texto ha cambiado. */
+const missing = () => [...new Set([...bare(), ...CARDS.filter((c) => made()[c.id] !== print(c)).map((c) => c.id)])];
+
 const [cmd, ...a] = process.argv.slice(2);
-if (cmd === "fotos") {
+if (cmd === "faltan") {
+  console.log(missing().join(","));
+} else if (cmd === "proyecto") {
+  const ids = a[0] ? a[0].split(",") : missing();
+  const odd = ids.filter((id) => !CARDS.some((c) => c.id === id));
+  if (odd.length) throw new Error(`No hay ficha de ${odd.join(", ")} en content/projects/index.ts`);
+  if (!ids.length) console.log("No falta ninguna imagen.");
+  // si solo ha cambiado el texto, basta con la imagen de compartir
+  const full = a[0] ? ids.filter((id) => workIds.includes(id)) : bare();
+  for (const [c, list] of [["fotos", full], ["portadas", full], ["giros", full], ["og", ids]]) {
+    if (!list.length) continue;
+    const code = await new Promise((ok) => spawn(process.execPath, [fileURLToPath(import.meta.url), c, list.join(",")], { stdio: "inherit" }).on("close", ok));
+    if (code) process.exit(code);
+  }
+} else if (cmd === "fotos") {
   const ids = a[0] ? a[0].split(",") : STATIONS;
   const out = path.join(ROOT, "public/v2/figuras");
   fs.mkdirSync(out, { recursive: true });
@@ -181,18 +221,7 @@ if (cmd === "fotos") {
   fs.rmSync(tmp, { recursive: true, force: true });
   await close();
 } else if (cmd === "og") {
-  // lo que se ve al compartir un enlace: la figura a la derecha y, encima, de qué va la página, en la misma letra que la web
-  const text = (x, lang) => (typeof x === "string" ? x : x[lang]);
-  const cards = [
-    { id: "portada", stop: "portada", title: { en: "I turn manual operations into automated systems.", es: "Convierto operaciones manuales en sistemas automatizados." } },
-    ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
-    ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
-    ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
-    { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
-    { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
-    { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "Each one, with its own demo.", es: "Cada uno, con su demo." } },
-    { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
-  ].filter((c) => !a[0] || a[0].split(",").includes(c.id));
+  const cards = CARDS.filter((c) => !a[0] || a[0].split(",").includes(c.id));
   const out = path.join(ROOT, "public/v2/og");
   fs.mkdirSync(out, { recursive: true });
   const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
@@ -214,6 +243,7 @@ if (cmd === "fotos") {
       console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
     }
   }
+  fs.writeFileSync(OG, JSON.stringify(Object.fromEntries(CARDS.map((c) => [c.id, cards.includes(c) ? print(c) : made()[c.id]]).filter(([, v]) => v)), null, 1) + "\n");
   await close();
 } else if (cmd === "cabecera") {
   // la cabecera del README, al doble de como se ve
@@ -263,4 +293,4 @@ if (cmd === "fotos") {
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("fotos | portadas | papel | tarjeta | giros | foto | og | video");
+} else console.log("proyecto | faltan | fotos | portadas | papel | tarjeta | giros | foto | og | cabecera | video");
