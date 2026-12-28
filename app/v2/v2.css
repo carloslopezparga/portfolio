@@ -595,6 +595,7 @@ fieldset.chks .chk:first-of-type { border-top: 1px solid var(--rule); }
 .ask .it { display: grid; gap: 4px; }
 .ask .dim { font-size: 14px; color: var(--ink-2); }
 .ask-ready { display: grid; padding: 8px 20px; }
+.ask-ready .dim { padding: 8px 0 2px; }
 .ask-ready button { min-height: 42px; padding: 6px 0; background: none; border: 0; border-bottom: 1px solid var(--rule); font-size: 15px; text-align: left; transition: color 0.2s; }
 .ask-ready button:last-child { border-bottom: 0; }
 .ask-ready button:hover { color: var(--signal); }

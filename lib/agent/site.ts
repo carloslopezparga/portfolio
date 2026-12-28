@@ -5,6 +5,9 @@ import { workIds } from "@/content/projects";
 export type Site = "v1" | "v2";
 export const asSite = (x: unknown): Site => (x === "v2" ? "v2" : "v1");
 
+/** The project page the visitor is on, if any: only ids on the list, because it ends up in the prompt. */
+export const asPage = (site: Site, x: unknown): string | null => (site === "v2" && typeof x === "string" && workIds.includes(x) ? x : null);
+
 const PROJECTS = new Set<string>([...profile.projects.map((p) => p.id), "this-site"]);
 
 /** The ids the agent may use on each version: nothing outside these lists reaches the browser. */
