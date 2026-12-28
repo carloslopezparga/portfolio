@@ -19,7 +19,7 @@ let m=0,s=0,n=0;for(let j=0;j<a.length;j+=68){m=Math.max(m,a[j+1]);s+=a[j+1];n++
 await say(n+' LIENZO '+c.width+'x'+c.height+' máx '+best[1]+' media '+best[2]+' error '+g.getError()+' perdido '+g.isContextLost());
 const o=new Uint8Array(w2*h2*3);for(let y=0;y<h2;y++)for(let x=0;x<w2;x++)for(let q=0;q<3;q++){let v=0;for(let dy=0;dy<F;dy++)for(let dx=0;dx<F;dx++)v+=best[0][((c.height-1-y*F-dy)*c.width+x*F+dx)*4+q];o[(y*w2+x)*3+q]=v/(F*F)}
 await fetch('/_p?'+S.n+'-'+n+'-'+w2+'x'+h2,{method:'POST',body:o})};
-const list=[...document.querySelectorAll('[data-stop]')];const N=['portada','detecto','automatizo','mido','prophero','lalala','induforum','classy','motionforge','quant','oleacarb','contacto'];
+const list=[...document.querySelectorAll('[data-stop]')];const N=list.map((e,i)=>i+e.dataset.stop);
 for(const i of S.stops){const y0=scrollY,y1=i?Math.max(0,list[i].getBoundingClientRect().top+scrollY):0,t=performance.now();
 const go=(async()=>{while(performance.now()-t<900){const k=Math.min(1,(performance.now()-t)/900);scrollTo(0,y0+(y1-y0)*k);await new Promise(requestAnimationFrame)}scrollTo(0,y1)})();
 const v=await fps(1800);await go;const s=await fps(2600);await say(N[i]+' viaje '+q(v,.5)+'/'+q(v,.95)+' quieto '+q(s,.5)+'/'+q(s,.95)+' ms directo '+live()+' calidad '+(st.dataset.quality||'completa')+' '+document.visibilityState);await dump(N[i]);await fetch('/_f?'+S.n+'-'+N[i])}
