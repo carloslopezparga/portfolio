@@ -6,12 +6,12 @@ import { type DemoProps, MADE_UP, Panel, Pick, Range, Tiles } from "./kit";
 
 /** Ocho proyectos que esperan para entrar en obra. Los días se cuentan desde que se creó cada uno. */
 const DOCS = {
-  nota: { es: "nota simple", en: "land registry note" },
-  estatutos: { es: "estatutos", en: "building statutes" },
-  planos: { es: "planos", en: "floor plans" },
-  licencia: { es: "licencia", en: "permit" },
-  fotos: { es: "fotos", en: "photos" },
-  presupuesto: { es: "presupuesto", en: "quote" },
+  nota: { es: "nota simple", en: "land registry note", one: { es: "la nota simple", en: "the land registry note" } },
+  estatutos: { es: "estatutos", en: "building statutes", one: { es: "los estatutos", en: "the building statutes" } },
+  planos: { es: "planos", en: "floor plans", one: { es: "los planos", en: "the floor plans" } },
+  licencia: { es: "licencia", en: "permit", one: { es: "la licencia", en: "the permit" } },
+  fotos: { es: "fotos", en: "photos", one: { es: "las fotos", en: "the photos" } },
+  presupuesto: { es: "presupuesto", en: "quote", one: { es: "el presupuesto", en: "the quote" } },
 } as const;
 const ITEMS: { id: string; days: number; homes: number; miss: (keyof typeof DOCS)[] }[] = [
   { id: "A", days: 82, homes: 14, miss: ["licencia", "presupuesto", "planos"] },
@@ -53,7 +53,7 @@ const T = {
     sorts: [["days", "Waiting the longest"], ["homes", "With the most homes"], ["miss", "Missing the least"]] as const,
     none: "Nobody has been waiting too long.",
     say: (n: number) => (n === 1 ? "One has been waiting too long." : `${n} have been waiting too long.`),
-    easy: (id: string, x: string) => `The easiest to clear is ${id}: it only lacks the ${x}.`,
+    easy: (id: string, x: string) => `The easiest to clear is ${id}: it only lacks ${x}.`,
     hard: (id: string, n: number) => `The easiest to clear is ${id}, and it lacks ${n} documents.`,
     late: "Stuck for too long",
     homes: "Homes behind them",
@@ -84,7 +84,7 @@ export default function Queue({ lang }: DemoProps) {
       }
     >
       <p className="say-big" aria-live="polite">
-        {late.length ? `${t.say(late.length)} ${easy.miss.length === 1 ? t.easy(easy.id, DOCS[easy.miss[0]][lang]) : t.hard(easy.id, easy.miss.length)}` : t.none}
+        {late.length ? `${t.say(late.length)} ${easy.miss.length === 1 ? t.easy(easy.id, DOCS[easy.miss[0]].one[lang]) : t.hard(easy.id, easy.miss.length)}` : t.none}
       </p>
       <Tiles
         items={[
