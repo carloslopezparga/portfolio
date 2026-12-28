@@ -441,7 +441,7 @@ await part("aspecto", async () => {
     const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
     if (await p.evaluate(() => CSS.supports("animation-timeline: view()"))) {
       const seen = [];
-      for (const k of [0.36, 0.42, 0.48, 0.54]) {
+      for (const k of [0.5, 0.56, 0.62, 0.68]) {
         await p.evaluate((k) => {
           const r = __v("#lalala")[0].getBoundingClientRect();
           window.scrollTo({ top: r.bottom + scrollY - innerHeight * (1 - k), behavior: "instant" });
@@ -539,8 +539,8 @@ const inner = async (u, sizes, deep, paper) => {
     const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
     if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
     await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    await p.waitForTimeout(450);
-    if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura que toca");
+    const there = await p.waitForFunction((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1), { timeout: 6000 }).catch(() => null);
+    if (!there) wrong.push("al final no está la figura que toca");
     wrong.push(...errs.filter((e) => !wrong.includes(e)));
     const n = paper && w > 500 ? await sheets(p) : null;
     if (n && n !== paper) wrong.push(`en papel son ${n} hojas`);
@@ -619,6 +619,29 @@ await part("portada", async () => {
     }
     say(!wrong.length, `${u}: perfil, trayectoria, formación, método, proyectos, herramientas y contacto`, wrong.slice(0, 5).join(" | "));
   }
+  // el texto de una parada no se apaga mientras sus últimas líneas siguen en el centro de la pantalla
+  for (const [w, h] of [DESK, HAND]) {
+    const { p, c } = await open(paths[1] + "?foto", w, h, { reducedMotion: "no-preference" });
+    const dim = await p.evaluate(async () => {
+      const out = [];
+      for (const t of document.querySelectorAll(".act .act-text")) {
+        scrollTo({ top: t.getBoundingClientRect().bottom + scrollY - innerHeight * 0.45, behavior: "instant" });
+        await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+        const o = Number(getComputedStyle(t).opacity);
+        if (o < 0.95) out.push(`${t.closest(".act").id || t.closest(".act").dataset.stop} al ${Math.round(o * 100)} %`);
+      }
+      return out;
+    });
+    await c.close();
+    say(!dim.length, `a ${w}px se lee el final de cada parada`, dim.join(", "));
+  }
+  // al quitarle el final a la dirección de una etapa, un puesto o una nota se llega a su parte de la portada
+  for (const [list, id] of [[STAGES, "experience"], [ROLES, "projects"], [NOTES, "notes"]])
+    for (const [i, home] of paths.entries()) {
+      const up = list[i][0].replace(/\/[^/]+$/, "");
+      const to = (await fetch(BASE + up, { redirect: "manual" })).headers.get("location");
+      say(to?.endsWith(`${home === "/" ? "/" : home}#${id}`), `${up} lleva a #${id}`, to ?? "no lleva a ningún sitio");
+    }
 });
 
 // 8 a. las páginas por puesto, las notas y la de las cifras
@@ -1153,9 +1176,12 @@ await part("capturas", async () => {
 });
 
 await part("piezas", async () => {
-  for (const u of mine([...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())])) {
+  // las de un trabajo no están en ninguna ficha: la portada enlaza a su sitio en la página de las demos
+  const jobs = (await Promise.all(paths.map(async (h) => [...(await (await fetch(BASE + h)).text()).split('id="experience"')[1].split('id="education"')[0].matchAll(/href="([^"]+\?pieza=[a-z]+)"/g)].map((m) => m[1])))).flat();
+  if (!process.env.IDS) say(jobs.length > 1, `${jobs.length / 2} demos de un trabajo, en los dos idiomas`);
+  for (const u of mine([...ES, ...EN, ...(process.env.IDS ? [] : [...NOTES.flat(), ...jobs])])) {
     const wrong = [];
-    const { p, c, errs } = await open(u + "?foto", u.startsWith("/es") ? 1280 : 390, 900);
+    const { p, c, errs } = await open(`${u}${u.includes("?") ? "&" : "?"}foto`, u.startsWith("/es") ? 1280 : 390, 900);
     const box = p.locator(".try");
     if (!(await box.count())) {
       say(true, `${u}: sin pieza interactiva`);

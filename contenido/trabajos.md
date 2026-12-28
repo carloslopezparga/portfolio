@@ -2,7 +2,7 @@
 
 En el orden en que salen. De cada uno, el primer párrafo es el resumen (en «Perfil» y en lo que contesta el agente) y los demás, los puntos de su parada en la portada y del CV. Si sigue en marcha, «Terminó» no se pone. Las cifras, como en los proyectos: `- **~400** eventos al año | **~400** events a year`.
 
-El número de proyectos en marcha en PropHero no se escribe: se cuenta con el estado de cada uno. «Nombre interno» no se cambia. Un trabajo nuevo necesita además su logo y su color, que son código: se escribe aquí y se le pide a Claude que lo ponga.
+El número de proyectos en marcha en PropHero no se escribe: se cuenta con el estado de cada uno. «Demo» es una pieza para tocar, si la hay: se enlaza debajo. «Nombre interno» no se cambia. Un trabajo nuevo necesita además su logo y su color, que son código: se escribe aquí y se le pide a Claude que lo ponga.
 
 ## PropHero
 
@@ -36,6 +36,7 @@ En validación: un cuadro que cruza las cifras del equipo con las de Finanzas, l
 - **Qué es:** Eventos | Events
 - **Dónde:** Madrid
 - **Empezó:** noviembre de 2025
+- **Demo:** margin
 - **~400** eventos al año | **~400** events a year
 - **~2.000** asistentes de media | **~2,000** attendees on average
 

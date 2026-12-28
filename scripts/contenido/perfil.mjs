@@ -53,11 +53,12 @@ export function perfil(archivo, texto, avisos) {
 }
 
 /** Cada trabajo, un apartado. El primer párrafo es el resumen; los demás, los puntos. */
-export function trabajos(archivo, texto, avisos, { trabajos: conoce }) {
+export function trabajos(archivo, texto, avisos, { trabajos: conoce, demos = [] }) {
   const l = new Lector(archivo, texto, avisos);
   return l.doc.partes.map((p) => {
     const metrics = cifras(l, p);
-    const d = l.datos(p, { "Nombre interno": "id", Puesto: "role", "Qué es": "context", Dónde: "location", Cómo: "mode", Empezó: "start", Terminó: "end" });
+    const d = l.datos(p, { "Nombre interno": "id", Puesto: "role", "Qué es": "context", Dónde: "location", Cómo: "mode", Empezó: "start", Terminó: "end", Demo: "demo" });
+    if (d.demo && !demos.includes(d.demo.valor)) l.falla(d.demo.linea, `No hay ninguna demo que se llame «${d.demo.valor}». ${l.opciones(d.demo.valor, demos)}`);
     falta(l, p, d, { role: "Puesto", location: "Dónde", start: "Empezó" });
     const [summary = VACIO, ...bullets] = l.parejas(p);
     if (!bullets.length) l.falla(p.linea, `«${p.nombre}» necesita al menos dos párrafos: el resumen y un punto.`);
@@ -73,6 +74,7 @@ export function trabajos(archivo, texto, avisos, { trabajos: conoce }) {
       summary,
       bullets,
       ...(metrics.length ? { metrics } : {}),
+      ...(d.demo ? { demo: d.demo.valor } : {}),
     };
   });
 }

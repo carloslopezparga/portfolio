@@ -150,6 +150,16 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                   ))}
                 </ul>
               )}
+              {e.demo ? (
+                <div className="made">
+                  <h4>{t(v2.lab.job)}</h4>
+                  <ul>
+                    <li>
+                      <Link href={`${labPath(lang)}?pieza=${e.demo}`}>{t(pieces[e.demo])}</Link> <span>{t(v2.lab.demo)}</span>
+                    </li>
+                  </ul>
+                </div>
+              ) : null}
               {mine.length ? (
                 <div className="made">
                   <h4>{t(P.here)}</h4>
