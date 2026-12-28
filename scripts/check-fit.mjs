@@ -135,6 +135,7 @@ check("years, degree and contract are read as facts", () => {
   assert.equal(read("- 3+ years of professional experience in Python").years, "3+ years of professional experience");
   assert.equal(read("- Al menos 2 años de experiencia").years, "2 años de experiencia");
   assert.equal(read("- Experiencia mínima de 2 años").years, "Experiencia mínima de 2 años");
+  assert.equal(read("- 3+ years of software engineering or technical consulting experience").years, "3+ years of software engineering or technical consulting experience");
   assert.equal(read("- Empresa con 20 años de historia").years, undefined);
   assert.deepEqual(read("- Grado en Ingeniería Industrial").degree.said, ["Grado en", "Ingeniería Industrial"]);
   assert.deepEqual(read("Qué ofrecemos\n- Prácticas en Madrid").deal.said, ["Prácticas", "Madrid"]);

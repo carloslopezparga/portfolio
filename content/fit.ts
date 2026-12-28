@@ -34,7 +34,7 @@ export const asks: Ask[] = [
   {
     id: "llm",
     name: { es: "Modelos de lenguaje y agentes", en: "Language models and agents" },
-    words: "llm*, large language model*, language model*, modelo* de lenguaje, generative ai, genai, gen ai, ia generativa, inteligencia artificial generativa, openai, anthropic, claude, chatgpt, gemini, prompt engineer*, prompting, prompts, ai agent*, agente* de ia, agentes ia, agentic*, chatbot*, asistente* virtual*",
+    words: "llm*, large language model*, language model*, modelo* de lenguaje, generative ai, genai, gen ai, ia generativa, inteligencia artificial generativa, openai, anthropic, claude, chatgpt, gemini, prompt engineer*, prompting, prompts, function calling, tool use, ai agent*, agente* de ia, agentes ia, agentic*, chatbot*, asistente* virtual*",
     works: ["weekly-report", "leadership-brief", "portfolio"],
     uses: ["llm-apis"],
   },
@@ -99,10 +99,11 @@ export const asks: Ask[] = [
   {
     id: "dashboards",
     name: { es: "Cuadros de mando e informes", en: "Dashboards and reporting" },
-    words: "dashboard*, cuadro* de mando, reporting, reportes, informes, kpi*, okr*, business intelligence, visualizacion de datos, data visuali*",
+    words: "dashboard*, cuadro* de mando, reporting, reportes, informes, kpi*, okr*, business intelligence",
     exact: "BI",
     works: ["revenue-dashboard", "launch-readiness", "partner-pipeline", "weekly-report"],
   },
+  { id: "dataviz", name: { es: "Gráficas a medida", en: "Custom data visualisation" }, words: "d3, d3.js, data visuali*, visualizacion de datos", works: ["oleacarb", "quant-vol-stack", "revenue-dashboard"] },
   {
     id: "stats",
     name: { es: "Estadística y experimentos", en: "Statistics and experiments" },
@@ -117,6 +118,8 @@ export const asks: Ask[] = [
     words: "quant, quants, quantitative research*, quantitative trad*, quantitative develop*, quantitative financ*, finanzas cuantitativas, trading, trader*, financial market*, capital market*, mercados financieros, mercado* de capitales, market mak*, derivative*, derivados, volatil*, backtest*, hedge fund*, stochastic*, estocastic*, crypto*, cripto*, algorithmic trad*",
     works: ["quant-vol-stack", "odds-arbitrage"],
   },
+  { id: "maths", name: { es: "Álgebra y ecuaciones diferenciales", en: "Linear algebra and differential equations" }, words: "linear algebra, algebra lineal, differential equations, ecuaciones diferenciales, calculus, calculo diferencial", studies: ["upm"] },
+  { id: "algorithms", name: { es: "Algoritmos", en: "Algorithms" }, words: "algorithm*, algoritmo*, data structures, estructuras de datos", works: ["cs50-ai"] },
   { id: "realtime", name: { es: "Datos en tiempo real", en: "Real-time data" }, words: "real-time, realtime, tiempo real, websocket*", works: ["quant-vol-stack", "odds-arbitrage", "office-3d"] },
   { id: "excel", name: { es: "Excel y hojas de cálculo", en: "Excel and spreadsheets" }, words: "excel, vba, macros, google sheets, hoja* de calculo, spreadsheet*, tablas dinamicas, pivot table*, ms office, microsoft office, paquete office", works: ["payout-system", "machined-part"], uses: ["excel-vba", "Excel", "Google Sheets"] },
   { id: "airtable", name: { es: "Airtable", en: "Airtable" }, words: "airtable", uses: ["Airtable"] },
@@ -146,6 +149,7 @@ export const asks: Ask[] = [
     works: ["motionforge", "portfolio", "oleacarb", "github-profile"],
     uses: ["three.js", "GSAP", "Blender"],
   },
+  { id: "voice", name: { es: "Voz sintética y subtítulos", en: "Synthetic voice and subtitles" }, words: "text-to-speech, speech-to-text, tts, voice ai, sintesis de voz, voz sintetica, whisper", works: ["motionforge"] },
   {
     id: "ux",
     name: { es: "Interfaces y accesibilidad", en: "Interfaces and accessibility" },
@@ -190,6 +194,13 @@ export const asks: Ask[] = [
     words: "sales, ventas, comercial, comerciales, business develop*, desarrollo de negocio, account executive*, account manage*, key account*, captacion de clientes, prospecting, prospeccion, lead generation, generacion de leads, cold call*, cold email*, outbound, outreach, partnership*, alianzas, patrocin*, sponsorship*, negotiat*, negociar, negociacion*, client-facing, customer-facing, trato con clientes, b2b",
     jobs: ["grupo-lalala", "induforum"],
   },
+  {
+    id: "present",
+    name: { es: "Presentar a quien decide", en: "Presenting to decision makers" },
+    words: "powerpoint, google slides, presentations, presentaciones, pitch deck*, storytelling, executive communication, comunicacion ejecutiva",
+    jobs: ["prophero"],
+    works: ["leadership-brief", "oleacarb"],
+  },
   { id: "crm", name: { es: "Seguimiento de contactos", en: "Contact pipelines" }, words: "crm*, sales pipeline*, pipeline comercial, embudo*, funnel*", works: ["partner-pipeline"] },
   { id: "events", name: { es: "Eventos", en: "Events" }, words: "event manage*, event plan*, event production, event coordinat*, live events, organizacion de eventos, gestion de eventos, produccion de eventos, eventos corporativos, trade show*, hospitality, ocio nocturno, nightlife", jobs: ["grupo-lalala", "classy-night-society", "induforum"] },
   {
@@ -212,7 +223,7 @@ export const asks: Ask[] = [
   {
     id: "process",
     name: { es: "Procesos industriales y fabricación", en: "Industrial processes and manufacturing" },
-    words: "process engineer*, ingenier* de proceso*, manufactur*, fabricacion, produccion industrial, industrial production, production engineer*, ingenier* de produccion, planta* industrial*, planta de produccion, plant design, diseno de planta*, chemical process*, procesos industriales, mecanizado, machining, cnc, tolerancias",
+    words: "process engineer*, ingenier* de proceso*, manufactur*, fabricacion, produccion industrial, industrial production, production engineer*, ingenier* de produccion, planta* industrial*, planta de produccion, plant design, diseno de planta*, chemical process*, procesos industriales, mecanizado, machining, cnc, tolerancias, balances de materia, balances de energia, balance* de materia y energia, mass balance*, energy balance*, material balance*, process flow diagram*, diagrama* de proceso",
     works: ["oleacarb", "machined-part"],
   },
   { id: "cad", name: { es: "CAD y planos", en: "CAD and drawings" }, words: "cad, technical drawing*, planos, dibujo tecnico", uses: ["CAD"] },
@@ -243,6 +254,7 @@ export const asks: Ask[] = [
   { id: "mobile", name: { es: "Apps móviles", en: "Mobile apps" }, words: "android, ios, swift, kotlin, flutter, react native, mobile app*, apps moviles, aplicaciones moviles" },
   { id: "angular-vue", name: { es: "Angular y Vue", en: "Angular and Vue" }, words: "angular*, vue, vue.js, vuejs, nuxt*" },
   { id: "django", name: { es: "Django, Flask y FastAPI", en: "Django, Flask and FastAPI" }, words: "django, flask, fastapi" },
+  { id: "distributed", name: { es: "Sistemas distribuidos", en: "Distributed systems" }, words: "distributed systems, sistemas distribuidos, microservice*, microservicio*, system design" },
   { id: "docker", name: { es: "Docker y Kubernetes", en: "Docker and Kubernetes" }, words: "docker, kubernetes, k8s, terraform, ansible, helm" },
   { id: "cloud", name: { es: "AWS, Azure o Google Cloud", en: "AWS, Azure or Google Cloud" }, words: "aws, amazon web services, azure, gcp, google cloud*" },
   { id: "big-data", name: { es: "Spark, dbt, Snowflake y similares", en: "Spark, dbt, Snowflake and the like" }, words: "apache spark, pyspark, hadoop, kafka, airflow, dbt, snowflake, databricks, bigquery, redshift, data warehouse*, data lake*, data engineer*", exact: "Spark" },
@@ -283,7 +295,7 @@ export const tongues: { id: string; name: L; words: string }[] = [
 
 /** Datos que no son un sí o un no: se ponen al lado de lo que pide la oferta y decide quien lee. */
 export const facts = {
-  degree: "grado en, grado universitario, titulacion*, titulado*, licenciad*, bachelor*, bsc, b.sc, msc, master's*, masters, master en, master in, master universitario, mba, phd, degree, stem, estudiante* de, final-year student*, penultimate year, ultimos anos de carrera, ingenieria industrial, industrial engineering, computer science, informatica, matematicas, mathematics, fisica, physics, economics, economia, business administration, administracion y direccion de empresas",
+  degree: "grado en, grado universitario, titulacion*, titulado*, licenciad*, bachelor*, bsc, b.sc, msc, master's*, masters, master en, master in, master universitario, mba, phd, degree, stem, estudiante* de, final-year student*, penultimate year, ultimo curso, penultimo curso, ultimos anos de carrera, ingenieria industrial, industrial engineering, computer science, informatica, matematicas, mathematics, fisica, physics, economics, economia, business administration, administracion y direccion de empresas",
   deal: "full-time, tiempo completo, jornada completa, part-time, media jornada, jornada parcial, contrato indefinido, indefinido, permanent contract, permanent position, internship*, intern, interns, practicas, beca, becario*, trainee, working student, graduate program*, madrid, barcelona, london, londres, paris, new york, nueva york, remoto, remota, remote, hibrido, hibrida, hybrid, presencial, on-site, onsite, in-office, relocation, incorporacion inmediata, immediate start",
 };
 

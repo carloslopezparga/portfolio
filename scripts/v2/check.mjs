@@ -324,8 +324,14 @@ await part("aspecto", async () => {
           const r = __v("#lalala")[0].getBoundingClientRect();
           window.scrollTo({ top: r.bottom + scrollY - innerHeight * (1 - k), behavior: "instant" });
         }, k);
-        await p.waitForTimeout(150);
-        seen.push(await p.evaluate(() => +getComputedStyle(__v("#lalala .act-text")[0]).opacity));
+        // un equipo cargado puede tardar en pintar: se espera a que cambie, hasta un segundo
+        const now = () => p.evaluate(() => +getComputedStyle(__v("#lalala .act-text")[0]).opacity);
+        let o = await now();
+        for (let t = 0; t < 10 && (t < 1 || o === seen.at(-1)); t++) {
+          await p.waitForTimeout(100);
+          o = await now();
+        }
+        seen.push(o);
       }
       say(seen.every((x, i) => x > 0.05 && x < 0.98 && (!i || x < seen[i - 1])), "los textos se van poco a poco con el scroll", seen.map((x) => x.toFixed(2)).join(" · "));
     }

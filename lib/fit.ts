@@ -59,7 +59,7 @@ const [NOISE, NEED, SKIP, PLUS, WAIVED] = [noise, need, skip, plus, waived].map(
 /** «About Acme», «Sobre Acme»: la presentación de la empresa, salvo que hable del puesto o de quien se busca */
 const ABOUT = /^\W*(?:about|sobre|acerca de)\s+(?!you\b|ti\b|the (?:role|job|position|team|opportunity)|this |your |el (?:puesto|rol|empleo|equipo)|la (?:posici|oferta|vacante)|tu )/i;
 const YEARS = [
-  new RegExp(`\\+?\\s?\\d{1,2}\\s?\\+?(?:\\s?(?:-|–|a|to|o|or|y)\\s?\\d{1,2}\\s?\\+?)?\\s?(?:años?|years?|yrs?)['’]?(?:\\s[${LETTER}-]+){0,5}?\\s(?:experiencia|experience)`, "i"),
+  new RegExp(`\\+?\\s?\\d{1,2}\\s?\\+?(?:\\s?(?:-|–|a|to|o|or|y)\\s?\\d{1,2}\\s?\\+?)?\\s?(?:años?|years?|yrs?)['’]?(?:\\s[${LETTER}-]+){0,8}?\\s(?:experiencia|experience)`, "i"),
   new RegExp(`(?:experiencia|experience)(?:\\s[(${LETTER}-]+){0,5}?\\s\\+?\\d{1,2}\\s?\\+?(?:\\s?(?:-|–|a|to|o)\\s?\\d{1,2})?\\s?(?:años?|years?|yrs?)`, "i"),
 ];
 
