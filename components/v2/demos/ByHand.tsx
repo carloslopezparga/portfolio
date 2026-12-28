@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { profile } from "@/content/profile";
-import { type DemoProps, eur, num, Panel, pct, Range, scale, Tiles, useWidth } from "./kit";
+import { type DemoProps, eur, num, Panel, pct, Range, Tiles } from "./kit";
 
 /** Cuánto cuesta un proceso hecho a mano. La parte que se ahorra se elige; se propone la del sistema de pagos, que es la medida. */
 const T = {
@@ -20,6 +20,8 @@ const T = {
     hours: (n: string) => `${n} h`,
     year: "al año",
     free: "Se liberan",
+    stay: "siguen haciéndose a mano",
+    unit: (n: number) => (n === 1 ? "Cada bola es una hora de trabajo al año" : `Cada bola son ${n} horas de trabajo al año`),
     days: (n: string) => `${n} jornadas de 8 horas`,
     money: "Coste a mano",
     ask: "Escríbeme con esta cuenta",
@@ -42,6 +44,8 @@ const T = {
     hours: (n: string) => `${n} h`,
     year: "a year",
     free: "Freed up",
+    stay: "still done by hand",
+    unit: (n: number) => (n === 1 ? "Each bead is one hour of work a year" : `Each bead is ${n} hours of work a year`),
     days: (n: string) => `${n} eight-hour days`,
     money: "Cost by hand",
     ask: "Write to me with these numbers",
@@ -59,11 +63,13 @@ export default function ByHand({ lang }: DemoProps) {
   const [mins, setMins] = useState(6);
   const [cost, setCost] = useState(25);
   const [cut, setCut] = useState(80);
-  const [box, w] = useWidth();
   const hours = (times * 12 * items * mins) / 60;
   const after = hours * (1 - cut / 100);
   const n = (x: number) => num(lang, x, x < 10 ? 1 : 0);
-  const x = scale(0, 1, 0, w);
+  // cada bola es una hora al año, o las que hagan falta para que quepan
+  const unit = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((u) => hours / u <= 280) ?? 1000;
+  const all = Math.max(1, Math.round(hours / unit));
+  const stay = Math.round((all * (100 - cut)) / 100);
   const mail = `mailto:${profile.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body(t.each(times, items, mins), n(hours), eur(lang, hours * cost)))}`;
   return (
     <Panel
@@ -80,18 +86,21 @@ export default function ByHand({ lang }: DemoProps) {
         </>
       }
     >
-      <div ref={box} className="plot">
-        <svg viewBox={`0 0 ${w} 176`} width={w} height={176} aria-hidden="true">
-          <text x={0} y={16}>
-            {t.now}
-          </text>
-          <rect x={0} y={28} width={x(1)} height={34} className="bar" rx={2} />
-          <text x={0} y={104} className="hot">
-            {t.after}
-          </text>
-          <rect x={0} y={116} width={x(1)} height={34} className="bar ghost" rx={2} />
-          <rect x={0} y={116} width={Math.max(3, x(1 - cut / 100))} height={34} className="bar on" rx={2} />
-        </svg>
+      <div>
+        <p className="cap">{t.unit(unit)}</p>
+        <div className="balls hours" aria-hidden="true">
+          {Array.from({ length: all }, (_, i) => (
+            <i key={i} data-idle={i >= stay ? "" : undefined} />
+          ))}
+        </div>
+        <p className="key" aria-hidden="true">
+          <span>
+            <i className="k steel" /> {t.stay}
+          </span>
+          <span>
+            <i className="k gone" /> {t.free.toLowerCase()}
+          </span>
+        </p>
       </div>
       <Tiles
         items={[
