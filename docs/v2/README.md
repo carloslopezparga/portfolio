@@ -169,7 +169,7 @@ En [`muestras/`](muestras/):
 - `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
-- `portada.mp4` y `medida.mp4`: dos figuras en movimiento.
+- `portada.mp4` y `formacion.mp4`: dos figuras en movimiento.
 - `opciones-acento.jpg`: el mismo diseño con tres acentos. Está puesto el A. Para cambiarlo: `HEX.signal` en `components/v2/world/util.ts`, `--signal` en `app/v2/v2.css` y rehacer las fotos.
 
 ![Tres acentos](muestras/opciones-acento.jpg)
