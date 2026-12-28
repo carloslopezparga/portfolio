@@ -25,8 +25,8 @@ http.createServer((q, r) => {
   if (q.url === "/_fin") return body(() => (r.end("ok"), done(true)));
   if (q.url.startsWith("/_p?")) return body((b) => (fs.writeFileSync(`${O}/${tag}-${q.url.slice(4).replace(/[^a-z0-9-]/g, "")}.rgb`, b), r.end("ok")));
   http.get({ port: 3100, path: q.url, headers: { ...q.headers, host: "localhost:3100", "accept-encoding": "identity" } }, (u) => { const h = { ...u.headers }; if (!/text\/html/.test(h["content-type"] || "")) { r.writeHead(u.statusCode, h); return u.pipe(r); } let b = ""; u.setEncoding("utf8"); u.on("data", (d) => (b += d)); u.on("end", () => { delete h["content-length"]; h["cache-control"] = "no-store"; r.writeHead(u.statusCode, h); r.end(b.replace("<head>", () => "<head>" + PILOT)); }); }).on("error", (e) => { if (!r.headersSent) r.writeHead(502); r.end(e.message); });
-}).listen(3200);
-const url = `http://localhost:3200/es/v2${tier}`;
+}).listen(+(process.env.PUERTO || 3200));
+const url = `http://localhost:${process.env.PUERTO || 3200}/es/v2${tier}`;
 if (tag === "safari") spawn("open", ["-F", "-a", "Safari", url], { stdio: "ignore", detached: true }).unref();
 else if (tag === "chrome") spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [`--user-data-dir=${sh("mktemp -d").trim()}`, "--no-first-run", "--no-default-browser-check", "--window-size=1280,860", url], { stdio: "ignore", detached: true }).unref();
 else if (tag === "iphone") { sh(`xcrun simctl boot ${UD}; xcrun simctl bootstatus ${UD} -b`, 400000); await wait(50); spawn("xcrun", ["simctl", "openurl", UD, url], { stdio: "ignore", detached: true }).unref(); setTimeout(() => sh(`xcrun simctl io ${UD} screenshot ${O}/iphone-pantalla.png`), 60000); }
