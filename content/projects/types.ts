@@ -7,6 +7,9 @@ export type Field = "ai" | "automation" | "data" | "web" | "engineering";
 /** En qué punto está hoy. Es lo primero que hay que cambiar cuando un proyecto avanza. */
 export type State = "live" | "review" | "ready" | "open" | "building" | "research" | "prototype" | "done";
 
+/** De qué va el problema que resuelve: los grupos de la página de los problemas (content/problems.ts). */
+export type Area = "repeat" | "money" | "track" | "explain" | "decide";
+
 /** Un punto con título: un paso de «Cómo funciona» o una decisión. */
 export interface Point {
   name: L;
@@ -44,6 +47,8 @@ export interface Work {
   to?: DateISO;
   /** En vez de las dos anteriores, si solo se sabe más o menos. */
   when?: L;
+  /** El problema, en una frase y tal como lo contaría una empresa que lo tenga («Cada semana alguien pierde…»). Con ella, el proyecto sale en la página de los problemas. */
+  pain?: L & { area: Area };
   /** Antes y ahora, en una frase cada uno. En los de investigación, la pregunta y la respuesta (`ask`). */
   before: L;
   now: L;

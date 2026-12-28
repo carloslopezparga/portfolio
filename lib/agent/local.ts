@@ -1,4 +1,5 @@
 import { minute } from "@/content/minute";
+import { problems, solved } from "@/content/problems";
 import { profile } from "@/content/profile";
 import { STATES, works } from "@/content/projects";
 import { interview, questions } from "@/content/questions";
@@ -6,7 +7,7 @@ import type { Locale } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
 import { read } from "@/lib/fit";
-import { cardPath, dossierPath, figuresPath, minutePath, questionsPath, workPath } from "@/lib/site";
+import { cardPath, dossierPath, figuresPath, minutePath, problemsPath, questionsPath, workPath } from "@/lib/site";
 import type { UIAction } from "@/lib/ui-bus";
 import { experience, facts } from "@/lib/works";
 
@@ -38,6 +39,26 @@ const ALIAS: Record<string, string[]> = {
   "cs50-ai": ["cs50"],
   portfolio: ["esta web", "esta pagina", "this site", "this website"],
 };
+/** Con qué palabras se cuenta el problema que resuelve cada uno. Solo se mira si quien escribe habla de lo suyo («perdemos horas con los informes»). */
+const TROUBLE: Record<string, RegExp> = {
+  "weekly-report": /\binformes?\b|\breports?\b|reporting/,
+  "leadership-brief": /\bdireccion\b|\bcomite|\bjefes?\b|management|\bboard\b|leadership/,
+  "launch-readiness": /lanzamiento|\blanzar|\blaunch|\bplazos?\b|deadline/,
+  "partner-pipeline": /\bcontactos\b|\bleads?\b|\bcrm\b|\bcontacts\b|follow-?ups?\b/,
+  "office-3d": /\bagentes\b|\bagents\b/,
+  "payout-system": /\bpagos\b|pagamos a|pagar a|payments?\b|payouts?\b|\bpaying\b/,
+  "revenue-dashboard": /factura|\bcobros\b|finanzas|no cuadra|invoic|finance|reconcil/,
+  "contract-revenue": /\bcontratos\b|cada contrato|\bcontracts\b|every contract/,
+  "handover-demo": /traspas|faltan datos|datos (sin rellenar|incompletos)|handover|hand-?off|missing (data|fields)/,
+  "job-hunt-copilot": /documentos|curriculums|candidatos|documents|resumes|candidates/,
+  "mail-autopilot": /\bcorreos?\b|bandeja|\be-?mails?\b|inbox/,
+  "quant-vol-stack": /\bmodelos?\b|prediccion|\bmodels?\b|forecast|backtest/,
+  oleacarb: /residuos?\b|\bwaste\b/,
+  "machined-part": /fabricar|mecaniza|\bplanos?\b|\bpiezas?\b|manufactur|machining/,
+  portfolio: /nuestra (web|pagina)|our (web ?)?site/,
+  motionforge: /\bvideos?\b|animacion|animation/,
+};
+const OURS = /\b(nosotros|nuestr[oa]s?|tenemos|perdemos|hacemos|gastamos|tardamos|recibimos|pagamos|mi (equipo|empresa)|nos (pasa|cuesta|lleva|falta|llegan)|we|our|my (team|company))\b/;
 const JOBS: Record<string, string> = { prophero: "prophero", "grupo-lalala": "lalala", induforum: "induforum", "classy-night-society": "classy" };
 
 const T = {
@@ -51,6 +72,8 @@ const T = {
     contact: `Su correo es ${profile.email}. Al final de la página están su LinkedIn y su GitHub, y en [su tarjeta](${cardPath("es")}) puedes guardar el contacto.`,
     since: (x: string) => `Trabaja desde ${x}, a la vez que estudia.`,
     projects: (n: number, x: string) => `Hay ${n}. Para empezar: ${x}.`,
+    near: (x: string) => `Para algo así construyó ${x}`,
+    solves: (n: number) => `Hay ${n} problemas que se ha encontrado, con lo que construyó para cada uno. Marca los que te suenen:`,
     hello: "Hola. Pregunta por un proyecto, una herramienta, una empresa o su experiencia.",
     y: "y",
   },
@@ -64,6 +87,8 @@ const T = {
     contact: `His email is ${profile.email}. His LinkedIn and GitHub are at the bottom of the page, and you can save his contact from [his card](${cardPath("en")}).`,
     since: (x: string) => `He has been working since ${x}, alongside his degree.`,
     projects: (n: number, x: string) => `There are ${n}. To start with: ${x}.`,
+    near: (x: string) => `For something like that he built ${x}`,
+    solves: (n: number) => `There are ${n} problems he has come across, with what he built for each. Tick the ones that sound familiar:`,
     hello: "Hello. Ask about a project, a tool, a company or his experience.",
     y: "and",
   },
@@ -90,6 +115,10 @@ export function localAnswer(question: string, lang: Locale, ready: Ready[]): Loc
 
   // lo que no está en la web no se intenta
   if (has(/salari|sueldo|\bcobra|\bpaid\b|telefono|\bmovil\b|\bphone|whatsapp|\bdireccion\b|\baddress\b|\bedad\b|how old|cuantos anos tiene\b(?!.*experien)|nota media|expediente|\bgpa\b|average grade|\bnovi[ao]\b|\bpareja\b|girlfriend|boyfriend|politic|religi/)) return { text: `${t.private} ${t.ask}` };
+  // quien cuenta un problema suyo: el proyecto que resuelve uno parecido
+  const near = has(OURS) ? solved.filter((w) => TROUBLE[w.id]?.test(q)).slice(0, 2) : [];
+  if (near.length) return { text: `${near.map((w) => `${t.near(link(w.id, lang))}. ${w.line[lang]} ${t.state}: ${STATES[w.state][lang].toLowerCase()}.`).join(" ")} [${problems.name[lang]}](${problemsPath(lang)}?tengo=${near.map((w) => w.id).join(".")}).` };
+  if (has(/que problemas?\b|(en que|como) .{0,14}ayudar|servicios|que (podria|puede) hacer (por|para)|(what|which) problems?\b|(can|could) he (help|do for)|\bservices\b/)) return { text: `${t.solves(solved.length)} [${problems.name[lang]}](${problemsPath(lang)}).` };
   if (has(/encaj|\bfit\b|\bvacante|(mi|nuestra|la|una) oferta|job posting|job description|\bopening\b/)) return prepared("fit");
   if (has(/\bcv\b|curricul|\bresume\b/)) return prepared("cv");
   if (has(/\bpdf\b|dossier|descarg|download|imprimi|\bprint\b/)) return { text: `[${v2.dossier.title[lang]}](${dossierPath(lang)}). ${v2.dossier.lead[lang]}` };

@@ -9,6 +9,7 @@ export const revenueDashboard: Work = {
   fields: ["data"],
   state: "review",
   from: "2026-11",
+  pain: { area: "money", es: "Nuestra hoja dice una cosa y la de Finanzas, otra.", en: "Our spreadsheet says one thing and Finance's says another." },
   before: { es: "Para cuadrar dos hojas había que ponerlas una al lado de la otra.", en: "Reconciling two spreadsheets meant putting them side by side." },
   now: { es: "Las dos se leen solas y cada diferencia sale como un aviso.", en: "Both are read automatically and every difference shows up as an alert." },
   problem: {

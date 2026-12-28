@@ -1,12 +1,13 @@
 import { profile, refLabels } from "@/content/profile";
 import { notes } from "@/content/notes";
 import { FIELDS, STATES, works } from "@/content/projects";
+import { solved } from "@/content/problems";
 import { questions } from "@/content/questions";
 import { roles } from "@/content/roles";
 import { has, isTodo, type DateISO } from "@/content/types";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric, isSkill } from "@/lib/metrics";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, questionsPath, rolePath } from "@/lib/site";
+import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath } from "@/lib/site";
 import { experience, stackLabel } from "@/lib/works";
 import { idsFor, type Site } from "./site";
 import { bookingEnabled } from "./tools";
@@ -41,6 +42,7 @@ function pages() {
     `- His CV on one page: ${cvPath("en")} · ${cvPath("es")} (the PDF is only in English)`,
     `- The highlights in one minute, nine scenes that play by themselves: ${minutePath("en")} · ${minutePath("es")}`,
     `- What an interviewer would ask him, answered by him (${questions.map((x) => `${x.q.en} ${x.short.en}`).join(" ")}): ${questionsPath("en")} · ${questionsPath("es")}`,
+    `- His projects by the problem they solve, to tick the ones that sound familiar and write to him with them. When a visitor describes a problem like one of these, point to its project: ${solved.map((w) => `[${w.id}] ${w.pain.en}`).join(" ")} ${problemsPath("en")} · ${problemsPath("es")}`,
     `- A PDF with the projects the visitor picks, one sheet each (or the set for a kind of job): ${dossierPath("en")} · ${dossierPath("es")}`,
     `- Every interactive demo on the site, one for each project and note: ${labPath("en")} · ${labPath("es")}`,
     `- His card, to save his contact or show a QR code: ${cardPath("en")} · ${cardPath("es")}`,

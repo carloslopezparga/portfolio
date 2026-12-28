@@ -9,6 +9,7 @@ export const launchReadiness: Work = {
   fields: ["automation", "data"],
   state: "live",
   from: "2026-11",
+  pain: { area: "track", es: "No sabemos qué falta para lanzar, ni si llegamos a la fecha.", en: "We do not know what is missing before launch, or whether we will make the date." },
   before: { es: "Lo que sabía cada equipo estaba en su hoja.", en: "What each team knew was in its own spreadsheet." },
   now: { es: "Todo se ve en un sitio, que se actualiza solo cada mañana.", en: "It all shows in one place, updated by itself every morning." },
   problem: {

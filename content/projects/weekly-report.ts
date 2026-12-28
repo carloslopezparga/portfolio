@@ -9,6 +9,7 @@ export const weeklyReport: Work = {
   fields: ["automation", "ai"],
   state: "live",
   from: "2026-11",
+  pain: { area: "repeat", es: "Cada semana alguien pierde una mañana escribiendo el informe.", en: "Every week someone loses a morning writing the report." },
   before: { es: "El informe se montaba a mano cada semana.", en: "The report was put together by hand every week." },
   now: { es: "Sale solo cada lunes, y hasta el último momento se puede corregir o parar.", en: "It goes out by itself every Monday, and can be edited or stopped until the last moment." },
   problem: {

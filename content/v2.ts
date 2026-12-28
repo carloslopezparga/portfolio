@@ -351,6 +351,7 @@ export const v2 = {
     /** {x}: el nombre del proyecto */
     subject: { en: "About {x}", es: "Sobre {x}" },
     print: { en: "Save this page as a PDF", es: "Guardar esta ficha en PDF" },
+    pains: { en: "Other problems like this", es: "Otros problemas parecidos" },
     links: { site: { en: "Website", es: "Web" }, demo: { en: "Open the demo", es: "Abrir la demo" }, film: { en: "Watch the film", es: "Ver el vídeo" }, code: { en: "Code", es: "Código" } },
   },
   /** Rótulos sobre las figuras. Son un apoyo visual: el texto de la sección ya lo cuenta. */

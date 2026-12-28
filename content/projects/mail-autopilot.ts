@@ -9,6 +9,7 @@ export const mailAutopilot: Work = {
   fields: ["automation", "ai"],
   state: "building",
   from: "2026-10",
+  pain: { area: "repeat", es: "El correo se come la primera hora del día.", en: "Email eats up the first hour of the day." },
   before: { es: "Revisar el correo cada día, por si había algo importante.", en: "Checking email every day, in case something mattered." },
   now: { es: "Un solo resumen al día, en la propia bandeja.", en: "One summary a day, in the inbox itself." },
   problem: {

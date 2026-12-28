@@ -8,6 +8,7 @@ export const machinedPart: Work = {
   where: { es: "Fabricación, ETSII-UPM", en: "Manufacturing, ETSII-UPM" },
   fields: ["engineering"],
   state: "done",
+  pain: { area: "decide", es: "Tenemos el plano, pero no sabemos cuánto costaría la pieza.", en: "We have the drawing, but no idea what the part would cost." },
   before: { es: "Un plano dice cómo tiene que quedar la pieza, no cómo se hace.", en: "A drawing says what the part should look like, not how to make it." },
   now: { es: "Cuatro fases definidas, con sus planos, sus tiempos y su coste.", en: "Four defined phases, with their drawings, times and cost." },
   problem: {

@@ -464,6 +464,35 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .faq nav.row + .row { margin-top: clamp(72px, 12svh, 128px); }
 .faq .index a { padding: 13px 0; }
 .faq .index li:first-child a { padding-top: 0; }
+/* los problemas: cada uno marcado es una bola, y la barra de abajo las cuenta */
+.pains .row + .row { margin-top: clamp(56px, 9svh, 100px); }
+.pains + .row { margin-top: clamp(64px, 11svh, 120px); }
+.pains li { padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.pains li:first-child { padding-top: 0; }
+.pain { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 18px; cursor: pointer; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.25; letter-spacing: -0.015em; text-wrap: pretty; }
+.pain input { position: absolute; top: 0; left: 0; width: 26px; height: 26px; margin: 0; opacity: 0; cursor: pointer; scroll-margin-block: calc(var(--hd) + 24px) 160px; }
+.pain i { position: relative; width: 26px; height: 26px; margin-top: calc((1.25em - 26px) / 2); border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-2); transition: box-shadow 0.2s; }
+.pain i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 5%, #cfd8e3 22%, #8492a5 54%, #39465a 82%, #5f6e83 100%); scale: 0; transition: scale 0.4s var(--out); }
+.pain input:checked + i::after { scale: 1.02; }
+.pain input:focus-visible + i { outline: 2px solid var(--signal); outline-offset: 3px; }
+@media (hover: hover) { .pain:hover i { box-shadow: inset 0 0 0 2px var(--signal); } }
+.cure { display: grid; gap: 6px; margin: 10px 0 0 44px; font-size: 17.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.row .cure a { scroll-margin-block: calc(var(--hd) + 24px) 160px; font-weight: 500; color: var(--paper-ink); text-decoration-color: var(--rule); transition: text-decoration-color 0.2s; }
+.row .cure a:hover { text-decoration-color: var(--signal); }
+.cure-at { display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 16px; }
+.tally { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; margin-top: clamp(40px, 7svh, 72px); padding: 16px 24px; border-radius: 3px; background: var(--navy-2); color: #eef2f7; --signal: #8accec; --ink-2: #b6c1cf; }
+.tally[data-on] { position: sticky; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 3; box-shadow: 0 10px 36px rgb(8 13 22 / 0.3); }
+.tally p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 18px; }
+.tally .acts { align-items: center; gap: 6px 24px; }
+.tally-balls { display: flex; gap: 4px; }
+.tally-balls i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff 0 5%, #cfd8e3 22%, #8492a5 54%, #39465a 82%, #5f6e83 100%); animation: ball 0.4s var(--out); }
+@keyframes ball { from { scale: 0; } }
+@media (max-width: 760px) {
+  .tally { padding: 14px 18px 8px; gap: 4px 14px; }
+  .tally:not([data-on]) { padding-block: 16px; }
+  .tally .acts { display: contents; }
+  .tally-balls { display: none; }
+}
 .say-big { font-size: clamp(22px, 2vw, 29px); font-weight: 300; line-height: 1.32; letter-spacing: -0.015em; text-wrap: pretty; }
 .sheet-box { min-height: 470px; display: grid; align-content: start; gap: 16px; }
 .sheet { padding: clamp(20px, 2.4vw, 36px); background: var(--paper); color: var(--paper-ink); --ink-2: var(--paper-2); --rule: var(--paper-rule); --signal: var(--paper-signal); border-radius: 2px; }
@@ -688,6 +717,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .only-print { display: none; }
 .asks .acts { margin-top: 4px; }
 .asks .btn-ink { margin: 0; min-height: 48px; text-decoration: none; }
+.asks .acts { align-items: center; gap: 12px 14px; }
+.asks .btn-line + .btn-txt { margin-inline-start: 8px; }
+@media (max-width: 760px) { .asks .btn-line + .btn-txt { margin: 0; } }
 .btn-line { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; background: none; border: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--paper-ink); font-size: 16px; font-weight: 500; transition: background-color 0.2s; }
 .btn-line:hover { background: #e4e9ee; }
 
