@@ -24,6 +24,7 @@ export function Education({ lang, cv }: { lang: Lang; cv?: boolean }) {
           <p className="when">{formatRange(upm.start, upm.end, lang)}</p>
           <div>
             <p>{t(upm.degree)}</p>
+            {cv ? <p>{t(v2.cv.rank)}</p> : null}
             <ul className="pts">
               <li>{t(v2.education.honours)}</li>
               <li data-target-id="erasmus">{t(v2.education.exchange)}</li>
@@ -58,6 +59,7 @@ export function Education({ lang, cv }: { lang: Lang; cv?: boolean }) {
             <p>
               {t(school.degree)}. {[...chips(school), ...chips(upm).filter((c) => c.startsWith("EvAU"))].join(". ").replace("EvAU ", "EvAU\u00a0")}.
             </p>
+            {cv ? <p>{t(v2.cv.school)}</p> : null}
           </div>
         </article>
       </div>

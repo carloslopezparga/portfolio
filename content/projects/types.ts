@@ -59,7 +59,8 @@ export interface Work {
   steps: Point[];
   /** Decisiones que lo explican (de 2 a 4): qué y por qué. */
   choices: Point[];
-  figures?: Metric[];
+  /** `prefix` y `suffix` pueden cambiar con el idioma: 71,24 M€ y €71.24M. */
+  figures?: (Omit<Metric, "prefix"> & { prefix?: string | L })[];
   /** De dónde salen las cifras. */
   source?: L;
   /** Lo que no hace, o lo que no demuestra. */

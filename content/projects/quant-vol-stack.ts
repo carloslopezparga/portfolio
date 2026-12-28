@@ -59,7 +59,7 @@ export const quantVolStack: Work = {
     es: "No demuestra beneficios, y el simulador es optimista: ejecuta al precio que acaba de leer, sin latencia ni cola. Nada de esto es asesoramiento financiero.",
     en: "It does not show profit, and the simulator is optimistic: it fills at the price it has just read, with no latency or queue. None of this is financial advice.",
   },
-  stack: ["python", "stats", { label: "HAR" }, { label: "t de Student" }, { label: "WebSockets" }, { label: "pytest" }],
+  stack: ["python", "stats", { label: "HAR" }, { label: "WebSockets" }, { label: "pytest" }],
   links: [
     { kind: "demo", url: { es: "https://motionforge-gamma.vercel.app/taller/quant-vol-stack#panel", en: "https://motionforge-gamma.vercel.app/workshop/quant-vol-stack#panel" } },
     { kind: "code", url: "https://github.com/carloslopezparga/quant-vol-stack" },

@@ -45,7 +45,7 @@ export const oleacarb: Work = {
   ],
   figures: [
     { value: 4071, label: { es: "t/año de hard carbon", en: "t/yr of hard carbon" } },
-    { value: 71.24, decimals: 2, suffix: "\u00a0M€", label: { es: "inversión en la planta (±30\u00a0%)", en: "plant investment (±30%)" } },
+    { prefix: { es: "", en: "€" }, value: 71.24, decimals: 2, suffix: { es: "\u00a0M€", en: "M" }, label: { es: "inversión en la planta (±30\u00a0%)", en: "plant investment (±30%)" } },
     { value: 13.59, decimals: 2, suffix: { en: "%", es: "\u00a0%" }, label: { es: "TIR real del proyecto", en: "real project IRR" } },
   ],
   source: {

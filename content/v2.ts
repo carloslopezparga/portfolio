@@ -41,7 +41,8 @@ export const v2 = {
     contact: { en: "Contact", es: "Contacto" },
   },
   hero: {
-    who: { en: "I study Industrial Engineering at ETSII-UPM and work at PropHero as a Tech Operations Intern.", es: "Estudio Ingeniería Industrial en la ETSII-UPM y trabajo en PropHero como Tech Operations Intern." },
+    // \u2060: que «ETSII-UPM» no se parta en dos renglones
+    who: { en: "I study Industrial Engineering at ETSII-\u2060UPM and work at PropHero as a Tech Operations Intern.", es: "Estudio Ingeniería Industrial en la ETSII-\u2060UPM y trabajo en PropHero como Tech Operations Intern." },
     now: { en: "Based in Madrid. Open to internships in 2027.", es: "Vivo en Madrid. Busco prácticas para 2027." },
     /** {n}: cuántos hay en content/projects */
     work: { en: "See the {n} projects", es: "Ver los {n} proyectos" },
@@ -130,6 +131,9 @@ export const v2 = {
     /** {n}: cuántos hay */
     all: { en: "See all {n}", es: "Ver los {n}" },
     courses: { en: "Courses", es: "Asignaturas" },
+    /** lo que el CV en PDF cuenta de los estudios y la portada no */
+    rank: { en: "UPM ranks first in Spain for Engineering and Technology (QS by Subject 2026).", es: "La UPM es la primera de España en Ingeniería y Tecnología (QS por materias, 2026)." },
+    school: { en: "Selected by the Chemistry Department for the Chemistry Olympiad (2022), and elected class delegate.", es: "Seleccionado por el departamento de Química para la Olimpiada de Química (2022) y elegido delegado de clase." },
     tools: { en: "Tools", es: "Herramientas" },
     also: { en: "Other", es: "Otras" },
     off: { en: "Outside work", es: "Fuera del trabajo" },
@@ -233,7 +237,7 @@ export const v2 = {
   } satisfies Record<string, L>,
   education: {
     title: { en: "Education", es: "Formación" },
-    honours: { en: "Matrícula de Honor, the top distinction, in Statistics and in Design of Experiments and Regression.", es: "Matrícula de Honor en Estadística y en Diseño de Experimentos y Regresión." },
+    honours: { en: "Matrícula de Honor, the top distinction (at most 5% of each class), in Statistics and in Design of Experiments and Regression.", es: "Matrícula de Honor, que se da como mucho al 5\u00a0% de cada clase, en Estadística y en Diseño de Experimentos y Regresión." },
     exchange: { en: "Exchange at École des Ponts ParisTech, September to December 2027.", es: "Intercambio en la École des Ponts ParisTech, de septiembre a diciembre de 2027." },
   },
   skills: {
