@@ -1,6 +1,6 @@
 # Los proyectos: añadir uno o ponerlo al día
 
-Cada proyecto es **un archivo**: `content/projects/<id>.ts`. De esa ficha salen solas la galería de la portada, los filtros, el buscador, la vista en lista, su página en los dos idiomas, el enlace desde el trabajo en que se hizo, el «siguiente proyecto», lo que contesta el agente, su hoja del dossier y las pruebas de «¿Encajo en tu oferta?». No hay que tocar ninguna página.
+Cada proyecto es **un archivo**: `content/projects/<id>.ts`. De esa ficha salen solas la galería de la portada, los filtros, el buscador, la vista en lista, su página en los dos idiomas, el enlace desde el trabajo en que se hizo, el «siguiente proyecto», lo que contesta el agente, su hoja del dossier, su sitio entre los problemas y las pruebas de «¿Encajo en tu oferta?». No hay que tocar ninguna página.
 
 Las imágenes tampoco se hacen a mano: al subir la ficha a una rama, [un robot](../../.github/workflows/imagenes.yml) hace las que falten y las añade a esa misma rama. Con la PR abierta, [otro](../../.github/workflows/comprobar.yml) repasa el código, lo que contesta el agente y la v2 entera en un navegador.
 
@@ -26,6 +26,7 @@ En local, lo mismo es `npm run proyecto` (las imágenes; hace falta Chrome y ffm
 
 ### Lo que lo mejora, si toca
 
+- **El problema que quita**, si lo tiene más gente: `pain`, en una frase y en boca de quien lo sufre («Nuestra hoja dice una cosa y la de Finanzas, otra»), con el grupo al que va. Con eso sale en la [página de los problemas](README.md#los-proyectos-por-el-problema-que-resuelven).
 - **Su figura.** En [`components/v2/world/stations.ts`](../../components/v2/world/stations.ts), una línea con el `id` y una de las figuras de `world/figures/`. Sin esa línea sale una de reserva.
 - **Si es de PropHero**, `place: "prophero"` la pone en su filtro y en su puesto. El «6» de proyectos en marcha está en `content/v2.ts` (`jobs`): subirlo también.
 - **Sus capturas**, si tiene algo público que enseñar: `shots` en la ficha y `node scripts/v2/captura.mjs <id> <nombre> <dirección o imagen>`. La primera es la que sale en su hoja del dossier. Valen más que cualquier adjetivo. Si los datos son de ejemplo, el pie lo dice.
@@ -41,7 +42,7 @@ Desde GitHub: *Actions → Imágenes → Run workflow*, con la rama y los nombre
 Con esto basta para pedírsela a Claude:
 
 - Qué hace, en una frase, y dónde se hizo.
-- Qué pasaba antes y qué pasa ahora.
+- Qué pasaba antes y qué pasa ahora. Y cómo se quejaría de ello quien lo tiene.
 - Cómo funciona, en tres a cinco pasos.
 - Dos a cuatro decisiones que alguien podría discutir, y por qué se tomaron.
 - En qué punto está de verdad, y qué no hace.
