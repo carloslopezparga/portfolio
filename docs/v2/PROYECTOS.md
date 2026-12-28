@@ -23,11 +23,16 @@ Abrir su ficha y cambiar lo que haya cambiado. Lo normal son tres cosas:
    node scripts/v2/render.mjs giros <id>
    ```
 6. Si pide tocarse, su pieza interactiva: un archivo en `components/v2/demos/`, su nombre en `DemoId` (`content/projects/types.ts`) y en `demos/index.tsx`, y `demo: "<nombre>"` en la ficha. Los mandos y las gráficas están en `demos/kit.tsx`. Es opcional.
-7. Comprobarlo:
+7. Si tiene algo público que enseñar, sus capturas: `shots` en la ficha y la imagen con
+   ```bash
+   node scripts/v2/captura.mjs <id> <nombre> <dirección o imagen>
+   ```
+   Valen más que cualquier adjetivo. Si los datos son de ejemplo, el pie lo dice.
+8. Comprobarlo:
    ```bash
    npm run check:agent
    npm run build && npx next start -p 3100
-   SOLO=galeria,proyectos,piezas node scripts/v2/check.mjs
+   SOLO=ancho,galeria,proyectos,capturas,piezas node scripts/v2/check.mjs
    ```
 
 ## Qué hay que saber para escribir la ficha

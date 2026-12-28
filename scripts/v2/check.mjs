@@ -1,13 +1,13 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * las páginas de todos los proyectos y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
+ * las páginas de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
  * errores, y que, cuando no puede ir, queden las fotos. Sale con código 1 si algo falla.
  *
  *   npm i --no-save playwright axe-core      (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */

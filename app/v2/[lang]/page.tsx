@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { MotionButton } from "@/components/v2/Chrome";
 import { CopyEmail } from "@/components/v2/CopyEmail";
 import { Demo } from "@/components/v2/demos";
@@ -9,7 +9,7 @@ import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import type { HOME } from "@/components/v2/stops";
 import { profile } from "@/content/profile";
-import { STATES, works } from "@/content/projects";
+import { STATES, work, works } from "@/content/projects";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { bookingUrl } from "@/lib/booking";
@@ -129,6 +129,15 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 {t(s.lead)}
               </h3>
               <p className="lead">{t(s.text)}</p>
+              <p className="seen">
+                {t(v2.method.seen)}{" "}
+                {s.proof.map((id, i) => (
+                  <Fragment key={id}>
+                    {i ? ", " : null}
+                    <Link href={workPath(lang, id)}>{t(work(id)!.name)}</Link>
+                  </Fragment>
+                ))}
+              </p>
             </Act>
           ))}
         </div>

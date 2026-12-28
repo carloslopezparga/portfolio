@@ -162,6 +162,9 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .role { font-size: 19px; font-weight: 500; line-height: 1.4; }
 .role span { display: block; margin-top: 2px; font-size: 16px; font-weight: 400; color: var(--ink-2); }
 .act .name + .role { margin-top: -10px; }
+.seen { color: var(--ink-2); }
+.seen a { color: var(--ink); text-decoration-color: rgb(206 220 238 / 0.45); transition: text-decoration-color 0.2s; }
+.seen a:hover { text-decoration-color: var(--signal); }
 .fig-note { padding-top: 14px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 .formats { display: grid; gap: 14px; }
 .formats video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--navy-2); }
