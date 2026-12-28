@@ -1,0 +1,34 @@
+name: prueba temporal v2 en iPhone y iPad
+on:
+  push:
+    branches: [claude/prueba-v2-mac]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, que: "iPad Air 11-inch (M3)" }
+          - { os: macos-14, que: "iPhone SE (3rd generation)" }
+          - { os: macos-15, que: "iPhone 16 Pro Max" }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && for i in 1 2 3; do npm run build && break; sleep 20; done
+      - run: |
+          set +e
+          (npx next start -p 3100 > /tmp/a.log 2>&1 &) ; sleep 8; mkdir -p resultados; export OUT=$PWD/resultados
+          RT=$(xcrun simctl list runtimes ios available | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+' | tail -1); xcrun simctl list runtimes > resultados/modelo.txt
+          D=$(xcrun simctl create prueba "${{ matrix.que }}" $RT); echo "${{ matrix.que }} $RT $D" >> resultados/modelo.txt
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b | tail -1; sleep 45
+          export PASOS="$(cat scripts/prueba/pasos.json)"
+          node scripts/prueba/paseo.mjs ios "xcrun simctl io $D screenshot %" "xcrun simctl openurl $D http://localhost:3200/_hola" 2700
+          for f in resultados/*.png; do sips -Z 1100 "$f" >/dev/null; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "res-${{ strategy.job-index }}", path: resultados }
