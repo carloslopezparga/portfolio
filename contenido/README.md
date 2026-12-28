@@ -7,7 +7,7 @@ Aquí están los textos de la versión nueva del portfolio (`/es/v2` y `/v2`). S
 1. Abre el archivo ([¿cuál?](#qué-archivo-es)) y pulsa el lápiz.
 2. Cambia el texto. Pestaña **Preview** para ver cómo queda.
 3. **Commit changes…** → **Create a new branch… and start a pull request** → **Propose changes** → **Create pull request**.
-4. Espera a que la lista de comprobaciones esté en verde. Tarda unos veinte minutos. En la misma página, Vercel deja un enlace para ver la web con tu cambio.
+4. Espera a que la lista de comprobaciones esté en verde. Tarda unos siete minutos. En la misma página, Vercel deja un enlace para ver la web con tu cambio.
 5. **Merge pull request**. En dos o tres minutos está publicado.
 
 Si algo no se entiende, la primera comprobación («Código, agente y fichas») se pone en rojo y dice el archivo, la línea y cómo arreglarlo: *«en validasión» no vale en «Estado». ¿Querías decir «En validación»?* Mientras tanto no cambia nada en la web.
