@@ -1,7 +1,7 @@
 // De contenido/ (los textos, en Markdown) a content/generado/ (lo mismo, como lo lee la web). Corre solo al instalar, antes de
 // compilar y antes de cada comprobación; en `npm run dev`, cada vez que se guarda un texto. Lo generado no se sube al repositorio.
 //   npm run contenido
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Avisos } from "./leer.mjs";
@@ -59,6 +59,8 @@ export function compilar() {
   let cambios = 0;
   if (!avisos.fallos.length) {
     mkdirSync(A, { recursive: true });
+    // lo que quedara de otra rama
+    for (const f of readdirSync(A)) if (f.endsWith(".ts") && f !== "perfil.ts" && !(f.slice(0, -3) in sale)) rmSync(path.join(A, f));
     for (const [archivo, [nombre, importa, tipo, valor]] of Object.entries(sale)) cambios += escribe(`${archivo}.ts`, `${importa}\n`, `export const ${nombre}: ${tipo}[] = ${JSON.stringify(valor, null, 1)};`);
   }
   return { avisos, cambios };
