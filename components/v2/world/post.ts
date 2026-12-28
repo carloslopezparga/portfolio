@@ -172,8 +172,7 @@ export class Post {
     this.r.render(this.scene, this.cam);
   }
 
-  /** Con screen a false hace todo el trabajo menos enseñarlo: para que la gráfica se prepare sin que la página espere. */
-  render(scene: Scene, camera: PerspectiveCamera, time: number, screen = true) {
+  render(scene: Scene, camera: PerspectiveCamera, time: number) {
     const r = this.r;
     r.setRenderTarget(this.main);
     r.clear();
@@ -218,23 +217,23 @@ export class Post {
     u.b1.value = this.levels[0].texture;
     u.b2.value = this.levels[1].texture;
     u.uTime.value = time;
-    this.pass(this.out, screen ? null : this.levels[this.n - 1]);
+    this.pass(this.out, null);
+  }
+
+  /** Las pasadas propias, en el orden en que se usan. */
+  get passes() {
+    return [this.occ, this.comp, this.down, this.up, this.out].filter((m) => m !== null);
   }
 
   /**
-   * Compila en paralelo lo que se dibuja en la escena y, con passes, también las pasadas propias. Se hace apuntando al mismo
-   * destino en el que se va a dibujar: three guarda un programa por espacio de color, y si no, compila otro que no se usa.
+   * Compila en paralelo un trozo de la escena o una pasada propia, sin esperar a que acabe. Se hace apuntando al mismo destino
+   * en el que se va a dibujar: three guarda un programa por espacio de color, y si no, compila otro que no se usa.
    */
-  async compile(what: Object3D, camera: PerspectiveCamera, scene: Scene, passes = false) {
+  compile(what: Object3D | RawShaderMaterial, camera: PerspectiveCamera, scene: Scene): Promise<unknown> {
     this.r.setRenderTarget(this.main);
-    const jobs = [this.r.compileAsync(what, camera, scene)];
-    if (passes) {
-      const s = new Scene();
-      for (const m of [this.occ, this.comp, this.down, this.up, this.out]) if (m) s.add(new Mesh(this.tri.geometry, m));
-      jobs.push(this.r.compileAsync(s, camera));
-    }
+    const job = what instanceof RawShaderMaterial ? this.r.compileAsync(new Mesh(this.tri.geometry, what), camera) : this.r.compileAsync(what, camera, scene);
     this.r.setRenderTarget(null);
-    await Promise.all(jobs).catch(() => {});
+    return job.catch(() => {});
   }
 
   /** Dibuja la escena en una esquina de 2 × 2 píxeles que nadie ve: la gráfica prepara lo que le falta con el mismo formato que usará luego. */
@@ -246,6 +245,24 @@ export class Post {
     this.main.scissor.set(0, 0, this.main.width, this.main.height);
     this.main.scissorTest = false;
     this.r.setRenderTarget(null);
+  }
+
+  /** Lo mismo con una pasada. La última va al lienzo, que tiene otro formato. */
+  primePass(m: RawShaderMaterial) {
+    const to = m === this.out ? null : this.flat;
+    if (to) {
+      to.scissor.set(0, 0, 2, 2);
+      to.scissorTest = true;
+    } else {
+      this.r.setScissor(0, 0, 2, 2);
+      this.r.setScissorTest(true);
+    }
+    this.pass(m, to);
+    if (to) {
+      to.scissor.set(0, 0, to.width, to.height);
+      to.scissorTest = false;
+      this.r.setRenderTarget(null);
+    } else this.r.setScissorTest(false);
   }
 
   dispose() {
