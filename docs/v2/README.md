@@ -46,6 +46,26 @@ Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya e
 
 Todo lo que reconoce está en `content/fit.ts`: por cada tema, con qué palabras lo piden las ofertas y dónde se ve. Las pruebas salen de las fichas: al añadir un proyecto que nombre Python, sale solo en Python. Lo que no está en la web también se busca, para que salga como ausente; si un día deja de faltar (Power BI, por ejemplo), basta con ponerle su prueba. Cómo lee (títulos de la oferta, valorables, beneficios), en `lib/fit.ts`. Después de tocar cualquiera de los dos, `npm run check:fit`.
 
+## El dossier: los proyectos en un PDF
+
+`/es/v2/dossier` y `/v2/dossier`: se elige para qué puesto es, o se marcan los proyectos uno a uno, y sale un PDF con una portada, una hoja A4 por proyecto y una última con la trayectoria. Se guarda desde el diálogo de imprimir del navegador. Pesa alrededor de 1 MB.
+
+![Cuatro páginas del dossier](muestras/dossier.jpg)
+
+**Para una candidatura:** en «Para quién es» se escribe el nombre de la empresa y sale en la portada. No va en el enlace ni se guarda. Desde «¿Encajo en tu oferta?» hay un enlace al dossier con los proyectos que mejor encajan con esa oferta.
+
+Lo elegido va en la dirección, así que se puede mandar ya montado: `?puesto=<id de content/roles.ts>` o `?fichas=<id>.<id>`, en el orden en que tienen que salir.
+
+Las hojas (`components/v2/Leaf.tsx`) salen de las fichas y del perfil, sin textos propios. Todo en ellas se mide en milímetros de papel, y por eso en pantalla se ven a escala. La cabecera crece o encoge con lo que ocupe el texto, pero una ficha muy larga podría no caber: lo dice `SOLO=dossier node scripts/v2/check.mjs`, que las mide todas en los dos idiomas.
+
+## La tarjeta
+
+`/es/v2/tarjeta` y `/v2/card`: guardar el contacto en la agenda (`contacto.vcf`, solo con lo que ya es público), un código QR que abre la página que se elija y diez tarjetas de 85 × 55 mm por hoja, a doble cara y con marcas de corte. En el móvil el código sale grande y la pantalla no se apaga, para enseñarlo en una feria o en un evento.
+
+![Las dos caras de la tarjeta](muestras/tarjeta.jpg)
+
+El código lo dibuja `lib/qr.ts`, sin dependencias. Lleva la dirección de la web en ese momento: **antes de imprimir tarjetas en papel, que esté decidido el dominio.**
+
 ## El CV en una página
 
 `/es/v2/cv` y `/v2/cv`: experiencia, proyectos escogidos, formación, herramientas, idiomas y voluntariado, seguidos y sin figuras ni 3D. Es para quien solo quiere el CV, y es la versión en español: el PDF que se descarga, el de Carlos, está en inglés. Se imprime en dos hojas.
@@ -81,19 +101,20 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 
 - **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola junto a la presentación, en el ordenador, y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
-- Después de tocar una figura, rehacer sus fotos: `node scripts/v2/render.mjs fotos <parada>` y, si es de un proyecto, también `portadas <proyecto>` y `giros <proyecto>` (el vídeo de la portada al pasar el ratón). El resto de comandos, en la cabecera del script.
+- Después de tocar una figura, rehacer sus fotos: `node scripts/v2/render.mjs fotos <parada>` y, si es de un proyecto, también `portadas <proyecto>` (hace a la vez la del dossier) y `giros <proyecto>` (el vídeo de la portada al pasar el ratón). El resto de comandos, en la cabecera del script.
 
 ## Muestras
 
 En [`muestras/`](muestras/):
 
 - `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV y «¿Encajo en tu oferta?».
+- `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
 - `portada.mp4` y `medida.mp4`: dos figuras en movimiento.
 - `opciones-acento.jpg`: el mismo diseño con tres acentos. Está puesto el A. Para cambiarlo: `HEX.signal` en `components/v2/world/util.ts`, `--signal` en `app/v2/v2.css` y rehacer las fotos.
