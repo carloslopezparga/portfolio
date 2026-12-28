@@ -189,7 +189,7 @@ export const roles: Role[] = [
     name: { es: "Ingeniería industrial", en: "Industrial engineering" },
     line: { es: "Del plano al coste, y del modelo a la planta.", en: "From drawing to cost, and from model to plant." },
     lead: { es: "Estudio en la ETSII-UPM y llevo lo que estudio a algo que se pueda comprobar.", en: "I study at ETSII-UPM and turn what I study into something that can be checked." },
-    jobs: { es: "Ingeniería de procesos, energía, fabricación", en: "Process engineering, energy, manufacturing" },
+    jobs: { es: "ingeniería de procesos, energía, fabricación", en: "process engineering, energy, manufacturing" },
     stop: "machined-part",
     figure: w("machined-part").figure,
     proof: [
@@ -215,7 +215,7 @@ export const roles: Role[] = [
       { text: { es: "Intercambio en la École des Ponts ParisTech, de septiembre a diciembre de 2027.", en: "Exchange at École des Ponts ParisTech, September to December 2027." }, at: "education" },
       { text: { es: "Entre las asignaturas, Ingeniería de Control, Dinámica de Sistemas y Sistemas de Producción.", en: "Courses include Control Engineering, System Dynamics and Production Systems." }, at: "education" },
     ],
-    stack: ["python", { label: "Excel" }, { label: "CAD" }, { label: "Sinergym" }, { label: "EnergyPlus" }, { label: "three.js" }],
+    stack: ["python", { label: "Excel" }, { label: "CAD" }, { label: "MATLAB" }, { label: "three.js" }],
     more: [w("quant-vol-stack"), w("launch-readiness"), w("payout-system")],
   },
   {
