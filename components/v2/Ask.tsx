@@ -1,23 +1,40 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
+import { work } from "@/content/projects";
 import { v2 } from "@/content/v2";
 import { MAX_MESSAGES, MAX_QUESTION } from "@/lib/agent/request";
 import { dispatchUI, type UIAction } from "@/lib/ui-bus";
+import { stackLabel } from "@/lib/works";
 
 export interface ReadyAnswer {
   q: string;
   a: string;
   go?: UIAction;
 }
-type Turn = { who: "you"; text: string } | { who: "it"; text: string; ready?: boolean; busy?: boolean; fail?: "offline" | "rate" | "error" | "refusal" };
+type Turn = { who: "you"; text: string } | { who: "it"; text: string; ready?: "cv" | "card"; busy?: boolean; fail?: "offline" | "rate" | "error" | "refusal" };
+
+/** Lo que se puede contestar de un proyecto con su ficha en la mano. */
+function about(id: string, lang: "en" | "es"): { name: string; list: ReadyAnswer[] } | null {
+  const w = work(id);
+  if (!w) return null;
+  const q = v2.agent.work;
+  const list: (ReadyAnswer | null)[] = [
+    { q: q.why[lang], a: `${w.problem[lang]} ${w.now[lang]}` },
+    w.role ? { q: q.part[lang], a: w.role[lang] } : null,
+    w.limits ? { q: q.limits[lang], a: `${w.limits[lang]}${w.next ? ` ${w.next[lang]}` : ""}` } : null,
+    { q: q.stack[lang], a: `${w.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
+  ];
+  return { name: w.name[lang], list: list.filter((x) => x !== null) };
+}
 
 /**
- * El panel del agente. Las preguntas de arriba tienen respuesta preparada (sale del perfil, sin IA y sin gastar nada);
- * lo que se escribe va a /api/chat, el mismo agente que la v1. La conversación no se guarda en ningún sitio.
+ * El panel del agente. Las preguntas de arriba tienen respuesta preparada (sale de los datos, sin IA y sin gastar nada): en la
+ * página de un proyecto (`page`), primero las de ese proyecto. Lo que se escribe va a /api/chat, el mismo agente que la v1. La
+ * conversación no se guarda en ningún sitio.
  */
-export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; onClose: () => void }) {
+export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; page?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
@@ -25,6 +42,15 @@ export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; ans
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const c = v2.agent;
+  const here = page ? about(page, lang) : null;
+  // las que ya se han hecho se quitan de la lista: dejan sitio a las respuestas
+  const asked = new Set(turns.map((t) => (t.who === "you" ? t.text : "")));
+  const groups = [
+    { from: "card" as const, name: here?.name ?? "", list: here?.list ?? [] },
+    { from: "cv" as const, name: "Carlos", list: here ? answers.slice(0, 2) : answers },
+  ]
+    .map((g) => ({ ...g, list: g.list.filter((r) => !asked.has(r.q)) }))
+    .filter((g) => g.list.length);
 
   useEffect(() => {
     const d = ref.current;
@@ -41,9 +67,11 @@ export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; ans
     body.current?.scrollTo({ top: body.current.scrollHeight });
   }, [turns]);
 
-  const ready = (r: ReadyAnswer) => {
-    setTurns((t) => [...t, { who: "you", text: r.q }, { who: "it", text: r.a, ready: true }]);
+  const ready = (r: ReadyAnswer, from: "cv" | "card") => {
+    setTurns((t) => [...t, { who: "you", text: r.q }, { who: "it", text: r.a, ready: from }]);
     if (r.go) window.setTimeout(() => dispatchUI(r.go!), 500);
+    // el botón pulsado desaparece: el foco pasa a la conversación, donde está la respuesta
+    window.requestAnimationFrame(() => body.current?.focus({ preventScroll: true }));
   };
 
   const send = async () => {
@@ -66,7 +94,7 @@ export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; ans
     const patch = (f: (t: Extract<Turn, { who: "it" }>) => Turn) => setTurns((t) => [...t.slice(0, -1), f(t[t.length - 1] as Extract<Turn, { who: "it" }>)]);
     const ctl = (abort.current = new AbortController());
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang }), signal: ctl.signal });
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang, site: "v2", page }), signal: ctl.signal });
       if (!res.ok || !res.body) return patch((t) => ({ ...t, busy: false, fail: res.status === 503 ? "offline" : res.status === 429 ? "rate" : "error" }));
       const rd = res.body.getReader();
       const dec = new TextDecoder();
@@ -113,7 +141,7 @@ export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; ans
             <div key={i} className="it" aria-live={i === turns.length - 1 && !t.busy ? "polite" : "off"}>
               {t.text ? <p>{t.text}</p> : null}
               {t.busy && !t.text ? <p className="dim">{c.thinking[lang]}…</p> : null}
-              {t.ready ? <p className="dim">{c.readyTag[lang]}</p> : null}
+              {t.ready ? <p className="dim">{(t.ready === "card" ? c.readyCard : c.readyTag)[lang]}</p> : null}
               {t.fail === "offline" || t.fail === "error" ? (
                 <p>
                   {c[t.fail][lang]} {mail}.
@@ -124,13 +152,20 @@ export default function Ask({ lang, answers, onClose }: { lang: "en" | "es"; ans
           ),
         )}
       </div>
-      <div className="ask-ready" role="group" aria-label={c.ready[lang]}>
-        {answers.map((r) => (
-          <button key={r.q} type="button" onClick={() => ready(r)}>
-            {r.q}
-          </button>
-        ))}
-      </div>
+      {groups.length ? (
+        <div className="ask-ready" role="group" aria-label={c.ready[lang]}>
+          {groups.map((g) => (
+            <Fragment key={g.from}>
+              {here ? <p className="dim">{c.about[lang].replace("{x}", g.name)}</p> : null}
+              {g.list.map((r) => (
+                <button key={r.q} type="button" onClick={() => ready(r, g.from)}>
+                  {r.q}
+                </button>
+              ))}
+            </Fragment>
+          ))}
+        </div>
+      ) : null}
       <form
         onSubmit={(e) => {
           e.preventDefault();

@@ -1,12 +1,14 @@
 /**
- * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado y, con
- * --directo, que el 3D pase por todas las paradas sin errores y que, cuando no puede ir, queden las fotos. Sale con
- * código 1 si algo falla.
+ * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
+ * las páginas de todos los proyectos y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
+ * errores, y que, cuando no puede ir, queden las fotos. Sale con código 1 si algo falla.
  *
  *   npm i --no-save playwright axe-core      (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
 import fs from "node:fs";
@@ -27,25 +29,54 @@ const need = (n, f = (r) => r(n)) => {
 const kind = process.env.NAVEGADOR || "chromium"; // o firefox, o webkit
 const browser = need("playwright")[kind];
 const sharp = need("sharp");
-const axe = fs.readFileSync(need("axe-core", (r) => r.resolve("axe-core/axe.min.js")), "utf8");
+const axe = fs.readFileSync(
+  need("axe-core", (r) => r.resolve("axe-core/axe.min.js")),
+  "utf8",
+);
 const args = process.argv.slice(2);
 const BASE = args.find((a) => a.startsWith("http")) ?? "http://localhost:3100";
 const paths = JSON.parse(process.env.RUTAS ?? '["/es/v2","/v2"]');
+const only = process.env.SOLO?.split(",");
+/** Una parte del repaso: si se cae, cuenta como fallo y se sigue con la siguiente. */
+const part = async (name, run) => {
+  if (only && !only.includes(name)) return;
+  const t = Date.now();
+  try {
+    await run();
+  } catch (e) {
+    say(false, `${name}: se ha parado`, e.message.split("\n")[0]);
+  }
+  console.log(`      (${name}: ${Math.round((Date.now() - t) / 1000)} s)`);
+};
 
 let bad = 0;
 const say = (ok, what, more = "") => {
   if (!ok) bad++;
   console.log(ok ? "bien " : "FALLA", what, more);
 };
-const b = await browser.launch(kind === "chromium" ? { executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=" + (process.env.ANGLE || "swiftshader"), "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : { headless: !(kind === "firefox" && process.env.DISPLAY) }); // Firefox en Linux solo tiene WebGL con pantalla (xvfb-run)
+const b = await browser.launch(
+  kind === "chromium" ? { executablePath: process.env.CHROME || undefined, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=" + (process.env.ANGLE || "swiftshader"), "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } : { headless: !(kind === "firefox" && process.env.DISPLAY) },
+); // Firefox en Linux solo tiene WebGL con pantalla (xvfb-run)
 /** Firefox no sabe imitar un móvil: se queda con el ancho. */
 const phone = (w) => (w < 500 ? { hasTouch: true, ...(kind === "firefox" ? {} : { isMobile: true }) } : {});
+/** Next deja la página anterior montada y oculta: `__v` busca solo en la que se ve. */
+const context = async (o) => {
+  const c = await b.newContext(o);
+  if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
+  return c;
+};
+/** Las páginas de los proyectos, en el orden de la galería. */
+const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
+const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
 const open = async (url, w, h, o = {}) => {
-  const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
+  const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
   p.on("console", (m) => m.type() === "error" && !/404|_vercel/.test(m.text()) && errs.push(m.text().slice(0, 200)));
+  // lo que la página pide y no existe (los guiones de Vercel solo están en Vercel)
+  p.on("response", (r) => r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes("/_vercel/") && errs.push(`${r.status()} ${r.url().slice(BASE.length)}`));
   await p.goto(BASE + url, { waitUntil: "load" });
   await p.waitForTimeout(600);
   return { p, c, errs };
@@ -57,37 +88,45 @@ const scan = async (p, what, rules = {}) => {
   const v = await p.evaluate((rules) => window.axe.run(document, { resultTypes: ["violations"], rules }).then((r) => r.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0].target.join(" ")}`)), rules);
   say(!v.length, `axe ${what}`, v.join(" | "));
 };
-for (const u of paths)
-  for (const [w, h] of [[1440, 900], [390, 844]]) {
-    const { p, c } = await open(u + "?foto", w, h);
-    await scan(p, `${u} ${w}px`);
-    await p.click(w > 500 ? ".hd-ask" : ".hd-menu");
-    await p.waitForTimeout(500);
-    await scan(p, `${u} ${w}px, ${w > 500 ? "agente" : "menú"} abierto`);
-    await c.close();
-  }
+await part("axe", async () => {
+  for (const u of paths)
+    for (const [w, h] of [
+      [1440, 900],
+      [390, 844],
+    ]) {
+      const { p, c } = await open(u + "?foto", w, h);
+      await scan(p, `${u} ${w}px`);
+      await p.click(w > 500 ? ".hd-ask" : ".hd-menu");
+      await p.waitForTimeout(500);
+      await scan(p, `${u} ${w}px, ${w > 500 ? "agente" : "menú"} abierto`);
+      await c.close();
+    }
+});
 
 // 2. nada se sale por los lados
-{
-  const { p, c } = await open(paths[0] + "?foto", 1440, 900);
-  for (const w of [320, 360, 390, 768, 820, 1024, 1280, 1920]) {
-    await p.setViewportSize({ width: w, height: 800 });
-    await p.waitForTimeout(120);
-    const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    say(over <= 0, `ancho ${w}px`, over > 0 ? `se sale ${over}px` : "");
+await part("ancho", async () => {
+  for (const u of [paths[0], ...ES.slice(0, 2)]) {
+    const { p, c } = await open(u + "?foto", 1440, 900);
+    const over = [];
+    for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
+      await p.setViewportSize({ width: w, height: 800 });
+      await p.waitForTimeout(120);
+      const x = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (x > 0) over.push(`a ${w}px se sale ${x}px`);
+    }
+    say(!over.length, `${u}: de 320 a 1920px no se sale nada`, over.join(" | "));
+    await c.close();
   }
-  await c.close();
-}
+});
 
 // 3. contraste: el color del texto contra los píxeles que tiene debajo (se queda con el peor 5 %)
 const lum = (r, g, b) => {
   const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 };
-// los últimos: iPhone SE con las barras de Safari, móviles tumbados y un portátil con zoom del 200 % y del 400 %
-for (const [w, h] of [[1440, 900], [390, 844], [820, 1180], [1366, 633], [375, 553], [844, 390], [667, 375], [640, 400], [320, 256]]) {
-  const { p, c } = await open(paths[0] + "?foto", w, h);
-  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}" });
+const contrast = async (u, w, h) => {
+  const { p, c } = await open(u + "?foto", w, h);
+  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}body.sin text,body.sin tspan{fill:transparent!important}" });
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   const worst = new Map();
   for (let y = 0; y < H - h * 0.5; y += h * 0.5) {
@@ -104,12 +143,17 @@ for (const [w, h] of [[1440, 900], [390, 844], [820, 1180], [1366, 633], [375, 5
         const s = getComputedStyle(e);
         const r = document.createRange();
         r.selectNodeContents(n);
-        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
+        // lo que en ese momento queda detrás de la barra de filtros no cuenta
+        const seen = (q) => e.closest(".gal-bar") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar"));
+        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: e instanceof SVGElement ? s.fill : s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
       }
       return o;
     });
     await p.evaluate(() => document.body.classList.add("sin"));
-    const { data } = await sharp(await p.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data } = await sharp(await p.screenshot())
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
     await p.evaluate(() => document.body.classList.remove("sin"));
     for (const i of items) {
       const [r, g, bl] = i.c.match(/[\d.]+/g).map(Number);
@@ -128,66 +172,101 @@ for (const [w, h] of [[1440, 900], [390, 844], [820, 1180], [1366, 633], [375, 5
     }
   }
   const low = [...worst].filter(([, v]) => v < 1);
-  say(!low.length, `contraste AA a ${w} × ${h} (${worst.size} textos)`, low.slice(0, 5).map(([t]) => t).join(" | "));
   await c.close();
-}
+  return { n: worst.size, low: low.map(([t]) => t) };
+};
+await part("contraste", async () => {
+  // los últimos: iPhone SE con las barras de Safari, móviles tumbados y un portátil con zoom del 200 % y del 400 %
+  const sizes = process.env.TAM?.split(",").map((x) => x.split("x").map(Number)) ?? [
+    [1440, 900],
+    [390, 844],
+    [820, 1180],
+    [1366, 633],
+    [375, 553],
+    [844, 390],
+    [667, 375],
+    [640, 400],
+    [320, 256],
+  ];
+  for (const [u, list] of [
+    [paths[0], sizes],
+    [ES[0], sizes],
+  ])
+    for (const [w, h] of list) {
+      const { n, low } = await contrast(u, w, h);
+      say(!low.length, `contraste AA en ${u} a ${w} × ${h} (${n} textos)`, low.slice(0, 5).join(" | "));
+    }
+});
 
-// 4. el agente se abre y se cierra con el teclado y devuelve el foco
-{
-  const { p, c } = await open(paths[0] + "?foto", 1440, 900);
-  await p.focus(".hd-ask");
-  await p.keyboard.press("Enter");
-  await p.waitForSelector(".ask");
-  await p.keyboard.press("Escape");
-  await p.waitForTimeout(120);
-  say(await p.evaluate(() => document.activeElement.className === "hd-ask"), "el agente devuelve el foco al cerrarse");
-  await c.close();
-}
-
-// 5. con el tabulador se llega a todo, siempre se ve dónde se está y no se queda atrapado
-for (const u of paths) {
-  const { p, c } = await open(u + "?foto", 1440, 900);
-  const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("dialog:not([open])")).length);
-  const seen = new Set();
-  const lost = [];
-  for (let i = 0; i < total + 12; i++) {
-    await p.keyboard.press("Tab");
-    await p.waitForTimeout(30);
-    const f = await p.evaluate(() => {
-      const e = document.activeElement;
-      if (!e || e === document.body) return null;
-      e.dataset.n ??= String((window.__n = (window.__n ?? 0) + 1));
-      const s = getComputedStyle(e);
-      const r = e.getBoundingClientRect();
-      const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 1) || s.boxShadow !== "none";
-      const inside = r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-      return { n: e.dataset.n, ok: ring && inside, t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30) };
-    });
-    if (!f) continue;
-    if (!f.ok && !seen.has(f.n)) lost.push(f.t);
-    seen.add(f.n);
+await part("teclado", async () => {
+  // 4. el agente se abre y se cierra con el teclado y devuelve el foco
+  {
+    const { p, c } = await open(paths[0] + "?foto", 1440, 900);
+    await p.focus(".hd-ask");
+    await p.keyboard.press("Enter");
+    await p.waitForSelector(".ask");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(120);
+    say(await p.evaluate(() => document.activeElement.className === "hd-ask"), "el agente devuelve el foco al cerrarse");
+    await c.close();
   }
-  say(seen.size >= total && !lost.length, `teclado ${u}: ${seen.size} de ${total} elementos, con el foco a la vista`, lost.slice(0, 5).join(" | "));
-  await c.close();
-}
+
+  // 5. con el tabulador se llega a todo, siempre se ve dónde se está y no se queda atrapado
+  for (const u of [...paths, ES[0], EN[3]]) {
+    const { p, c } = await open(u + "?foto", 1440, 900);
+    const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("dialog:not([open])")).length);
+    const seen = new Set();
+    const lost = [];
+    for (let i = 0; i < total + 12; i++) {
+      await p.keyboard.press("Tab");
+      await p.waitForTimeout(30);
+      const f = await p.evaluate(() => {
+        const e = document.activeElement;
+        if (!e || e === document.body) return null;
+        e.dataset.n ??= String((window.__n = (window.__n ?? 0) + 1));
+        const s = getComputedStyle(e);
+        const r = e.getBoundingClientRect();
+        const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 1) || s.boxShadow !== "none";
+        const inside = r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+        return { n: e.dataset.n, ok: ring && inside, t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30) };
+      });
+      if (!f) continue;
+      if (!f.ok && !seen.has(f.n)) lost.push(f.t);
+      seen.add(f.n);
+    }
+    say(seen.size >= total && !lost.length, `teclado ${u}: ${seen.size} de ${total} elementos, con el foco a la vista`, lost.slice(0, 5).join(" | "));
+    await c.close();
+  }
+});
 
 // 6. con el sistema en claro o en oscuro se ve igual (la v2 tiene un solo diseño) y con colores forzados se sigue leyendo
-{
+await part("aspecto", async () => {
   const shots = [];
   for (const colorScheme of ["light", "dark"])
-    for (const [w, h] of [[1440, 900], [390, 844]]) {
+    for (const [w, h] of [
+      [1440, 900],
+      [390, 844],
+    ]) {
       const { p, c } = await open(paths[0] + "?foto", w, h, { colorScheme });
       await scan(p, `sistema en ${colorScheme === "light" ? "claro" : "oscuro"} ${w}px`);
       const parts = [];
       for (const y of [0, 0.3, 0.75]) {
         await p.evaluate((y) => window.scrollTo(0, document.documentElement.scrollHeight * y), y);
         await p.waitForTimeout(500);
-        parts.push(await sharp(await p.screenshot()).removeAlpha().raw().toBuffer());
+        parts.push(
+          await sharp(await p.screenshot())
+            .removeAlpha()
+            .raw()
+            .toBuffer(),
+        );
       }
       shots.push(Buffer.concat(parts));
       await c.close();
     }
-  for (const [i, w] of [[0, 1440], [1, 390]]) {
+  for (const [i, w] of [
+    [0, 1440],
+    [1, 390],
+  ]) {
     let far = 0;
     for (let k = 0; k < shots[i].length; k++) if (Math.abs(shots[i][k] - shots[i + 2][k]) > 6) far++;
     say(far / shots[i].length < 0.001, `mismo aspecto en claro y en oscuro a ${w}px`, far ? `${((far / shots[i].length) * 100).toFixed(3)} % distinto` : "");
@@ -197,29 +276,211 @@ for (const u of paths) {
   await scan(p, "colores forzados 1440px", { "color-contrast": { enabled: false } });
   say(await p.evaluate(() => !document.querySelector(".stage[data-live]")), "con colores forzados no se monta el 3D");
   await c.close();
-}
+});
 
-// 7. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores
+// 7. la galería: filtros, buscador, vista en lista e imágenes
+await part("galeria", async () => {
+  say(ES.length === EN.length && ES.length > 3, `${ES.length} proyectos, los mismos en los dos idiomas`);
+  for (const [w, h] of [
+    [1280, 800],
+    [390, 780],
+  ]) {
+    const { p, c, errs } = await open(paths[0] + "?foto", w, h);
+    const count = () => p.locator(".wall li, .ledger tbody tr").count();
+    const wrong = [];
+    for (const x of await p.locator(".gal-bar .chips").first().locator("button").all()) {
+      await x.click();
+      await p.waitForTimeout(80);
+      const says = Number(await x.locator("span").textContent());
+      if ((await count()) !== says) wrong.push(`${await x.textContent()}: se ven ${await count()}`);
+      // la última fila queda llena: las columnas suman 12
+      const fill = await p.evaluate(() => [...document.querySelectorAll(".wall li")].reduce((a, e) => a + +e.dataset.span, 0));
+      if (says > 1 && fill % 12) wrong.push(`${await x.textContent()}: fila a medias`);
+    }
+    await p.locator(".gal-bar .chips button").first().click();
+    await p.fill(".gal-bar input", "AUTOMATIZACIÓN n8n");
+    await p.waitForTimeout(150);
+    if ((await count()) < 1) wrong.push("el buscador no encuentra con acentos y mayúsculas");
+    await p.fill(".gal-bar input", "zzzz");
+    await p.waitForTimeout(150);
+    if ((await count()) !== 0 || !(await p.locator(".gal-none").textContent()).includes("zzzz")) wrong.push("sin resultados no lo dice");
+    await p.click(".gal-none button");
+    await p.waitForTimeout(150);
+    if ((await count()) !== ES.length) wrong.push("«ver todos» no los trae de vuelta");
+    await p.locator(".gal-view button").nth(1).click();
+    await p.waitForTimeout(150);
+    if ((await p.locator(".ledger tbody tr").count()) !== ES.length) wrong.push("la lista no está entera");
+    await scan(p, `galería en lista ${w}px`);
+    await p.locator(".gal-view button").nth(0).click();
+    await p.evaluate(async () => {
+      for (const i of document.querySelectorAll(".wall img")) {
+        i.loading = "eager";
+        await i.decode().catch(() => {});
+      }
+    });
+    const broken = await p.evaluate(() => [...document.querySelectorAll(".wall img")].filter((i) => !i.naturalWidth).map((i) => i.currentSrc));
+    if (broken.length) wrong.push(`portadas que faltan: ${broken.join(", ")}`);
+    say(!wrong.length && !errs.length, `galería a ${w}px`, [...wrong, ...errs].slice(0, 4).join(" | "));
+    await c.close();
+  }
+});
+
+// 8. las páginas de los proyectos, todas y en los dos idiomas
+await part("proyectos", async () => {
+  for (const [i, u] of [...ES, ...EN].entries()) {
+    const wrong = [];
+    const sizes =
+      i < ES.length
+        ? [
+            [1440, 900],
+            [390, 844],
+          ]
+        : [[1440, 900]];
+    for (const [w, h] of sizes) {
+      const { p, c, errs } = await open(u + "?foto", w, h);
+      wrong.push(...errs);
+      await p.evaluate(axe);
+      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      const x = await p.evaluate(() => ({
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        photo: document.querySelector(".poster img")?.naturalWidth > 0,
+        desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
+        og: document.querySelector("meta[property='og:image']")?.content,
+        robots: document.querySelector("meta[name=robots]")?.content,
+      }));
+      if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
+      if (!x.photo) wrong.push("sin foto");
+      if (x.desc < 30) wrong.push("sin descripción");
+      if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
+      if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
+      // dos paradas, la suya y la del siguiente, y al final se ve la foto del siguiente
+      const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
+      if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
+      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await p.waitForTimeout(450);
+      if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura del siguiente");
+      wrong.push(...errs.filter((e) => !wrong.includes(e)));
+      await c.close();
+      if (i < ES.length) {
+        const { low } = await contrast(u, w, h);
+        wrong.push(...low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+      }
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+  const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
+  say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
+});
+
+// 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
+await part("piezas", async () => {
+  for (const u of [...ES, ...EN]) {
+    const wrong = [];
+    const { p, c, errs } = await open(u + "?foto", ES.includes(u) ? 1280 : 390, 900);
+    const box = p.locator(".try");
+    if (!(await box.count())) {
+      say(true, `${u}: sin pieza interactiva`);
+      await c.close();
+      continue;
+    }
+    await box.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(250);
+    const look = async (what) => {
+      const t = await box.innerText();
+      const odd = /undefined|NaN|Infinity|\[object|null/.exec(t);
+      if (odd) wrong.push(`${what}: «${odd[0]}»`);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 0) wrong.push(`${what}: se sale ${over}px`);
+      return t;
+    };
+    const first = await look("al entrar");
+    let changed = false;
+    const n = await box.locator("input[type=range]").count();
+    for (let i = 0; i < n; i++) {
+      const r = box.locator("input[type=range]").nth(i);
+      const label = await r.evaluate((e) => e.closest("label").querySelector("span").textContent);
+      await r.focus();
+      for (const key of ["Home", "End", "ArrowLeft", "ArrowLeft"]) {
+        await p.keyboard.press(key);
+        await p.waitForTimeout(25);
+        changed = (await look(`${label} (${key})`)) !== first || changed;
+      }
+    }
+    for (const what of ["input[type=checkbox]", "button"]) {
+      const m = await box.locator(what).count();
+      for (let i = 0; i < m; i++) {
+        const e = box.locator(what).nth(i);
+        if (!(await e.count()) || (await e.isDisabled())) continue;
+        const label = (await e.evaluate((x) => (x.closest("label") ?? x).textContent)).trim().slice(0, 30);
+        await e.click();
+        await p.waitForTimeout(60);
+        changed = (await look(label)) !== first || changed;
+      }
+    }
+    if (!changed) wrong.push("al tocarla no cambia nada");
+    await p.evaluate(axe);
+    wrong.push(...(await p.evaluate(() => window.axe.run(document.querySelector(".try"), { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+    say(!wrong.length && !errs.length, `pieza de ${u}`, [...new Set([...wrong, ...errs])].slice(0, 4).join(" | "));
+    await c.close();
+  }
+});
+
+// 8 ter. las cuentas de las piezas que usan un modelo de verdad, contra las cifras de sus fichas
+await part("cuentas", async () => {
+  const out = path.join(ROOT, ".next", "cuentas.mjs");
+  await need("esbuild").build({
+    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    outfile: out,
+    alias: { "@": ROOT },
+    logLevel: "error",
+  });
+  const m = await import(`file://${out}?${Date.now()}`);
+  fs.rmSync(out);
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  const r = m.simulate({ price_hc: 8, char_yield: 0.32, mill: 0.75, ms: 21500, capex_f: 1, p_bone: 150, aid_ier: 0 });
+  const [hc, capex, irr] = m.work("oleacarb").figures.map((f) => f.value);
+  say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
+  // valores de tabla de la t de Student y de la normal
+  say(near(m.tsf(2.776445, 4), 0.025, 1e-6) && near(m.tsf(-1.637744, 3), 0.9, 1e-6) && near(m.nsf(1.959964), 0.025, 1e-6) && near(m.tpdf(0, 4), 0.375, 1e-9), "Quant Vol Stack: la t de Student cuadra con las tablas");
+});
+
+// 9. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores
 const fake = (o) => {
   const get = HTMLCanvasElement.prototype.getContext;
-  if (o.sin) HTMLCanvasElement.prototype.getContext = function (t, a) { return /webgl/.test(t) ? null : get.call(this, t, a); };
+  if (o.sin)
+    HTMLCanvasElement.prototype.getContext = function (t, a) {
+      return /webgl/.test(t) ? null : get.call(this, t, a);
+    };
   else {
     // que la gráfica por software de este navegador pase por una de verdad
-    HTMLCanvasElement.prototype.getContext = function (t, a) { return get.call(this, t, a && { ...a, failIfMajorPerformanceCaveat: false }); };
+    HTMLCanvasElement.prototype.getContext = function (t, a) {
+      return get.call(this, t, a && { ...a, failIfMajorPerformanceCaveat: false });
+    };
     const q = WebGL2RenderingContext.prototype.getParameter;
-    WebGL2RenderingContext.prototype.getParameter = function (k) { const v = q.call(this, k); return typeof v === "string" && /swiftshader|llvmpipe/i.test(v) ? "Tarjeta de prueba" : v; };
+    WebGL2RenderingContext.prototype.getParameter = function (k) {
+      const v = q.call(this, k);
+      return typeof v === "string" && /swiftshader|llvmpipe/i.test(v) ? "Tarjeta de prueba" : v;
+    };
   }
   if (o.ahorro) Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
-  if (o.freno) (function f() { requestAnimationFrame(f); const t = performance.now(); while (performance.now() - t < o.freno); })();
+  if (o.freno)
+    (function f() {
+      requestAnimationFrame(f);
+      const t = performance.now();
+      while (performance.now() - t < o.freno);
+    })();
 };
 const photos = async (p) => {
-  const n = await p.evaluate(() => document.querySelectorAll("[data-stop]").length);
+  const n = await p.evaluate(() => __v("[data-stop]").length);
   const wrong = [];
   const srcs = new Set();
   for (let i = 0; i < n; i++) {
-    await p.evaluate((i) => window.scrollTo({ top: document.querySelectorAll("[data-stop]")[i].getBoundingClientRect().top + scrollY, behavior: "instant" }), i);
+    await p.evaluate((i) => window.scrollTo({ top: __v("[data-stop]")[i].getBoundingClientRect().top + scrollY, behavior: "instant" }), i);
     await p.waitForTimeout(450);
-    const r = await p.evaluate(() => [...document.querySelectorAll(".stage img[data-on]")].map((e) => [e.currentSrc.split("/").pop(), e.complete && e.naturalWidth > 0, getComputedStyle(e).opacity]));
+    const r = await p.evaluate((i) => __v(i ? ".stage img[data-on]" : ".poster img").map((e) => [e.currentSrc.split("/").pop(), e.complete && e.naturalWidth > 0, getComputedStyle(e).opacity]), i);
     if (r.length !== 1 || !r[0][1]) wrong.push(`parada ${i}: ${JSON.stringify(r)}`);
     else srcs.add(r[0][0]);
   }
@@ -231,94 +492,147 @@ const gl = await b.newPage().then(async (p) => {
   await p.close();
   return ok;
 });
-if (args.includes("--directo") && !gl) say(false, "este navegador no tiene WebGL2 aquí: el 3D en directo no se puede probar");
-if (args.includes("--directo")) {
-  const cases = [
-    ["sin WebGL", { sin: true }, {}],
-    ["con movimiento reducido", {}, { reducedMotion: "reduce" }],
-    ["con ahorro de datos", { ahorro: true }, {}],
-    ["si el 3D no se descarga", { corta: true }, {}],
-  ];
-  for (const [what, o, ctx] of cases)
-    for (const [w, h] of [[1280, 800], [390, 780]]) {
-      const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: "no-preference", ...phone(w), ...ctx });
-      const p = await c.newPage();
-      const errs = [];
-      p.on("pageerror", (e) => errs.push(e.message));
-      await p.addInitScript(fake, o);
-      let cut = 0;
-      if (o.corta) {
-        // pasa lo que pide el HTML; lo que la página se baja después, no
-        const html = await (await fetch(BASE + paths[0])).text();
-        await p.route(/_next\/static\/chunks\//, (r) => (html.includes(r.request().url().split("/").pop().split("?")[0]) ? r.continue() : (cut++, r.abort())));
+const live = args.includes("--directo");
+if (live && !gl) say(false, "este navegador no tiene WebGL2 aquí: el 3D en directo no se puede probar");
+if (live)
+  await part("fotos", async () => {
+    const cases = [
+      ["sin WebGL", { sin: true }, {}],
+      ["con movimiento reducido", {}, { reducedMotion: "reduce" }],
+      ["con ahorro de datos", { ahorro: true }, {}],
+      ["si el 3D no se descarga", { corta: true }, {}],
+    ];
+    for (const [what, o, ctx] of cases)
+      for (const [w, h] of [
+        [1280, 800],
+        [390, 780],
+      ]) {
+        const c = await context({ viewport: { width: w, height: h }, reducedMotion: "no-preference", ...phone(w), ...ctx });
+        const p = await c.newPage();
+        const errs = [];
+        p.on("pageerror", (e) => errs.push(e.message));
+        await p.addInitScript(fake, o);
+        let cut = 0;
+        if (o.corta) {
+          // pasa lo que pide el HTML; lo que la página se baja después, no
+          const html = await (await fetch(BASE + paths[0])).text();
+          await p.route(/_next\/static\/chunks\//, (r) => (html.includes(r.request().url().split("/").pop().split("?")[0]) ? r.continue() : (cut++, r.abort())));
+        }
+        await p.goto(BASE + paths[0]);
+        await p.waitForTimeout(2500);
+        const r = await photos(p);
+        // y al entrar en un proyecto también
+        await p.locator(".wall a").first().click();
+        await p.waitForFunction((n) => location.pathname.split("/").length > n, paths[0].split("/").length, { timeout: 15000 }).catch(() => r.wrong.push("no se abre el proyecto"));
+        await p.waitForTimeout(900);
+        const r2 = o.corta ? { wrong: [] } : await photos(p);
+        r.wrong.push(...r2.wrong.map((x) => `proyecto, ${x}`));
+        if (o.corta && !cut) r.wrong.push("no se ha cortado ninguna descarga");
+        say(!r.wrong.length && !errs.length && r.kinds >= 9, `fotos ${what} a ${w}px: ${r.n} paradas, ${r.kinds} fotos`, [...r.wrong, ...errs].slice(0, 3).join(" | "));
+        await c.close();
       }
+
+    // un equipo que no llega pasa a las fotos en pocos segundos y no lo vuelve a intentar en la misma visita
+    for (const freno of gl ? [60, 160, 450] : []) {
+      const c = await context({ viewport: { width: 390, height: 780 }, reducedMotion: "no-preference" });
+      const p = await c.newPage();
+      await p.addInitScript(fake, { freno });
       await p.goto(BASE + paths[0]);
-      await p.waitForTimeout(2500);
-      const r = await photos(p);
-      if (o.corta && !cut) r.wrong.push("no se ha cortado ninguna descarga");
-      say(!r.wrong.length && !errs.length && r.kinds >= 9, `fotos ${what} a ${w}px: ${r.n} paradas, ${r.kinds} fotos`, [...r.wrong, ...errs].slice(0, 3).join(" | "));
+      await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+      const t = Date.now();
+      const out = await p.waitForSelector(".stage:not([data-live])", { timeout: 30000 }).then(
+        () => (Date.now() - t) / 1000,
+        () => null,
+      );
+      say(out !== null && out < 12, `a ${freno} ms o más por fotograma pasa a las fotos`, out === null ? "no se rinde" : `en ${out.toFixed(1)} s`);
+      if (out !== null && freno === 60) {
+        await p.goto(BASE + paths[1]);
+        await p.waitForTimeout(5000);
+        say(await p.evaluate(() => !document.querySelector(".stage[data-live]")), "y al cambiar de idioma sigue en fotos");
+      }
       await c.close();
     }
 
-  // un equipo que no llega pasa a las fotos en pocos segundos y no lo vuelve a intentar en la misma visita
-  for (const freno of gl ? [60, 160, 450] : []) {
-    const c = await b.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: "no-preference" });
-    const p = await c.newPage();
-    await p.addInitScript(fake, { freno });
-    await p.goto(BASE + paths[0]);
-    await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
-    const t = Date.now();
-    const out = await p.waitForSelector(".stage:not([data-live])", { timeout: 30000 }).then(() => (Date.now() - t) / 1000, () => null);
-    say(out !== null && out < 12, `a ${freno} ms o más por fotograma pasa a las fotos`, out === null ? "no se rinde" : `en ${out.toFixed(1)} s`);
-    if (out !== null && freno === 60) {
-      await p.goto(BASE + paths[1]);
-      await p.waitForTimeout(5000);
-      say(await p.evaluate(() => !document.querySelector(".stage[data-live]")), "y al cambiar de idioma sigue en fotos");
+    // si el sistema le quita la gráfica, la recupera una vez; a la segunda, fotos
+    if (gl) {
+      const { p, c, errs } = await open(paths[0] + "?3d=ligera", 640, 420, { reducedMotion: "no-preference" });
+      const drop = () => p.evaluate(() => document.querySelector(".stage canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+      await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+      await drop();
+      await p.waitForSelector(".stage:not([data-live])", { timeout: 5000 }).catch(() => {});
+      const back = await p.waitForSelector(".stage[data-live]", { timeout: 60000 }).then(
+        () => true,
+        () => false,
+      );
+      say(back, "tras perder la gráfica, el 3D vuelve");
+      if (back) await drop();
+      await p.waitForTimeout(6000);
+      say((await p.evaluate(() => !document.querySelector(".stage[data-live]"))) && !errs.length, "si la pierde otra vez, fotos", errs.slice(0, 2).join(" | "));
+      await c.close();
     }
-    await c.close();
-  }
 
-  // si el sistema le quita la gráfica, la recupera una vez; a la segunda, fotos
-  if (gl) {
-    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 640, 420, { reducedMotion: "no-preference" });
-    const drop = () => p.evaluate(() => document.querySelector(".stage canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
-    await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
-    await drop();
-    await p.waitForSelector(".stage:not([data-live])", { timeout: 5000 }).catch(() => {});
-    const back = await p.waitForSelector(".stage[data-live]", { timeout: 60000 }).then(() => true, () => false);
-    say(back, "tras perder la gráfica, el 3D vuelve");
-    if (back) await drop();
-    await p.waitForTimeout(6000);
-    say(await p.evaluate(() => !document.querySelector(".stage[data-live]")) && !errs.length, "si la pierde otra vez, fotos", errs.slice(0, 2).join(" | "));
-    await c.close();
-  }
-
-  // sin JavaScript se lee todo
-  {
-    const c = await b.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
-    const p = await c.newPage();
-    await p.goto(BASE + paths[0]);
-    const texts = await p.locator("main h1, main h2, main h3").all();
-    let hid = 0;
-    for (const t of texts) if (!(await t.isVisible())) hid++;
-    say(texts.length > 20 && !hid, `sin JavaScript se ven los ${texts.length} títulos`, hid ? `${hid} ocultos` : "");
-    await c.close();
-  }
-}
-
-// 8. el 3D en directo, por todas las paradas
-if (args.includes("--directo") && gl)
-  for (const [w, h] of [[900, 560], [390, 780]]) {
-    const { p, c, errs } = await open(paths[0] + "?3d", w, h, { reducedMotion: "no-preference" });
-    await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
-    const n = await p.evaluate(() => document.querySelectorAll("[data-stop]").length);
-    for (let i = 0; i < n; i++) {
-      await p.evaluate((i) => window.scrollTo({ top: document.querySelectorAll("[data-stop]")[i].getBoundingClientRect().top + scrollY, behavior: "instant" }), i);
-      await p.waitForTimeout(1800);
+    // sin JavaScript se lee todo
+    {
+      const c = await context({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
+      const p = await c.newPage();
+      await p.goto(BASE + paths[0]);
+      const texts = await p.locator("main h1, main h2, main h3").all();
+      let hid = 0;
+      for (const t of texts) if (!(await t.isVisible())) hid++;
+      say(texts.length > 20 && !hid, `sin JavaScript se ven los ${texts.length} títulos`, hid ? `${hid} ocultos` : "");
+      await c.close();
     }
-    say(!errs.length && (await p.evaluate(() => !!document.querySelector(".stage[data-live]"))), `3D en directo a ${w}px, ${n} paradas`, [...new Set(errs)].slice(0, 3).join(" | "));
+  });
+
+// 10. el 3D en directo, por todas las paradas de la portada
+if (live && gl)
+  await part("directo", async () => {
+    for (const [w, h] of [
+      [900, 560],
+      [390, 780],
+    ]) {
+      const { p, c, errs } = await open(paths[0] + "?3d", w, h, { reducedMotion: "no-preference" });
+      await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+      const n = await p.evaluate(() => __v("[data-stop]").length);
+      for (let i = 0; i < n; i++) {
+        await p.evaluate((i) => window.scrollTo({ top: __v("[data-stop]")[i].getBoundingClientRect().top + scrollY, behavior: "instant" }), i);
+        await p.waitForTimeout(1800);
+      }
+      say(!errs.length && (await p.evaluate(() => !!document.querySelector(".stage[data-live]"))), `3D en directo a ${w}px, ${n} paradas`, [...new Set(errs)].slice(0, 3).join(" | "));
+      await c.close();
+    }
+  });
+
+// 11. un paseo con el 3D en directo: de la portada a un proyecto, por todos los demás, atrás y a una sección de la portada
+if (live && gl)
+  await part("paseo", async () => {
+    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1200, 700, { reducedMotion: "no-preference" });
+    await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+    // el mismo lienzo durante todo el paseo: si se desmontara, las bolas no podrían volar de una página a otra
+    await p.evaluate(() => (window.__lienzo = document.querySelector(".stage canvas")));
+    const wrong = [];
+    const at = () => p.evaluate(() => location.pathname);
+    await p.locator(".wall a").first().click();
+    for (let i = 0; i < ES.length; i++) {
+      await p.waitForFunction((u) => location.pathname === u && __v("main.work").length, ES[i], { timeout: 20000 }).catch(() => wrong.push(`en vez de ${ES[i]}`));
+      await p.waitForTimeout(1900);
+      if (await p.evaluate(() => scrollY > 2)) wrong.push(`${await at()} no empieza arriba`);
+      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await p.waitForTimeout(500);
+      await p.locator(".then > a").filter({ visible: true }).click();
+    }
+    await p.waitForFunction((u) => location.pathname === u, ES[0], { timeout: 20000 }).catch(() => wrong.push("el último no lleva al primero"));
+    await p.goBack();
+    await p.waitForTimeout(1200);
+    if ((await at()) !== ES.at(-1)) wrong.push("atrás no vuelve al anterior");
+    await p.click('.hd-nav a[href$="#experience"]');
+    await p.waitForTimeout(2500);
+    const off = await p.evaluate(() => Math.abs(__v("#experience")[0]?.getBoundingClientRect().top ?? 9999));
+    if (off > 80) wrong.push(`a la sección de la portada no se llega (se queda a ${Math.round(off)}px)`);
+    if (!(await p.evaluate(() => window.__lienzo === document.querySelector(".stage canvas") && !!document.querySelector(".stage[data-live]")))) wrong.push("el 3D se ha vuelto a montar");
+    say(!wrong.length && !errs.length, `paseo por los ${ES.length} proyectos con el 3D en directo`, [...wrong, ...new Set(errs)].slice(0, 5).join(" | "));
     await c.close();
-  }
+  });
 
 await b.close();
 console.log(bad ? `\n${bad} cosas por arreglar` : "\nTodo bien");

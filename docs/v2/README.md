@@ -8,44 +8,51 @@ La misma idea de la v1, llevada más lejos y contada para quien tiene poco tiemp
 
 El hero de la v1 era una red de puntos. Aquí esa red es el centro de un proceso completo: a la izquierda entra trabajo suelto y desordenado; la red lo lee; a la derecha salen lotes iguales que avanzan solos. Es el titular («Convierto operaciones manuales en sistemas automatizados») en una imagen.
 
-Todo el 3D es **un solo objeto que se reorganiza**. Las mismas bolas de acero vuelan de una figura a la siguiente:
+Todo el 3D es **un solo objeto que se reorganiza**. Las mismas bolas de acero vuelan de una figura a la siguiente, también al pasar de una página a otra:
 
 | Sección | Figura | De dónde viene | Qué cuenta |
 | --- | --- | --- | --- |
 | Portada | proceso | la red 4-5-5-3 de la v1 | del desorden al sistema |
 | Cómo trabajo | el mismo proceso, de cerca, y dos columnas | barras de la v1 | detectar, automatizar y medir; la columna de «después» mide el 20 % de la de «antes», el dato real de Classy |
 | Experiencia | tren de cuatro engranajes | los engranajes de la v1 | un engranaje por trabajo; se ilumina el que se está leyendo |
-| MotionForge | retícula en reposo | | el protagonista es su vídeo |
-| Quant Vol Stack | superficie de P(Up) | | probabilidad por precio y tiempo restante, con una t de Student de verdad |
-| OleaCarb | láminas de carbono y sodio | | el hard carbon por dentro |
 | Contacto | globo | la esfera de la v1 | Madrid, encendido |
+| Cada proyecto | la suya: 19 figuras | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
 
-Los resultados, el resto de proyectos, la formación, las herramientas y el voluntariado van sobre papel claro, sin 3D: ahí se lee.
+Lo que se lee como un informe (la formación, las herramientas, el voluntariado y el cuerpo de cada proyecto) va sobre papel claro, sin 3D.
+
+## Los proyectos
+
+La portada tiene una galería con todos, con filtros, buscador y vista en lista, y cada uno tiene su página: `/es/v2/proyectos/<id>` y `/v2/projects/<id>`. Todo sale de una ficha por proyecto en `content/projects/`.
+
+Cada página tiene además **una pieza para tocar** (`components/v2/demos/`): una semana del informe, un embudo en el que cada bola es un contacto, el modelo económico de OleaCarb o la probabilidad de Quant Vol Stack con sus parámetros de verdad. Los datos inventados lo dicen en la propia pieza. Al final de la página, la ficha se puede guardar en PDF: sale en una hoja, con las reglas de impresión de `v2.css`.
+
+**Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
 
 ## Reglas
 
 - **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace.
 - **Letra:** IBM Plex Sans, una familia. Titulares en 300, texto en 400, datos destacados en 500 o 600.
 - **3D con motivo:** si la figura no explica nada de la sección, no va.
-- **Datos:** todos salen de `content/profile.ts`. `content/v2.ts` solo tiene titulares, el método y botones.
+- **Datos:** los de Carlos salen de `content/profile.ts` y los de cada proyecto, de su ficha. `content/v2.ts` tiene los titulares, el método, los botones y lo que la v2 cuenta de PropHero más al día que la v1.
 
 ## Cómo está hecho
 
-- `app/v2/`: layout raíz, página y CSS propios. `components/v2/`: cabecera, agente, vídeo de formatos y el lienzo (`Stage.tsx`).
-- `components/v2/stops.ts`: las paradas, en el orden de los `[data-stop]` de la página. `track.ts` traduce el scroll a paradas.
-- `components/v2/world/`: el motor. `engine.ts` (cámara y cambio de figura), `beads.ts` (9.600 bolas en escritorio y 3.600 en el móvil, cada una un cuadrado que se ilumina como esfera, con muelle y empuje del puntero), `solid.ts` (acero mecanizado), `post.ts` (oclusión, foco, brillo y curva de película), `stations.ts` (encuadres) y `figures/`.
+- `app/v2/`: layout raíz, portada, página de proyecto y CSS propios. `components/v2/`: cabecera, agente, galería y el lienzo (`Stage.tsx`).
+- El lienzo, la cabecera y el agente viven en el layout: al cambiar de página no se desmontan. Cada página dice sus paradas en el HTML con `data-stop="…"`; `track.ts` traduce el scroll a paradas y, al llegar a otra página, `World.route` lleva la cámara y las bolas a la figura nueva.
+- Next deja la página anterior montada y oculta para que «atrás» la encuentre igual. Por eso `components/v2/dom.ts` busca solo en lo que se ve.
+- `components/v2/world/`: el motor. `engine.ts` (cámara y cambio de figura), `beads.ts` (9.600 bolas en escritorio y 3.600 en el móvil, cada una un cuadrado que se ilumina como esfera, con muelle y empuje del puntero), `solid.ts` (acero mecanizado), `studio.ts` (los reflejos del plató, calculados en cada píxel: sin mapa de reflejos que preparar), `post.ts` (oclusión, foco, brillo y curva de película), `stations.ts` (qué figura lleva cada parada y su encuadre) y `figures/`, que se descargan de una en una cuando hacen falta.
 - Sin dependencias nuevas: three.js ya estaba.
 
-**Carga.** Primero sale una foto de la figura, que va en el HTML. El 3D (unos 165 KB comprimidos) se descarga después, cuando el navegador está libre. Arranca a trozos y con la gráfica al día antes de cada uno (`World.warm`), para que la página no se pare, y cada figura estrena sus programas antes de salir (`World.buildNext`). Se quedan las fotos, y no se descarga nada más, si no hay WebGL2, si la gráfica es por software, con ahorro de datos o con movimiento reducido. Si el equipo no llega, baja la resolución y después pasa a las fotos; si va a menos de 9 fotogramas por segundo, pasa directamente, en unos 3 segundos, y en esa visita no lo vuelve a intentar. Si el sistema le quita la gráfica a la página, el 3D se vuelve a montar una vez. Con los colores forzados del sistema no hay figuras. Bajo las secciones de papel el 3D se para.
+**Carga.** Primero sale una foto de la figura, que va en el HTML. El 3D (unos 165 KB comprimidos) se descarga después, cuando el navegador está libre. Arranca a trozos y con la gráfica al día antes de cada uno (`World.warm`): primero se compilan todos los programas a la vez y después se estrena cada uno donde no se ve, para que la página no se pare. Cada figura estrena los suyos antes de salir (`World.buildNext`). Se quedan las fotos, y no se descarga nada más, si no hay WebGL2, si la gráfica es por software, con ahorro de datos o con movimiento reducido. Si el equipo no llega, baja la resolución y después pasa a las fotos; si va a menos de 9 fotogramas por segundo, pasa directamente, en unos 3 segundos, y en esa visita no lo vuelve a intentar. Si el sistema le quita la gráfica a la página, el 3D se vuelve a montar una vez. Con los colores forzados del sistema no hay figuras. Bajo las secciones de papel el 3D se para.
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado y sistema en claro, en oscuro y con colores forzados; con `--directo`, además, el 3D por todas las paradas y todos los casos en los que tienen que quedar las fotos. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, las páginas de todos los proyectos y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
-- Después de tocar una figura, rehacer sus fotos: `node scripts/v2/render.mjs fotos <parada>`. El resto de comandos, en la cabecera del script.
+- Después de tocar una figura, rehacer sus fotos: `node scripts/v2/render.mjs fotos <parada>` y, si es de un proyecto, también `portadas <proyecto>` y `giros <proyecto>` (el vídeo de la portada al pasar el ratón). El resto de comandos, en la cabecera del script.
 
 ## Muestras
 

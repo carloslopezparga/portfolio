@@ -4,7 +4,9 @@
  *
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
- *   node scripts/v2/render.mjs foto <parada[,parada]> <WxH> <carpeta> → una por parada, para mirar
+ *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp y <proyecto>-og.jpg
+ *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
+ *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
  *   node scripts/v2/render.mjs og                                     → public/v2/og-{en,es}.jpg
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
@@ -32,20 +34,32 @@ const esbuild = need("esbuild");
 const { chromium } = need("playwright");
 const sharp = need("sharp");
 
-const STATIONS = ["portada", "detecto", "automatizo", "mido", "prophero", "lalala", "induforum", "classy", "motionforge", "quant", "oleacarb", "contacto"];
-/** el segundo en el que cada figura se lee mejor */
-const AT = { portada: 12, detecto: 18.6, automatizo: 12, mido: 9, prophero: 3, lalala: 3, induforum: 3, classy: 3, motionforge: 4, quant: 5.4, oleacarb: 8, contacto: 1.6 };
+/** Las paradas de la portada y los proyectos, leídos del propio código. */
+async function lists() {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
+  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { workIds } from "./content/projects";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  return import(out);
+}
+const { HOME, workIds } = await lists();
+const STATIONS = [...HOME, ...workIds];
+/** el segundo en el que cada figura se lee mejor (las demás, a los 8) */
+const AT = { portada: 12, detecto: 18.6, automatizo: 12, mido: 9, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
+const when = (id) => AT[id] ?? 8;
 
 const entry = `
 import { World } from "${ROOT}/components/v2/world/engine";
-import { STATIONS } from "${ROOT}/components/v2/stops";
+import { figureOf } from "${ROOT}/components/v2/world/stations";
 import { HEX } from "${ROOT}/components/v2/world/util";
 Object.assign(HEX, ${process.env.HEX || "{}"});
 window.boot = (w, h, tier) => { const canvas = document.querySelector("canvas"); canvas.style.cssText = "display:block;width:"+w+"px;height:"+h+"px";
   const W = new World({ canvas, tier, capture: true }); W.resize(w, h, 1); window.W = W; };
-window.at = (id, t) => { const W = window.W; W.u = W.target = STATIONS.indexOf(id); W.still(t); };
+window.at = async (ids, t, area) => { const W = window.W; ids = [].concat(ids); W.area = area; for (const id of ids) await W.load(figureOf(id)); await W.route(ids, 0); W.still(t); };
 window.marks = () => { const W = window.W, o = []; W.onMark = (id, x, y, s) => s > 0.5 && o.push([id, +(x * 100).toFixed(2), +(y * 100).toFixed(2)]); W.frame(0); W.onMark = undefined; return o; };
 window.step = (dt, u) => { if (u !== undefined) window.W.u = window.W.target = u; window.W.frame(dt); };
+// fondo liso, del mismo azul que la página: se busca el color que, después de la curva de película, da ese
+window.flat = (rgb) => { const W = window.W, c = W.post.comp.uniforms, gl = W.renderer.getContext(), px = new Uint8Array(4), x = [0.004, 0.006, 0.01];
+  W.post.out.uniforms.uGrain.value = 0;
+  for (let k = 0; k < 24; k++) { for (const u of ["A", "B", "C"]) c[u].value.setRGB(...x); W.frame(0); gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < 3; i++) x[i] *= Math.min(1.6, Math.max(0.6, ((rgb[i] + 1.5) / (px[i] + 1.5)) ** 1.1)); } return [...px]; };
 `;
 
 async function open(w, h, tier = "high") {
@@ -65,6 +79,9 @@ async function open(w, h, tier = "high") {
   await p.evaluate(([w, h, t]) => window.boot(w, h, t), [w, h, tier]);
   return { p, close: async () => (await b.close(), srv.close(), fs.rmSync(tmp, { recursive: true, force: true })) };
 }
+/** El azul de la página (--navy en app/v2/v2.css) y el hueco de la figura en su portada. */
+const NAVY = [8, 13, 22];
+const COVER = [0.05, 0.95, 0.05, 0.95];
 const grab = async (p, type = "image/png", q = 1) => Buffer.from((await p.evaluate(([t, q]) => document.querySelector("canvas").toDataURL(t, q), [type, q])).split(",")[1], "base64");
 
 /** Recorrido por varias paradas: en cada una se queda un rato (pausa, de 0 a 1) y viaja el resto. */
@@ -85,7 +102,7 @@ if (cmd === "fotos") {
   for (const [k, w, h, q] of [["h", 1920, 1200, 80], ["v", 828, 1792, 78]]) {
     const { p, close } = await open(w, h);
     for (const id of ids) {
-      await p.evaluate(([i, t]) => window.at(i, t), [id, AT[id]]);
+      await p.evaluate(([i, t]) => window.at(i, t), [id, when(id)]);
       const m = await p.evaluate(() => window.marks());
       if (m.length) (marks[id] ??= {})[k] = m;
       const f = path.join(out, `${id}-${k}.webp`);
@@ -97,10 +114,55 @@ if (cmd === "fotos") {
     await close();
   }
   fs.writeFileSync(MARKS, JSON.stringify(marks) + "\n");
+} else if (cmd === "portadas") {
+  const out = path.join(ROOT, "public/v2/portadas");
+  fs.mkdirSync(out, { recursive: true });
+  const kb = (f) => Math.round(fs.statSync(f).size / 1024);
+  const ids = a[0] ? a[0].split(",") : workIds;
+  for (const [w, h, og] of [[1280, 960, false], [1200, 630, true]]) {
+    const { p, close } = await open(w, h);
+    for (const id of ids) {
+      await p.evaluate(([i, t, area]) => window.at(i, t, area), [id, when(id), og ? [0.2, 0.8, 0.08, 0.92] : COVER]);
+      await p.evaluate((c) => window.flat(c), NAVY);
+      const f = path.join(out, id);
+      if (og) await sharp(await grab(p)).jpeg({ quality: 84, mozjpeg: true }).toFile(f + "-og.jpg");
+      else {
+        const img = await grab(p);
+        await sharp(img).webp({ quality: 82, effort: 6, smartSubsample: true }).toFile(f + ".webp");
+        await sharp(img).resize(640).webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(f + "-640.webp");
+      }
+      console.log(id, og ? `og ${kb(f + "-og.jpg")} KB` : `${kb(f + ".webp")} y ${kb(f + "-640.webp")} KB`);
+    }
+    await close();
+  }
+} else if (cmd === "giros") {
+  // empieza en la misma imagen que la portada y la cámara rodea la figura mientras trabaja
+  const [W, H, FPS, N] = [720, 540, 30, 84];
+  /** cuánto gira, en radianes; las que de frente no se entienden giran menos, o al revés */
+  const TURN = { "cs50-ai": -0.3, motionforge: 0.25 };
+  const ids = a[0] ? a[0].split(",") : workIds;
+  const { p, close } = await open(W, H);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "v2-giro-"));
+  for (const id of ids) {
+    await p.evaluate(([i, t, area]) => window.at(i, t, area), [id, when(id), COVER]);
+    await p.evaluate((c) => window.flat(c), NAVY);
+    await p.evaluate(() => (window.yaw0 = window.W.views[0].yaw));
+    for (let f = 0; f < N; f++) {
+      const k = f / (N - 1);
+      await p.evaluate(([dt, turn]) => ((window.W.views[0].yaw = window.yaw0 + turn), window.step(dt)), [f ? 1 / FPS : 0, (TURN[id] ?? 0.5) * k * k * (3 - 2 * k)]);
+      fs.writeFileSync(path.join(tmp, `${String(f).padStart(3, "0")}.png`), await grab(p));
+    }
+    const out = path.join(ROOT, "public/v2/portadas", id + ".mp4");
+    // aq-mode 3: los bits, a las zonas oscuras, que es donde se notarían los escalones
+    await new Promise((ok, no) => spawn("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(tmp, "%03d.png"), "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "30", "-preset", "slower", "-aq-mode", "3", "-bf", "5", "-movflags", "+faststart", out], { stdio: "inherit" }).on("close", (c) => (c ? no(new Error("ffmpeg")) : ok())));
+    console.log(id, Math.round(fs.statSync(out).size / 1024), "KB");
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+  await close();
 } else if (cmd === "og") {
   // la portada con el nombre y el titular encima, en la misma letra que la web
   const { p, close } = await open(1200, 630);
-  await p.evaluate((t) => { window.at("portada", t); const v = window.W.views[0]; Object.assign(v, { sy: 0.2, d: v.d * 0.98 }); window.W.still(t); }, AT.portada);
+  await p.evaluate(async (t) => { await window.at("portada", t); const v = window.W.views[0]; Object.assign(v, { sy: 0.2, d: v.d * 0.98 }); window.W.still(t); }, AT.portada);
   const bg = (await grab(p, "image/png")).toString("base64");
   const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
   for (const [lang, title] of [["en", "I turn manual operations into automated systems."], ["es", "Convierto operaciones manuales en sistemas automatizados."]]) {
@@ -118,7 +180,8 @@ if (cmd === "fotos") {
   const { p, close } = await open(w, h, process.env.TIER || "high");
   for (const x of ids.split(",")) {
     const [id, t] = x.split("@");
-    await p.evaluate(([i, t]) => window.at(i, t), [id, t ? +t : AT[id]]);
+    await p.evaluate(([i, t, area]) => window.at(i, t, area), [id, t ? +t : when(id), process.env.FONDO ? COVER : undefined]);
+    if (process.env.FONDO) await p.evaluate((c) => window.flat(c), NAVY);
     await sharp(await grab(p)).toFile(path.join(out, `${id}${t ? "@" + t : ""}.png`));
   }
   await close();
@@ -127,20 +190,20 @@ if (cmd === "fotos") {
   const [w, h] = size.split("x").map(Number);
   const v = Object.fromEntries(vars.map((x) => x.split("=")));
   const { p, close } = await open(w, h);
-  const i = STATIONS.indexOf(id);
-  const span = v.hasta ? STATIONS.indexOf(v.hasta) - i : 0;
+  const ids = v.hasta ? HOME.slice(HOME.indexOf(id), HOME.indexOf(v.hasta) + 1) : [id];
+  const span = ids.length - 1;
   const n = Math.round(+secs * +fps);
   const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", fps, "-i", "-", "-an", "-c:v", "libx264", "-b:v", (v.kbps || "1800") + "k", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
-  await p.evaluate(([id, t]) => window.at(id, t), [id, v.t0 ? +v.t0 : AT[id]]);
+  await p.evaluate(([ids, t]) => window.at(ids, t), [ids, v.t0 ? +v.t0 : when(id)]);
   // el grano de la web evita el bandeado, pero en vídeo solo engorda el archivo
   await p.evaluate(() => (window.W.post.out.uniforms.uGrain.value = 0));
   if (v.entra) await p.evaluate(() => { const W = window.W; W.e = 0; for (const f of W.built.values()) for (const m of f.mats) m.u.uShow.value = 0; });
   for (let f = 0; f < n; f++) {
-    await p.evaluate(([dt, u]) => window.step(dt, u), [1 / +fps, i + (span ? trip(f / (n - 1), span, v.pausa ? +v.pausa : 0) : 0)]);
+    await p.evaluate(([dt, u]) => window.step(dt, u), [1 / +fps, (span ? trip(f / (n - 1), span, v.pausa ? +v.pausa : 0) : 0)]);
     if (!ff.stdin.write(await grab(p, "image/jpeg", 0.96))) await new Promise((ok) => ff.stdin.once("drain", ok));
   }
   ff.stdin.end();
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("fotos | foto | og | video");
+} else console.log("fotos | portadas | giros | foto | og | video");
