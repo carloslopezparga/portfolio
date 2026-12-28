@@ -22,7 +22,7 @@ export const stateOf = (w: Work, lang: "en" | "es") => STATES[w.state][lang];
 export const problems = {
   title: { es: "¿Cuál de estos problemas tienes?", en: "Which of these problems do you have?" },
   /** {n}: cuántos hay */
-  line: { es: "{n} que me he encontrado y lo que construí para cada uno. Marca los que te suenen.", en: "{n} I have come across, and what I built for each. Tick the ones that sound familiar." },
+  line: { es: "Son {n}, y para cada uno ya he construido algo. Marca los que te suenen.", en: "There are {n}, and I have already built something for each. Tick the ones that sound familiar." },
   /** en el pie y en el menú */
   name: { es: "Proyectos por problema", en: "Projects by problem" },
   /** desde «Detecto», en la portada */

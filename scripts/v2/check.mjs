@@ -536,7 +536,7 @@ await part("problemas", async () => {
     const { p, c, errs } = await open(u, ...DESK);
     const list = await p.evaluate(() => [...document.querySelectorAll(".pain")].map((e) => e.textContent));
     const lead = await p.locator(".open .lead").textContent();
-    if (list.length < 10 || !lead.startsWith(`${list.length} `)) wrong.push(`dice «${lead}» y hay ${list.length}`);
+    if (list.length < 10 || !lead.includes(` ${list.length}, `)) wrong.push(`dice «${lead}» y hay ${list.length}`);
     if (await p.locator(".tally .acts").count()) wrong.push("la barra ofrece escribir sin nada marcado");
     for (const n of [0, 4]) {
       await p.locator(".pain input").nth(n).focus();

@@ -26,7 +26,7 @@ En local, lo mismo es `npm run proyecto` (las imágenes; hace falta Chrome y ffm
 
 ### Lo que lo mejora, si toca
 
-- **El problema que quita**, si lo tiene más gente: `pain`, en una frase y en boca de quien lo sufre («Nuestra hoja dice una cosa y la de Finanzas, otra»), con el grupo al que va. Con eso sale en la [página de los problemas](README.md#los-proyectos-por-el-problema-que-resuelven).
+- **El problema que quita**, si lo tiene más gente: `pain`, en una frase y en boca de quien lo sufre («Nuestra hoja dice una cosa y la de Finanzas, otra»), con el grupo al que va. Habla de quien lee, no de la empresa en la que se hizo. Con eso sale en la [página de los problemas](README.md#los-proyectos-por-el-problema-que-resuelven).
 - **Su figura.** En [`components/v2/world/stations.ts`](../../components/v2/world/stations.ts), una línea con el `id` y una de las figuras de `world/figures/`. Sin esa línea sale una de reserva.
 - **Si es de PropHero**, `place: "prophero"` la pone en su filtro y en su puesto. El «6» de proyectos en marcha está en `content/v2.ts` (`jobs`): subirlo también.
 - **Sus capturas**, si tiene algo público que enseñar: `shots` en la ficha y `node scripts/v2/captura.mjs <id> <nombre> <dirección o imagen>`. La primera es la que sale en su hoja del dossier. Valen más que cualquier adjetivo. Si los datos son de ejemplo, el pie lo dice.
