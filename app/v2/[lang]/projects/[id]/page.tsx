@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MotionButton } from "@/components/v2/Chrome";
 import { Demo } from "@/components/v2/demos";
+import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Shots } from "@/components/v2/Shots";
+import { Foot } from "@/components/v2/Foot";
+import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { LAUNCHED, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { today } from "@/lib/today";
+import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { nextOf, others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/project
   const title = `${w.name[lang]}. ${profile.name}`;
   const description = w.line[lang];
   const url = workPath(lang, id);
-  const images = [{ url: `/v2/portadas/${id}-og.jpg`, width: 1200, height: 630, alt: w.figure[lang] }];
+  const images = [{ url: `/v2/og/${id}-${lang}.jpg`, width: 1200, height: 630, alt: w.figure[lang] }];
   return {
     title,
     description,
@@ -46,13 +47,14 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const t = <T,>(x: L<T>) => x[lang];
   const c = v2.work;
   const after = nextOf(w);
+  const told = notes.filter((n) => n.work === w.id);
   const home = versionPath("v2", lang);
-  const year = new Date(await today()).getUTCFullYear();
   const month = (d: NonNullable<typeof w.from>) => formatRange(d, d, lang).split(" – ")[0];
   const when = w.when ? t(w.when) : w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : month(w.from)) : w.to ? month(w.to) : null;
 
   return (
     <>
+      <Ld type="CreativeWork" name={t(w.name)} description={t(w.line)} path={workPath(lang, w.id)} image={`/v2/og/${w.id}-${lang}.jpg`} lang={lang} />
       <Poster id={w.id} />
       <main id="main" className="work">
         {/* solo en papel: de quién es la ficha y dónde está */}
@@ -102,7 +104,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             {w.links ? (
               <p className="acts">
                 {w.links.map((l, i) => (
-                  <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className={i ? "btn-2" : "btn"}>
+                  <a key={l.kind} href={typeof l.url === "string" ? l.url : t(l.url)} target="_blank" rel="noreferrer" className={i ? "btn-2" : "btn"}>
                     {t(c.links[l.kind])}
                     <span aria-hidden="true">&nbsp;↗</span>
                   </a>
@@ -174,6 +176,21 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
               </dl>
             </section>
 
+            {told.length ? (
+              <section className="row no-print">
+                <h2>{t(c.told)}</h2>
+                <ul className="index">
+                  {told.map((n) => (
+                    <li key={n.id}>
+                      <Link href={notePath(lang, n.slug[lang])}>
+                        <b>{t(n.title)}</b> <span>{t(n.line)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
             {w.figures ? (
               <section className="row">
                 <h2>{t(c.figures)}</h2>
@@ -207,7 +224,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             ) : null}
 
             <section className="row">
-              <h2>{t(c.stack)}</h2>
+              <h2>{t(w.plan ? c.plan : c.stack)}</h2>
               <ul className="mats">
                 {w.stack.map((s) => {
                   const href = others(s, lang);
@@ -237,15 +254,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <span className="name">{t(after.name)}</span>
             <span className="lead">{t(after.line)}</span>
           </Link>
-          <footer data-foot="">
-            <p>
-              © {year} {profile.name}.
-            </p>
-            <p>
-              <MotionButton pause={t(v2.nav.pause)} resume={t(v2.nav.resume)} />
-              {LAUNCHED ? null : <a href={versionPath("v1", lang)}>{t(v2.nav.other)}</a>}
-            </p>
-          </footer>
+          <Foot lang={lang} />
         </section>
       </main>
       <PageIn />

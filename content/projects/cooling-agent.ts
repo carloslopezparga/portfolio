@@ -8,6 +8,7 @@ export const coolevolve: Work = {
   where: { es: "Trabajo de Fin de Grado en la ETSII-UPM", en: "Final-year project at ETSII-UPM" },
   fields: ["ai", "engineering"],
   state: "research",
+  plan: true,
   from: "2026-11",
   ask: [
     { es: "La pregunta", en: "The question" },
@@ -48,7 +49,10 @@ export const coolevolve: Work = {
   limits: { es: "Aún no hay resultados. La simulación de esta página es un juguete para explicar la idea.", en: "There are no results yet. The simulation on this page is a toy that explains the idea." },
   next: { es: "Escribir el motor y compararlo con el control por defecto y con aprendizaje por refuerzo.", en: "Write the engine and compare it with the default control and with reinforcement learning." },
   stack: ["python", "llm-apis", { label: "Sinergym" }, { label: "EnergyPlus" }],
-  links: [{ kind: "code", url: "https://github.com/carloslopezparga/coolevolve" }],
+  links: [
+    { kind: "demo", url: { es: "https://motionforge-gamma.vercel.app/taller/coolevolve#evoluciona", en: "https://motionforge-gamma.vercel.app/workshop/coolevolve#evoluciona" } },
+    { kind: "code", url: "https://github.com/carloslopezparga/coolevolve" },
+  ],
   shots: [
     { id: "portada", name: { es: "La web", en: "The website" }, text: { es: "La portada de la web del proyecto. El muro de racks es una ilustración, y ahí mismo lo dice.", en: "The front page of the project's website, in Spanish. The rack wall is an illustration, and says so right there." } },
     { id: "bucle", name: { es: "El bucle", en: "The loop" }, text: { es: "El bucle evolutivo, contado paso a paso según se baja por la página.", en: "The evolutionary loop, told step by step as you scroll." } },

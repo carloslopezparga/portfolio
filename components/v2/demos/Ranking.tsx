@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { fitPath } from "@/lib/site";
 import { type DemoProps, Panel, Range } from "./kit";
 
 /**
@@ -29,6 +31,7 @@ const T = {
     bad: "Resta",
     cap: (x: string) => `Tope de ${CAP}: ${x}. No pasa por mucho que sume lo demás.`,
     note: "Ofertas inventadas. Los pesos, los topes y la cuenta son los del programa.",
+    flip: "¿Contratas tú? Dale la vuelta: pega tu oferta y mira en qué encajo",
     list: "Ofertas, de mejor a peor",
   },
   en: {
@@ -40,6 +43,7 @@ const T = {
     bad: "Takes away",
     cap: (x: string) => `Capped at ${CAP}: ${x}. It does not get through, however well the rest scores.`,
     note: "Made-up postings. The weights, the caps and the sum are the program's.",
+    flip: "Are you hiring? Turn it around: paste your posting and see where I fit",
     list: "Postings, best first",
   },
 };
@@ -91,6 +95,9 @@ export default function Ranking({ lang }: DemoProps) {
           </li>
         ))}
       </ul>
+      <p>
+        <Link href={fitPath(lang)}>{t.flip}</Link>
+      </p>
     </Panel>
   );
 }

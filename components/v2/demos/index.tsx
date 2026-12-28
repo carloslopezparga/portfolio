@@ -5,7 +5,7 @@ import type { ComponentType } from "react";
 import type { DemoId } from "@/content/projects/types";
 import type { DemoProps } from "./kit";
 
-/** La pieza de cada proyecto. Cada una va en su propio archivo y solo se descarga en su página. */
+/** La pieza de cada proyecto y de cada nota. Cada una va en su propio archivo y solo se descarga en su página. */
 const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   report: dynamic(() => import("./Report")),
   readiness: dynamic(() => import("./Readiness")),
@@ -26,6 +26,13 @@ const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   byhand: dynamic(() => import("./ByHand")),
   cutting: dynamic(() => import("./Cutting")),
   events: dynamic(() => import("./Events")),
+  arbitrage: dynamic(() => import("./Arbitrage")),
+  // las de las notas
+  edge: dynamic(() => import("./Edge")),
+  paths: dynamic(() => import("./Paths")),
+  guard: dynamic(() => import("./Guard")),
+  stall: dynamic(() => import("./Stall")),
+  merge: dynamic(() => import("./Merge")),
 };
 
 export function Demo({ id, lang }: { id: DemoId } & DemoProps) {

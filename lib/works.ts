@@ -9,6 +9,12 @@ export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" 
 /** Los puestos, con lo que la v2 cuenta de otra manera. */
 export const experience: Experience[] = profile.experience.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
 
+/** Dónde está cada trabajo en la portada. */
+export const jobAt: Record<string, string> = { prophero: "prophero", "grupo-lalala": "lalala", induforum: "induforum", "classy-night-society": "classy" };
+
+/** Los proyectos hechos en cada trabajo. */
+export const madeAt = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
+
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Lo que la galería necesita de cada ficha, ya en un idioma. */
@@ -32,7 +38,7 @@ export const tiles = (lang: Locale) =>
  * salgan ya por uno de esos proyectos.
  */
 export function uses(id: (typeof profile.stack)[number]["id"], lang: Locale) {
-  const list = works.filter((w) => w.stack.includes(id) || (id === "automation" && w.fields.includes("automation")));
+  const list = works.filter((w) => !w.plan && (w.stack.includes(id) || (id === "automation" && w.fields.includes("automation"))));
   const said = new Set<string>([...workIds, ...(list.some((w) => w.place === "prophero") ? ["prophero"] : []), ...(list.some((w) => w.place === "company") ? ["classy-night-society"] : []), "this-site"]);
   const refs = profile.stack.find((s) => s.id === id)!.usedIn.map((u) => (typeof u === "string" ? u : (u as { id: RefId }).id));
   return { find: id === "automation" ? FIELDS.automation[lang] : stackLabel(id, lang), works: list.map((w) => ({ id: w.id, name: w.name[lang], href: workPath(lang, w.id) })), others: refs.filter((r) => !said.has(r)).map((r) => refLabels[r][lang]) };

@@ -1,55 +1,110 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
-import { work } from "@/content/projects";
+import { work, works } from "@/content/projects";
+import { type Role, roleBySlug } from "@/content/roles";
+import { LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { localAnswer } from "@/lib/agent/local";
 import { MAX_MESSAGES, MAX_QUESTION } from "@/lib/agent/request";
+import { workPath } from "@/lib/site";
 import { dispatchUI, type UIAction } from "@/lib/ui-bus";
 import { stackLabel } from "@/lib/works";
 
 export interface ReadyAnswer {
+  /** con qué nombre la busca el agente cuando contesta sin la IA (lib/agent/local.ts) */
+  id: string;
   q: string;
   a: string;
   go?: UIAction;
 }
-type Turn = { who: "you"; text: string } | { who: "it"; text: string; ready?: "cv" | "card"; busy?: boolean; fail?: "offline" | "rate" | "error" | "refusal" };
+type Turn = { who: "you"; text: string } | { who: "it"; text: string; ready?: "cv" | "card" | "data"; busy?: boolean; fail?: "offline" | "rate" | "error" | "refusal" };
+
+/** En una respuesta, [palabras](dirección) es un enlace. */
+const LINK = /\[([^\]]+)\]\(([^)\s]*)\)/;
+
+/** El texto de una respuesta. Solo se enlaza a páginas de esta web que existen: con cualquier otra dirección se quedan las palabras. */
+function Answer({ text, pages, onGo }: { text: string; pages: string[]; onGo: () => void }) {
+  // lo que llega a medias no se enseña como corchetes
+  const cut = text.replace(/\[([^\]]*)(\](\([^)]*)?)?$/, "$1").split(LINK);
+  return (
+    <p>
+      {cut.map((x, i) =>
+        i % 3 === 0 ? (
+          x
+        ) : i % 3 === 1 ? (
+          pages.includes(cut[i + 1]) || works.some((w) => LOCALES.some((l) => workPath(l, w.id) === cut[i + 1])) ? (
+            <Link key={i} href={cut[i + 1]} onClick={onGo}>
+              {x}
+            </Link>
+          ) : (
+            x
+          )
+        ) : null,
+      )}
+    </p>
+  );
+}
 
 /** Lo que se puede contestar de un proyecto con su ficha en la mano. */
 function about(id: string, lang: "en" | "es"): { name: string; list: ReadyAnswer[] } | null {
   const w = work(id);
   if (!w) return null;
   const q = v2.agent.work;
-  const list: (ReadyAnswer | null)[] = [
+  const list: (Omit<ReadyAnswer, "id"> | null)[] = [
     { q: q.why[lang], a: `${w.problem[lang]} ${w.now[lang]}` },
     w.role ? { q: q.part[lang], a: w.role[lang] } : null,
     w.limits ? { q: q.limits[lang], a: `${w.limits[lang]}${w.next ? ` ${w.next[lang]}` : ""}` } : null,
-    { q: q.stack[lang], a: `${w.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
+    { q: q.stack[lang], a: `${w.plan ? `${v2.work.plan[lang]}: ` : ""}${w.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
   ];
-  return { name: w.name[lang], list: list.filter((x) => x !== null) };
+  return { name: w.name[lang], list: list.filter((x) => x !== null).map((x) => ({ id: x.q, ...x })) };
+}
+
+/** Y de un tipo de puesto, con lo que dice su página. */
+function fits(r: Role, lang: "en" | "es"): { name: string; list: ReadyAnswer[] } {
+  const q = v2.agent.role;
+  return {
+    name: r.name[lang],
+    list: [
+      { id: "done", q: q.done[lang], a: r.proof.map((p) => `${p.work.name[lang]}: ${p.text[lang]}`).join(" ") },
+      { id: "back", q: q.back[lang], a: r.back.map((b) => b.text[lang]).join(" ") },
+      { id: "stack", q: q.stack[lang], a: `${r.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
+    ],
+  };
 }
 
 /**
  * El panel del agente. Las preguntas de arriba tienen respuesta preparada (sale de los datos, sin IA y sin gastar nada): en la
- * página de un proyecto (`page`), primero las de ese proyecto. Lo que se escribe va a /api/chat, el mismo agente que la v1. La
- * conversación no se guarda en ningún sitio.
+ * página de un proyecto (`page`) o de un puesto (`role`), primero las suyas. Lo que se escribe va a /api/chat, el mismo agente que la v1. La
+ * conversación no se guarda en ningún sitio. Si la IA no contesta, se busca en los datos de la web (lib/agent/local.ts).
  */
-export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; page?: string; onClose: () => void }) {
+export default function Ask({ lang, answers, pages, page, role, onClose }: { lang: "en" | "es"; answers: ReadyAnswer[]; pages: string[]; page?: string; role?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
+  /** la IA está apagada: no hace falta volver a llamar en esta visita */
+  const off = useRef(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const c = v2.agent;
-  const here = page ? about(page, lang) : null;
+  const job = role ? roleBySlug(lang, role) : undefined;
+  const here = page ? about(page, lang) : job ? fits(job, lang) : null;
   // las que ya se han hecho se quitan de la lista: dejan sitio a las respuestas
   const asked = new Set(turns.map((t) => (t.who === "you" ? t.text : "")));
+  // y con la conversación empezada solo quedan tres
+  let room = turns.length ? 3 : Infinity;
   const groups = [
     { from: "card" as const, name: here?.name ?? "", list: here?.list ?? [] },
     { from: "cv" as const, name: "Carlos", list: here ? answers.slice(0, 2) : answers },
   ]
-    .map((g) => ({ ...g, list: g.list.filter((r) => !asked.has(r.q)) }))
+    .map((g) => {
+      const list = g.list.filter((r) => !asked.has(r.q)).slice(0, room);
+      room -= list.length;
+      return { ...g, list };
+    })
     .filter((g) => g.list.length);
 
   useEffect(() => {
@@ -93,9 +148,19 @@ export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es
     setTurns((t) => [...t, { who: "you", text: q }, { who: "it", text: "", busy: true }]);
     const patch = (f: (t: Extract<Turn, { who: "it" }>) => Turn) => setTurns((t) => [...t.slice(0, -1), f(t[t.length - 1] as Extract<Turn, { who: "it" }>)]);
     const ctl = (abort.current = new AbortController());
+    /** sin IA: lo que se sepa con los datos de la web y, si no, por qué no hay respuesta */
+    const own = (fail: "offline" | "rate" | "error") => {
+      const a = localAnswer(q, lang, answers);
+      patch((t) => (a && !t.text ? { ...t, text: a.text, busy: false, ready: "data" } : { ...t, busy: false, fail }));
+      if (a?.go) window.setTimeout(() => dispatchUI(a.go!), 500);
+    };
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang, site: "v2", page }), signal: ctl.signal });
-      if (!res.ok || !res.body) return patch((t) => ({ ...t, busy: false, fail: res.status === 503 ? "offline" : res.status === 429 ? "rate" : "error" }));
+      if (off.current) return own("offline");
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: slice, lang, site: "v2", page, role: job?.id }), signal: ctl.signal });
+      if (!res.ok || !res.body) {
+        off.current = res.status === 503;
+        return own(res.status === 503 ? "offline" : res.status === 429 ? "rate" : "error");
+      }
       const rd = res.body.getReader();
       const dec = new TextDecoder();
       let buf = "";
@@ -115,12 +180,16 @@ export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es
       }
       patch((t) => ({ ...t, busy: false }));
     } catch {
-      if (!ctl.signal.aborted) patch((t) => ({ ...t, busy: false, fail: "error" }));
+      if (!ctl.signal.aborted) own("error");
     } finally {
       setBusy(false);
     }
   };
 
+  // en un móvil el panel tapa la página a la que lleva el enlace: se cierra
+  const left = () => {
+    if (window.matchMedia("(max-width: 760px)").matches) onClose();
+  };
   const mail = <a href={`mailto:${profile.email}`}>{profile.email}</a>;
   return (
     <dialog ref={ref} className="ask" aria-label={c.title[lang]} data-lenis-prevent>
@@ -139,9 +208,9 @@ export default function Ask({ lang, answers, page, onClose }: { lang: "en" | "es
             </p>
           ) : (
             <div key={i} className="it" aria-live={i === turns.length - 1 && !t.busy ? "polite" : "off"}>
-              {t.text ? <p>{t.text}</p> : null}
+              {t.text ? <Answer text={t.text} pages={pages} onGo={left} /> : null}
               {t.busy && !t.text ? <p className="dim">{c.thinking[lang]}…</p> : null}
-              {t.ready ? <p className="dim">{(t.ready === "card" ? c.readyCard : c.readyTag)[lang]}</p> : null}
+              {t.ready ? <p className="dim">{(t.ready === "card" ? c.readyCard : t.ready === "data" ? c.readyData : c.readyTag)[lang]}</p> : null}
               {t.fail === "offline" || t.fail === "error" ? (
                 <p>
                   {c[t.fail][lang]} {mail}.

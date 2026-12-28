@@ -59,14 +59,18 @@ export interface Work {
   steps: Point[];
   /** Decisiones que lo explican (de 2 a 4): qué y por qué. */
   choices: Point[];
-  figures?: Metric[];
+  /** `prefix` y `suffix` pueden cambiar con el idioma: 71,24 M€ y €71.24M. */
+  figures?: (Omit<Metric, "prefix"> & { prefix?: string | L })[];
   /** De dónde salen las cifras. */
   source?: L;
   /** Lo que no hace, o lo que no demuestra. */
   limits?: L;
   next?: L;
   stack: StackRef[];
-  links?: { kind: "site" | "demo" | "film" | "code"; url: string }[];
+  /** Todavía es un diseño: lo que nombra `stack` es lo que llevará, así que no cuenta como herramienta usada ni como prueba. */
+  plan?: boolean;
+  /** `url`: una dirección, o una por idioma. */
+  links?: { kind: "site" | "demo" | "film" | "code"; url: string | L }[];
   /** Capturas: solo de lo que ya es público. */
   shots?: Shot[];
   /** Qué representa la figura de acero. */
@@ -75,4 +79,4 @@ export interface Work {
   demo?: DemoId;
 }
 
-export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events";
+export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events" | "arbitrage" | "edge" | "paths" | "guard" | "stall" | "merge";

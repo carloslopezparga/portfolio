@@ -1,13 +1,14 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * las páginas de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D pase por todas las paradas y de una página a otra sin
- * errores, y que, cuando no puede ir, queden las fotos. Sale con código 1 si algo falla.
+ * el CV, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
+ * pase por todas las paradas y de una página a otra sin errores, y que, cuando no puede ir, queden las fotos. Sale con código 1
+ * si algo falla.
  *
  *   npm i --no-save playwright axe-core      (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -69,6 +70,13 @@ const context = async (o) => {
 const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
 const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
 const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
+/** Los enlaces de una lista de la portada. */
+const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
+const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
+const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</ul>")));
+const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
+const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
+const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
@@ -106,7 +114,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -213,7 +221,7 @@ await part("teclado", async () => {
   }
 
   // 5. con el tabulador se llega a todo, siempre se ve dónde se está y no se queda atrapado
-  for (const u of [...paths, ES[0], EN[3]]) {
+  for (const u of [...paths, ES[0], EN[3], CV[0]]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("dialog:not([open])")).length);
     const seen = new Set();
@@ -236,6 +244,55 @@ await part("teclado", async () => {
       seen.add(f.n);
     }
     say(seen.size >= total && !lost.length, `teclado ${u}: ${seen.size} de ${total} elementos, con el foco a la vista`, lost.slice(0, 5).join(" | "));
+    await c.close();
+  }
+});
+
+// 5 bis. los enlaces del agente: con palabras, solo a páginas que existen, y en un móvil el panel se aparta al seguirlos.
+// Lo que se escribe se contesta aquí mismo, sin llamar a la IA.
+await part("agente", async () => {
+  for (const [w, h] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    const { p, c, errs } = await open(paths[0] + "?foto", w, h);
+    const ask = async () => {
+      if (w < 500) await p.click(".hd-menu");
+      await p.locator(".hd-ask").filter({ visible: true }).first().click();
+      await p.waitForSelector(".ask");
+    };
+    let sent = null;
+    const said = `Mira [las cifras](${NUMBERS[0]}), [un sitio que no existe](/es/v2/nada) y [otra web](https://example.com/cv). También [un proyecto](${ES[0]}) y [su CV](${CV[0].slice(0, 5)}`;
+    await p.route("**/api/chat", (r) => {
+      sent = r.request().postDataJSON();
+      return r.fulfill({ status: 200, contentType: "application/x-ndjson", body: said.match(/.{1,9}/gs).map((v) => JSON.stringify({ t: "text", v })).join("\n") + "\n" });
+    });
+    await ask();
+    await p.fill(".ask input", "¿Qué cifras hay?");
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(() => /su CV/.test(document.querySelector(".ask .it")?.textContent ?? ""));
+    const got = await p.evaluate(() => ({ text: document.querySelector(".ask .it p").textContent, links: [...document.querySelectorAll(".ask .it a")].map((a) => a.getAttribute("href")) }));
+    say(!/[[\]]/.test(got.text) && got.links.join() === [NUMBERS[0], ES[0]].join() && sent?.site === "v2", `agente a ${w}px: enlaza solo a páginas que existen y no enseña corchetes`, JSON.stringify(got).slice(0, 220));
+    // con la IA apagada contesta con los datos de la web, no vuelve a llamar y, si no lo sabe, lo dice
+    await p.unroute("**/api/chat");
+    let calls = 0;
+    await p.route("**/api/chat", (r) => (calls++, r.fulfill({ status: 503, contentType: "application/json", body: '{"error":"offline"}' })));
+    const type = async (q) => {
+      const n = await p.locator(".ask .it").count();
+      await p.fill(".ask input", q);
+      await p.keyboard.press("Enter");
+      await p.waitForFunction((n) => document.querySelectorAll(".ask .it").length > n && !/Pensando/.test([...document.querySelectorAll(".ask .it")].at(-1).textContent), n);
+      return p.evaluate(() => ({ text: [...document.querySelectorAll(".ask .it")].at(-1).textContent, links: [...document.querySelectorAll(".ask .it")].at(-1).querySelectorAll("a").length }));
+    };
+    const [py, sql, no] = [await type("¿Sabe Python?"), await type("¿y SQL?"), await type("asdf qwer")];
+    say(/^Python: se ve en/.test(py.text) && py.links > 2 && /sin IA/.test(py.text) && /^SQL/.test(sql.text) && calls === 1 && /apagada/.test(no.text) && no.links === 1, `agente a ${w}px: sin IA contesta con los datos de la web`, `${py.text.slice(0, 90)} · ${calls} llamadas · ${no.text.slice(0, 60)}`);
+    errs.splice(0, errs.length, ...errs.filter((e) => !/503/.test(e)));
+    say((await p.locator(".ask-ready button").count()) === 3, `agente a ${w}px: con la conversación empezada deja sitio a las respuestas`);
+    await type("¿Puedo ver su CV?");
+    await p.locator(".ask .it a").last().click();
+    await p.waitForURL("**" + CV[0]);
+    await p.waitForTimeout(400);
+    say((await p.locator(".ask").count()) === (w < 500 ? 0 : 1) && !errs.length, `agente a ${w}px: la respuesta del CV lleva al CV${w < 500 ? " y el panel se aparta" : ""}`, errs.join(" | "));
     await c.close();
   }
 });
@@ -271,6 +328,29 @@ await part("aspecto", async () => {
     let far = 0;
     for (let k = 0; k < shots[i].length; k++) if (Math.abs(shots[i][k] - shots[i + 2][k]) > 6) far++;
     say(far / shots[i].length < 0.001, `mismo aspecto en claro y en oscuro a ${w}px`, far ? `${((far / shots[i].length) * 100).toFixed(3)} % distinto` : "");
+  }
+  // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
+  {
+    const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
+    if (await p.evaluate(() => CSS.supports("animation-timeline: view()"))) {
+      const seen = [];
+      for (const k of [0.36, 0.42, 0.48, 0.54]) {
+        await p.evaluate((k) => {
+          const r = __v("#lalala")[0].getBoundingClientRect();
+          window.scrollTo({ top: r.bottom + scrollY - innerHeight * (1 - k), behavior: "instant" });
+        }, k);
+        // un equipo cargado puede tardar en pintar: se espera a que cambie, hasta un segundo
+        const now = () => p.evaluate(() => +getComputedStyle(__v("#lalala .act-text")[0]).opacity);
+        let o = await now();
+        for (let t = 0; t < 10 && (t < 1 || o === seen.at(-1)); t++) {
+          await p.waitForTimeout(100);
+          o = await now();
+        }
+        seen.push(o);
+      }
+      say(seen.every((x, i) => x > 0.05 && x < 0.98 && (!i || x < seen[i - 1])), "los textos se van poco a poco con el scroll", seen.map((x) => x.toFixed(2)).join(" · "));
+    }
+    await c.close();
   }
   const { p, c } = await open(paths[0], 1440, 900, { forcedColors: "active", colorScheme: "light", reducedMotion: "no-preference" });
   // los colores los pone el sistema; axe mira los de la hoja de estilos y se equivoca
@@ -326,51 +406,176 @@ await part("galeria", async () => {
   }
 });
 
+/** Cuántas hojas ocupa en papel (solo Chrome sabe sacar el PDF). */
+const sheets = async (p) => (kind === "chromium" ? (await p.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length : null);
+/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas y contraste. */
+const inner = async (u, sizes, deep, paper) => {
+  const wrong = [];
+  for (const [w, h] of sizes) {
+    const { p, c, errs } = await open(u + "?foto", w, h);
+    wrong.push(...errs);
+    await p.evaluate(axe);
+    wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+    const x = await p.evaluate(() => ({
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      photo: document.querySelector(".poster img")?.naturalWidth > 0,
+      desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
+      og: document.querySelector("meta[property='og:image']")?.content,
+      robots: document.querySelector("meta[name=robots]")?.content,
+    }));
+    if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
+    if (!x.photo) wrong.push("sin foto");
+    if (x.desc < 30) wrong.push("sin descripción");
+    if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
+    if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
+    // dos paradas, la suya y la del final, y al llegar abajo se ve la foto de la segunda
+    const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
+    if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
+    await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await p.waitForTimeout(450);
+    if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura que toca");
+    wrong.push(...errs.filter((e) => !wrong.includes(e)));
+    const n = paper && w > 500 ? await sheets(p) : null;
+    if (n && n !== paper) wrong.push(`en papel son ${n} hojas`);
+    await c.close();
+    if (deep) {
+      const { low } = await contrast(u, w, h);
+      wrong.push(...low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+  }
+  return wrong;
+};
+const DESK = [1440, 900];
+const HAND = [390, 844];
+
 // 8. las páginas de los proyectos, todas y en los dos idiomas
 await part("proyectos", async () => {
   for (const [i, u] of [...ES, ...EN].entries()) {
-    const wrong = [];
-    const sizes =
-      i < ES.length
-        ? [
-            [1440, 900],
-            [390, 844],
-          ]
-        : [[1440, 900]];
-    for (const [w, h] of sizes) {
-      const { p, c, errs } = await open(u + "?foto", w, h);
-      wrong.push(...errs);
-      await p.evaluate(axe);
-      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
-      const x = await p.evaluate(() => ({
-        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        photo: document.querySelector(".poster img")?.naturalWidth > 0,
-        desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
-        og: document.querySelector("meta[property='og:image']")?.content,
-        robots: document.querySelector("meta[name=robots]")?.content,
-      }));
-      if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
-      if (!x.photo) wrong.push("sin foto");
-      if (x.desc < 30) wrong.push("sin descripción");
-      if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
-      if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
-      // dos paradas, la suya y la del siguiente, y al final se ve la foto del siguiente
-      const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
-      if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
-      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-      await p.waitForTimeout(450);
-      if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura del siguiente");
-      wrong.push(...errs.filter((e) => !wrong.includes(e)));
-      await c.close();
-      if (i < ES.length) {
-        const { low } = await contrast(u, w, h);
-        wrong.push(...low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
-      }
-    }
+    const wrong = await inner(u, i < ES.length ? [DESK, HAND] : [DESK], i < ES.length, 1);
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
   const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
   say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
+});
+
+const known = new Map();
+/** Existe la página y, si lleva ancla, algo con ese id. */
+const exists = async (href) => {
+  const [page, id] = href.split("#");
+  if (!known.has(page)) known.set(page, await fetch(BASE + page).then(async (r) => (r.ok ? r.text() : null)));
+  const html = known.get(page);
+  return html !== null && (!id || html.includes(`id="${id}"`));
+};
+
+/** Que carguen sus imágenes, que exista todo a lo que enlaza y que el botón de idioma lleve a su gemela. */
+const linked = async (u, twin) => {
+  const wrong = [];
+  const { p, c } = await open(u + "?foto", ...DESK);
+  const x = await p.evaluate(async () => {
+    for (const im of document.querySelectorAll("main img")) {
+      im.loading = "eager";
+      await im.decode().catch(() => {});
+    }
+    return { links: [...document.querySelectorAll('main a[href^="/"]')].map((a) => a.getAttribute("href")), lost: [...document.querySelectorAll("main img")].filter((im) => !im.naturalWidth).map((im) => im.src), other: document.querySelector(".hd-lang").getAttribute("href") };
+  });
+  if (x.lost.length) wrong.push(`imágenes que faltan: ${x.lost.join(", ")}`);
+  for (const href of new Set(x.links)) if (!(await exists(href))) wrong.push(`no existe ${href}`);
+  if (x.other !== twin) wrong.push(`el otro idioma lleva a ${x.other}`);
+  await c.close();
+  return wrong;
+};
+
+// 8 a. las páginas por puesto, las notas y la de las cifras
+for (const [name, [es, en]] of [
+  ["puestos", ROLES],
+  ["notas", NOTES],
+  ["cifras", NUMBERS.map((u) => [u])],
+])
+  await part(name, async () => {
+    say(es.length === en.length && es.length > (name === "cifras" ? 0 : 3), `${es.length} ${name}, en los dos idiomas`);
+    for (const [i, u] of [...es, ...en].entries()) {
+      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, { puestos: 1, cifras: 2 }[name] ?? 0)), ...(await linked(u, [...en, ...es][i]))];
+      say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+    }
+  });
+
+// 8 b. el CV: sin figuras ni 3D que descargar, legible, y en papel son dos hojas
+await part("cv", async () => {
+  for (const [i, u] of CV.entries()) {
+    const wrong = await linked(u, CV[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      const got = [];
+      p.on("request", (r) => got.push(r.url()));
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      await p.waitForTimeout(2500);
+      if (await p.evaluate(() => __v("[data-stop], .stage img, .stage[data-live]").length)) wrong.push("carga figuras");
+      if (got.some((x) => /figuras/.test(x))) wrong.push("descarga figuras");
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n !== 2) wrong.push(`en papel son ${n} hojas`);
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// ¿Encajo en tu oferta?: cómo lee, en scripts/check-fit.mjs; aquí, la página: los ejemplos, la propia, el enlace, el papel y que no se envía nada
+await part("encaje", async () => {
+  for (const [i, u] of FIT.entries()) {
+    const wrong = await linked(u, FIT[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
+      const sent = [];
+      p.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+      await p.evaluate(() => {
+        window.__copied = "";
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => void (window.__copied = x) } });
+      });
+      const now = () => p.evaluate(() => ({ said: document.querySelector(".say-big").textContent, rows: Object.fromEntries(["done", "studied", "none"].map((k) => [k, [...document.querySelectorAll(`.fit-group:has(h3 i[data-level="${k}"]) dt`)].map((e) => e.firstChild.textContent)])), beads: document.querySelectorAll(".fit .balls i").length }));
+      const tabs = p.locator(".fit .pick button");
+      for (let k = 0; k < (await tabs.count()) - 1; k++) {
+        await tabs.nth(k).click();
+        await p.waitForTimeout(150);
+        const x = await now();
+        if (!x.rows.done.length || !x.rows.none.length || x.beads !== Object.values(x.rows).flat().length) wrong.push(`ejemplo ${k + 1}: ${JSON.stringify(x).slice(0, 160)}`);
+        const { over, bad } = await p.evaluate(async () => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth, bad: /undefined|NaN|\[object/.test(document.querySelector(".fit").textContent) }));
+        if (over > 0 || bad) wrong.push(`ejemplo ${k + 1}: ${over ? `se sale ${over}px` : "texto roto"}`);
+      }
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      const n = w > 500 ? await sheets(p) : null;
+      if (n && n > 1) wrong.push(`en papel son ${n} hojas`);
+      // la propia
+      await tabs.last().click();
+      await p.waitForTimeout(120);
+      if (!(await p.evaluate(() => document.activeElement.tagName === "TEXTAREA" && !document.activeElement.value))) wrong.push("«La tuya» no deja la caja vacía y lista");
+      await p.keyboard.type("- Python, Java, pandas zanahoria");
+      await p.waitForTimeout(250);
+      let x = await now();
+      if (x.rows.done.join() !== "Python" || x.rows.none.join() !== "Java" || x.rows.studied.length !== 1) wrong.push(`la propia: ${JSON.stringify(x.rows)}`);
+      const acts = p.locator(".fit .acts button");
+      await acts.nth(0).click();
+      const sum = await p.evaluate(() => window.__copied);
+      await acts.nth(1).click();
+      const link = await p.evaluate(() => window.__copied);
+      if (!/Python/.test(sum) || !/Java/.test(sum) || /zanahoria/.test(sum + link) || !link.endsWith("#pide=python.java.pandas")) wrong.push(`lo que copia: ${sum.slice(0, 80)} · ${link}`);
+      await p.fill(".fit textarea", "zanahoria");
+      await p.waitForTimeout(200);
+      x = await now();
+      if (x.beads || (await acts.count())) wrong.push("dice algo de un texto que no reconoce");
+      if (sent.some((r) => /zanahoria/i.test(r))) wrong.push("lo que se escribe sale del navegador");
+      // un resultado en un enlace
+      const q = await c.newPage();
+      await q.goto(BASE + u + "#pide=python.erp+.-de.-fr");
+      await q.waitForFunction(() => document.querySelectorAll(".fit .balls i").length === 2, null, { timeout: 4000 }).catch(() => wrong.push("no lee el enlace"));
+      if (await q.evaluate(() => document.querySelector(".fit textarea").value)) wrong.push("el enlace trae un texto");
+      await c.close();
+      wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
+    }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
 });
 
 // 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
@@ -427,9 +632,9 @@ await part("capturas", async () => {
 });
 
 await part("piezas", async () => {
-  for (const u of [...ES, ...EN]) {
+  for (const u of [...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())]) {
     const wrong = [];
-    const { p, c, errs } = await open(u + "?foto", ES.includes(u) ? 1280 : 390, 900);
+    const { p, c, errs } = await open(u + "?foto", u.startsWith("/es") ? 1280 : 390, 900);
     const box = p.locator(".try");
     if (!(await box.count())) {
       say(true, `${u}: sin pieza interactiva`);
@@ -482,7 +687,7 @@ await part("piezas", async () => {
 await part("cuentas", async () => {
   const out = path.join(ROOT, ".next", "cuentas.mjs");
   await need("esbuild").build({
-    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
+    stdin: { contents: `export { simulate } from "./components/v2/demos/oleacarb/sim"; export { runBatch } from "./components/v2/demos/oleacarb/montecarlo"; export { tsf, nsf, tpdf } from "./components/v2/demos/stats"; export { readings, split } from "./components/v2/demos/odds"; export { work } from "./content/projects";`, resolveDir: ROOT, loader: "ts" },
     bundle: true,
     format: "esm",
     platform: "node",
@@ -496,6 +701,11 @@ await part("cuentas", async () => {
   const r = m.simulate({ price_hc: 8, char_yield: 0.32, mill: 0.75, ms: 21500, capex_f: 1, p_bone: 150, aid_ier: 0 });
   const [hc, capex, irr] = m.work("oleacarb").figures.map((f) => f.value);
   say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
+  // el arbitraje: el reparto suma el dinero que hay y cobra lo mismo en todos los resultados; y ni sale siempre ni no sale nunca
+  const seen = m.readings(400).map((q) => m.split(q, 1000));
+  const fair = seen.every(({ legs, sum }) => near(legs.reduce((a, l) => a + l.stake, 0), 1000, 0.02) && legs.every((l) => near(l.back, 1000 / sum, 0.05)));
+  const gaps = seen.filter((x) => x.sum < 1).length;
+  say(fair && gaps > 8 && gaps < 80, "Detector de arbitraje: el reparto cobra lo mismo en todos los resultados", `${gaps} huecos en 400 lecturas`);
   // valores de tabla de la t de Student y de la normal
   say(near(m.tsf(2.776445, 4), 0.025, 1e-6) && near(m.tsf(-1.637744, 3), 0.9, 1e-6) && near(m.nsf(1.959964), 0.025, 1e-6) && near(m.tpdf(0, 4), 0.375, 1e-9), "Quant Vol Stack: la t de Student cuadra con las tablas");
 });

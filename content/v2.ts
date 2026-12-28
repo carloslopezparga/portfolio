@@ -2,7 +2,7 @@
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
  * los de cada proyecto, en su ficha de content/projects/.
  */
-import type { Experience, L } from "./types";
+import type { Experience, L, Metric } from "./types";
 
 export const v2 = {
   meta: {
@@ -28,6 +28,7 @@ export const v2 = {
     pause: { en: "Stop the animations", es: "Parar las animaciones" },
     resume: { en: "Play the animations", es: "Reanudar las animaciones" },
     other: { en: "Previous version", es: "Versión anterior" },
+    more: { en: "More pages", es: "Más páginas" },
   },
   stops: {
     top: { en: "Home", es: "Inicio" },
@@ -36,11 +37,13 @@ export const v2 = {
     projects: { en: "Projects", es: "Proyectos" },
     education: { en: "Education", es: "Formación" },
     skills: { en: "Tools", es: "Herramientas" },
+    notes: { en: "Notes", es: "Notas" },
     volunteering: { en: "Volunteering", es: "Voluntariado" },
     contact: { en: "Contact", es: "Contacto" },
   },
   hero: {
-    who: { en: "I study Industrial Engineering at ETSII-UPM and work at PropHero as a Tech Operations Intern.", es: "Estudio Ingeniería Industrial en la ETSII-UPM y trabajo en PropHero como Tech Operations Intern." },
+    // \u2060: que «ETSII-UPM» no se parta en dos renglones
+    who: { en: "I study Industrial Engineering at ETSII-\u2060UPM and work at PropHero as a Tech Operations Intern.", es: "Estudio Ingeniería Industrial en la ETSII-\u2060UPM y trabajo en PropHero como Tech Operations Intern." },
     now: { en: "Based in Madrid. Open to internships in 2027.", es: "Vivo en Madrid. Busco prácticas para 2027." },
     /** {n}: cuántos hay en content/projects */
     work: { en: "See the {n} projects", es: "Ver los {n} proyectos" },
@@ -93,6 +96,9 @@ export const v2 = {
   experience: {
     title: { en: "Experience", es: "Experiencia" },
     intro: { en: "Operations first, then the technology that makes them run on their own.", es: "Primero las operaciones; después, la tecnología que hace que funcionen solas." },
+    /** en la línea de años */
+    today: { en: "today", es: "hoy" },
+    away: { en: "École des Ponts", es: "École des Ponts" },
   },
   /**
    * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
@@ -103,8 +109,8 @@ export const v2 = {
     prophero: {
       bullets: [
         {
-          en: "I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
-          es: "Acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
+          en: "I am the bridge between Operations and Technology: I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
+          es: "Soy el puente entre Operaciones y Tecnología: acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
         },
         {
           en: "In production: the weekly project report, which drafts itself from the team's notes, and a tracker that shows what each launch still needs.",
@@ -118,6 +124,101 @@ export const v2 = {
       metrics: [{ value: 6, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
     },
   } satisfies Record<string, Partial<Experience>>,
+  /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
+  cv: {
+    see: { en: "View CV", es: "Ver el CV" },
+    home: { en: "Home", es: "Inicio" },
+    pdf: { en: "Download the PDF", es: "Descargar el PDF (en inglés)" },
+    print: { en: "Print or save this page", es: "Imprimir o guardar esta página" },
+    works: ["motionforge", "quant-vol-stack", "odds-arbitrage", "oleacarb", "job-hunt-copilot", "cooling-agent"],
+    projects: { en: "Selected projects", es: "Proyectos escogidos" },
+    /** {n}: cuántos hay */
+    all: { en: "See all {n}", es: "Ver los {n}" },
+    courses: { en: "Courses", es: "Asignaturas" },
+    /** lo que el CV en PDF cuenta de los estudios y la portada no */
+    rank: { en: "UPM ranks first in Spain for Engineering and Technology (QS by Subject 2026).", es: "La UPM es la primera de España en Ingeniería y Tecnología (QS por materias, 2026)." },
+    school: { en: "Selected by the Chemistry Department for the Chemistry Olympiad (2022), and elected class delegate.", es: "Seleccionado por el departamento de Química para la Olimpiada de Química (2022) y elegido delegado de clase." },
+    tools: { en: "Tools", es: "Herramientas" },
+    also: { en: "Other", es: "Otras" },
+    off: { en: "Outside work", es: "Fuera del trabajo" },
+  },
+  /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
+  fit: {
+    title: { en: "Do I fit your opening?", es: "¿Encajo en tu oferta?" },
+    lead: { en: "Paste the posting and see what it asks for, where I have done it and what is missing.", es: "Pégala y lo ves: qué pide, dónde lo he hecho y qué me falta." },
+    /** en la portada y en las páginas por puesto */
+    link: { en: "Have a posting? Paste it and see where I fit", es: "¿Tienes una oferta? Pégala y mira en qué encajo" },
+    how: { en: "How it reads", es: "Cómo la lee" },
+    /** {n}: términos que reconoce; {m}: temas en los que los junta; {k}: de ellos, los que no están en la web */
+    points: [
+      {
+        name: { en: "It looks for words, not intentions", es: "Busca palabras, no intenciones" },
+        text: { en: "It knows {n} terms, in English and Spanish, and groups them into {m} topics. What it does not recognise does not count, for or against.", es: "Conoce {n} términos, en español y en inglés, y los junta en {m} temas. Lo que no reconoce no cuenta, ni a favor ni en contra." },
+      },
+      {
+        name: { en: "It looks for what I do not have, too", es: "También busca lo que no tengo" },
+        text: { en: "{k} of those topics are not on this site: Java, SAP, AWS or Figma come out as missing. A list that only knew my strengths would always give top marks.", es: "{k} de esos temas no están en esta web: Java, SAP, AWS o Figma salen como ausentes. Una lista que solo conociera lo mío pondría siempre un diez." },
+      },
+      {
+        name: { en: "It tells a must from a nice-to-have", es: "Distingue lo que pide de lo que valora" },
+        text: { en: "The company's introduction and the benefits are not requirements, so it skips them. What the posting calls a plus is marked as one.", es: "La presentación de la empresa y los beneficios no son requisitos, así que se los salta. Lo que la oferta pone como valorable sale marcado." },
+      },
+      {
+        name: { en: "It is my Shortlist, the other way round", es: "Es mi Shortlist, al revés" },
+        text: { en: "That program reads postings and scores them for me. This page does the same job for whoever is hiring.", es: "Aquel programa lee ofertas y las puntúa para mí. Esta página hace lo mismo para quien contrata." },
+        work: "job-hunt-copilot",
+      },
+    ],
+  },
+  figures: {
+    title: { en: "The figures, and where they come from", es: "Las cifras, y de dónde salen" },
+    short: { en: "All the figures, with their source", es: "Todas las cifras, con su fuente" },
+    name: { en: "All the figures", es: "Todas las cifras" },
+    lead: { en: "Every figure on this site, in one place. The ones you can check link to where to check them.", es: "Todas las de esta web, en un solo sitio. Las que se pueden comprobar llevan a donde se comprueban." },
+    work: { en: "At work", es: "En el trabajo" },
+    projects: { en: "In the projects", es: "En los proyectos" },
+    studies: { en: "At school", es: "En los estudios" },
+    whole: { en: "See the project", es: "Ver el proyecto" },
+    sources: {
+      prophero: { en: "All six are on this site, each with its status.", es: "Los seis están en esta web, cada uno con su estado." },
+      "grupo-lalala": { en: "From the CV. Approximate, for the whole company.", es: "Del CV. Aproximadas, de toda la empresa." },
+      induforum: { en: "From the CV. Employers that take part in each edition of the fair.", es: "Del CV. Empresas que participan en cada edición de la feria." },
+      "classy-night-society": { en: "From the CV. The payment cycle before and after the system.", es: "Del CV. El ciclo de pagos antes y después del sistema." },
+      studies: { en: "From the CV. A Matrícula de Honor goes to at most 5% of each class.", es: "Del CV. Una Matrícula de Honor se da como mucho al 5\u00a0% de cada clase." },
+    } satisfies Record<string, L>,
+    marks: [
+      { value: 2, label: { en: "Matrículas de Honor, the top distinction, at ETSII-UPM", es: "Matrículas de Honor en la ETSII-UPM" } },
+      { value: 9.41, decimals: 2, label: { en: "high-school grade, out of 10", es: "de media en bachillerato, sobre 10" } },
+      { value: 12.97, decimals: 2, label: { en: "in the university entrance exam, out of 14", es: "en la EvAU, sobre 14" } },
+    ] satisfies Metric[],
+  },
+  /** Las páginas por puesto (content/roles.ts) y su lista en la portada. */
+  roles: {
+    title: { en: "If you are hiring for", es: "Si buscas a alguien para" },
+    jobs: { en: "For jobs such as", es: "Para puestos como" },
+    proof: { en: "Three proofs", es: "Tres pruebas" },
+    back: { en: "What backs it up", es: "Qué lo respalda" },
+    stack: { en: "What I use", es: "Con qué trabajo" },
+    read: { en: "To read", es: "Para leer" },
+    more: { en: "More projects", es: "Más proyectos" },
+    other: { en: "Hiring for something else?", es: "¿Buscas otra cosa?" },
+    write: { en: "Write to me", es: "Escríbeme" },
+    print: { en: "Save as PDF", es: "Guardar en PDF" },
+    /** {x}: el nombre del puesto */
+    subject: { en: "Opportunity: {x}", es: "Oportunidad: {x}" },
+  },
+  /** Las notas (content/notes.ts): su lista en la portada y su página. */
+  notes: {
+    title: { en: "Notes", es: "Notas" },
+    intro: { en: "One decision from a project, told in full.", es: "Una decisión de un proyecto, contada entera." },
+    about: { en: "Project", es: "Proyecto" },
+    date: { en: "Date", es: "Fecha" },
+    read: { en: "Reading", es: "Lectura" },
+    /** {n}: minutos */
+    minutes: { en: "{n} min", es: "{n} min" },
+    whole: { en: "The whole project", es: "El proyecto entero" },
+    next: { en: "Next note", es: "Siguiente nota" },
+  },
   /** La galería de la portada. */
   projects: {
     title: { en: "Projects", es: "Proyectos" },
@@ -153,10 +254,13 @@ export const v2 = {
     role: { en: "My part", es: "Mi parte" },
     steps: { en: "How it works", es: "Cómo funciona" },
     choices: { en: "Decisions that explain it", es: "Decisiones que lo explican" },
+    told: { en: "Told in full", es: "Contado entero" },
     figures: { en: "In figures", es: "En cifras" },
     limits: { en: "What it does not do", es: "Lo que no hace" },
     next: { en: "What comes next", es: "Lo siguiente" },
     stack: { en: "Made with", es: "Hecho con" },
+    /** si todavía es un diseño */
+    plan: { en: "To be made with", es: "Se hará con" },
     figure: { en: "The figure:", es: "La figura:" },
     shots: {
       title: { en: "What it looks like", es: "Así se ve" },
@@ -189,7 +293,7 @@ export const v2 = {
   } satisfies Record<string, L>,
   education: {
     title: { en: "Education", es: "Formación" },
-    honours: { en: "Matrícula de Honor, the top distinction, in Statistics and in Design of Experiments and Regression.", es: "Matrícula de Honor en Estadística y en Diseño de Experimentos y Regresión." },
+    honours: { en: "Matrícula de Honor, the top distinction (at most 5% of each class), in Statistics and in Design of Experiments and Regression.", es: "Matrícula de Honor, que se da como mucho al 5\u00a0% de cada clase, en Estadística y en Diseño de Experimentos y Regresión." },
     exchange: { en: "Exchange at École des Ponts ParisTech, September to December 2027.", es: "Intercambio en la École des Ponts ParisTech, de septiembre a diciembre de 2027." },
   },
   skills: {
@@ -224,7 +328,8 @@ export const v2 = {
     note: { en: "An AI agent, not Carlos. It only knows what is on this site and in the CV.", es: "Es un agente de IA, no Carlos. Solo sabe lo que hay en esta web y en el CV." },
     ready: { en: "Prepared answers", es: "Respuestas preparadas" },
     readyTag: { en: "Prepared answer, from the CV", es: "Respuesta preparada, del CV" },
-    readyCard: { en: "Prepared answer, from the project's page", es: "Respuesta preparada, de la ficha del proyecto" },
+    readyCard: { en: "Prepared answer, from this page", es: "Respuesta preparada, de esta página" },
+    readyData: { en: "Taken from this site's data, without AI", es: "Sacada de los datos de esta web, sin IA" },
     /** {x}: un proyecto o Carlos */
     about: { en: "About {x}", es: "Sobre {x}" },
     work: {
@@ -233,9 +338,14 @@ export const v2 = {
       limits: { en: "What does it not do yet?", es: "¿Qué no hace todavía?" },
       stack: { en: "What is it made with?", es: "¿Con qué está hecho?" },
     },
+    role: {
+      done: { en: "What has he done in this?", es: "¿Qué ha hecho de esto?" },
+      back: { en: "What backs it up?", es: "¿Qué lo respalda?" },
+      stack: { en: "What does he work with?", es: "¿Con qué trabaja?" },
+    },
     placeholder: { en: "Or write your own question", es: "O escribe tu pregunta" },
     send: { en: "Send", es: "Enviar" },
-    offline: { en: "The live agent is off right now. The prepared answers still work, or write to", es: "El agente en directo está apagado ahora mismo. Las respuestas preparadas sí funcionan, o escribe a" },
+    offline: { en: "I cannot answer that without the AI, which is off right now. Try the questions below, or the name of a project or a tool, or write to", es: "Eso no lo sé contestar sin la IA, que ahora está apagada. Prueba con las preguntas de abajo o con el nombre de un proyecto o una herramienta, o escribe a" },
     rate: { en: "Too many questions for now. Try again in a few minutes.", es: "Demasiadas preguntas por ahora. Prueba dentro de unos minutos." },
     error: { en: "That answer did not arrive. Try again, or write to", es: "Esa respuesta no ha llegado. Prueba otra vez o escribe a" },
     refusal: { en: "I can't help with that one, but I can tell you about his work.", es: "Con eso no puedo ayudarte, pero sí contarte sobre su trabajo." },

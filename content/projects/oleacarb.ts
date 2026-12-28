@@ -5,7 +5,7 @@ export const oleacarb: Work = {
   name: { es: "OleaCarb", en: "OleaCarb" },
   line: { es: "Una planta que convierte hueso de aceituna en material para baterías de sodio.", en: "A plant that turns olive pits into material for sodium batteries." },
   place: "university",
-  where: { es: "Proyecto de equipo en la ETSII-UPM", en: "Team project at ETSII-UPM" },
+  where: { es: "Proyecto de equipo que dirigí, ETSII-UPM", en: "Team project I led, ETSII-UPM" },
   fields: ["engineering", "web"],
   state: "done",
   from: "2026-09",
@@ -22,7 +22,7 @@ export const oleacarb: Work = {
       en: "The project's interactive site, with the figures of the final report: a live process diagram, a plan and a 3D model of the plant, mass and energy balances, a schedule and an economic simulator with Monte Carlo.",
     },
   ],
-  role: { es: "El diseño de la planta es del Grupo T1 de Proyectos. Esta web está en mi GitHub.", en: "The plant design is by project group T1. This website lives on my GitHub." },
+  role: { es: "Fui el director de proyecto de un equipo de ocho. El diseño de la planta es de todos; esta web está en mi GitHub.", en: "I was project director for a team of eight. The plant design belongs to all of us; this website lives on my GitHub." },
   steps: [
     { name: { es: "Entra el hueso", en: "Pits come in" }, text: { es: "24.157 toneladas al año, en una parcela de 200 × 200 metros en Mancha Real (Jaén).", en: "24,157 tonnes a year, on a 200 × 200 metre plot in Mancha Real (Jaén)." } },
     { name: { es: "Se convierte en carbono", en: "They become carbon" }, text: { es: "Siete etapas, con tres hornos de pirólisis.", en: "Seven stages, with three pyrolysis furnaces." } },
@@ -45,7 +45,7 @@ export const oleacarb: Work = {
   ],
   figures: [
     { value: 4071, label: { es: "t/año de hard carbon", en: "t/yr of hard carbon" } },
-    { value: 71.24, decimals: 2, suffix: "\u00a0M€", label: { es: "inversión en la planta (±30\u00a0%)", en: "plant investment (±30%)" } },
+    { prefix: { es: "", en: "€" }, value: 71.24, decimals: 2, suffix: { es: "\u00a0M€", en: "M" }, label: { es: "inversión en la planta (±30\u00a0%)", en: "plant investment (±30%)" } },
     { value: 13.59, decimals: 2, suffix: { en: "%", es: "\u00a0%" }, label: { es: "TIR real del proyecto", en: "real project IRR" } },
   ],
   source: {

@@ -16,7 +16,7 @@ Todo el 3D es **un solo objeto que se reorganiza**. Las mismas bolas de acero vu
 | Cómo trabajo | el mismo proceso, de cerca, y dos columnas | barras de la v1 | detectar, automatizar y medir; la columna de «después» mide el 20 % de la de «antes», el dato real de Classy |
 | Experiencia | tren de cuatro engranajes | los engranajes de la v1 | un engranaje por trabajo; se ilumina el que se está leyendo |
 | Contacto | globo | la esfera de la v1 | Madrid, encendido |
-| Cada proyecto | la suya: 19 figuras | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
+| Cada proyecto | la suya: 20 figuras | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
 
 Lo que se lee como un informe (la formación, las herramientas, el voluntariado y el cuerpo de cada proyecto) va sobre papel claro, sin 3D.
 
@@ -28,7 +28,39 @@ Las páginas de lo que es público enseñan **capturas de verdad** (`Shots.tsx`,
 
 El agente sabe en qué página está quien pregunta: en la de un proyecto, sus respuestas preparadas son sobre ese proyecto.
 
+Sin la IA (sin `ANTHROPIC_API_KEY`, pasado el tope del día o sin red) no se queda mudo: busca la respuesta en los datos de la web (`lib/agent/local.ts`). Conoce los proyectos y las empresas por su nombre, las herramientas y los temas de `content/fit.ts`, los idiomas, los estudios y las preguntas típicas de una entrevista, y dice siempre que contesta sin IA. Lo que no sabe, no lo adivina.
+
 **Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
+
+## Una página para cada tipo de puesto
+
+`/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
+
+Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Después de tocar un nombre o una línea, `node scripts/v2/render.mjs og puesto-<id>` rehace la imagen que sale al compartir el enlace.
+
+## ¿Encajo en tu oferta?
+
+`/es/v2/encaje` y `/v2/fit`: quien contrata pega su oferta y ve qué pide, dónde lo ha hecho Carlos (con enlaces a cada prueba) y qué no aparece en la web. Es una búsqueda de palabras, sin IA: corre en el navegador de quien la usa y no envía ni guarda nada. Se llega desde la portada, las páginas por puesto, la pieza de Shortlist y el agente.
+
+**Para una candidatura:** pegar la oferta, pulsar «Copiar el enlace» y ponerlo en el correo. Quien lo abra verá el resultado para esa oferta. El enlace lleva los temas, no el texto. «Imprimir o guardar» lo deja en una hoja.
+
+Todo lo que reconoce está en `content/fit.ts`: por cada tema, con qué palabras lo piden las ofertas y dónde se ve. Las pruebas salen de las fichas: al añadir un proyecto que nombre Python, sale solo en Python. Lo que no está en la web también se busca, para que salga como ausente; si un día deja de faltar (Power BI, por ejemplo), basta con ponerle su prueba. Cómo lee (títulos de la oferta, valorables, beneficios), en `lib/fit.ts`. Después de tocar cualquiera de los dos, `npm run check:fit`.
+
+## El CV en una página
+
+`/es/v2/cv` y `/v2/cv`: experiencia, proyectos escogidos, formación, herramientas, idiomas y voluntariado, seguidos y sin figuras ni 3D. Es para quien solo quiere el CV, y es la versión en español: el PDF que se descarga, el de Carlos, está en inglés. Se imprime en dos hojas.
+
+No tiene textos propios. Sale de `content/profile.ts` y de las fichas; los proyectos que lleva se eligen en `content/v2.ts` (`cv.works`).
+
+## Las cifras, con su fuente
+
+`/es/v2/cifras` y `/v2/figures`: todas las cifras de la web en un sitio, con de dónde sale cada una. Se llega desde el tercer paso de «Cómo trabajo». Las de los proyectos se leen de `figures` y `source` en sus fichas; las del trabajo, del perfil, con su fuente en `content/v2.ts` (`figures`). Sirve también para repasarlas de una vez antes de enseñar la web: si una cambia, se cambia en su ficha y aquí sale sola.
+
+## Las notas
+
+`/es/v2/notas/<nota>` y `/v2/notes/<nota>`: una decisión de un proyecto, contada entera, con sus datos y una pieza para tocar. Salen en la portada, en la página de su proyecto y en la de los puestos a los que les interesan (`read` en `content/roles.ts`).
+
+Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, `node scripts/v2/render.mjs og nota-<id>`. Si la figura de otro proyecto cuenta mejor de qué va, `figure`.
 
 ## Reglas
 
@@ -49,10 +81,11 @@ El agente sabe en qué página está quien pregunta: en la de un proyecto, sus r
 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 ## Cambiar algo
 
+- **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola junto a la presentación, en el ordenador, y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
 - Después de tocar una figura, rehacer sus fotos: `node scripts/v2/render.mjs fotos <parada>` y, si es de un proyecto, también `portadas <proyecto>` y `giros <proyecto>` (el vídeo de la portada al pasar el ratón). El resto de comandos, en la cabecera del script.
 
@@ -60,9 +93,9 @@ El agente sabe en qué página está quien pregunta: en la de un proyecto, sus r
 
 En [`muestras/`](muestras/):
 
-- `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`.
-- `secciones.jpg` y `secciones-movil.jpg`: la página entera.
-- `recorrido.mp4`: la página de verdad, con el 3D en directo, de arriba abajo. `portada.mp4` y `medida.mp4`: dos figuras sueltas.
+- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV y «¿Encajo en tu oferta?».
+- `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
+- `portada.mp4` y `medida.mp4`: dos figuras en movimiento.
 - `opciones-acento.jpg`: el mismo diseño con tres acentos. Está puesto el A. Para cambiarlo: `HEX.signal` en `components/v2/world/util.ts`, `--signal` en `app/v2/v2.css` y rehacer las fotos.
 
 ![Tres acentos](muestras/opciones-acento.jpg)
