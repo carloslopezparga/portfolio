@@ -44,7 +44,7 @@ const is = (text, want) => assert.equal(got(text), want, text);
 check("every project, job and tool behind a topic exists", () => {
   const labels = new Set(works.flatMap((w) => w.stack.map((s) => (typeof s === "string" ? s : s.label))));
   for (const a of asks) {
-    for (const id of a.works ?? []) assert.ok(works.some((w) => w.id === id), `${a.id}: no project «${id}»`);
+    for (const id of a.works ?? []) assert.ok(works.some((w) => w.id === id && !w.plan), `${a.id}: no project «${id}», or it is still only a plan`);
     for (const u of a.uses ?? []) assert.ok(labels.has(u), `${a.id}: no card names «${u}»`);
     for (const id of a.jobs ?? []) assert.ok(profile.experience.some((e) => e.id === id), `${a.id}: no job «${id}»`);
     for (const id of a.volunteering ?? []) assert.ok(profile.volunteering.some((v) => v.id === id), `${a.id}: no volunteering «${id}»`);

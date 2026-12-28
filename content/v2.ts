@@ -259,6 +259,8 @@ export const v2 = {
     limits: { en: "What it does not do", es: "Lo que no hace" },
     next: { en: "What comes next", es: "Lo siguiente" },
     stack: { en: "Made with", es: "Hecho con" },
+    /** si todavía es un diseño */
+    plan: { en: "To be made with", es: "Se hará con" },
     figure: { en: "The figure:", es: "La figura:" },
     shots: {
       title: { en: "What it looks like", es: "Así se ve" },

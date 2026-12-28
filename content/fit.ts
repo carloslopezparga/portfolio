@@ -120,7 +120,7 @@ export const asks: Ask[] = [
   },
   { id: "maths", name: { es: "Álgebra y ecuaciones diferenciales", en: "Linear algebra and differential equations" }, words: "linear algebra, algebra lineal, differential equations, ecuaciones diferenciales, calculus, calculo diferencial", studies: ["upm"] },
   { id: "algorithms", name: { es: "Algoritmos", en: "Algorithms" }, words: "algorithm*, algoritmo*, data structures, estructuras de datos", works: ["cs50-ai"] },
-  { id: "realtime", name: { es: "Datos en tiempo real", en: "Real-time data" }, words: "real-time, realtime, tiempo real, websocket*", works: ["quant-vol-stack", "odds-arbitrage", "office-3d"] },
+  { id: "realtime", name: { es: "Datos en tiempo real", en: "Real-time data" }, words: "real-time, realtime, tiempo real, websocket*", works: ["quant-vol-stack", "odds-arbitrage"] },
   { id: "excel", name: { es: "Excel y hojas de cálculo", en: "Excel and spreadsheets" }, words: "excel, vba, macros, google sheets, hoja* de calculo, spreadsheet*, tablas dinamicas, pivot table*, ms office, microsoft office, paquete office", works: ["payout-system", "machined-part"], uses: ["excel-vba", "Excel", "Google Sheets"] },
   { id: "airtable", name: { es: "Airtable", en: "Airtable" }, words: "airtable", uses: ["Airtable"] },
 
@@ -238,7 +238,8 @@ export const asks: Ask[] = [
     id: "energy",
     name: { es: "Energía y sostenibilidad", en: "Energy and sustainability" },
     words: "energy efficien*, eficiencia energetica, energy sector, sector energetico, energy transition, transicion energetica, energy market*, renewable*, renovable*, sustainab*, sostenib*, hvac, climatizacion, data cent*, centro* de datos, batter*, bateria*, biomas*, economia circular, circular economy",
-    works: ["oleacarb", "cooling-agent"],
+    works: ["oleacarb"],
+    also: { es: "Y mi Trabajo de Fin de Grado va de refrigerar centros de datos", en: "And my final-year project is about cooling data centres" },
   },
   { id: "control", name: { es: "Control y sistemas dinámicos", en: "Control and dynamic systems" }, words: "control engineer*, ingenieria de control, control system*, sistemas de control, control theory, teoria de control, dynamic system*, system dynamics, sistemas dinamicos", studies: ["upm"] },
   { id: "matlab", name: { es: "MATLAB", en: "MATLAB" }, words: "matlab, simulink", studies: ["upm"] },

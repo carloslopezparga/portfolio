@@ -12,7 +12,7 @@ Abrir su ficha y cambiar lo que haya cambiado. Lo normal son tres cosas:
 
 ## Añadir uno
 
-1. Copiar [`content/projects/plantilla.ts`](../../content/projects/plantilla.ts) como `content/projects/<id>.ts` y rellenarla. El `id` es la dirección de su página y no se cambia después.
+1. Copiar [`content/projects/plantilla.ts`](../../content/projects/plantilla.ts) como `content/projects/<id>.ts` y rellenarla. El `id` es la dirección de su página y no se cambia después. Si todavía es un diseño, `plan: true`: la ficha dirá «Se hará con» y no contará como prueba de ninguna herramienta.
 2. En [`content/projects/index.ts`](../../content/projects/index.ts), importarla y ponerla en la lista. El orden de la lista es el de la galería; los dos primeros salen en grande.
 3. Si es de PropHero, `place: "prophero"` la pone en su filtro y en su puesto. El «6» de proyectos en marcha está en `content/v2.ts` (`jobs`): subirlo también.
 4. La figura. En [`components/v2/world/stations.ts`](../../components/v2/world/stations.ts), una línea con el `id` y una de las figuras de `world/figures/`. Sin esa línea sale una de reserva, así que se puede dejar para luego.

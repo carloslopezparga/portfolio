@@ -57,7 +57,7 @@ function about(id: string, lang: "en" | "es"): { name: string; list: ReadyAnswer
     { q: q.why[lang], a: `${w.problem[lang]} ${w.now[lang]}` },
     w.role ? { q: q.part[lang], a: w.role[lang] } : null,
     w.limits ? { q: q.limits[lang], a: `${w.limits[lang]}${w.next ? ` ${w.next[lang]}` : ""}` } : null,
-    { q: q.stack[lang], a: `${w.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
+    { q: q.stack[lang], a: `${w.plan ? `${v2.work.plan[lang]}: ` : ""}${w.stack.map((s) => stackLabel(s, lang)).join(", ")}.` },
   ];
   return { name: w.name[lang], list: list.filter((x) => x !== null).map((x) => ({ id: x.q, ...x })) };
 }

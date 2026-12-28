@@ -26,7 +26,7 @@ function cards() {
       w.figures ? `Figures: ${w.figures.map((m) => `${formatMetric(m, "en")} ${m.label.en}`).join(", ")}.${w.source ? ` (${w.source.en})` : ""}` : "",
       w.limits ? `Limits: ${w.limits.en}` : "",
       w.next ? `Next: ${w.next.en}` : "",
-      `Made with: ${w.stack.map((x) => stackLabel(x, "en")).join(", ")}.`,
+      `${w.plan ? "Planned with (not built yet)" : "Made with"}: ${w.stack.map((x) => stackLabel(x, "en")).join(", ")}.`,
       w.links ? `Links: ${w.links.map((l) => `${l.kind} ${typeof l.url === "string" ? l.url : l.url.en}`).join(", ")}.` : "",
     ]
       .filter(Boolean)

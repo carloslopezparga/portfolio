@@ -67,6 +67,8 @@ export interface Work {
   limits?: L;
   next?: L;
   stack: StackRef[];
+  /** Todavía es un diseño: lo que nombra `stack` es lo que llevará, así que no cuenta como herramienta usada ni como prueba. */
+  plan?: boolean;
   /** `url`: una dirección, o una por idioma. */
   links?: { kind: "site" | "demo" | "film" | "code"; url: string | L }[];
   /** Capturas: solo de lo que ya es público. */

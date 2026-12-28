@@ -8,6 +8,7 @@ export const coolevolve: Work = {
   where: { es: "Trabajo de Fin de Grado en la ETSII-UPM", en: "Final-year project at ETSII-UPM" },
   fields: ["ai", "engineering"],
   state: "research",
+  plan: true,
   from: "2026-11",
   ask: [
     { es: "La pregunta", en: "The question" },

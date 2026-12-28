@@ -224,7 +224,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             ) : null}
 
             <section className="row">
-              <h2>{t(c.stack)}</h2>
+              <h2>{t(w.plan ? c.plan : c.stack)}</h2>
               <ul className="mats">
                 {w.stack.map((s) => {
                   const href = others(s, lang);

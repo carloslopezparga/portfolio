@@ -38,7 +38,7 @@ export const tiles = (lang: Locale) =>
  * salgan ya por uno de esos proyectos.
  */
 export function uses(id: (typeof profile.stack)[number]["id"], lang: Locale) {
-  const list = works.filter((w) => w.stack.includes(id) || (id === "automation" && w.fields.includes("automation")));
+  const list = works.filter((w) => !w.plan && (w.stack.includes(id) || (id === "automation" && w.fields.includes("automation"))));
   const said = new Set<string>([...workIds, ...(list.some((w) => w.place === "prophero") ? ["prophero"] : []), ...(list.some((w) => w.place === "company") ? ["classy-night-society"] : []), "this-site"]);
   const refs = profile.stack.find((s) => s.id === id)!.usedIn.map((u) => (typeof u === "string" ? u : (u as { id: RefId }).id));
   return { find: id === "automation" ? FIELDS.automation[lang] : stackLabel(id, lang), works: list.map((w) => ({ id: w.id, name: w.name[lang], href: workPath(lang, w.id) })), others: refs.filter((r) => !said.has(r)).map((r) => refLabels[r][lang]) };

@@ -24,10 +24,12 @@ const SHOWN = 4;
 
 export function topics(lang: Locale): Topic[] {
   const home = versionPath("v2", lang);
+  // lo que aún es un plan no prueba nada
+  const built = works.filter((w) => !w.plan);
   return asks.map((a: Ask) => {
     const uses = (w: (typeof works)[number]) => !!a.uses?.some((u) => w.stack.some((s) => (typeof s === "string" ? s : s.label) === u));
     const first = (a.works ?? []).map((id) => works.find((w) => w.id === id)!);
-    const list = [...first, ...works.filter((w) => !first.includes(w) && (uses(w) || (a.field && w.fields.includes(a.field))))];
+    const list = [...first, ...built.filter((w) => !first.includes(w) && (uses(w) || (a.field && w.fields.includes(a.field))))];
     const real = list.filter((w) => !COURSE.includes(w.id));
     const jobs = (a.jobs ?? []).map((id) => ({ label: experience.find((e) => e.id === id)!.company, href: `${home}#${jobAt[id]}` }));
     const good = (a.volunteering ?? []).map((id) => ({ label: profile.volunteering.find((v) => v.id === id)!.title[lang], href: `${home}#volunteering` }));
@@ -35,7 +37,7 @@ export function topics(lang: Locale): Topic[] {
     const level = real.length || jobs.length || good.length ? "done" : list.length || studies.length ? "studied" : "none";
     const room = Math.max(1, SHOWN - jobs.length - good.length);
     const shown = list.length > room + 1 ? list.slice(0, room) : list;
-    const tool = a.uses?.length === 1 ? works.flatMap((w) => w.stack).find((s) => (typeof s === "string" ? s : s.label) === a.uses![0]) : undefined;
+    const tool = a.uses?.length === 1 ? built.flatMap((w) => w.stack).find((s) => (typeof s === "string" ? s : s.label) === a.uses![0]) : undefined;
     const label = typeof tool === "string" ? profile.stack.find((s) => s.id === tool)!.label[lang] : tool?.label;
     return {
       id: a.id,
