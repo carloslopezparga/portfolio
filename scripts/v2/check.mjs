@@ -1160,9 +1160,12 @@ await part("capturas", async () => {
 });
 
 await part("piezas", async () => {
-  for (const u of mine([...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())])) {
+  // las de un trabajo no están en ninguna ficha: la portada enlaza a su sitio en la página de las demos
+  const jobs = (await Promise.all(paths.map(async (h) => [...(await (await fetch(BASE + h)).text()).split('id="experience"')[1].split('id="education"')[0].matchAll(/href="([^"]+\?pieza=[a-z]+)"/g)].map((m) => m[1])))).flat();
+  if (!process.env.IDS) say(jobs.length > 1, `${jobs.length / 2} demos de un trabajo, en los dos idiomas`);
+  for (const u of mine([...ES, ...EN, ...(process.env.IDS ? [] : [...NOTES.flat(), ...jobs])])) {
     const wrong = [];
-    const { p, c, errs } = await open(u + "?foto", u.startsWith("/es") ? 1280 : 390, 900);
+    const { p, c, errs } = await open(`${u}${u.includes("?") ? "&" : "?"}foto`, u.startsWith("/es") ? 1280 : 390, 900);
     const box = p.locator(".try");
     if (!(await box.count())) {
       say(true, `${u}: sin pieza interactiva`);

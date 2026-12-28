@@ -13,6 +13,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { labPath, notePath, versionPath, workPath } from "@/lib/site";
+import { experience, partPath } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -41,9 +42,11 @@ export default async function LabPage({ params }: PageProps<"/v2/[lang]/lab">) {
   const c = v2.lab;
   const items = (Object.keys(pieces) as DemoId[]).map((id) => {
     const w = works.find((x) => x.demo === id);
-    if (w) return { id, name: t(pieces[id]), from: t(w.name), href: workPath(lang, w.id) };
+    if (w) return { id, name: t(pieces[id]), from: t(w.name), href: workPath(lang, w.id), of: "work" as const };
+    const e = experience.find((x) => x.demo === id);
+    if (e) return { id, name: t(pieces[id]), from: e.company, href: partPath(e.id, lang), of: "job" as const };
     const n = notes.find((x) => x.parts.some((p) => p.demo === id))!;
-    return { id, name: t(pieces[id]), from: t(n.title), href: notePath(lang, n.slug[lang]), note: true };
+    return { id, name: t(pieces[id]), from: t(n.title), href: notePath(lang, n.slug[lang]), of: "note" as const };
   });
 
   return (

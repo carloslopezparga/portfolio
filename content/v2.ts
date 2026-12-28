@@ -154,6 +154,9 @@ export const v2 = {
   /** Todas las piezas interactivas, juntas. Sus títulos y su orden, en content/pieces.ts. */
   lab: {
     title: { en: "Projects you can try", es: "Proyectos que se pueden probar" },
+    /** en la parada de un trabajo que tiene una */
+    job: { en: "Something to try", es: "Para probar" },
+    demo: { en: "Demo", es: "Demo" },
     lead: { en: "One demo for every project and every note. Move the controls and see what changes; if the data is made up, it says so.", es: "Una demo por cada proyecto y cada nota. Mueve los mandos y mira qué cambia; si los datos son inventados, lo dice." },
     /** en el pie y en el menú */
     name: { en: "Try the demos", es: "Demos para probar" },
@@ -163,6 +166,7 @@ export const v2 = {
       pick: { en: "Pick one", es: "Elige una" },
       work: { en: "From the project", es: "Del proyecto" },
       note: { en: "From the note", es: "De la nota" },
+      job: { en: "From the job at", es: "Del trabajo en" },
       next: { en: "Next:", es: "La siguiente:" },
     },
   },
