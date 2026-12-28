@@ -21,12 +21,12 @@ export const thisSite: Work = {
       en: "A site in two languages with a single 3D object: 9,600 steel beads that rearrange into a different figure for every section and every project. The engine is my own, on top of three.js, with its own light, reflections and camera.",
     },
     {
-      es: "El agente contesta a partir de los datos de esta página y puede llevar a quien pregunta hasta el sitio del que habla. Solo tiene una lista cerrada de acciones, con límites por persona y por día.",
+      es: "El agente contesta con los datos de esta página y lleva a quien pregunta al sitio del que habla. Tiene una lista cerrada de acciones y límites por persona y por día.",
       en: "The agent answers from the data on this page and can take whoever asks to the place it is talking about. It only has a closed list of actions, with limits per person and per day.",
     },
     {
-      es: "De una sola ficha por proyecto salen su página, su hoja del dossier en PDF, lo que sabe el agente y las pruebas con las que se lee una oferta.",
-      en: "One card per project produces its page, its sheet in the PDF dossier, what the agent knows and the evidence used to read a job posting.",
+      es: "Una ficha por proyecto alimenta su página, su hoja del PDF, el agente y el lector de ofertas.",
+      en: "One card per project feeds its page, its PDF sheet, the agent and the reader of job postings.",
     },
   ],
   steps: [
