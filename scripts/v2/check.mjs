@@ -554,6 +554,13 @@ await part("portada", async () => {
       if (odd.length) wrong.push(`a ${w}px falta o está fuera de su sitio: ${odd.join(", ")}`);
       if (r.share > 0.18) wrong.push(`a ${w}px los proyectos ocupan el ${Math.round(r.share * 100)} % de la página`);
       if (r.tiles < 4 || r.tiles > 8) wrong.push(`${r.tiles} proyectos en la ventana`);
+      // en el móvil, el rótulo de la campana se ve al llegar y se quita cuando el texto le pasa por encima
+      const label = async (at) => {
+        await p.evaluate((at) => scrollTo({ top: document.getElementById("education").getBoundingClientRect().top + scrollY + at * innerHeight, behavior: "instant" }), at);
+        await p.waitForTimeout(500);
+        return p.evaluate(() => __v(".marks b").map((e) => getComputedStyle(e).opacity).join());
+      };
+      if (w === HAND[0] && ((await label(0)) !== "1" || (await label(0.6)) !== "0")) wrong.push(`el rótulo de la figura: ${await label(0)} al llegar y ${await label(0.6)} debajo del texto`);
       const lost = r.nav.filter((x) => !ORDER.includes(x.slice(1)));
       if (lost.length) wrong.push(`la cabecera lleva a ${lost.join(", ")}`);
       wrong.push(...errs);
