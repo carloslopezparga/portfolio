@@ -61,6 +61,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-safari` | con ese repaso, antes de las páginas de PropHero y de la ETSII (#56) |
 | `respaldo/portfolio-2026-12-28-etapas` | con esas dos páginas, antes de pasar los textos de los proyectos a Markdown (#57) |
 | `respaldo/portfolio-2026-12-28-markdown` | con los proyectos en Markdown, antes de las preguntas, las notas, los puestos y «En un minuto» (#58) |
+| `respaldo/portfolio-2026-12-28-textos` | con eso también, antes del perfil, los trabajos, los estudios y las páginas de PropHero y de la ETSII (#59) |
 
 ## Qué toca la v2 de lo que ya había
 

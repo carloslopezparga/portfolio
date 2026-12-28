@@ -1,11 +1,11 @@
 import { chapters } from "@/content/chapters";
-import { profile, refLabels } from "@/content/profile";
+import { jobs, profile, refLabels } from "@/content/profile";
 import { FIELDS, PLACES, STATES, type Work, workIds, works } from "@/content/projects";
 import { type Experience, has, type Locale, type RefId, type StackRef } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange } from "./i18n";
 import { formatMetric } from "./metrics";
-import { chapterPath, workPath, worksPath } from "./site";
+import { chapterPath, versionPath, workPath, worksPath } from "./site";
 
 export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" ? profile.stack.find((x) => x.id === s)!.label[lang] : s.label);
 
@@ -16,7 +16,7 @@ export function dates(w: Work, lang: Locale) {
 }
 
 /** Los puestos, con lo que la v2 cuenta de otra manera. */
-export const experience: Experience[] = profile.experience.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
+export const experience: Experience[] = jobs.map((e) => ({ ...e, ...(v2.jobs as Record<string, Partial<Experience>>)[e.id] }));
 
 /** Las cuatro cifras de la portada, que son también las de la última hoja del dossier. Salen del perfil. */
 export function facts(lang: Locale): Record<keyof typeof v2.facts, { n: string; text: string }> {
@@ -37,6 +37,8 @@ export const chapterAt = (id: string, lang: Locale) => {
   const c = chapters.find((x) => x.id === id || x.home === id);
   return c ? chapterPath(lang, c.slug[lang]) : null;
 };
+/** A dónde mandar a quien quiera saber más de un trabajo, de los estudios o de una parte de la portada: a su página, si la tiene. */
+export const partPath = (id: string, lang: Locale) => chapterAt(id, lang) ?? `${versionPath("v2", lang)}#${jobAt[id] ?? id}`;
 /** La de un proyecto: la etapa que tiene un tramo para él. */
 export const chapterFor = (w: Work, lang: Locale) => chapterAt(chapters.find((c) => c.path.legs.some((l) => l.id === w.leg))?.id ?? "", lang);
 

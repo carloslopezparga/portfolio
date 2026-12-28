@@ -1,9 +1,16 @@
 /**
- * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
- * los de cada proyecto, en su ficha de contenido/proyectos/.
+ * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: lo que se dice de Carlos y de cada proyecto está
+ * en contenido/.
  */
+import { quien } from "./generado/perfil";
+import { portada } from "./generado/portada";
 import { isRunning, works } from "./projects";
 import type { Experience, L, Metric, RefId } from "./types";
+
+/** Que «ETSII-UPM» no se parta en dos renglones */
+const whole = (x: L): L => ({ es: x.es.replaceAll("ETSII-UPM", "ETSII-\u2060UPM"), en: x.en.replaceAll("ETSII-UPM", "ETSII-\u2060UPM") });
+/** Los pasos de «Cómo trabajo», en su orden: cada uno va encima de su parte de la figura. */
+const STEPS = ["detecto", "automatizo", "mido"] as const;
 
 /** Los de PropHero que están en marcha. */
 const RUNNING = works.filter((w) => w.place === "prophero" && isRunning(w)).length;
@@ -47,9 +54,8 @@ export const v2 = {
     contact: { en: "Contact", es: "Contacto" },
   },
   hero: {
-    // \u2060: que «ETSII-UPM» no se parta en dos renglones
-    who: { en: "I study Industrial Engineering at ETSII-\u2060UPM and work at PropHero as a Tech Operations Intern.", es: "Estudio Ingeniería Industrial en la ETSII-\u2060UPM y trabajo en PropHero como Tech Operations Intern." },
-    now: { en: "Based in Madrid. Open to internships in 2027.", es: "Vivo en Madrid. Busco prácticas para 2027." },
+    who: whole(portada.who),
+    now: quien.now,
     /** {n}: cuántos hay en contenido/proyectos */
     work: { en: "See the {n} projects", es: "Ver los {n} proyectos" },
     projects: { en: "See the projects", es: "Ver los proyectos" },
@@ -58,10 +64,7 @@ export const v2 = {
   /** Quién es, justo debajo de la portada. Los datos (puesto, carrera, idiomas, herramientas) salen del perfil. */
   profile: {
     title: { en: "Profile", es: "Perfil" },
-    lead: {
-      en: "I have worked in operations since 2024 while studying engineering. What joins the two is the software I build: tools that take manual work off a team.",
-      es: "Trabajo en operaciones desde 2024 y estudio ingeniería a la vez. Lo que une las dos cosas es el software que construyo: herramientas que le quitan trabajo manual a un equipo.",
-    },
+    lead: quien.lead,
     now: { en: "Right now", es: "Ahora mismo" },
     work: { en: "Work", es: "Trabajo" },
     studies: { en: "Studies", es: "Estudios" },
@@ -69,87 +72,30 @@ export const v2 = {
     moreStudies: { en: "What I study at ETSII", es: "Qué estudio en la ETSII" },
     lives: { en: "Based in", es: "Vivo en" },
     wants: { en: "Looking for", es: "Busco" },
-    wantsText: { en: "Internships in 2027", es: "Prácticas para 2027" },
+    wantsText: quien.wants,
     uses: { en: "I work with", es: "Trabajo con" },
     /** ids de content/profile.ts */
     stack: ["llm-apis", "claude-code", "n8n", "excel-vba", "python", "sql", "nextjs", "supabase"],
     allTools: { en: "Where I have used each one", es: "Dónde he usado cada una" },
     off: { en: "Outside work", es: "Fuera del trabajo" },
-    offText: { en: "Drums, DJing, golf and sailing", es: "Batería, DJ, golf y vela" },
+    offText: quien.off,
   },
   /** Las cuatro cifras de la portada: salen del perfil (métricas de cada puesto y matrículas de honor). */
-  facts: {
-    payouts: { en: "in the payment cycle at Classy Night Society, with a system I built in Excel/VBA", es: "en el ciclo de pagos de Classy Night Society, con un sistema que hice en Excel/VBA" },
-    tools: { en: "projects up and running at PropHero in my first two months", es: "proyectos en marcha en PropHero en mis dos primeros meses" },
-    events: { en: "events a year at Grupo Lalala, where I lead sales and operations", es: "eventos al año en Grupo Lalala, donde llevo ventas y operaciones" },
-    honours: { en: "Matrículas de Honor, the top distinction: Statistics, and Design of Experiments and Regression", es: "Matrículas de Honor: Estadística, y Diseño de Experimentos y Regresión" },
-  },
+  facts: portada.facts,
   method: {
     title: { en: "How I work", es: "Cómo trabajo" },
-    steps: [
-      {
-        id: "detecto",
-        name: { en: "Detect", es: "Detecto" },
-        lead: { en: "First I look for what people keep doing by hand.", es: "Primero busco lo que se repite a mano." },
-        text: {
-          en: "I shadow whoever runs the process, follow it step by step and write the requirements: what gets copied, what is missing and what is repeated every week.",
-          es: "Acompaño a quien lleva el proceso, lo sigo paso a paso y escribo los requisitos: qué se copia, qué falta y qué se repite cada semana.",
-        },
-      },
-      {
-        id: "automatizo",
-        name: { en: "Automate", es: "Automatizo" },
-        lead: { en: "Then I turn it into a system.", es: "Después lo convierto en un sistema." },
-        text: {
-          en: "With code and AI when the problem needs them, and with Excel when Excel is enough. A person still reviews what matters before it goes out.",
-          es: "Con código e IA cuando el problema lo pide, y con Excel cuando basta con Excel. Lo importante lo sigue revisando una persona antes de que salga.",
-        },
-      },
-      {
-        id: "mido",
-        name: { en: "Measure", es: "Mido" },
-        lead: { en: "And I check that the change shows.", es: "Y compruebo que el cambio se nota." },
-        text: {
-          en: "Before and after, with the same yardstick. The payment cycle at Classy Night Society came out 80% shorter.",
-          es: "Antes y después, con la misma vara. El ciclo de pagos de Classy Night Society quedó en un 80\u00a0% menos.",
-        },
-      },
-    ],
+    steps: portada.method.map((x, i) => ({ id: STEPS[i], ...x })),
   },
   experience: {
     title: { en: "Experience", es: "Experiencia" },
-    intro: { en: "Operations first, then the technology that makes them run on their own.", es: "Primero las operaciones; después, la tecnología que hace que funcionen solas." },
+    intro: portada.experience,
     /** en la línea de años */
     today: { en: "today", es: "hoy" },
     away: { en: "École des Ponts", es: "École des Ponts" },
   },
-  /**
-   * Lo que la v2 cuenta de un puesto de otra manera que content/profile.ts, que también usa la v1 y por eso no se toca. El día en
-   * que la v2 sea la portada, esto pasa al perfil. Lo de PropHero resume sus fichas de contenido/proyectos: a propósito en
-   * genérico, sin nombres internos ni cifras de la empresa. Cuántos hay en marcha se cuenta solo, con el estado de cada ficha.
-   */
+  /** Lo que la v2 añade a un puesto y no se escribe: cuántos proyectos de PropHero hay en marcha, contados con el estado de cada uno. */
   jobs: {
-    prophero: {
-      summary: {
-        en: "I am the bridge between Operations and Technology at a proptech: I find the manual work in each workflow and turn it into internal tools, which I build with AI coding agents.",
-        es: "Hago de puente entre Operaciones y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas, que construyo con agentes de programación.",
-      },
-      bullets: [
-        {
-          en: "I am the bridge between Operations and Technology: I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
-          es: "Soy el puente entre Operaciones y Tecnología: acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
-        },
-        {
-          en: "In production: the weekly project report, which drafts itself from the team's notes, a tracker that shows what each launch still needs, and the renovation queue.",
-          es: "En producción: el informe semanal de proyectos, que se redacta con las notas del equipo; un tracker que dice qué le falta a cada lanzamiento, y la cola de entrada en obra.",
-        },
-        {
-          en: "Being validated: a revenue dashboard that matches the team's figures with Finance's, revenue by contract, the dates each client is given, a partner pipeline and a leadership brief.",
-          es: "En validación: un cuadro que cruza las cifras del equipo con las de Finanzas, los ingresos según contrato, los plazos de cada cliente, la captación y un resumen para dirección.",
-        },
-      ],
-      metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }],
-    },
+    prophero: { metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }] },
   } satisfies Record<string, Partial<Experience>>,
   /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
   cv: {
@@ -162,9 +108,9 @@ export const v2 = {
     /** {n}: cuántos hay */
     all: { en: "See all {n}", es: "Ver los {n}" },
     courses: { en: "Courses", es: "Asignaturas" },
-    /** lo que el CV en PDF cuenta de los estudios y la portada no */
-    rank: { en: "UPM ranks first in Spain for Engineering and Technology (QS by Subject 2026).", es: "La UPM es la primera de España en Ingeniería y Tecnología (QS por materias, 2026)." },
-    school: { en: "Selected by the Chemistry Department for the Chemistry Olympiad (2022), and elected class delegate.", es: "Seleccionado por el departamento de Química para la Olimpiada de Química (2022) y elegido delegado de clase." },
+    /** lo que el CV en PDF cuenta de los estudios */
+    rank: portada.education.rank,
+    school: portada.education.school,
     tools: { en: "Tools", es: "Herramientas" },
     also: { en: "Other", es: "Otras" },
     off: { en: "Outside work", es: "Fuera del trabajo" },
@@ -345,7 +291,7 @@ export const v2 = {
     here: { en: "What I have built here", es: "Lo que he construido aquí" },
     /** en un puesto con muchos; {n}: los que no caben */
     /** la ventana de la portada: unos pocos, y de todo */
-    few: { en: "To start with: tools a company works with, open source, research and engineering.", es: "Para empezar: herramientas con las que trabaja una empresa, código abierto, investigación e ingeniería." },
+    few: portada.projects,
     /** {n}: cuántos hay */
     see: { en: "See all {n} projects", es: "Ver los {n} proyectos" },
     /** en su página; al compartir el enlace */
@@ -407,12 +353,12 @@ export const v2 = {
   } satisfies Record<string, L>,
   education: {
     title: { en: "Education", es: "Formación" },
-    honours: { en: "Matrícula de Honor, the top distinction (at most 5% of each class), in Statistics and in Design of Experiments and Regression.", es: "Matrícula de Honor, que se da como mucho al 5\u00a0% de cada clase, en Estadística y en Diseño de Experimentos y Regresión." },
+    honours: portada.education.honours,
     /** desde el curso, a lo que hizo en él */
     course: { en: "The models I built in the course", es: "Los modelos que hice en el curso" },
     /** el rótulo del «2» */
-    honoursFigure: { en: "Matrículas de Honor, in Statistics and in Design of Experiments and Regression. At most 5% of each class get one.", es: "Matrículas de Honor, en Estadística y en Diseño de Experimentos y Regresión. Se dan como mucho al 5\u00a0% de cada clase." },
-    exchange: { en: "Exchange at École des Ponts ParisTech, September to December 2027.", es: "Intercambio en la École des Ponts ParisTech, de septiembre a diciembre de 2027." },
+    honoursFigure: portada.education.honoursFigure,
+    exchange: portada.education.exchange,
   },
   skills: {
     title: { en: "Tools, and where I have used them", es: "Herramientas y dónde las he usado" },
@@ -430,10 +376,7 @@ export const v2 = {
   },
   contact: {
     title: { en: "Let's talk", es: "Hablemos" },
-    text: {
-      en: "I am looking for an internship in 2027. And if your team has a process that still depends on someone doing it by hand, I would like to hear about it.",
-      es: "Busco prácticas para 2027. Y si en tu equipo hay un proceso que sigue dependiendo de que alguien lo haga a mano, me interesa conocerlo.",
-    },
+    text: portada.contact,
     copy: { en: "Copy email", es: "Copiar el correo" },
     copied: { en: "Email copied", es: "Correo copiado" },
     book: { en: "Book 15 minutes", es: "Reservar 15 minutos" },

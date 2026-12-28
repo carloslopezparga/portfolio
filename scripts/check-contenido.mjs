@@ -2,10 +2,13 @@
 // Sin red ni navegador.
 //   npm run check:contenido
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { compilar } from "./contenido/index.mjs";
 import { Avisos } from "./contenido/leer.mjs";
+import { etapa } from "./contenido/etapas.mjs";
 import { citas, minuto, nota, preguntas, puesto } from "./contenido/otros.mjs";
+import { estudios, perfil, trabajos } from "./contenido/perfil.mjs";
+import { portada } from "./contenido/portada.mjs";
 import { orden, proyecto } from "./contenido/proyectos.mjs";
 
 let pasan = 0;
@@ -159,6 +162,54 @@ check("una escena que lleva a la portada necesita su botón; una cita, permiso p
   const r = con2((a, t) => citas("citas.md", t, a), cita);
   assert.deepEqual([r.fallos.length, r.x[0].who, r.x[0].said], [0, "Ana Pérez", "es"]);
   dice(con2((a, t) => citas("citas.md", t, a), cita.replace("español", "francés")), /no vale en «La dijo en»/);
+});
+
+check("una etapa: cita decisiones que siguen en sus proyectos, y dice cuál ha cambiado de nombre", () => {
+  const bien = readFileSync(new URL("../contenido/trayectoria/prophero.md", import.meta.url), "utf8");
+  const de = new URL("../contenido/proyectos/", import.meta.url);
+  const fichas = Object.fromEntries(readdirSync(de).filter((x) => /^[a-z].*\.md$/.test(x)).map((x) => [x.slice(0, -3), { choices: [...readFileSync(new URL(x, de), "utf8").matchAll(/^### (.+)$/gm)].map((m) => ({ name: { es: m[1] } })) }]));
+  const saben = { proyectos: Object.keys(fichas), preguntas: ["camino", "ia", "equipo", "errores"], fichas };
+  const lee1 = (t) => con2((a, x) => etapa("prophero.md", "prophero", x, a, saben), t);
+  assert.deepEqual(lee1(bien).fallos, []);
+  dice(lee1(bien.replace("«Lee, y no toca»", "«Lee y no toca»")), /¿Querías decir «Lee, y no toca»\?/);
+  dice(lee1(bien.replace("camino, ia", "camino, iaa")), /ninguna pregunta «iaa»/);
+});
+
+const suyo = (f) => readFileSync(new URL(`../contenido/${f}.md`, import.meta.url), "utf8");
+check("el perfil: un correo mal escrito, un idioma sin nivel y un apartado que falta", () => {
+  const bien = suyo("perfil");
+  const lee1 = (t) => con2((a, x) => perfil("perfil.md", x, a), t);
+  assert.deepEqual(lee1(bien).fallos, []);
+  dice(lee1(bien.replace(/(\*\*Correo:\*\*) \S+/, "$1 carlos.gmail.com")), /no parece un correo/);
+  dice(lee1(bien.replace(/- \*\*Nivel:\*\*.*\n/, "")), /Falta el dato «Nivel»/);
+  dice(lee1(bien.replace("## Disponibilidad\n", "## Disponible\n")), /¿Querías decir «Disponibilidad»\?/);
+});
+
+check("un trabajo: el que sigue no lleva fin, y uno nuevo avisa de lo que falta en el código", () => {
+  const bien = suyo("trabajos");
+  const saben = { trabajos: ["prophero", "grupo-lalala", "induforum", "classy-night-society"] };
+  const lee1 = (t) => con2((a, x) => trabajos("trabajos.md", x, a, saben), t);
+  const r = lee1(bien);
+  assert.deepEqual(r.fallos, []);
+  assert.equal(r.x[0].end, null);
+  const fin = lee1(bien.replace("- **Empezó:** 3 de noviembre de 2026", "- **Empezó:** 3 de noviembre de 2026\n- **Terminó:** febrero de 2027"));
+  assert.deepEqual([fin.fallos.length, fin.x[0].start, fin.x[0].end], [0, "2026-11-03", "2027-02"]);
+  dice(lee1(bien.replace("**Nombre interno:** induforum", "**Nombre interno:** otra-empresa")), /necesita su logo y su color/);
+});
+
+check("los estudios: las menciones y las asignaturas, las mismas en los dos idiomas", () => {
+  const bien = suyo("estudios");
+  const lee1 = (t) => con2((a, x) => estudios("estudios.md", x, a, { centros: ["upm", "retamar"], cursos: ["cs50"] }), t);
+  assert.deepEqual(lee1(bien).fallos, []);
+  dice(lee1(bien.replace("Programación, Estadística,", "Programación, Estadística, Termodinámica,")), /En «Asignaturas» hay 9 en español y 8 en inglés/);
+});
+
+check("la portada: están todas sus frases y los tres pasos", () => {
+  const bien = suyo("portada");
+  const lee1 = (t) => con2((a, x) => portada("portada.md", x, a), t);
+  assert.deepEqual(lee1(bien).fallos, []);
+  dice(lee1(bien.replace("### Intercambio\n", "### Intercanvio\n")), /¿Querías decir «Intercambio»\?/);
+  dice(lee1(bien.replace(/### Mido[\s\S]*?(?=\n## )/, "")), /son tres pasos.*hay 2/);
 });
 
 console.log(`\n${pasan} pruebas, todas bien.`);

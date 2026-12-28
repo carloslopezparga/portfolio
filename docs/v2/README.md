@@ -41,7 +41,7 @@ Es un portfolio entero, no un catálogo. Va en el orden en que se conoce a algui
 
 `/es/v2/trayectoria/prophero` y `/es/v2/trayectoria/etsii-upm` (`/v2/background/…`): lo que la portada resume de un trabajo o de unos estudios, con todo lo que hay detrás. La de PropHero reparte sus nueve proyectos por la parte del trabajo en la que entra cada uno, de captar a dirigir, con la pregunta que contesta; después, las decisiones que se repiten y en qué ficha se ve cada una, lo que falta y con qué están hechos. La de la ETSII va de la asignatura al proyecto. En papel son dos hojas y una.
 
-Los textos de la etapa están en `content/chapters.ts`. Lo demás sale de las fichas: un proyecto entra en su tramo con el dato «Tramo», y con él llegan su estado, su antes y su ahora, sus límites y sus herramientas. `npm run check:data` avisa si un proyecto de PropHero no tiene tramo o si una etapa cita una decisión que ya no está en su ficha. Una etapa solo tiene página si hay con qué llenarla: Grupo Lalala, Induforum y Classy se quedan en la portada mientras no haya más que contar en público.
+Los textos de la etapa están en [`contenido/trayectoria/`](../../contenido/trayectoria/README.md). Lo demás sale de las fichas: un proyecto entra en su tramo con el dato «Tramo», y con él llegan su estado, su antes y su ahora, sus límites y sus herramientas. `npm run check:data` avisa si un proyecto de PropHero no tiene tramo o si una etapa cita una decisión que ya no está en su ficha. Una etapa solo tiene página si hay con qué llenarla: Grupo Lalala, Induforum y Classy se quedan en la portada mientras no haya más que contar en público.
 
 ## Los proyectos
 
@@ -125,7 +125,7 @@ La portada para el perfil de LinkedIn sale de la misma figura: `node scripts/v2/
 
 `/es/v2/cv` y `/v2/cv`: experiencia, proyectos escogidos, formación, herramientas, idiomas y voluntariado, seguidos y sin figuras ni 3D. Es para quien solo quiere el CV, y es la versión en español: el PDF que se descarga, el de Carlos, está en inglés. Se imprime en dos hojas.
 
-No tiene textos propios. Sale de `content/profile.ts` y de las fichas; los proyectos que lleva se eligen en `content/v2.ts` (`cv.works`).
+No tiene textos propios. Sale de [`contenido/`](../../contenido/README.md) (`perfil.md`, `trabajos.md`, `estudios.md`, `voluntariado.md` y las fichas); los proyectos que lleva se eligen en `content/v2.ts` (`cv.works`).
 
 ## Las cifras, con su fuente
 
@@ -142,7 +142,7 @@ Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera 
 - **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace.
 - **Letra:** IBM Plex Sans, una familia. Titulares en 300, texto en 400, datos destacados en 500 o 600.
 - **3D con motivo:** si la figura no explica nada de la sección, no va.
-- **Datos:** los de Carlos salen de `content/profile.ts` y los de cada proyecto, de su ficha. `content/v2.ts` tiene los titulares, el método, los botones y lo que la v2 cuenta de PropHero más al día que la v1.
+- **Datos:** todo lo que se dice de Carlos y de cada proyecto está en [`contenido/`](../../contenido/README.md), en Markdown. `content/v2.ts` tiene los rótulos y los botones, y `content/profile.ts`, lo que no es texto (logos, colores, herramientas) y las tarjetas de la v1.
 
 ## Cómo está hecho
 
@@ -157,6 +157,10 @@ Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera 
 **Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
 
 **Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, el orden de la portada, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las demos, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+
+En GitHub va repartido en siete máquinas y tarda unos seis minutos ([`comprobar.yml`](../../.github/workflows/comprobar.yml)). Después de fusionar se repite solo en los motores de Safari y Firefox; a mano, *Actions → Comprobar → Run workflow*. Lo que falla se lee en la propia página de la comprobación.
+
+**Peso:** la parte `peso` pone un tope a lo que se descarga al llegar y después de leer la página entera, sin contar el 3D. Si una mejora de verdad pide más, se sube el tope en `scripts/v2/check.mjs` y se dice por qué en la PR.
 
 ## Cambiar algo
 

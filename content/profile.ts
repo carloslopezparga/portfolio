@@ -2,39 +2,84 @@
  * Single source of truth for the website and the agent. It mirrors Carlos's
  * own CV (public/cv/), which is what the CV buttons download.
  *
+ * What is said about him (contact, jobs, studies, languages, volunteering) is
+ * written in contenido/ (perfil.md, trabajos.md, estudios.md, voluntariado.md)
+ * and read here: change it there. This file adds what is not text (logos,
+ * colours, chips) and holds the rest: the cards of v1's projects, the skills.
+ *
  * - Every user-facing string has an `en` and an `es` version.
  * - Unknown data is a string that starts with TODO: and is never rendered:
  *   a metric, a sentence or a whole item disappears until it is filled in.
  * - `npm run todos` lists what is still missing.
  * - `registry` (bottom) is the whitelist of ids the agent's UI tools may use.
  */
-import type { Brand, DomainId, L, Locale, ProjectId, Profile, RefId, SectionId } from "./types";
+import { cursos, estudios, proximo, quien, trabajos, voluntariado } from "./generado/perfil";
+import type { Accent, Brand, DomainId, Education, Experience, ExperienceId, L, Locale, ProjectId, Profile, RefId, SectionId } from "./types";
 
 /** "80%" in English, "80 %" (non-breaking space) in Spanish. */
 const PCT: L = { en: "%", es: "\u00a0%" };
 
+/** What is not text of each job: its logo and colour, its chips (by default, every skill used there) and whether it is the current one. */
+const LOOK: Record<ExperienceId, Pick<Experience, "brand" | "skills" | "featured">> = {
+  prophero: {
+    brand: { logo: "prophero", monogram: "PH", color: "#2050F6", tile: "fill" },
+    skills: ["nextjs", "supabase", "claude-code", { label: "Cursor", brand: "cursor" }, { label: "Airtable" }, "automation"],
+    featured: true,
+  },
+  "grupo-lalala": {
+    // Black-and-white logo: the accent is a fixed Apple orange.
+    brand: { logo: "grupo-lalala", monogram: "GL", color: "#FF9F0A", fixed: true, tile: "white" },
+  },
+  induforum: {
+    brand: { logo: "induforum", monogram: "IF", color: "#5E5CE6", tile: "white" },
+  },
+  "classy-night-society": {
+    brand: { logo: "classy-night-society", monogram: "CNS", color: "#7A1616", tile: "fill" },
+  },
+};
+/** What v1 said about PropHero the day v2 arrived. It goes away with v1. */
+const V1_PROPHERO: Pick<Experience, "summary" | "bullets" | "metrics"> = {
+  summary: {
+    en: "Bridge between Operations and Product & Tech at a proptech: I find the manual work in each workflow and turn it into internal tools built with AI coding agents.",
+    es: "Hago de puente entre Operaciones y Producto y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas hechas con agentes de programación con IA.",
+  },
+  bullets: [
+    {
+      en: "Shadow the owner of each workflow, write the requirements and ship with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
+      es: "Acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
+    },
+    {
+      en: "In production: a tool that drafts the weekly project-status report from Airtable notes, gets it reviewed and emails it every Monday, replacing a report compiled by hand.",
+      es: "En producción: una herramienta que redacta el informe semanal de estado de proyectos a partir de las notas de Airtable, lo pasa a revisión y lo envía cada lunes, en lugar del informe que se hacía a mano.",
+    },
+    {
+      en: "In review with their users: a revenue dashboard synced with the new-build team's master spreadsheet, to reconcile figures with Finance, and a launch-readiness tracker for property projects.",
+      es: "En revisión con sus usuarios: un dashboard de revenue sincronizado con la hoja maestra del equipo de obra nueva, para cuadrar cifras con Finanzas, y un tracker de readiness de lanzamientos de proyectos.",
+    },
+  ],
+  metrics: [{ value: 3, label: { en: "internal tools in the first month", es: "herramientas internas el primer mes" } }],
+};
+/** The jobs, as v2 tells them. */
+export const jobs: Experience[] = trabajos.map((x) => ({ ...x, ...LOOK[x.id] }));
+
+const SCHOOLS: Record<Education["id"], Pick<Education, "brand" | "featured">> = {
+  upm: { brand: { logo: "upm", monogram: "UPM", color: "#003262", tile: "fill" }, featured: true },
+  // (the file has a wide white margin around the crest)
+  retamar: { brand: { logo: "retamar", monogram: "R", color: "#001E60", tile: "white", bleed: true } },
+};
+const COURSES: Record<"cs50", Brand> = { cs50: { logo: "cs50", monogram: "CS50", color: "#A51C30", tile: "white" } };
+const ACCENTS: Record<string, Accent> = { dana: "orange", "food-bank": "green", orphanage: "cyan" };
+
 export const profile: Profile = {
-  name: "Carlos López Parga",
+  name: quien.name,
   initials: "CL",
 
-  tagline: {
-    en: "I turn manual operations into automated systems.",
-    es: "Convierto operaciones manuales en sistemas automatizados.",
-  },
-  summary: {
-    en: "Industrial Engineering student at ETSII-UPM and Tech Operations Intern at PropHero. I connect operations and technology: I find manual work and automate it with code, low-code and AI.",
-    es: "Estudiante de Ingeniería Industrial en la ETSII-UPM y Tech Operations Intern en PropHero. Conecto operaciones y tecnología: detecto trabajo manual y lo automatizo con código, low-code e IA.",
-  },
-  location: { en: "Madrid", es: "Madrid" },
-  availability: {
-    en: "Open to internships 2027 · Full-time from Jan 2028",
-    es: "Busco prácticas 2027 · Tiempo completo desde ene 2028",
-  },
-  email: "clpargaa@gmail.com",
-  links: {
-    linkedin: "https://www.linkedin.com/in/carloslopezparga",
-    github: "https://github.com/carloslopezparga",
-  },
+  tagline: quien.tagline,
+  summary: quien.summary,
+  location: quien.location,
+  availability: quien.availability,
+  email: quien.email,
+  links: quien.links,
 
   // Skill domains and their colours (see globals.css): ai purple, automation blue, data cyan, ops orange, software green.
   domains: [
@@ -52,182 +97,13 @@ export const profile: Profile = {
     { id: "measure", title: { en: "Measure", es: "Mido" }, text: { en: "Time saved, errors and volume processed.", es: "Tiempo ahorrado, errores y volumen procesado." } },
   ],
 
-  // Brand colours are read from the logo in public/logos; `color` is the
+  // Brand colours are read from the logo in public/logos; `color` in LOOK is the
   // fallback (or the fixed accent when `fixed` is set).
-  experience: [
-    {
-      id: "prophero",
-      company: "PropHero",
-      brand: { logo: "prophero", monogram: "PH", color: "#2050F6", tile: "fill" },
-      // Title as on LinkedIn and the CV; the bullets follow the CV (02-12-2026), which is already public in public/cv/.
-      role: { en: "Tech Operations Intern", es: "Tech Operations Intern" },
-      context: { en: "Proptech", es: "Proptech" },
-      location: { en: "Madrid", es: "Madrid" },
-      mode: { en: "On-site", es: "Presencial" },
-      start: "2026-11-03",
-      end: null,
-      summary: {
-        en: "Bridge between Operations and Product & Tech at a proptech: I find the manual work in each workflow and turn it into internal tools built with AI coding agents.",
-        es: "Hago de puente entre Operaciones y Producto y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas hechas con agentes de programación con IA.",
-      },
-      bullets: [
-        {
-          en: "Shadow the owner of each workflow, write the requirements and ship with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
-          es: "Acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
-        },
-        {
-          en: "In production: a tool that drafts the weekly project-status report from Airtable notes, gets it reviewed and emails it every Monday, replacing a report compiled by hand.",
-          es: "En producción: una herramienta que redacta el informe semanal de estado de proyectos a partir de las notas de Airtable, lo pasa a revisión y lo envía cada lunes, en lugar del informe que se hacía a mano.",
-        },
-        {
-          en: "In review with their users: a revenue dashboard synced with the new-build team's master spreadsheet, to reconcile figures with Finance, and a launch-readiness tracker for property projects.",
-          es: "En revisión con sus usuarios: un dashboard de revenue sincronizado con la hoja maestra del equipo de obra nueva, para cuadrar cifras con Finanzas, y un tracker de readiness de lanzamientos de proyectos.",
-        },
-      ],
-      metrics: [{ value: 3, label: { en: "internal tools in the first month", es: "herramientas internas el primer mes" } }],
-      skills: ["nextjs", "supabase", "claude-code", { label: "Cursor", brand: "cursor" }, { label: "Airtable" }, "automation"],
-      featured: true,
-    },
-    {
-      id: "grupo-lalala",
-      company: "Grupo Lalala",
-      // Black-and-white logo: the accent is a fixed Apple orange.
-      brand: { logo: "grupo-lalala", monogram: "GL", color: "#FF9F0A", fixed: true, tile: "white" },
-      role: { en: "Commercial Operations", es: "Commercial Operations" },
-      context: { en: "Events", es: "Eventos" },
-      location: { en: "Madrid", es: "Madrid" },
-      start: "2025-11",
-      end: null,
-      summary: {
-        en: "Lead sales and operations at a promoter running around 400 events a year (avg. 2,000 attendees) across private, daytime, nightlife and sports formats (F1, Mutua Madrid Open, Pádel XP).",
-        es: "Lidero ventas y operaciones en una promotora con unos 400 eventos al año (2.000 asistentes de media) de formatos privados, diurnos, nocturnos y deportivos (F1, Mutua Madrid Open, Pádel XP).",
-      },
-      bullets: [
-        {
-          en: "Lead sales and operations at a promoter running around 400 events a year (avg. 2,000 attendees) across private, daytime, nightlife and sports formats (F1, Mutua Madrid Open, Pádel XP).",
-          es: "Lidero ventas y operaciones en una promotora con unos 400 eventos al año (2.000 asistentes de media) de formatos privados, diurnos, nocturnos y deportivos (F1, Mutua Madrid Open, Pádel XP).",
-        },
-        {
-          en: "Negotiate with sponsors and brand partners; standardised processes across event formats to protect margins.",
-          es: "Negocio con patrocinadores y marcas; estandaricé procesos entre formatos de evento para proteger márgenes.",
-        },
-      ],
-      metrics: [
-        { prefix: "~", value: 400, label: { en: "events a year", es: "eventos al año" } },
-        { prefix: "~", value: 2000, label: { en: "attendees on average", es: "asistentes de media" } },
-      ],
-    },
-    {
-      id: "induforum",
-      company: "Induforum 2027",
-      brand: { logo: "induforum", monogram: "IF", color: "#5E5CE6", tile: "white" },
-      // Title as on LinkedIn ("Business Development") and the CV ("Business Development, Organizing Committee").
-      role: { en: "Business Development · Organizing Committee", es: "Desarrollo de Negocio · Comité organizador" },
-      context: { en: "ETSII-UPM careers fair", es: "Feria de empleo de la ETSII-UPM" },
-      location: { en: "Madrid", es: "Madrid" },
-      mode: { en: "Hybrid", es: "Híbrido" },
-      start: "2026-10",
-      end: null,
-      summary: {
-        en: "Own the AI/Technology and Logistics company portfolios of the school's student-run careers fair, from first outreach to confirmed participation.",
-        es: "Llevo las carteras de empresas de IA/Tecnología y Logística de la feria de empleo de la escuela, organizada por alumnos, desde el primer contacto hasta la participación confirmada.",
-      },
-      bullets: [
-        {
-          en: "Own the AI/Technology and Logistics company portfolios of the school's student-run careers fair, from first outreach to confirmed participation, while prospecting new employers to grow the fair.",
-          es: "Llevo las carteras de empresas de IA/Tecnología y Logística de la feria de empleo de la escuela, organizada por alumnos, desde el primer contacto hasta la participación confirmada, y capto empresas nuevas para que crezca.",
-        },
-      ],
-      metrics: [{ value: 50, suffix: "+", label: { en: "employers a year", es: "empresas al año" } }],
-    },
-    {
-      id: "classy-night-society",
-      company: "Classy Night Society",
-      brand: { logo: "classy-night-society", monogram: "CNS", color: "#7A1616", tile: "fill" },
-      role: { en: "Event Manager", es: "Event Manager" },
-      location: { en: "Madrid", es: "Madrid" },
-      start: "2024-01",
-      end: "2025-11",
-      summary: {
-        en: "Built an Excel/VBA system that automated artist, venue and staff payouts, cutting payment cycles by 80%.",
-        es: "Construí un sistema en Excel/VBA que automatizó los pagos a artistas, salas y staff y redujo un 80\u00a0% el ciclo de pagos.",
-      },
-      bullets: [
-        {
-          en: "Built an Excel/VBA system that automated artist, venue and staff payouts, cutting payment cycles by 80%.",
-          es: "Construí un sistema en Excel/VBA que automatizó los pagos a artistas, salas y staff y redujo un 80\u00a0% el ciclo de pagos.",
-        },
-        {
-          en: "Redesigned the sales-force commission model to reward margin over volume.",
-          es: "Rediseñé el modelo de comisiones del equipo comercial para premiar el margen sobre el volumen.",
-        },
-      ],
-      metrics: [{ prefix: "−", value: 80, suffix: PCT, label: { en: "payment cycle", es: "ciclo de pagos" } }],
-    },
-  ],
-
-  education: [
-    {
-      id: "upm",
-      institution: { en: "ETSII · Universidad Politécnica de Madrid", es: "ETSII · Universidad Politécnica de Madrid" },
-      short: "ETSII-UPM",
-      brand: { logo: "upm", monogram: "UPM", color: "#003262", tile: "fill" },
-      degree: { en: "B.Sc. in Industrial Engineering", es: "Grado en Ingeniería en Tecnologías Industriales" },
-      start: "2023-09",
-      end: "2028-06",
-      chips: [
-        { label: { en: "Matrícula de Honor · Statistics", es: "MH · Estadística" } },
-        { label: { en: "Matrícula de Honor · Design of Experiments & Regression", es: "MH · Diseño de Experimentos y Regresión" } },
-        { label: { en: "EvAU 12.97/14", es: "EvAU 12,97/14" } },
-      ],
-      notes: [
-        {
-          id: "mentor",
-          label: { en: "ETSII Mentor Programme", es: "Programa Mentor ETSII" },
-          detail: { en: "Selected two years running as peer mentor for first-year students.", es: "Seleccionado dos años seguidos como mentor de alumnos de primero." },
-        },
-      ],
-      coursework: {
-        en: ["Programming", "Statistics", "Regression & Experimental Design", "Linear Algebra", "Differential Equations", "Control Engineering", "System Dynamics", "Production Systems"],
-        es: ["Programación", "Estadística", "Regresión y Diseño de Experimentos", "Álgebra Lineal", "Ecuaciones Diferenciales", "Ingeniería de Control", "Dinámica de Sistemas", "Sistemas de Producción"],
-      },
-      featured: true,
-    },
-    {
-      id: "retamar",
-      institution: { en: "Colegio Retamar", es: "Colegio Retamar" },
-      short: "Retamar",
-      // (the file has a wide white margin around the crest)
-      brand: { logo: "retamar", monogram: "R", color: "#001E60", tile: "white", bleed: true },
-      degree: { en: "High School Diploma (Science & Technology)", es: "Bachillerato de Ciencias y Tecnología" },
-      start: null,
-      end: "2023-05",
-      chips: [{ label: { en: "GPA 9.41/10 · top 1% of class", es: "Nota media 9,41 · top 1\u00a0% de la promoción" } }],
-    },
-  ],
-
-  courses: [
-    {
-      id: "cs50",
-      name: "CS50",
-      provider: "HarvardX",
-      brand: { logo: "cs50", monogram: "CS50", color: "#A51C30", tile: "white" },
-      detail: {
-        en: "CS50's Introduction to AI with Python and CS50's Introduction to Programming with Python",
-        es: "CS50's Introduction to AI with Python y CS50's Introduction to Programming with Python",
-      },
-      date: "2026-10",
-    },
-  ],
-
+  experience: jobs.map((x) => (x.id === "prophero" ? { ...x, ...V1_PROPHERO } : x)),
+  education: estudios.map((x) => ({ ...x, ...SCHOOLS[x.id] })),
+  courses: cursos.map((x) => ({ ...x, brand: COURSES[x.id] })),
   // What comes after: the Erasmus row in the ETSII card, and what the agent knows about 2028.
-  future: {
-    // Awarded on 17-12-2026 (ETSII mobility call 2027-28, first semester).
-    erasmus: { start: "2027-09", end: "2027-12", destination: { en: "École des Ponts ParisTech", es: "École des Ponts ParisTech" } },
-    thesis: { en: "Final-year project (TFG)", es: "Trabajo Fin de Grado (TFG)" },
-    fullTime: "2028-01",
-    graduation: "2028-06",
-  },
+  future: proximo,
 
   // In order of relevance: the featured project, the two large cards, then the grid.
   // Every fact comes from the project's own README (or, for the older ones, from the CV).
@@ -562,51 +438,10 @@ export const profile: Profile = {
     { label: "CI", usedIn: ["job-hunt-copilot"] },
   ],
 
-  languages: [
-    { id: "es", name: { en: "Spanish", es: "Español" }, level: { en: "Native", es: "Nativo" } },
-    { id: "en", name: { en: "English", es: "Inglés" }, level: { en: "B2 Cambridge · C1 exam in Dec 2026", es: "B2 Cambridge · C1 en dic 2026" } },
-    { id: "fr", name: { en: "French", es: "Francés" }, level: { en: "B2 (DELF)", es: "B2 (DELF)" } },
-    { id: "pt", name: { en: "Portuguese", es: "Portugués" }, level: { en: "Basic", es: "Básico" } },
-  ],
+  languages: quien.languages,
 
   // Volunteering only (the ETSII Mentor Programme is a line in the ETSII card).
-  volunteering: [
-    {
-      id: "dana",
-      accent: "orange",
-      title: { en: "DANA Flood Relief Task Force", es: "DANA Flood Relief Task Force" },
-      // As told on LinkedIn: started with two former classmates and a Retamar teacher; Carlos coordinated part of the collection, the logistics and the volunteers' zones.
-      description: {
-        en: "Set it up with two former classmates after the 2024 floods: a truck, two trailers and dozens of cars of supplies, and 97 volunteers on the ground in Valencia. I coordinated part of the collection, the transport and which zone each volunteer worked in.",
-        es: "Lo montamos con dos antiguos compañeros tras la DANA de 2024: un camión, dos tráilers y decenas de coches con material, y 97 voluntarios sobre el terreno en Valencia. Coordiné parte de la recogida, el transporte y a qué zona iba cada voluntario.",
-      },
-      metric: { value: 97, label: { en: "volunteers", es: "voluntarios" } },
-      start: "2024-10",
-      end: "2024-11",
-    },
-    {
-      id: "food-bank",
-      accent: "green",
-      title: { en: "Madrid Food Bank campaigns", es: "Campañas del Banco de Alimentos" },
-      description: {
-        en: "One of the coordinators of the Madrid Food Bank Foundation's collection drives: shifts, volunteers and getting every donation where it had to go.",
-        es: "Uno de los coordinadores de los operativos de recogida de la Fundación Banco de Alimentos de Madrid: turnos, voluntarios y que cada donación acabara donde tenía que acabar.",
-      },
-      start: "2021-09",
-      end: "2022-12",
-    },
-    {
-      id: "orphanage",
-      accent: "cyan",
-      title: { en: "Orphanage build, South Africa", es: "Orfanato en Sudáfrica" },
-      description: {
-        en: "A Colegio Retamar project in Barkly East: building an orphanage from the foundations up. I coordinated one zone of the site, the orphanage's kitchen, and we also restored homes in the township.",
-        es: "Un proyecto del Colegio Retamar en Barkly East: construir un orfanato desde los cimientos. Coordiné una zona de la obra, la cocina del orfanato, y también restauramos viviendas en el township.",
-      },
-      start: "2022-06",
-      end: "2022-07",
-    },
-  ],
+  volunteering: voluntariado.map((x) => ({ accent: "blue", ...x, ...(ACCENTS[x.id] ? { accent: ACCENTS[x.id] } : {}) })),
 
   offTheClock: [
     { id: "drums", label: { en: "Drums", es: "Batería" } },

@@ -4,7 +4,7 @@ import { works } from "@/content/projects";
 import type { Locale } from "@/content/types";
 import { formatMonth } from "./i18n";
 import { versionPath, workPath, worksPath } from "./site";
-import { experience, jobAt } from "./works";
+import { experience, partPath } from "./works";
 
 /** Lo que hay en esta web de cada cosa que puede pedir una oferta, ya en un idioma. */
 export interface Topic {
@@ -34,9 +34,9 @@ export function topics(lang: Locale): Topic[] {
     const first = (a.works ?? []).map((id) => works.find((w) => w.id === id)!);
     const list = [...first, ...built.filter((w) => !first.includes(w) && (uses(w) || (a.field && w.fields.includes(a.field))))];
     const real = list.filter((w) => !COURSE.includes(w.id));
-    const jobs = (a.jobs ?? []).map((id) => ({ label: experience.find((e) => e.id === id)!.company, href: `${home}#${jobAt[id]}` }));
+    const jobs = (a.jobs ?? []).map((id) => ({ label: experience.find((e) => e.id === id)!.company, href: partPath(id, lang) }));
     const good = (a.volunteering ?? []).map((id) => ({ label: profile.volunteering.find((v) => v.id === id)!.title[lang], href: `${home}#volunteering` }));
-    const studies = (a.studies ?? []).map((id) => ({ label: id === "upm" ? "ETSII-UPM" : refLabels[id][lang], href: `${home}#education` }));
+    const studies = (a.studies ?? []).map((id) => ({ label: id === "upm" ? "ETSII-UPM" : refLabels[id][lang], href: id === "upm" ? partPath(id, lang) : `${home}#education` }));
     const level = real.length || jobs.length || good.length ? "done" : list.length || studies.length ? "studied" : "none";
     const room = Math.max(1, SHOWN - jobs.length - good.length);
     const shown = list.length > room + 1 ? list.slice(0, room) : list;
