@@ -1,6 +1,6 @@
 /**
  * Revisa la v2 en un navegador de verdad: accesibilidad (axe), contraste sobre los píxeles, desbordes, teclado, la galería,
- * el CV, las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
+ * el CV, las cifras, las páginas por puesto, las notas, las de todos los proyectos con sus capturas y sus piezas y, con --directo, que el 3D
  * pase por todas las paradas y de una página a otra sin errores, y que, cuando no puede ir, queden las fotos. Sale con código 1
  * si algo falla.
  *
@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,puestos,notas,cv,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,puestos,notas,cifras,cv,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -75,6 +75,7 @@ const listed = async (home, from, to) => [...new Set([...(await (await fetch(BAS
 const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
 const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</nav>")));
 const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
+const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
@@ -112,7 +113,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -411,15 +412,16 @@ const linked = async (u, twin) => {
   return wrong;
 };
 
-// 8 a. las páginas por puesto y las notas
+// 8 a. las páginas por puesto, las notas y la de las cifras
 for (const [name, [es, en]] of [
   ["puestos", ROLES],
   ["notas", NOTES],
+  ["cifras", NUMBERS.map((u) => [u])],
 ])
   await part(name, async () => {
-    say(es.length === en.length && es.length > 3, `${es.length} ${name}, en los dos idiomas`);
+    say(es.length === en.length && es.length > (name === "cifras" ? 0 : 3), `${es.length} ${name}, en los dos idiomas`);
     for (const [i, u] of [...es, ...en].entries()) {
-      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, name === "puestos" ? 1 : 0)), ...(await linked(u, [...en, ...es][i]))];
+      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, { puestos: 1, cifras: 2 }[name] ?? 0)), ...(await linked(u, [...en, ...es][i]))];
       say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
     }
   });

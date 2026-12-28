@@ -75,7 +75,7 @@ export const roles: Role[] = [
       { text: { es: "En la ETSII-UPM estudio, entre otras cosas, Sistemas de Producción, Estadística e Ingeniería de Control.", en: "At ETSII-UPM I study, among other things, Production Systems, Statistics and Control Engineering." }, at: "education" },
     ],
     stack: ["claude-code", "supabase", { label: "Airtable" }, "nextjs", "excel-vba", "n8n", "python"],
-    read: ["monday"],
+    read: ["monday", "agent"],
     more: [w("handover-demo"), w("partner-pipeline"), w("contract-revenue"), w("revenue-dashboard"), w("job-hunt-copilot")],
   },
   {
@@ -109,7 +109,7 @@ export const roles: Role[] = [
       { text: { es: "Esta web tiene su propio agente, con una lista cerrada de acciones y límites por persona y por día.", en: "This site has its own agent, with a closed list of actions and limits per person and per day." }, at: "portfolio" },
     ],
     stack: ["llm-apis", "claude-code", "python", { label: "TensorFlow/Keras" }, { label: "scikit-learn" }, { label: "Transformers" }, "n8n"],
-    read: ["monday", "guard"],
+    read: ["agent", "monday", "guard"],
     more: [w("cooling-agent"), w("portfolio"), w("cs50-ai"), w("mail-autopilot"), w("office-3d")],
   },
   {

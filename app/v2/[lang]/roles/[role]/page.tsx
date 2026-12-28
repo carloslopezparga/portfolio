@@ -150,7 +150,7 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
                     .filter((n) => r.read!.includes(n.id))
                     .map((n) => (
                       <li key={n.id}>
-                        <Link href={notePath(lang, n.slug[lang])} data-figure={n.work}>
+                        <Link href={notePath(lang, n.slug[lang])} data-figure={n.figure ?? n.work}>
                           <b>{t(n.title)}</b> <span>{t(n.line)}</span>
                         </Link>
                       </li>

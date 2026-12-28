@@ -678,6 +678,16 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .pair h3 { margin-bottom: 8px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--paper-signal); }
 .pair p, .pair ul { color: var(--ink-2); }
 
+/* ---------------------------------------------------------------- todas las cifras, con su fuente */
+.ledge article { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 14px 32px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
+.ledge article:first-child { padding-top: 2px; }
+.ledge h3 { font-size: 20px; font-weight: 500; line-height: 1.35; letter-spacing: -0.01em; }
+.ledge h3 a { text-decoration-color: var(--paper-rule); transition: text-decoration-color 0.2s; }
+.ledge h3 a:hover { text-decoration-color: var(--signal); }
+.work .ledge .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.work .ledge .figs dd { font-size: clamp(30px, 3vw, 46px); }
+.work .paper .ledge .figs + .fine { margin-top: 18px; }
+
 /* ---------------------------------------------------------------- el CV en una página: papel de arriba abajo, sin figuras */
 .vitae .wrap { padding-top: calc(var(--hd) + clamp(20px, 4svh, 44px)); }
 .vitae header { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 0 clamp(32px, 5vw, 88px); align-items: end; padding-bottom: clamp(52px, 9svh, 92px); }
@@ -895,6 +905,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .contact { min-height: 122svh; padding-top: calc(var(--hd) + 9svh); }
   .contact::before { inset: 0 0 auto; height: 78svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.7) 70%, transparent); }
   [data-foot] { display: grid; }
+  .ledge article { grid-template-columns: minmax(0, 1fr); }
+  .work .paper .ledge .figs { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .vitae header { grid-template-columns: minmax(0, 1fr); }
   .vitae .crumb { position: static; }
   .vitae h1 { margin-top: 8px; }
@@ -1067,6 +1079,12 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   .pair { display: grid; grid-template-columns: 1.4fr 1fr; margin-top: 8pt; font-size: 9pt; }
   .mail { font-size: 12pt; }
   [data-foot] { border: 0; margin-top: 8pt; padding: 0; font-size: 8pt; }
+  .ledge article, .ledge article:first-child { grid-template-columns: 104pt 1fr; gap: 0 12pt; padding: 0 0 7pt; border: 0; break-inside: avoid; }
+  .ledge h3 { font-size: 10pt; font-weight: 600; }
+  .ledge h3 a { text-decoration: none; }
+  .work .paper .ledge .figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4pt 14pt; }
+  .work .ledge .figs dd { font-size: 14pt; }
+  .work .paper .ledge .figs + .fine { margin-top: 2pt; }
   /* el CV: dos A4, con la experiencia y los proyectos en el primero */
   .vitae .paper .wrap, .vitae header { display: block; padding: 0; }
   .vitae h1 { margin: 0; font-size: 25pt; font-weight: 400; letter-spacing: -0.025em; }

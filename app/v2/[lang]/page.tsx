@@ -16,7 +16,7 @@ import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { cvPath, notePath, rolePath, workPath } from "@/lib/site";
+import { cvPath, figuresPath, notePath, rolePath, workPath } from "@/lib/site";
 import { experience, filters, madeAt, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -138,6 +138,11 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                   </Fragment>
                 ))}
               </p>
+              {s.id === "mido" ? (
+                <p className="seen">
+                  <Link href={figuresPath(lang)}>{t(v2.figures.short)}</Link>
+                </p>
+              ) : null}
             </Act>
           ))}
         </div>
@@ -200,7 +205,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               <ul className="index big-index">
                 {notes.map((n) => (
                   <li key={n.id}>
-                    <Link href={notePath(lang, n.slug[lang])} data-figure={n.work}>
+                    <Link href={notePath(lang, n.slug[lang])} data-figure={n.figure ?? n.work}>
                       <b>{t(n.title)}</b> <span>{t(n.line)}</span>
                     </Link>
                   </li>

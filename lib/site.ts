@@ -29,8 +29,12 @@ export const workPath = inner("projects", "proyectos");
 export const rolePath = inner("for", "para");
 /** Una nota (content/notes.ts) */
 export const notePath = inner("notes", "notas");
+/** Las páginas sueltas: una dirección por idioma */
+const single = (en: string, es: string) => (lang: "en" | "es") => `${versionPath("v2", lang) === "/" ? "" : versionPath("v2", lang)}/${lang === "en" ? en : es}`;
 /** El CV en una página */
-export const cvPath = (lang: "en" | "es") => `${versionPath("v2", lang) === "/" ? "" : versionPath("v2", lang)}/cv`;
+export const cvPath = single("cv", "cv");
+/** Todas las cifras, con su fuente */
+export const figuresPath = single("figures", "cifras");
 
 /** Carlos's own CV (English only), uploaded to public/cv/. Every CV button and the agent's download_cv point here. */
 export const CV_URL = "/cv/CV_Carlos_Lopez_Parga.pdf";

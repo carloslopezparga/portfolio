@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/notes/[
   const title = `${n.title[lang]}. ${profile.name}`;
   const description = n.line[lang];
   const url = notePath(lang, n.slug[lang]);
-  const images = [{ url: `/v2/og/nota-${n.id}-${lang}.jpg`, width: 1200, height: 630, alt: work(n.work)!.figure[lang] }];
+  const images = [{ url: `/v2/og/nota-${n.id}-${lang}.jpg`, width: 1200, height: 630, alt: work(n.figure ?? n.work)!.figure[lang] }];
   return {
     title,
     description,
@@ -44,19 +44,21 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
   const t = <T,>(x: L<T>) => x[lang];
   const c = v2.notes;
   const w = work(n.work)!;
+  /** la figura que la abre, que suele ser la de su proyecto */
+  const f = work(n.figure ?? n.work)!;
   const after = nextNote(n);
   const year = new Date(await today()).getUTCFullYear();
 
   return (
     <>
       <Ld type="Article" name={t(n.title)} description={t(n.line)} path={notePath(lang, n.slug[lang])} image={`/v2/og/nota-${n.id}-${lang}.jpg`} lang={lang} date={n.date} />
-      <Poster id={w.id} />
+      <Poster id={f.id} />
       <main id="main" className="work note">
         {/* solo en papel: de quién es la nota y dónde está */}
         <p className="only-print">
           <b>{profile.name}</b> {profile.email} {new URL(notePath(lang, n.slug[lang]), SITE_URL).href.replace(/^https?:\/\//, "")}
         </p>
-        <section className="open" id="top" data-stop={w.id} data-nav="notes">
+        <section className="open" id="top" data-stop={f.id} data-nav="notes">
           <div className="open-in">
             <p className="crumb">
               <Link href={`${versionPath("v2", lang)}#notes`}>
@@ -86,7 +88,7 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
             </dl>
           </div>
           <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(w.figure)}
+            <b>{t(v2.work.figure)}</b> {t(f.figure)}
           </p>
         </section>
 
@@ -118,8 +120,8 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
           </div>
         </article>
 
-        <section className="then" data-stop={after.work} data-nav="notes">
-          <Link href={notePath(lang, after.slug[lang])} data-figure={after.work}>
+        <section className="then" data-stop={after.figure ?? after.work} data-nav="notes">
+          <Link href={notePath(lang, after.slug[lang])} data-figure={after.figure ?? after.work}>
             <span className="lbl">{t(c.next)}</span>
             <span className="name">{t(after.title)}</span>
             <span className="lead">{t(after.line)}</span>

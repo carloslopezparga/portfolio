@@ -32,6 +32,7 @@ const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   paths: dynamic(() => import("./Paths")),
   guard: dynamic(() => import("./Guard")),
   stall: dynamic(() => import("./Stall")),
+  merge: dynamic(() => import("./Merge")),
 };
 
 export function Demo({ id, lang }: { id: DemoId } & DemoProps) {

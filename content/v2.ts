@@ -2,7 +2,7 @@
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: los de Carlos están en content/profile.ts y
  * los de cada proyecto, en su ficha de content/projects/.
  */
-import type { Experience, L } from "./types";
+import type { Experience, L, Metric } from "./types";
 
 export const v2 = {
   meta: {
@@ -137,6 +137,28 @@ export const v2 = {
     tools: { en: "Tools", es: "Herramientas" },
     also: { en: "Other", es: "Otras" },
     off: { en: "Outside work", es: "Fuera del trabajo" },
+  },
+  /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
+  figures: {
+    title: { en: "The figures, and where they come from", es: "Las cifras, y de dónde salen" },
+    short: { en: "All the figures, with their source", es: "Todas las cifras, con su fuente" },
+    lead: { en: "Every figure on this site, in one place. The ones you can check link to where to check them.", es: "Todas las de esta web, en un solo sitio. Las que se pueden comprobar llevan a donde se comprueban." },
+    work: { en: "At work", es: "En el trabajo" },
+    projects: { en: "In the projects", es: "En los proyectos" },
+    studies: { en: "At school", es: "En los estudios" },
+    whole: { en: "See the project", es: "Ver el proyecto" },
+    sources: {
+      prophero: { en: "All six are on this site, each with its status.", es: "Los seis están en esta web, cada uno con su estado." },
+      "grupo-lalala": { en: "From the CV. Approximate, for the whole company.", es: "Del CV. Aproximadas, de toda la empresa." },
+      induforum: { en: "From the CV. Employers that take part in each edition of the fair.", es: "Del CV. Empresas que participan en cada edición de la feria." },
+      "classy-night-society": { en: "From the CV. The payment cycle before and after the system.", es: "Del CV. El ciclo de pagos antes y después del sistema." },
+      studies: { en: "From the CV. A Matrícula de Honor goes to at most 5% of each class.", es: "Del CV. Una Matrícula de Honor se da como mucho al 5\u00a0% de cada clase." },
+    } satisfies Record<string, L>,
+    marks: [
+      { value: 2, label: { en: "Matrículas de Honor, the top distinction, at ETSII-UPM", es: "Matrículas de Honor en la ETSII-UPM" } },
+      { value: 9.41, decimals: 2, label: { en: "high-school grade, out of 10", es: "de media en bachillerato, sobre 10" } },
+      { value: 12.97, decimals: 2, label: { en: "in the university entrance exam, out of 14", es: "en la EvAU, sobre 14" } },
+    ] satisfies Metric[],
   },
   /** Las páginas por puesto (content/roles.ts) y su lista en la portada. */
   roles: {
