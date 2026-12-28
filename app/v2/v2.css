@@ -697,7 +697,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .reach a:hover { text-decoration-color: var(--signal); }
 .vitae .row + .row { margin-top: clamp(44px, 7svh, 76px); }
 .vitae .row > h2, .vitae .row > div > h2 { font-size: clamp(27px, 2.4vw, 36px); line-height: 1.12; }
-.index small { font-size: inherit; white-space: nowrap; color: var(--paper-ink); }
+.index small { display: inline-block; font-size: inherit; color: var(--paper-ink); }
 .kit > div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .kit > div:first-child { padding-top: 2px; }
 .kit dt { font-weight: 500; }
@@ -909,6 +909,8 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 }
 /* móviles estrechos: cuatro columnas caben si el estado va debajo de su bola */
 @media (max-width: 400px) {
+  .odds .tbl .r:not(:last-child) { padding-right: 7px; }
+  .odds thead th:last-child { padding-left: 4px; }
   .tbl { font-size: 14.5px; }
   .tbl th, .tbl td { padding-right: 10px; }
   .tbl .r:not(:last-child) { padding-right: 14px; }
