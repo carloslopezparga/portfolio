@@ -34,7 +34,7 @@ git push -u origin volver-a-v1
 
 ### Volver a un punto intermedio
 
-Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, cambiando el nombre de la rama:
+Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, cambiando el nombre de la rama. Vercel no despliega estas ramas (`vercel.json`): son copias, y gastaban el tope de despliegues al día.
 
 | Rama | Cómo estaba |
 | --- | --- |
