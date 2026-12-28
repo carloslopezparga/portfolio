@@ -1118,7 +1118,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .scene[data-stop="portada"] .scene-in { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: calc(var(--hd) + 26px); }
   .scene[data-stop="portada"] h2 { font-size: min(10vw, 5.4svh); }
   .scene[data-stop="contacto"] .scene-in { align-content: start; }
-  .scene[data-stop="contacto"] .scene-in::before { display: none; }
+  .scene[data-stop="contacto"] .scene-in::before { inset: 0 auto auto 50%; height: 56svh; background: linear-gradient(rgb(var(--navy-rgb) / 0.9) 76%, transparent); }
   .scene .acts { gap: 10px; }
   .scene .btn, .scene .btn-2 { padding: 0 16px; }
   .player { grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; padding-block: 6px max(6px, env(safe-area-inset-bottom)); }

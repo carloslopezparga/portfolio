@@ -56,7 +56,7 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm i --no-save playwright axe-core jsqr
+      - run: npm i --no-save playwright axe-core jsqr esbuild
       - if: env.NAVEGADOR != 'chromium'
         run: npx playwright install --with-deps "$NAVEGADOR"
       - run: npm run build

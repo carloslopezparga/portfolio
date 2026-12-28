@@ -4,7 +4,7 @@
  * pase por todas las paradas y de una página a otra sin errores, y que, cuando no puede ir, queden las fotos. Sale con código 1
  * si algo falla.
  *
- *   npm i --no-save playwright axe-core jsqr   (no son dependencias de la web)
+ *   npm i --no-save playwright axe-core jsqr esbuild   (no son dependencias de la web)
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
@@ -25,7 +25,7 @@ const need = (n, f = (r) => r(n)) => {
       return f(createRequire(b));
     } catch {}
   }
-  throw new Error(`Falta ${n}: npm i --no-save playwright axe-core`);
+  throw new Error(`Falta ${n}: npm i --no-save playwright axe-core jsqr esbuild`);
 };
 const kind = process.env.NAVEGADOR || "chromium"; // o firefox, o webkit
 const browser = need("playwright")[kind];
@@ -152,6 +152,7 @@ const contrast = async (u, w, h) => {
         const n = t.currentNode;
         const e = n.parentElement;
         if (!n.textContent.trim() || !e.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true }) || e.closest(".sr-only,dialog,script,style,.skip,.hd,.marks")) continue;
+        if (/^\s*[\u2190-\u2199]\ufe0e?\s*$/.test(n.textContent)) continue; // una flecha suelta es un adorno
         if (e.closest("thead") && getComputedStyle(e.closest("thead")).clipPath !== "none") continue;
         const s = getComputedStyle(e);
         const r = document.createRange();

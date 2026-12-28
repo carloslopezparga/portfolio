@@ -19,6 +19,9 @@ import { lastChange } from "@/lib/repo";
 import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { dates, nextOf, others, stackLabel } from "@/lib/works";
 
+/** Con el selector que pide la versión de texto: sin él, el iPhone la pinta como un emoji. */
+const ARROW = "\u00a0\u2197\ufe0e";
+
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => works.map((w) => ({ lang, id: w.id })));
 }
@@ -108,7 +111,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                 {w.links.map((l, i) => (
                   <a key={l.kind} href={typeof l.url === "string" ? l.url : t(l.url)} target="_blank" rel="noreferrer" className={i ? "btn-2" : "btn"}>
                     {t(c.links[l.kind])}
-                    <span aria-hidden="true">&nbsp;↗</span>
+                    <span aria-hidden="true">{ARROW}</span>
                   </a>
                 ))}
               </p>
@@ -234,7 +237,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                     return <li key={typeof s === "string" ? s : s.label}>{href ? <Link href={href}>{stackLabel(s, lang)}</Link> : stackLabel(s, lang)}</li>;
                   })}
                 </ul>
-                {touched ? <p className="fine">{t(c.open).replace("{d}", new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-GB", { dateStyle: "long", timeZone: "Europe/Madrid" }).format(new Date(touched)))}</p> : null}
+                {touched ? <p className="fine no-print">{t(c.open).replace("{d}", new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-GB", { dateStyle: "long", timeZone: "Europe/Madrid" }).format(new Date(touched)))}</p> : null}
               </div>
             </section>
 
