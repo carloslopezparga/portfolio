@@ -36,7 +36,9 @@ const axe = fs.readFileSync(
 );
 const args = process.argv.slice(2);
 const BASE = args.find((a) => a.startsWith("http")) ?? "http://localhost:3100";
-const paths = JSON.parse(process.env.RUTAS ?? '["/es/v2","/v2"]');
+/** La v2 en español y en inglés, donde diga lib/site.ts: cambia cuando es la portada. */
+const { versionPath } = await import("../../lib/site.ts");
+const paths = JSON.parse(process.env.RUTAS ?? JSON.stringify([versionPath("v2", "es"), versionPath("v2", "en")]));
 const only = process.env.SOLO?.split(",");
 /** Una parte del repaso: si se cae, cuenta como fallo y se sigue con la siguiente. */
 const part = async (name, run) => {
