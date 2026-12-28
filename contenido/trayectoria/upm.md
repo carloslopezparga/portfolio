@@ -21,9 +21,9 @@ Una distribución normal. Encendido, el 5 % de arriba, que es para quien se da u
 
 - **Título:** Lo que he construido en la escuela | What I have built at school
 
-Tres encargos distintos, cada uno con su pregunta.
+Tres trabajos distintos, cada uno con su pregunta.
 
-> Three different assignments, each with its own question.
+> Three different pieces of work, each with its own question.
 
 <!-- Cada tramo, con la pregunta que contesta. Los proyectos se ponen solos: cada uno dice en su archivo en qué «Tramo» entra. -->
 
