@@ -63,7 +63,7 @@ Sin la IA (sin `ANTHROPIC_API_KEY`, pasado el tope del día o sin red) no se que
 
 Se para en cuanto alguien mueve la página. Con la barra de abajo o las flechas se va a cualquier escena. Por debajo es una página normal: con menos movimiento no arranca sola, y sin JavaScript se lee con el scroll.
 
-Las escenas están en `content/minute.ts` y no dicen nada que no esté ya en una ficha o en el perfil. Cada una se queda lo que se tarda en leerla, así que una frase más larga alarga el minuto.
+Las escenas están en [`contenido/minuto.md`](../../contenido/minuto.md) y no dicen nada que no esté ya en una ficha o en el perfil. Cada una se queda lo que se tarda en leerla, así que una frase más larga alarga el minuto.
 
 También sale en vídeo, para una red o para una pantalla sin conexión: `node scripts/v2/pelicula.mjs <es|en> <h|v> <salida.mp4>`, tumbado (1920 × 1080) o de pie (1080 × 1920). Se vuelve a grabar cuando cambien los textos. No lleva sonido.
 
@@ -71,13 +71,13 @@ También sale en vídeo, para una red o para una pantalla sin conexión: `node s
 
 `/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada y en la página de los proyectos salen en «Si buscas a alguien para».
 
-Todo está en `content/roles.ts`: no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el `id` del proyecto y la frase. Al tocar un nombre o una línea, la imagen que sale al compartir el enlace se rehace sola en la rama (o `npm run proyecto`).
+Todo está en [`contenido/puestos/`](../../contenido/puestos/README.md): no dice nada nuevo, elige y ordena lo que ya está en las fichas y en el perfil. Para cambiar una prueba, se cambia el nombre del proyecto y la frase. Al tocar un nombre o una línea, la imagen que sale al compartir el enlace se rehace sola en la rama (o `npm run proyecto`).
 
 ## Lo que me preguntarías en una entrevista
 
 `/es/v2/preguntas` y `/v2/questions`: las preguntas de una entrevista, contestadas en primera persona. Arriba, cada una en una línea; debajo, la respuesta entera, con enlaces a donde se ve. Cada una tiene su dirección (`#errores`, `#ia`), para mandar solo esa.
 
-Están en `content/questions.ts`. Como las notas, van con el nombre de Carlos: **no se publica ninguna que él no haya leído**, y no cuentan nada que no esté ya en una ficha, en una nota o en el perfil. El agente usa las mismas: con la IA apagada contesta con la respuesta corta, dice que es de Carlos y enlaza a la entera.
+Están en [`contenido/preguntas.md`](../../contenido/preguntas.md). Como las notas, van con el nombre de Carlos: **no se publica ninguna que él no haya leído**, y no cuentan nada que no esté ya en una ficha, en una nota o en el perfil. El agente usa las mismas: con la IA apagada contesta con la respuesta corta, dice que es de Carlos y enlaza a la entera.
 
 ## Los proyectos, por el problema que resuelven
 
@@ -101,7 +101,7 @@ Todo lo que reconoce está en `content/fit.ts`: por cada tema, con qué palabras
 
 **Para una candidatura:** en «Para quién es» se escribe el nombre de la empresa y sale en la portada. No va en el enlace ni se guarda. Desde «¿Encajo en tu oferta?» hay un enlace al dossier con los proyectos que mejor encajan con esa oferta.
 
-Lo elegido va en la dirección, así que se puede mandar ya montado: `?puesto=<id de content/roles.ts>` o `?fichas=<id>.<id>`, en el orden en que tienen que salir.
+Lo elegido va en la dirección, así que se puede mandar ya montado: `?puesto=<nombre de su archivo en contenido/puestos>` o `?fichas=<id>.<id>`, en el orden en que tienen que salir.
 
 Las hojas (`components/v2/Leaf.tsx`) salen de las fichas y del perfil, sin textos propios. Todo en ellas se mide en milímetros de papel, y por eso en pantalla se ven a escala. La cabecera crece o encoge con lo que ocupe el texto, pero una ficha muy larga podría no caber: lo dice `SOLO=dossier node scripts/v2/check.mjs`, que las mide todas en los dos idiomas.
 
@@ -133,9 +133,9 @@ No tiene textos propios. Sale de `content/profile.ts` y de las fichas; los proye
 
 ## Las notas
 
-`/es/v2/notas/<nota>` y `/v2/notes/<nota>`: una decisión de un proyecto, contada entera, con sus datos y una pieza para tocar. Salen en la portada, en la página de su proyecto y en la de los puestos a los que les interesan (`read` en `content/roles.ts`).
+`/es/v2/notas/<nota>` y `/v2/notes/<nota>`: una decisión de un proyecto, contada entera, con sus datos y una pieza para tocar. Salen en la portada, en la página de su proyecto y en la de los puestos a los que les interesan (`read` en `contenido/puestos`).
 
-Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, que se hace como las demás (`npm run proyecto`). Si la figura de otro proyecto cuenta mejor de qué va, `figure`.
+Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera persona y con el nombre de Carlos: **no se publica ninguna que él no haya leído**. Solo cuentan lo que ya está en el repositorio o en la ficha del proyecto. Para añadir una: un elemento más en la lista, su pieza si la tiene (`components/v2/demos/`) y su imagen para compartir, que se hace como las demás (`npm run proyecto`). Si la figura de otro proyecto cuenta mejor de qué va, `figure`.
 
 ## Reglas
 
@@ -160,7 +160,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 
 ## Cambiar algo
 
-- **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en `content/quotes.ts`. Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las herramientas; mientras no haya, no se nota que falta.
+- **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en [`contenido/citas.md`](../../contenido/citas.md). Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las herramientas; mientras no haya, no se nota que falta.
 - **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola en la portada (en el ordenador, junto a la presentación), en el perfil y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
 - Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
 - Después de tocar una figura, rehacer sus imágenes: `npm run proyecto <proyecto>`, o `node scripts/v2/render.mjs fotos <parada>` si es de la portada. El resto de comandos, en la cabecera del script.

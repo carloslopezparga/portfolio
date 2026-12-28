@@ -32,9 +32,9 @@ export const jobAt: Record<string, string> = { prophero: "prophero", "grupo-lala
 /** Los proyectos hechos en cada trabajo. */
 export const madeAt = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
 
-/** La página de una etapa (content/chapters.ts), por el id de su puesto o de sus estudios. */
+/** La página de una etapa (content/chapters.ts), por el id de su puesto o de sus estudios, o por su parte de la portada. */
 export const chapterAt = (id: string, lang: Locale) => {
-  const c = chapters.find((x) => x.id === id);
+  const c = chapters.find((x) => x.id === id || x.home === id);
   return c ? chapterPath(lang, c.slug[lang]) : null;
 };
 /** La de un proyecto: la etapa que tiene un tramo para él. */

@@ -20,6 +20,13 @@ Para deshacer un cambio ya publicado: en esa pull request, botón **Revert**.
 | --- | --- |
 | un proyecto: su estado, sus textos, sus fechas | su archivo, en [`proyectos/`](proyectos/) |
 | qué proyectos salen primero | [la lista de `proyectos/`](proyectos/README.md) |
+| lo que contesto en una entrevista | [`preguntas.md`](preguntas.md) |
+| una nota, o el orden de las notas | [`notas/`](notas/) |
+| lo que dicen de mí quienes han trabajado conmigo | [`citas.md`](citas.md) |
+| la página para un tipo de puesto (`/es/v2/para/…`) | [`puestos/`](puestos/) |
+| las escenas de «En un minuto» | [`minuto.md`](minuto.md) |
+
+Cada archivo explica al principio lo que tiene de particular. Los nombres de los proyectos (`weekly-report`), de las notas (`agent`) y de los puestos son los de sus archivos.
 
 ## Las cuatro costumbres
 
@@ -79,6 +86,7 @@ Cambia el nombre de su archivo para que empiece por un guion bajo (`_mi-proyecto
 ## Las reglas de la casa
 
 - **Nada inventado.** Cifras, solo si se pueden comprobar, y diciendo de dónde salen.
+- **Las preguntas, las notas y las citas llevan nombre.** Las dos primeras, el de Carlos: no se publica ninguna que él no haya leído. Las citas, el de otra persona: solo tal cual las dijo y con su permiso.
 - **Lo de una empresa, en genérico.** Qué hace la herramienta y qué decisiones hay detrás. Sin nombres de personas, de clientes ni de sistemas internos, sin importes y sin capturas.
 - **Corto.** La frase de un proyecto, por debajo de 90 caracteres.
 - **El repositorio es público.** Lo que se escribe aquí lo puede leer cualquiera, aunque la web no se haya lanzado.

@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/notes/[
   };
 }
 
-/** Una nota (content/notes.ts): la figura de su proyecto, el texto en apartados y su pieza para tocar. */
+/** Una nota (contenido/notas): la figura de su proyecto, el texto en apartados y su pieza para tocar. */
 export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[note]">) {
   const { lang, note } = await params;
   const n = hasLocale(lang) ? noteBySlug(lang, note) : undefined;

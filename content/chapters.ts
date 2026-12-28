@@ -15,6 +15,8 @@ import type { L } from "./types";
 export interface Chapter {
   /** el puesto o los estudios, en content/profile.ts */
   id: "prophero" | "upm";
+  /** su parte de la portada */
+  home: "prophero" | "education";
   slug: L;
   /** su figura (components/v2/stops.ts), y qué representa */
   stop: "prophero" | "etsii";
@@ -36,13 +38,14 @@ export interface Chapter {
   stack?: { title: L; text: L };
   /** lo que hay además de los proyectos. `at`: una parte de la portada */
   besides?: { title: L; list: { text: L; at?: string }[] };
-  /** preguntas de entrevista que vienen a cuento (content/questions.ts) */
+  /** preguntas de entrevista que vienen a cuento (contenido/preguntas.md) */
   asked: string[];
 }
 
 export const chapters: Chapter[] = [
   {
     id: "prophero",
+    home: "prophero",
     slug: { es: "prophero", en: "prophero" },
     stop: "prophero",
     figure: { es: "Dos engranajes que giran juntos: Operaciones y Tecnología.", en: "Two gears that turn together: Operations and Technology." },
@@ -115,6 +118,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "upm",
+    home: "education",
     slug: { es: "etsii-upm", en: "etsii-upm" },
     stop: "etsii",
     figure: { es: "Una distribución normal. Encendido, el 5\u00a0% de arriba, que es para quien se da una Matrícula de Honor.", en: "A normal distribution. Lit, the top 5%, which is who a Matrícula de Honor is for." },

@@ -269,7 +269,7 @@ export const v2 = {
     ],
   },
   /** Todas las cifras, con su fuente. Las de los proyectos salen de sus fichas; aquí, de dónde salen las demás. */
-  /** Las frases, en content/quotes.ts. */
+  /** Las frases, en contenido/citas.md. */
   quotes: {
     title: { en: "What people I have worked with say", es: "Lo que dicen quienes han trabajado conmigo" },
     translated: { en: "Translated from Spanish", es: "Traducido del inglés" },
@@ -296,7 +296,7 @@ export const v2 = {
       { value: 12.97, decimals: 2, label: { en: "in the university entrance exam, out of 14", es: "en la EvAU, sobre 14" } },
     ] satisfies Metric[],
   },
-  /** Las páginas por puesto (content/roles.ts) y su lista en la portada. */
+  /** Las páginas por puesto (contenido/puestos) y su lista en la portada. */
   roles: {
     title: { en: "If you are hiring for", es: "Si buscas a alguien para" },
     jobs: { en: "For jobs such as", es: "Para puestos como" },
@@ -311,7 +311,7 @@ export const v2 = {
     /** {x}: el nombre del puesto */
     subject: { en: "Opportunity: {x}", es: "Oportunidad: {x}" },
   },
-  /** Las notas (content/notes.ts): su lista en la portada y su página. */
+  /** Las notas (contenido/notas): su lista en la portada y su página. */
   notes: {
     title: { en: "Notes", es: "Notas" },
     intro: { en: "One decision from a project, told in full.", es: "Una decisión de un proyecto, contada entera." },

@@ -7,7 +7,7 @@ export { FIELDS, STATES } from "../labels.mjs";
 export type { Work } from "./types";
 
 /** Una herramienta por su nombre: si es una de las del CV, su id; si no, el nombre tal cual. */
-const tool = (label: string): StackRef => profile.stack.find((s) => s.label.es === label || s.label.en === label)?.id ?? { label };
+export const tool = (label: string): StackRef => profile.stack.find((s) => s.label.es === label || s.label.en === label)?.id ?? { label };
 
 /**
  * Todos los proyectos, en el orden en que salen: el orden es el peso. Los textos están en contenido/proyectos, un archivo por

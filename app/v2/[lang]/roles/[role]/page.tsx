@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/roles/[
   };
 }
 
-/** La página de un tipo de puesto: lo que Carlos enseñaría a quien contrata para eso. Todo sale de content/roles.ts y de las fichas. */
+/** La página de un tipo de puesto: lo que Carlos enseñaría a quien contrata para eso. Todo sale de contenido/puestos y de las fichas. */
 export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[role]">) {
   const { lang, role } = await params;
   const r = hasLocale(lang) ? roleBySlug(lang, role) : undefined;

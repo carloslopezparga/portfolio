@@ -46,7 +46,7 @@ function place(s: Question["see"][number], lang: "en" | "es"): { href: string; l
   return { href: path(lang), label: label[lang] };
 }
 
-/** Las preguntas de una entrevista, contestadas. Están en content/questions.ts. */
+/** Las preguntas de una entrevista, contestadas. Están en contenido/preguntas.md. */
 export default async function QuestionsPage({ params }: PageProps<"/v2/[lang]/questions">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();

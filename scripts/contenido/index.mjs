@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Avisos } from "./leer.mjs";
+import { citas, minuto, nota, preguntas, puesto } from "./otros.mjs";
 import { orden, proyecto } from "./proyectos.mjs";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -35,14 +36,30 @@ const demos = () => [...lee("content/projects/types.ts").split("export type Demo
 /** Lee todos los textos. Devuelve los avisos; si no hay fallos, además escribe. */
 export function compilar() {
   const avisos = new Avisos();
-  const de = "contenido/proyectos";
-  const nombres = demos();
-  const fichas = Object.fromEntries(textos("proyectos").map((f) => [f.slice(0, -3), proyecto(`${de}/${f}`, f.slice(0, -3), lee(de, f), avisos, { demos: nombres })]));
-  const ids = orden(`${de}/README.md`, lee(de, "README.md"), avisos, Object.keys(fichas));
+  const piezas = demos();
+  const ids = (carpeta) => textos(carpeta).map((f) => f.slice(0, -3));
+  const saben = { demos: piezas, proyectos: ids("proyectos"), notas: ids("notas") };
+  /** Una carpeta con un archivo por cosa, en el orden de la lista de su README. */
+  const carpeta = (nombre, leer, mas = {}) => {
+    const de = `contenido/${nombre}`;
+    const todo = Object.fromEntries(ids(nombre).map((id) => [id, leer(`${de}/${id}.md`, id, lee(de, `${id}.md`), avisos, { ...saben, ...mas })]));
+    return orden(`${de}/README.md`, lee(de, "README.md"), avisos, Object.keys(todo)).map((id) => todo[id]);
+  };
+  const suelto = (nombre, leer) => leer(`contenido/${nombre}.md`, lee("contenido", `${nombre}.md`), avisos, saben);
+
+  const fichas = carpeta("proyectos", proyecto);
+  const sale = {
+    proyectos: ["fichas", 'import type { RawWork } from "../projects/types";', "RawWork", fichas],
+    preguntas: ["preguntas", 'import type { RawQuestion } from "../questions";', "RawQuestion", suelto("preguntas", preguntas)],
+    notas: ["notas", 'import type { Note } from "../notes";', "Note", carpeta("notas", nota)],
+    puestos: ["puestos", 'import type { RawRole } from "../roles";', "RawRole", carpeta("puestos", puesto, { fichas: Object.fromEntries(fichas.map((w) => [w.id, w])) })],
+    minuto: ["escenas", 'import type { Scene } from "../minute";', "Scene", suelto("minuto", minuto)],
+    citas: ["citas", 'import type { Quote } from "../quotes";', "Quote", suelto("citas", citas)],
+  };
   let cambios = 0;
   if (!avisos.fallos.length) {
     mkdirSync(A, { recursive: true });
-    cambios += escribe("proyectos.ts", 'import type { RawWork } from "../projects/types";\n', `export const fichas: RawWork[] = ${JSON.stringify(ids.map((id) => fichas[id]), null, 1)};`);
+    for (const [archivo, [nombre, importa, tipo, valor]] of Object.entries(sale)) cambios += escribe(`${archivo}.ts`, `${importa}\n`, `export const ${nombre}: ${tipo}[] = ${JSON.stringify(valor, null, 1)};`);
   }
   return { avisos, cambios };
 }
