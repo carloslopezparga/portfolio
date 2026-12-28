@@ -62,11 +62,12 @@ export class World {
   onMark?: (id: MarkId, x: number, y: number, show: number) => void;
   private fresh = 0;
   private gone = false;
-  private screen = true;
 
   constructor(private o: WorldOptions) {
     const low = o.tier === "low";
     const r = (this.renderer = new WebGLRenderer({ canvas: o.canvas, antialias: false, alpha: false, powerPreference: "high-performance", stencil: false, preserveDrawingBuffer: !!o.capture }));
+    // preguntar por errores obliga a esperar a la gráfica
+    r.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     r.toneMapping = NoToneMapping;
     r.setClearColor(0x000000, 0);
     r.shadowMap.enabled = true;
@@ -109,21 +110,27 @@ export class World {
     this.build(left[0]);
     const g = this.built.get(left[0])!.group;
     await this.post.compile(g, this.camera, this.scene);
-    if (this.gone) return false;
-    const seen = this.scene.children.filter((o) => o !== this.rig && o.visible);
+    await this.debut(g);
+    return !this.gone && left.length > 1;
+  }
+
+  /** Dibuja una sola cosa donde no se ve, para que la gráfica la prepare, y espera a que acabe. */
+  private async debut(what: Object3D) {
+    if (this.gone) return;
+    const others = this.scene.children.filter((o) => o !== this.rig && o !== what && o.visible);
     const culled: Object3D[] = [];
-    seen.forEach((o) => (o.visible = false));
-    g.traverse((o) => {
+    const was = what.visible;
+    others.forEach((o) => (o.visible = false));
+    what.traverse((o) => {
       if (o.frustumCulled) culled.push(o);
       o.frustumCulled = false;
     });
-    g.visible = true;
+    what.visible = true;
     this.post.prime(this.scene, this.camera);
-    g.visible = false;
+    what.visible = was;
     culled.forEach((o) => (o.frustumCulled = true));
-    seen.forEach((o) => (o.visible = true));
+    others.forEach((o) => (o.visible = true));
     await this.idle();
-    return left.length > 1;
   }
 
   /**
@@ -135,17 +142,21 @@ export class World {
     await rest();
     this.now = figureOf(STATIONS[Math.round(this.u)]);
     this.build(this.now);
-    const f = this.built.get(this.now)!;
-    f.group.visible = true;
-    await rest();
-    await this.post.compile(this.scene, this.camera, this.scene, true);
-    await this.idle();
-    if (this.gone) return;
-    // el primer fotograma, a escondidas: es el que estrena todos los programas
-    this.screen = false;
-    this.still(this.time);
-    this.screen = true;
-    await this.idle();
+    const parts = [this.beads.mesh, this.built.get(this.now)!.group];
+    // primero se encargan todos los programas, que se compilan a la vez, y después se estrena cada uno por separado
+    const jobs: Promise<unknown>[] = [];
+    for (const what of [...parts, ...this.post.passes]) {
+      if (this.gone) return;
+      jobs.push(this.post.compile(what, this.camera, this.scene));
+      await this.idle();
+    }
+    await Promise.all(jobs);
+    for (const o of parts) await this.debut(o);
+    for (const m of this.post.passes) {
+      if (this.gone) return;
+      this.post.primePass(m);
+      await this.idle();
+    }
     if (this.gone) return;
     if (where) this.u = this.target = where();
     this.still(this.time);
@@ -260,7 +271,7 @@ export class World {
       this.beads.step(dt);
     }
     if (this.onMark) this.label(t);
-    this.post.render(this.scene, this.camera, t, this.screen);
+    this.post.render(this.scene, this.camera, t);
   }
 
   /** Coloca los rótulos: solo los de la figura en escena, cuando ya está formada y la cámara está cerca de su parada. */
