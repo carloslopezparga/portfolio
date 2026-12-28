@@ -1,6 +1,6 @@
 # Los proyectos: añadir uno o ponerlo al día
 
-Cada proyecto es **un archivo**: `content/projects/<id>.ts`. De esa ficha salen solas la galería de la portada, los filtros, el buscador, la vista en lista, su página en los dos idiomas, el enlace desde el trabajo en que se hizo, el «siguiente proyecto», lo que contesta el agente, su hoja del dossier, su sitio entre los problemas y las pruebas de «¿Encajo en tu oferta?». No hay que tocar ninguna página.
+Cada proyecto es **un archivo**: `content/projects/<id>.ts`. De esa ficha salen solas la página con todos, los filtros, el buscador, la vista en lista, su página en los dos idiomas, el enlace desde el trabajo en que se hizo, el «siguiente proyecto», lo que contesta el agente, su hoja del dossier, su sitio entre los problemas y las pruebas de «¿Encajo en tu oferta?». No hay que tocar ninguna página.
 
 Las imágenes tampoco se hacen a mano: al subir la ficha a una rama, [un robot](../../.github/workflows/imagenes.yml) hace las que falten y las añade a esa misma rama. Con la PR abierta, [otro](../../.github/workflows/comprobar.yml) repasa el código, lo que contesta el agente y la v2 entera en un navegador.
 
@@ -19,7 +19,7 @@ Si cambian el nombre o la frase (`name`, `line`), la imagen que sale al comparti
 ## Añadir uno
 
 1. Copiar [`content/projects/plantilla.ts`](../../content/projects/plantilla.ts) como `content/projects/<id>.ts` y rellenarla. El `id` es la dirección de su página y no se cambia después. Si todavía es un diseño, `plan: true`: la ficha dirá «Se hará con» y no contará como prueba de ninguna herramienta.
-2. En [`content/projects/index.ts`](../../content/projects/index.ts), importarla y ponerla en la lista. El orden de la lista es el de la galería; los dos primeros salen en grande.
+2. En [`content/projects/index.ts`](../../content/projects/index.ts), importarla y ponerla en la lista. El orden de la lista es el peso: los seis primeros salen en la portada, los dos primeros en grande, y los demás en la página con todos. Para que uno gane o pierda sitio, se mueve su línea. Conviene que entre los seis haya de todo: empresa, código abierto, datos y universidad.
 3. Subirlo a una rama y abrir la PR. Con eso ya está.
 
 En local, lo mismo es `npm run proyecto` (las imágenes; hace falta Chrome y ffmpeg) y, con la web en marcha, `npm run check`.
