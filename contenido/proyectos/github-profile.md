@@ -124,7 +124,7 @@ Una por proyecto. Arriba, Quant Vol Stack y OleaCarb; en medio, MotionForge y Co
 ### Una prueba del robot
 > A test of the robot
 
-![](<Captura de pantalla 2026-12-28.png>)
+![](../../public/v2/capturas/github-profile/una-prueba-del-robot.webp)
 
 Una captura subida suelta, con espacios en el nombre.
 
