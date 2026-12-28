@@ -762,6 +762,14 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
   [data-foot] { display: grid; }
   .ask { inset: auto 12px 12px; width: auto; }
 }
+/* móviles estrechos: cuatro columnas caben si el estado va debajo de su bola */
+@media (max-width: 400px) {
+  .tbl { font-size: 14.5px; }
+  .tbl th, .tbl td { padding-right: 10px; }
+  .tbl .r:not(:last-child) { padding-right: 14px; }
+  .stt { padding: 18px 0 0; }
+  .stt::before { top: 4px; margin: 0; }
+}
 /* ventana baja en un portátil: el texto y las cifras se recogen para que la figura no quede debajo de los botones */
 @media (min-width: 821px) and (max-height: 720px) and (min-height: 521px) {
   .hero { padding-top: calc(var(--hd) + 20px); }
