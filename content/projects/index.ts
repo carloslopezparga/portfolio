@@ -1,3 +1,5 @@
+import { billingSheet } from "./billing-sheet";
+import { clientTimeline } from "./client-timeline";
 import { contractRevenue } from "./contract-revenue";
 import { coolevolve } from "./cooling-agent";
 import { cs50ai } from "./cs50-ai";
@@ -16,6 +18,7 @@ import { partnerPipeline } from "./partner-pipeline";
 import { payoutSystem } from "./payout-system";
 import { thisSite } from "./portfolio";
 import { quantVolStack } from "./quant-vol-stack";
+import { renovationQueue } from "./renovation-queue";
 import { revenueDashboard } from "./revenue-dashboard";
 import type { Field, Place, State, Work } from "./types";
 import { weeklyReport } from "./weekly-report";
@@ -36,17 +39,20 @@ export const works: Work[] = [
   oleacarb,
   revenueDashboard,
   shortlist,
+  renovationQueue,
   coolevolve,
   leadershipBrief,
   contractRevenue,
   thisSite,
   oddsArbitrage,
   partnerPipeline,
+  clientTimeline,
   handover,
   githubProfile,
   cs50ai,
   office3d,
   mailAutopilot,
+  billingSheet,
   machinedPart,
 ];
 

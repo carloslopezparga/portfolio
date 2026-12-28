@@ -18,7 +18,7 @@ Todo el 3D es **un solo objeto que se reorganiza**. Las mismas bolas de acero vu
 | Cómo trabajo | el mismo proceso, de lado a lado | la portada | tres pasos, cada uno encima de su parte: lo suelto, la red y los lotes iguales |
 | Contacto | globo | la esfera de la v1 | Madrid, encendido |
 | Todos los proyectos | un cubo que se ordena | | del desorden a la estantería |
-| Cada proyecto | la suya: 20 figuras | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
+| Cada proyecto | la suya | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
 
 Lo que se lee como un informe (el perfil, las herramientas, el voluntariado, las notas y el cuerpo de cada proyecto) va sobre papel claro, sin 3D.
 
@@ -101,7 +101,7 @@ Las hojas (`components/v2/Leaf.tsx`) salen de las fichas y del perfil, sin texto
 
 ## Todas las demos, en un sitio
 
-`/es/v2/probar` y `/v2/try`: las 25 piezas interactivas de la web, las de los proyectos y las de las notas, de una en una. A la izquierda se eligen y a la derecha se tocan. `?pieza=<id>` abre una, para mandar el enlace: `/es/v2/probar?pieza=plant` va directo al simulador de OleaCarb. Solo se descarga la que se mira.
+`/es/v2/probar` y `/v2/try`: todas las piezas interactivas de la web, las de los proyectos y las de las notas, de una en una. A la izquierda se eligen y a la derecha se tocan. `?pieza=<id>` abre una, para mandar el enlace: `/es/v2/probar?pieza=plant` va directo al simulador de OleaCarb. Solo se descarga la que se mira.
 
 Los títulos y el orden están en `content/pieces.ts`; de qué proyecto o de qué nota es cada una lo dicen sus fichas.
 
