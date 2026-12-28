@@ -36,6 +36,11 @@ export const machinedPart: Work = {
       text: { es: "Es un acero inoxidable que se endurece al cortarlo, y obliga a elegir bien la velocidad y el avance.", en: "It is a stainless steel that hardens as you cut it, so speed and feed have to be chosen with care." },
     },
   ],
+  figures: [
+    { value: 4, label: { es: "fases, cada una con su plano", en: "phases, each with its drawing" } },
+    { prefix: { es: "~", en: "~€" }, value: 12, suffix: { es: "\u00a0€", en: "" }, label: { es: "coste de cada pieza", en: "cost of each part" } },
+  ],
+  source: { es: "Del trabajo de la asignatura de Fabricación: un coste calculado, no el de un taller.", en: "From the Manufacturing course project: a calculated cost, not a workshop's quote." },
   stack: [{ label: "Excel" }, { label: "CAD" }, "operations"],
   demo: "cutting",
   figure: { es: "La misma pieza en sus cuatro fases, del cilindro en bruto a la pieza acabada.", en: "The same part in its four phases, from raw cylinder to finished piece." },

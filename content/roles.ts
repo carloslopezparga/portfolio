@@ -176,6 +176,7 @@ export const roles: Role[] = [
       { text: { es: "Entré en PropHero tras presentar un business case de producto.", en: "I was hired at PropHero after presenting a product business case." }, at: "prophero" },
       { text: { es: "En Grupo Lalala llevo las ventas y negocio con patrocinadores y marcas.", en: "At Grupo Lalala I lead sales and negotiate with sponsors and brands." }, at: "lalala" },
       { text: { es: "En Induforum llevo las carteras de IA, Tecnología y Logística de una feria con más de 50 empresas al año.", en: "At Induforum I own the AI, Technology and Logistics portfolios of a careers fair with more than 50 employers a year." }, at: "induforum" },
+      { text: { es: "Dirigí el equipo de ocho que diseñó OleaCarb, una planta con 71,24\u00a0M€ de inversión.", en: "I led the team of eight that designed OleaCarb, a plant with an investment of €71.24M." }, at: "oleacarb" },
       { text: { es: "En Classy Night Society rediseñé las comisiones del equipo comercial para premiar el margen, no el volumen.", en: "At Classy Night Society I redesigned the sales commissions to reward margin, not volume." }, at: "classy" },
     ],
     stack: ["operations", "sales", "excel-vba", { label: "Airtable" }, "python"],
@@ -196,10 +197,11 @@ export const roles: Role[] = [
         work: w("oleacarb"),
         figure: 0,
         shot: "planta",
-        text: { es: "Una planta que convierte hueso de aceituna en material para baterías de sodio. El diseño es del grupo T1 de Proyectos; la web, con su simulador, está en mi GitHub.", en: "A plant that turns olive pits into material for sodium batteries. The design is by project group T1; the website, with its simulator, is on my GitHub." },
+        text: { es: "Una planta que convierte hueso de aceituna en material para baterías de sodio. Dirigí el proyecto, con un equipo de ocho. La web, con su simulador, está en mi GitHub.", en: "A plant that turns olive pits into material for sodium batteries. I led the project, with a team of eight. The website, with its simulator, is on my GitHub." },
       },
       {
         work: w("machined-part"),
+        figure: 1,
         text: { es: "El proceso completo para fabricar una pieza de acero 316L: cuatro fases, con sus planos, sus tiempos y su coste.", en: "The full process to make a part in 316L steel: four stages, with their drawings, times and costs." },
       },
       {

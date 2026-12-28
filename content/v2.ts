@@ -109,8 +109,8 @@ export const v2 = {
     prophero: {
       bullets: [
         {
-          en: "I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
-          es: "Acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
+          en: "I am the bridge between Operations and Technology: I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
+          es: "Soy el puente entre Operaciones y Tecnología: acompaño a quien lleva cada flujo, escribo los requisitos y lo construyo con Claude Code sobre Vercel, Supabase y Airtable. Entré tras presentar un business case de producto; 25 h a la semana junto con la carrera.",
         },
         {
           en: "In production: the weekly project report, which drafts itself from the team's notes, and a tracker that shows what each launch still needs.",

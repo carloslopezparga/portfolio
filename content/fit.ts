@@ -178,6 +178,13 @@ export const asks: Ask[] = [
     volunteering: ["dana"],
   },
   {
+    id: "lead",
+    name: { es: "Dirigir un equipo", en: "Leading a team" },
+    words: "leadership, liderazgo, liderar*, team lead*, lead a team, leading teams, leading a team, gestion de equipo*, gestionar equipo*, dirigir equipo*, people management, team management",
+    works: ["oleacarb"],
+    volunteering: ["dana"],
+  },
+  {
     id: "sales",
     name: { es: "Ventas y desarrollo de negocio", en: "Sales and business development" },
     words: "sales, ventas, comercial, comerciales, business develop*, desarrollo de negocio, account executive*, account manage*, key account*, captacion de clientes, prospecting, prospeccion, lead generation, generacion de leads, cold call*, cold email*, outbound, outreach, partnership*, alianzas, patrocin*, sponsorship*, negotiat*, negociar, negociacion*, client-facing, customer-facing, trato con clientes, b2b",
@@ -282,7 +289,7 @@ export const facts = {
 
 /** Lo que una web no puede demostrar. */
 export const soft =
-  "problem-solving, resolucion de problemas, team player*, teamwork, trabajo en equipo, trabajar en equipo, communication skills, comunicacion, comunicador*, communicator*, proactiv*, self-starter*, sense of ownership, iniciativa, autonomia, curiosidad, curiosity, curious, attention to detail, atencion al detalle, organizad*, leadership, liderazgo, fast learner*, quick learner*, ganas de aprender, eager to learn, willingness to learn, resilien*, adaptab*, entrepreneurial, emprendedor*, creatividad, creativity, empatia, empathy";
+  "problem-solving, resolucion de problemas, team player*, teamwork, trabajo en equipo, trabajar en equipo, communication skills, comunicacion, comunicador*, communicator*, proactiv*, self-starter*, sense of ownership, iniciativa, autonomia, curiosidad, curiosity, curious, attention to detail, atencion al detalle, organizad*, fast learner*, quick learner*, ganas de aprender, eager to learn, willingness to learn, resilien*, adaptab*, entrepreneurial, emprendedor*, creatividad, creativity, empatia, empathy";
 
 /** Frases que parecen un requisito y no lo son: se tapan antes de leer. «…» es cualquier cosa hasta el final de la frase. */
 export const noise =
