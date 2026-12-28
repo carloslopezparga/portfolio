@@ -263,8 +263,8 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
 
         <section className="then" data-stop={after.id} data-nav="projects">
           <Link href={workPath(lang, after.id)} data-figure={after.id}>
-            <span className="lbl">{t(c.more)}</span>
-            <span className="name">{t(after.name)}</span>
+            <span className="lbl">{t(c.more)}</span>{" "}
+            <span className="name">{t(after.name)}</span>{" "}
             <span className="lead">{t(after.line)}</span>
           </Link>
           <Foot lang={lang} />

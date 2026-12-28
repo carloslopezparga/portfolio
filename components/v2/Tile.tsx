@@ -27,8 +27,7 @@ export function TileItem({ x, span, style }: { x: Tile; span: number; style?: CS
         <h3>{x.name}</h3>
         <p>{x.line}</p>
         <p className="meta">
-          <span className={x.on ? "st on" : "st"}>{x.state}</span>
-          <span>{x.where}</span>
+          <span className={x.on ? "st on" : "st"}>{x.state}</span> <span>{x.where}</span>
         </p>
       </Link>
     </li>

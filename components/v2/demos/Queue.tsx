@@ -96,12 +96,12 @@ export default function Queue({ lang }: DemoProps) {
       <ul className="waits">
         {rows.map((x) => (
           <li key={x.id} data-late={x.days >= limit ? "" : undefined}>
-            <b>{t.row(x.id)}</b>
+            <b>{t.row(x.id)}</b>{" "}
             <span className="waits-bar" aria-hidden="true">
               <i style={{ width: `${(x.days / TOP) * 100}%` }} />
               <em style={{ left: `${(limit / TOP) * 100}%` }} />
             </span>
-            <span className="waits-n">{t.days(x.days)}</span>
+            <span className="waits-n">{t.days(x.days)}</span>{" "}
             <small>
               {t.homesOf(x.homes)}. {t.miss} {x.miss.map((m) => DOCS[m][lang]).join(", ")}.
             </small>

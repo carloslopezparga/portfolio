@@ -111,9 +111,8 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
                             <span className="proof-n">
                               <b>{t(STATES[w.state])}</b>
                             </span>
-                          )}
-                          <span className="proof-name">{t(w.name)}</span>
-                          <span>{t(x.text)}</span>
+                          )}{" "}
+                          <span className="proof-name">{t(w.name)}</span> <span>{t(x.text)}</span>{" "}
                           <span className="proof-where">{t(w.where)}</span>
                         </span>
                       </Link>

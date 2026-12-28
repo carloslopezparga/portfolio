@@ -120,8 +120,8 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
 
         <section className="then" data-stop={after.figure ?? after.work} data-nav="notes">
           <Link href={notePath(lang, after.slug[lang])} data-figure={after.figure ?? after.work}>
-            <span className="lbl">{t(c.next)}</span>
-            <span className="name">{t(after.title)}</span>
+            <span className="lbl">{t(c.next)}</span>{" "}
+            <span className="name">{t(after.title)}</span>{" "}
             <span className="lead">{t(after.line)}</span>
           </Link>
           <Foot lang={lang} />

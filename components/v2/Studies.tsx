@@ -26,8 +26,7 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
           <h2>{t(c.title)}</h2>
           <h3 className="name">{t(upm.institution)}</h3>
           <p className="role">
-            {t(upm.degree)}
-            <span>{formatRange(upm.start, upm.end, lang)}</span>
+            {t(upm.degree)} <span>{formatRange(upm.start, upm.end, lang)}</span>
           </p>
           <dl className="figs" data-n={1}>
             <div>
@@ -51,7 +50,7 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
                 <li key={w.id}>
                   <Link href={workPath(lang, w.id)} data-figure={w.id}>
                     {t(w.name)}
-                  </Link>
+                  </Link>{" "}
                   <span>{t(STATES[w.state])}</span>
                 </li>
               ))}
@@ -67,8 +66,7 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
                 {x.provider} {x.name}
               </h3>
               <p className="role">
-                <i lang="en">{t(x.detail)}</i>
-                <span>{x.date ? formatMonth(x.date, lang) : null}</span>
+                <i lang="en">{t(x.detail)}</i> <span>{x.date ? formatMonth(x.date, lang) : null}</span>
               </p>
               {works
                 .filter((w) => w.id.startsWith(x.id))
@@ -84,8 +82,7 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
           <article data-target-id={school.id}>
             <h3 className="name">{t(school.institution)}</h3>
             <p className="role">
-              {t(school.degree)}
-              <span>{formatMonth(school.end!, lang)}</span>
+              {t(school.degree)} <span>{formatMonth(school.end!, lang)}</span>
             </p>
             <dl className="figs" data-n={2}>
               {[grade, exam].map((m) => (

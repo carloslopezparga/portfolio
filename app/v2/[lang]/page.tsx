@@ -133,7 +133,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
             <Act key={id} stop={stop} nav="experience" target={e.id}>
               <h3 className="name">{e.company}</h3>
               <p className="role">
-                {t(e.role)}
+                {t(e.role)}{" "}
                 <span>
                   {formatRange(e.start, e.end, lang)}
                   {e.context && has(e.context) ? `. ${e.context[lang]}` : ""}
@@ -157,7 +157,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                       <li key={w.id}>
                         <Link href={workPath(lang, w.id)} data-figure={w.id}>
                           {t(w.name)}
-                        </Link>
+                        </Link>{" "}
                         <span>{t(STATES[w.state])}</span>
                       </li>
                     ))}

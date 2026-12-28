@@ -3,7 +3,7 @@
  * los de cada proyecto, en su ficha de content/projects/.
  */
 import { works } from "./projects";
-import type { Experience, L, Metric } from "./types";
+import type { Experience, L, Metric, RefId } from "./types";
 
 /** Los de PropHero que están en marcha: en producción, en validación o listos para activar. Un piloto no cuenta. */
 const RUNNING = works.filter((w) => w.place === "prophero" && ["live", "review", "ready"].includes(w.state)).length;
@@ -130,6 +130,10 @@ export const v2 = {
    */
   jobs: {
     prophero: {
+      summary: {
+        en: "I am the bridge between Operations and Technology at a proptech: I find the manual work in each workflow and turn it into internal tools, which I build with AI coding agents.",
+        es: "Hago de puente entre Operaciones y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas, que construyo con agentes de programación.",
+      },
       bullets: [
         {
           en: "I am the bridge between Operations and Technology: I shadow whoever owns each workflow, write the requirements and build it with Claude Code on Vercel, Supabase and Airtable. Hired after presenting a product business case; 25 h a week alongside my degree.",
@@ -415,6 +419,8 @@ export const v2 = {
     title: { en: "Tools, and where I have used them", es: "Herramientas y dónde las he usado" },
     skill: { en: "Tool", es: "Herramienta" },
     used: { en: "Used in", es: "Usada en" },
+    /** dónde más, además de lo que dice el perfil, que también usa la v1 */
+    extra: { operations: ["prophero"] } as Partial<Record<string, RefId[]>>,
     /** lleva a la galería con esa herramienta en el buscador */
     more: { en: "and {n} more", es: "y {n} más" },
     also: { en: "Also", es: "También" },
