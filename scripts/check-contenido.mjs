@@ -2,9 +2,10 @@
 // Sin red ni navegador.
 //   npm run check:contenido
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { compilar } from "./contenido/index.mjs";
 import { Avisos } from "./contenido/leer.mjs";
+import { etapa } from "./contenido/etapas.mjs";
 import { citas, minuto, nota, preguntas, puesto } from "./contenido/otros.mjs";
 import { estudios, perfil, trabajos } from "./contenido/perfil.mjs";
 import { orden, proyecto } from "./contenido/proyectos.mjs";
@@ -160,6 +161,17 @@ check("una escena que lleva a la portada necesita su botón; una cita, permiso p
   const r = con2((a, t) => citas("citas.md", t, a), cita);
   assert.deepEqual([r.fallos.length, r.x[0].who, r.x[0].said], [0, "Ana Pérez", "es"]);
   dice(con2((a, t) => citas("citas.md", t, a), cita.replace("español", "francés")), /no vale en «La dijo en»/);
+});
+
+check("una etapa: cita decisiones que siguen en sus proyectos, y dice cuál ha cambiado de nombre", () => {
+  const bien = readFileSync(new URL("../contenido/trayectoria/prophero.md", import.meta.url), "utf8");
+  const de = new URL("../contenido/proyectos/", import.meta.url);
+  const fichas = Object.fromEntries(readdirSync(de).filter((x) => /^[a-z].*\.md$/.test(x)).map((x) => [x.slice(0, -3), { choices: [...readFileSync(new URL(x, de), "utf8").matchAll(/^### (.+)$/gm)].map((m) => ({ name: { es: m[1] } })) }]));
+  const saben = { proyectos: Object.keys(fichas), preguntas: ["camino", "ia", "equipo", "errores"], fichas };
+  const lee1 = (t) => con2((a, x) => etapa("prophero.md", "prophero", x, a, saben), t);
+  assert.deepEqual(lee1(bien).fallos, []);
+  dice(lee1(bien.replace("«Lee, y no toca»", "«Lee y no toca»")), /¿Querías decir «Lee, y no toca»\?/);
+  dice(lee1(bien.replace("camino, ia", "camino, iaa")), /ninguna pregunta «iaa»/);
 });
 
 const suyo = (f) => readFileSync(new URL(`../contenido/${f}.md`, import.meta.url), "utf8");

@@ -24,6 +24,7 @@ Para deshacer un cambio ya publicado: en esa pull request, botón **Revert**.
 | el voluntariado | [`voluntariado.md`](voluntariado.md) |
 | un proyecto: su estado, sus textos, sus fechas | su archivo, en [`proyectos/`](proyectos/) |
 | qué proyectos salen primero | [la lista de `proyectos/`](proyectos/README.md) |
+| la página de PropHero o la de la ETSII | [`trayectoria/`](trayectoria/) |
 | lo que contesto en una entrevista | [`preguntas.md`](preguntas.md) |
 | una nota, o el orden de las notas | [`notas/`](notas/) |
 | lo que dicen de mí quienes han trabajado conmigo | [`citas.md`](citas.md) |

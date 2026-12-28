@@ -41,7 +41,7 @@ Es un portfolio entero, no un catálogo. Va en el orden en que se conoce a algui
 
 `/es/v2/trayectoria/prophero` y `/es/v2/trayectoria/etsii-upm` (`/v2/background/…`): lo que la portada resume de un trabajo o de unos estudios, con todo lo que hay detrás. La de PropHero reparte sus nueve proyectos por la parte del trabajo en la que entra cada uno, de captar a dirigir, con la pregunta que contesta; después, las decisiones que se repiten y en qué ficha se ve cada una, lo que falta y con qué están hechos. La de la ETSII va de la asignatura al proyecto. En papel son dos hojas y una.
 
-Los textos de la etapa están en `content/chapters.ts`. Lo demás sale de las fichas: un proyecto entra en su tramo con el dato «Tramo», y con él llegan su estado, su antes y su ahora, sus límites y sus herramientas. `npm run check:data` avisa si un proyecto de PropHero no tiene tramo o si una etapa cita una decisión que ya no está en su ficha. Una etapa solo tiene página si hay con qué llenarla: Grupo Lalala, Induforum y Classy se quedan en la portada mientras no haya más que contar en público.
+Los textos de la etapa están en [`contenido/trayectoria/`](../../contenido/trayectoria/README.md). Lo demás sale de las fichas: un proyecto entra en su tramo con el dato «Tramo», y con él llegan su estado, su antes y su ahora, sus límites y sus herramientas. `npm run check:data` avisa si un proyecto de PropHero no tiene tramo o si una etapa cita una decisión que ya no está en su ficha. Una etapa solo tiene página si hay con qué llenarla: Grupo Lalala, Induforum y Classy se quedan en la portada mientras no haya más que contar en público.
 
 ## Los proyectos
 
@@ -142,7 +142,7 @@ Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera 
 - **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace.
 - **Letra:** IBM Plex Sans, una familia. Titulares en 300, texto en 400, datos destacados en 500 o 600.
 - **3D con motivo:** si la figura no explica nada de la sección, no va.
-- **Datos:** todo lo que se dice de Carlos y de cada proyecto está en [`contenido/`](../../contenido/README.md), en Markdown. `content/v2.ts` tiene los titulares, el método y los botones; `content/chapters.ts`, los textos de las páginas de PropHero y de la ETSII, y `content/profile.ts`, lo que no es texto (logos, colores, herramientas) y las tarjetas de la v1.
+- **Datos:** todo lo que se dice de Carlos y de cada proyecto está en [`contenido/`](../../contenido/README.md), en Markdown. `content/v2.ts` tiene los titulares, el método y los botones, y `content/profile.ts`, lo que no es texto (logos, colores, herramientas) y las tarjetas de la v1.
 
 ## Cómo está hecho
 

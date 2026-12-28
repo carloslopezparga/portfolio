@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Avisos } from "./leer.mjs";
+import { etapa } from "./etapas.mjs";
 import { citas, minuto, nota, preguntas, puesto } from "./otros.mjs";
 import { estudios, perfil, trabajos, voluntariado } from "./perfil.mjs";
 import { orden, proyecto } from "./proyectos.mjs";
@@ -49,11 +50,14 @@ export function compilar() {
   const suelto = (nombre, leer, mas = {}) => leer(`contenido/${nombre}.md`, lee("contenido", `${nombre}.md`), avisos, { ...saben, ...mas });
 
   const fichas = carpeta("proyectos", proyecto);
+  const porId = { fichas: Object.fromEntries(fichas.map((w) => [w.id, w])) };
+  const entrevista = suelto("preguntas", preguntas);
   const sale = {
     proyectos: ["fichas", 'import type { RawWork } from "../projects/types";', "RawWork", fichas],
-    preguntas: ["preguntas", 'import type { RawQuestion } from "../questions";', "RawQuestion", suelto("preguntas", preguntas)],
+    preguntas: ["preguntas", 'import type { RawQuestion } from "../questions";', "RawQuestion", entrevista],
     notas: ["notas", 'import type { Note } from "../notes";', "Note", carpeta("notas", nota)],
-    puestos: ["puestos", 'import type { RawRole } from "../roles";', "RawRole", carpeta("puestos", puesto, { fichas: Object.fromEntries(fichas.map((w) => [w.id, w])) })],
+    puestos: ["puestos", 'import type { RawRole } from "../roles";', "RawRole", carpeta("puestos", puesto, porId)],
+    etapas: ["etapas", 'import type { RawChapter } from "../chapters";', "RawChapter", carpeta("trayectoria", etapa, { ...porId, preguntas: entrevista.map((q) => q.id) })],
     minuto: ["escenas", 'import type { Scene } from "../minute";', "Scene", suelto("minuto", minuto)],
     citas: ["citas", 'import type { Quote } from "../quotes";', "Quote", suelto("citas", citas)],
   };
