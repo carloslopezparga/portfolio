@@ -1,5 +1,5 @@
 <p align="center">
-<img src="docs/hero.svg" width="100%" alt="Carlos López Parga: I turn manual operations into automated systems. Bilingual personal site with a 3D point cloud and an AI agent (Anthropic SDK) that answers questions about my work, downloads the CV and opens booking.">
+<img src="docs/hero.webp" width="100%" alt="Carlos López Parga: I turn manual operations into automated systems. Loose steel beads enter a network and come out in even batches.">
 </p>
 
 Next.js 16 (App Router, Cache Components), TypeScript, Tailwind 4, three.js, GSAP (one demo), Motion (⌘K), Lenis, the Anthropic SDK and sharp. Fonts: Chakra Petch, IBM Plex Sans and IBM Plex Mono.
@@ -13,7 +13,7 @@ The site has two complete, independent versions that share the same content.
 | | Where | What it is |
 | --- | --- | --- |
 | **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
-| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 20 projects, each with its own page and something to try; one page for each kind of job; short notes; and the CV on one page |
+| **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. 20 projects, each with its own page and something to try; one page for each kind of job; a page that reads a job posting and says where I fit; short notes; the CV on one page; and an agent that also answers with the AI off |
 
 [![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
 

@@ -8,6 +8,7 @@
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
  *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
  * HEX='{"signal":"#ffffff"}' prueba otro color sin tocar el código (components/v2/world/util.ts).
@@ -186,6 +187,22 @@ if (cmd === "fotos") {
       console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
     }
   }
+  await close();
+} else if (cmd === "cabecera") {
+  // la cabecera del README, al doble de como se ve
+  const { p, close } = await open(2560, 880);
+  await p.evaluate(([t, area]) => window.at("portada", t, area), [when("portada"), [0.42, 1.05, 0.06, 0.94]]);
+  const bg = (await grab(p, "image/png")).toString("base64");
+  const page = await p.context().browser().newPage({ viewport: { width: 1280, height: 440 }, deviceScaleFactor: 2 });
+  const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
+  await page.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
+  body{margin:0;width:1280px;height:440px;box-sizing:border-box;padding:64px 68px;color:#eef2f7;font-family:P;background:linear-gradient(90deg,#080d16 0 36%,#080d16cc 46%,transparent 62%),url(data:image/png;base64,${bg}) 0 0/1280px 440px}
+  p{margin:0;font:500 26px/1.2 P}h1{margin:64px 0 0;max-width:10.4em;font:400 52px/1.1 P;letter-spacing:-.03em}h1+p{margin-top:26px;font:400 21px/1.4 P;color:#b6c1cf}</style>
+  <p>Carlos López Parga</p><h1>I turn manual operations into automated systems.</h1><p>20 projects, in English and Spanish</p>`.replace("20 projects", `${works.length} projects`));
+  await page.evaluate(() => document.fonts.ready);
+  const f = path.join(ROOT, "docs/hero.webp");
+  await sharp(await page.screenshot()).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(f);
+  console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
   await close();
 } else if (cmd === "foto") {
   const [ids, size, out] = a;
