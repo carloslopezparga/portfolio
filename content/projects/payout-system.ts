@@ -3,7 +3,7 @@ import type { Work } from "./types";
 export const payoutSystem: Work = {
   id: "payout-system",
   name: { es: "Sistema de pagos para eventos", en: "Event payout system" },
-  line: { es: "Liquida solo los pagos a artistas, salas y staff. El ciclo dura un 80\u00a0% menos.", en: "Settles payments to artists, venues and staff by itself. The cycle is 80% shorter." },
+  line: { es: "Automatiza los pagos a artistas, salas y staff. El ciclo dura un 80\u00a0% menos.", en: "Settles payments to artists, venues and staff by itself. The cycle is 80% shorter." },
   place: "company",
   where: { es: "Classy Night Society", en: "Classy Night Society" },
   fields: ["automation"],

@@ -16,7 +16,7 @@ export async function Contact({ lang, subject }: { lang: "en" | "es"; subject?: 
   const link = (href: string, label: string) => (
     <a href={href} target="_blank" rel="noreferrer">
       {label}
-      <span aria-hidden="true"> ↗</span>
+      <span aria-hidden="true">{" \u2197\ufe0e"}</span>
     </a>
   );
   return (

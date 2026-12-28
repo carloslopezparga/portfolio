@@ -147,8 +147,8 @@ export const v2 = {
    * están sus rótulos y lo que se lee en la página que lo monta.
    */
   dossier: {
-    title: { en: "Take the projects with you", es: "Llévate los proyectos en un PDF" },
-    lead: { en: "One sheet per project, as a PDF to read later or pass on. Say what you are hiring for, or tick the ones you want.", es: "Una hoja por proyecto, para leerlos luego o pasárselos a otra persona. Di para qué puesto es, o marca los que te interesen." },
+    title: { en: "Take the projects as a PDF", es: "Llévate los proyectos en un PDF" },
+    lead: { en: "One sheet per project, to read later or pass on. Say what you are hiring for, or tick the ones you want.", es: "Una hoja por proyecto, para leerlos luego o pasárselos a otra persona. Di para qué puesto es, o marca los que te interesen." },
     /** al compartir el enlace */
     short: { en: "One sheet per project. You choose which.", es: "Una hoja por proyecto. Tú eliges cuáles." },
     /** en el pie, en el menú y como nombre del documento */
@@ -181,7 +181,7 @@ export const v2 = {
   /** Todas las piezas interactivas, juntas. Sus títulos y su orden, en content/pieces.ts. */
   lab: {
     title: { en: "Projects you can try", es: "Proyectos que se pueden probar" },
-    lead: { en: "One piece for every project and every note. Move the controls and see what changes; if the data is made up, it says so.", es: "Una pieza por cada proyecto y cada nota. Mueve los mandos y mira qué cambia; si los datos son inventados, lo dice." },
+    lead: { en: "One demo for every project and every note. Move the controls and see what changes; if the data is made up, it says so.", es: "Una demo por cada proyecto y cada nota. Mueve los mandos y mira qué cambia; si los datos son inventados, lo dice." },
     /** en el pie y en el menú */
     name: { en: "Try the demos", es: "Demos para probar" },
     /** desde la galería y desde la pieza de la portada; {n}: cuántas hay */
@@ -198,7 +198,7 @@ export const v2 = {
     title: { en: "My card", es: "Mi tarjeta" },
     lead: { en: "Save my contact, or point a camera at the code: it opens the page you choose.", es: "Guarda mi contacto, o apunta con la cámara al código: abre la página que elijas." },
     ui: {
-      opens: { en: "The code opens", es: "El código abre" },
+      opens: { en: "What the code opens", es: "Qué abre el código" },
       home: { en: "Home", es: "Inicio" },
       cv: { en: "CV", es: "CV" },
       save: { en: "Save contact", es: "Guardar contacto" },
@@ -331,6 +331,7 @@ export const v2 = {
     limits: { en: "What it does not do", es: "Lo que no hace" },
     next: { en: "What comes next", es: "Lo siguiente" },
     stack: { en: "Made with", es: "Hecho con" },
+    open: { en: "The code is public. Last change: {d}.", es: "El código es público. Último cambio: {d}." },
     /** si todavía es un diseño */
     plan: { en: "To be made with", es: "Se hará con" },
     figure: { en: "The figure:", es: "La figura:" },

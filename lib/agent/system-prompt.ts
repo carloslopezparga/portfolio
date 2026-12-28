@@ -5,7 +5,7 @@ import { roles } from "@/content/roles";
 import { has, isTodo, type DateISO } from "@/content/types";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric, isSkill } from "@/lib/metrics";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, notePath, rolePath } from "@/lib/site";
+import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, rolePath } from "@/lib/site";
 import { experience, stackLabel } from "@/lib/works";
 import { idsFor, type Site } from "./site";
 import { bookingEnabled } from "./tools";
@@ -38,6 +38,7 @@ function cards() {
 function pages() {
   return [
     `- His CV on one page: ${cvPath("en")} · ${cvPath("es")} (the PDF is only in English)`,
+    `- The highlights in one minute, nine scenes that play by themselves: ${minutePath("en")} · ${minutePath("es")}`,
     `- A PDF with the projects the visitor picks, one sheet each (or the set for a kind of job): ${dossierPath("en")} · ${dossierPath("es")}`,
     `- Every interactive demo on the site, one for each project and note: ${labPath("en")} · ${labPath("es")}`,
     `- His card, to save his contact or show a QR code: ${cardPath("en")} · ${cardPath("es")}`,

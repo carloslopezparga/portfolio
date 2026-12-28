@@ -41,6 +41,8 @@ export const fitPath = single("fit", "encaje");
 export const dossierPath = single("dossier", "dossier");
 /** Todas las piezas interactivas. Con ?pieza=<id>, una de ellas. */
 export const labPath = single("try", "probar");
+/** Lo más fuerte, en nueve escenas que pasan solas (content/minute.ts) */
+export const minutePath = single("minute", "minuto");
 /** La tarjeta, y el contacto que se guarda en la agenda */
 export const cardPath = single("card", "tarjeta");
 export const vcardPath = single("contact.vcf", "contacto.vcf");

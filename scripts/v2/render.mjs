@@ -3,13 +3,16 @@
  * el resultado no depende de lo rápido que sea el equipo).
  *
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
+ *   node scripts/v2/render.mjs proyecto [proyecto,proyecto]           → todo lo de un proyecto: fotos, portada, giro, imagen de compartir y hoja del PDF. Sin nombres, lo que falte
+ *   node scripts/v2/render.mjs faltan                                 → los que no tienen alguna imagen, o han cambiado de nombre o de frase
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
  *   node scripts/v2/render.mjs papel [proyecto,proyecto]              → public/v2/papel/<proyecto>{,-captura}.jpg: lo mismo, y la primera captura, para el PDF
  *   node scripts/v2/render.mjs tarjeta                                → public/v2/papel/tarjeta.jpg: el anverso de la tarjeta
  *   node scripts/v2/render.mjs giros [proyecto,proyecto]              → public/v2/portadas/<proyecto>.mp4: la portada al pasar el ratón
  *   node scripts/v2/render.mjs foto <parada[@segundo],…> <WxH> <carpeta> → una por parada, para mirar (FONDO=1: como portada)
- *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,probar,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs og [portada,proyecto,puesto-ai,nota-edge,cifras,encaje,probar,minuto,dossier] → public/v2/og/<página>-{en,es}.jpg: lo que se ve al compartir el enlace
+ *   node scripts/v2/render.mjs banner <carpeta>                       → linkedin-{en,es}.png: la portada para el perfil de LinkedIn (1584 × 396, al doble)
  *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs video <parada> <WxH> <seg> <fps> <salida.mp4> [hasta=<parada>] [pausa=0.5] [kbps=1800]
  *
@@ -17,6 +20,7 @@
  * CHROME=/ruta/chrome para usar un navegador ya instalado. Para los vídeos hace falta ffmpeg.
  */
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import { createRequire } from "node:module";
@@ -40,10 +44,10 @@ const sharp = need("sharp");
 /** Las paradas de la portada, los proyectos, los puestos y las notas, leídos del propio código. */
 async function lists() {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
-  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  await esbuild.build({ stdin: { contents: `export { HOME } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
   return import(out);
 }
-const { HOME, works, workIds, roles, notes, v2 } = await lists();
+const { HOME, works, workIds, roles, notes, v2, minute } = await lists();
 const STATIONS = [...HOME, ...workIds];
 /** el segundo en el que cada figura se lee mejor (las demás, a los 8) */
 const AT = { portada: 12, detecto: 18.6, automatizo: 12, mido: 9, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
@@ -105,8 +109,46 @@ const trip = (q, span, hold) => {
   return i >= span ? span : i + Math.max(0, (x - i - hold) / (1 - hold));
 };
 
+const text = (x, lang) => (typeof x === "string" ? x : x[lang]);
+/** Lo que se ve al compartir un enlace: la figura a la derecha y, encima, de qué va la página, en la misma letra que la web. */
+const CARDS = [
+  { id: "portada", stop: "portada", title: { en: "I turn manual operations into automated systems.", es: "Convierto operaciones manuales en sistemas automatizados." } },
+  ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
+  ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
+  ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
+  { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
+  { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
+  { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "Each one, with its own demo.", es: "Cada uno, con su demo." } },
+  { id: "minuto", stop: "lalala", title: minute.title, line: minute.line },
+  { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
+];
+/** El texto con el que se hizo cada una, para saber cuáles se han quedado viejas. */
+const OG = path.join(ROOT, "scripts/v2/og.json");
+const print = (c) => createHash("sha1").update(JSON.stringify([c.stop, c.title, c.line ?? ""])).digest("hex").slice(0, 10);
+const made = () => (fs.existsSync(OG) ? JSON.parse(fs.readFileSync(OG, "utf8")) : {});
+
+/** Las imágenes que tiene que tener cada proyecto para salir completo. */
+const FILES = (w) => [`figuras/${w.id}-h.webp`, `figuras/${w.id}-v.webp`, `portadas/${w.id}.webp`, `portadas/${w.id}-640.webp`, `portadas/${w.id}.mp4`, `og/${w.id}-en.jpg`, `og/${w.id}-es.jpg`, `papel/${w.id}.jpg`, ...(w.shots?.length ? [`papel/${w.id}-captura.jpg`] : [])];
+const bare = () => works.filter((w) => FILES(w).some((f) => !fs.existsSync(path.join(ROOT, "public/v2", f)))).map((w) => w.id);
+/** Lo que falta: proyectos sin alguna imagen, y tarjetas de compartir cuyo texto ha cambiado. */
+const missing = () => [...new Set([...bare(), ...CARDS.filter((c) => made()[c.id] !== print(c)).map((c) => c.id)])];
+
 const [cmd, ...a] = process.argv.slice(2);
-if (cmd === "fotos") {
+if (cmd === "faltan") {
+  console.log(missing().join(","));
+} else if (cmd === "proyecto") {
+  const ids = a[0] ? a[0].split(",") : missing();
+  const odd = ids.filter((id) => !CARDS.some((c) => c.id === id));
+  if (odd.length) throw new Error(`No hay ficha de ${odd.join(", ")} en content/projects/index.ts`);
+  if (!ids.length) console.log("No falta ninguna imagen.");
+  // si solo ha cambiado el texto, basta con la imagen de compartir
+  const full = a[0] ? ids.filter((id) => workIds.includes(id)) : bare();
+  for (const [c, list] of [["fotos", full], ["portadas", full], ["giros", full], ["og", ids]]) {
+    if (!list.length) continue;
+    const code = await new Promise((ok) => spawn(process.execPath, [fileURLToPath(import.meta.url), c, list.join(",")], { stdio: "inherit" }).on("close", ok));
+    if (code) process.exit(code);
+  }
+} else if (cmd === "fotos") {
   const ids = a[0] ? a[0].split(",") : STATIONS;
   const out = path.join(ROOT, "public/v2/figuras");
   fs.mkdirSync(out, { recursive: true });
@@ -181,18 +223,7 @@ if (cmd === "fotos") {
   fs.rmSync(tmp, { recursive: true, force: true });
   await close();
 } else if (cmd === "og") {
-  // lo que se ve al compartir un enlace: la figura a la derecha y, encima, de qué va la página, en la misma letra que la web
-  const text = (x, lang) => (typeof x === "string" ? x : x[lang]);
-  const cards = [
-    { id: "portada", stop: "portada", title: { en: "I turn manual operations into automated systems.", es: "Convierto operaciones manuales en sistemas automatizados." } },
-    ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
-    ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
-    ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
-    { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
-    { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
-    { id: "probar", stop: "quant-vol-stack", title: v2.lab.title, line: { en: "One interactive piece for each.", es: "Cada uno, con una pieza interactiva." } },
-    { id: "dossier", stop: "weekly-report", title: v2.dossier.title, line: v2.dossier.short },
-  ].filter((c) => !a[0] || a[0].split(",").includes(c.id));
+  const cards = CARDS.filter((c) => !a[0] || a[0].split(",").includes(c.id));
   const out = path.join(ROOT, "public/v2/og");
   fs.mkdirSync(out, { recursive: true });
   const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
@@ -206,14 +237,17 @@ if (cmd === "fotos") {
     for (const lang of ["en", "es"]) {
       await page.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}@font-face{font-family:P;font-weight:500;src:url(data:font/woff;base64,${font("Medium")})}
       body{margin:0;width:1200px;height:630px;background:${front ? "" : "linear-gradient(90deg,#080d16 0 26%,#080d16cc 40%,transparent 58%),"}url(data:image/png;base64,${bg});color:#eef2f7;font-family:P;box-sizing:border-box;padding:56px 64px}
-      p{margin:0;font:500 27px/1.2 P}h1{margin:${front ? 20 : text(c.title, lang).length > 26 ? 120 : 150}px 0 0;font:400 ${front ? 58 : text(c.title, lang).length > 26 ? 50 : 64}px/1.08 P;letter-spacing:-.03em;max-width:${front ? "17em" : text(c.title, lang).length > 26 ? "9.8em" : "7.6em"};text-wrap:balance}h1+p{margin-top:24px;max-width:17em;font:400 28px/1.4 P;color:#b6c1cf;text-wrap:pretty}</style>
+      p{margin:0;font:500 27px/1.2 P}h1{margin:${front ? 20 : 150}px 0 0;font:400 ${front ? 58 : 64}px/1.08 P;letter-spacing:-.03em;max-width:${front ? "17em" : "7.6em"};text-wrap:balance}h1.largo{margin-top:120px;font-size:50px;max-width:9.8em}h1+p{margin-top:24px;max-width:17em;font:400 28px/1.4 P;color:#b6c1cf;text-wrap:pretty}</style>
       <p>Carlos López Parga</p><h1>${text(c.title, lang)}</h1>${c.line ? `<p>${text(c.line, lang)}</p>` : ""}`);
       await page.evaluate(() => document.fonts.ready);
+      // un nombre que no cabe en dos líneas va más pequeño
+      if (!front) await page.evaluate(() => { const h = document.querySelector("h1"); h.classList.toggle("largo", h.offsetHeight > 160); });
       const f = path.join(out, `${c.id}-${lang}.jpg`);
       await sharp(await page.screenshot()).jpeg({ quality: 86, mozjpeg: true }).toFile(f);
       console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
     }
   }
+  fs.writeFileSync(OG, JSON.stringify(Object.fromEntries(CARDS.map((c) => [c.id, cards.includes(c) ? print(c) : made()[c.id]]).filter(([, v]) => v)), null, 1) + "\n");
   await close();
 } else if (cmd === "cabecera") {
   // la cabecera del README, al doble de como se ve
@@ -230,6 +264,23 @@ if (cmd === "fotos") {
   const f = path.join(ROOT, "docs/hero.webp");
   await sharp(await page.screenshot()).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(f);
   console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024) + " KB");
+  await close();
+} else if (cmd === "banner") {
+  // abajo a la izquierda va la foto de perfil: el texto se queda arriba y la figura, a la derecha
+  const { p, close } = await open(3168, 792);
+  await p.evaluate(([t, area]) => window.at("portada", t, area), [when("portada"), [0.3, 1.03, 0.04, 0.96]]);
+  const bg = (await grab(p, "image/png")).toString("base64");
+  const page = await p.context().browser().newPage({ viewport: { width: 1584, height: 396 }, deviceScaleFactor: 2 });
+  const font = (w) => fs.readFileSync(path.join(ROOT, `assets/og/IBMPlexSans-${w}.woff`)).toString("base64");
+  for (const lang of ["en", "es"]) {
+    await page.setContent(`<style>@font-face{font-family:P;font-weight:400;src:url(data:font/woff;base64,${font("Regular")})}
+    body{margin:0;width:1584px;height:396px;box-sizing:border-box;padding:44px 60px;color:#eef2f7;background:linear-gradient(90deg,#080d16 0 24%,#080d16cc 34%,transparent 48%),url(data:image/png;base64,${bg}) 0 0/1584px 396px}
+    p{margin:0;max-width:11.4em;font:400 43px/1.12 P;letter-spacing:-.03em;text-wrap:balance}</style><p>${text(CARDS[0].title, lang)}</p>`);
+    await page.evaluate(() => document.fonts.ready);
+    const f = path.join(a[0] ?? ".", `linkedin-${lang}.png`);
+    await sharp(await page.screenshot()).png({ compressionLevel: 9, palette: false }).toFile(f);
+    console.log(f, Math.round(fs.statSync(f).size / 1024) + " KB");
+  }
   await close();
 } else if (cmd === "foto") {
   const [ids, size, out] = a;
@@ -263,4 +314,4 @@ if (cmd === "fotos") {
   await new Promise((ok) => ff.on("close", ok));
   await close();
   console.log(out, Math.round(fs.statSync(out).size / 1024) + " KB");
-} else console.log("fotos | portadas | papel | tarjeta | giros | foto | og | video");
+} else console.log("proyecto | faltan | fotos | portadas | papel | tarjeta | giros | foto | og | banner | cabecera | video");
