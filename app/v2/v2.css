@@ -570,7 +570,10 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .seen-in ul { display: grid; gap: 4px; font-size: 16px; }
 .seen-in + .fine { margin-top: 22px; }
 .counted span { font-size: 15px; color: var(--ink-2); }
+/* en una tableta los nombres se parten: que se vea dónde acaba uno y empieza otro */
+@media (max-width: 1100px) { .way-map { gap: 0 16px; } .way-map span + span { margin-top: 6px; } }
 @media (max-width: 760px) {
+  .way-map span + span { margin-top: 0; }
   .chapter .card > div { grid-template-columns: 6.4em 1fr; }
   .way-map { grid-auto-flow: row; gap: 0; }
   .way-map li { padding: 0 0 14px 34px; }
@@ -1462,6 +1465,7 @@ html:fullscreen .player > button { transition: opacity 0.3s; }
   .card dd a { padding-block: 11px; margin-block: -11px; }
   .reach a, .backs a, .ledge h3 a, .cure-at a, .seen a, .entry h4 a, .why dt a, .vitae h3 a, .seen-in dd a, .made .made-all, .tools td > span:only-child > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
   .years a, .stt { min-height: 44px; }
+  .made .made-all { margin: 6px 0 -10px; }
   .entry-try { margin-top: 2px; }
   .entry-try a { display: inline-block; padding-block: 11px; }
 }
