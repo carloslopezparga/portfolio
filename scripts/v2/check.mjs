@@ -7,7 +7,8 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,aspecto,galeria,proyectos,piezas,fotos,directo,paseo para repasar solo una parte.
+ * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
 import fs from "node:fs";
@@ -64,15 +65,18 @@ const context = async (o) => {
   if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
   return c;
 };
-/** Las páginas de los proyectos, tal como las enlaza la galería. */
-const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
-const [ES, EN] = [await works(paths[0]), await works(paths[1])];
+/** Las páginas de los proyectos, en el orden de la galería. */
+const works = async (home) => [...new Set([...(await (await fetch(BASE + home)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
+const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
+const [ES, EN] = [some(await works(paths[0])), some(await works(paths[1]))];
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(e.message));
   p.on("console", (m) => m.type() === "error" && !/404|_vercel/.test(m.text()) && errs.push(m.text().slice(0, 200)));
+  // lo que la página pide y no existe (los guiones de Vercel solo están en Vercel)
+  p.on("response", (r) => r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes("/_vercel/") && errs.push(`${r.status()} ${r.url().slice(BASE.length)}`));
   await p.goto(BASE + url, { waitUntil: "load" });
   await p.waitForTimeout(600);
   return { p, c, errs };
@@ -101,7 +105,8 @@ await part("axe", async () => {
 
 // 2. nada se sale por los lados
 await part("ancho", async () => {
-  for (const u of [paths[0], ...ES.slice(0, 2)]) {
+  // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
+  for (const u of [paths[0], ...ES]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -122,7 +127,7 @@ const lum = (r, g, b) => {
 };
 const contrast = async (u, w, h) => {
   const { p, c } = await open(u + "?foto", w, h);
-  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}" });
+  await p.addStyleTag({ content: "body.sin *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}body.sin text,body.sin tspan{fill:transparent!important}" });
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   const worst = new Map();
   for (let y = 0; y < H - h * 0.5; y += h * 0.5) {
@@ -140,8 +145,8 @@ const contrast = async (u, w, h) => {
         const r = document.createRange();
         r.selectNodeContents(n);
         // lo que en ese momento queda detrás de la barra de filtros no cuenta
-        const seen = (q) => !document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.closest(".gal-bar") || e.closest(".gal-bar");
-        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
+        const seen = (q) => e.closest(".gal-bar") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar"));
+        for (const q of r.getClientRects()) if (q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: e instanceof SVGElement ? s.fill : s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
       }
       return o;
     });
@@ -173,7 +178,7 @@ const contrast = async (u, w, h) => {
 };
 await part("contraste", async () => {
   // los últimos: iPhone SE con las barras de Safari, móviles tumbados y un portátil con zoom del 200 % y del 400 %
-  const sizes = [
+  const sizes = process.env.TAM?.split(",").map((x) => x.split("x").map(Number)) ?? [
     [1440, 900],
     [390, 844],
     [820, 1180],
@@ -349,6 +354,13 @@ await part("proyectos", async () => {
       if (x.desc < 30) wrong.push("sin descripción");
       if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
       if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
+      // dos paradas, la suya y la del siguiente, y al final se ve la foto del siguiente
+      const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
+      if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
+      await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await p.waitForTimeout(450);
+      if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura del siguiente");
+      wrong.push(...errs.filter((e) => !wrong.includes(e)));
       await c.close();
       if (i < ES.length) {
         const { low } = await contrast(u, w, h);
@@ -359,6 +371,59 @@ await part("proyectos", async () => {
   }
   const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
   say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
+});
+
+// 8 bis. la pieza interactiva de cada proyecto: se tocan todos los mandos, uno a uno, y nada se rompe ni se queda sin texto
+await part("piezas", async () => {
+  for (const u of [...ES, ...EN]) {
+    const wrong = [];
+    const { p, c, errs } = await open(u + "?foto", ES.includes(u) ? 1280 : 390, 900);
+    const box = p.locator(".try");
+    if (!(await box.count())) {
+      say(true, `${u}: sin pieza interactiva`);
+      await c.close();
+      continue;
+    }
+    await box.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(250);
+    const look = async (what) => {
+      const t = await box.innerText();
+      const odd = /undefined|NaN|Infinity|\[object|null/.exec(t);
+      if (odd) wrong.push(`${what}: «${odd[0]}»`);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 0) wrong.push(`${what}: se sale ${over}px`);
+      return t;
+    };
+    const first = await look("al entrar");
+    let changed = false;
+    const n = await box.locator("input[type=range]").count();
+    for (let i = 0; i < n; i++) {
+      const r = box.locator("input[type=range]").nth(i);
+      const label = await r.evaluate((e) => e.closest("label").querySelector("span").textContent);
+      await r.focus();
+      for (const key of ["Home", "End", "ArrowLeft", "ArrowLeft"]) {
+        await p.keyboard.press(key);
+        await p.waitForTimeout(25);
+        changed = (await look(`${label} (${key})`)) !== first || changed;
+      }
+    }
+    for (const what of ["input[type=checkbox]", "button"]) {
+      const m = await box.locator(what).count();
+      for (let i = 0; i < m; i++) {
+        const e = box.locator(what).nth(i);
+        if (!(await e.count()) || (await e.isDisabled())) continue;
+        const label = (await e.evaluate((x) => (x.closest("label") ?? x).textContent)).trim().slice(0, 30);
+        await e.click();
+        await p.waitForTimeout(60);
+        changed = (await look(label)) !== first || changed;
+      }
+    }
+    if (!changed) wrong.push("al tocarla no cambia nada");
+    await p.evaluate(axe);
+    wrong.push(...(await p.evaluate(() => window.axe.run(document.querySelector(".try"), { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+    say(!wrong.length && !errs.length, `pieza de ${u}`, [...new Set([...wrong, ...errs])].slice(0, 4).join(" | "));
+    await c.close();
+  }
 });
 
 // 9. cuando el 3D no puede ir, quedan las fotos: una por parada, cargada, y sin errores
@@ -428,9 +493,8 @@ if (live)
         await p.addInitScript(fake, o);
         let cut = 0;
         if (o.corta) {
-          // pasa lo que pide el HTML; lo que la página se baja después, no
-          const html = await (await fetch(BASE + paths[0])).text();
-          await p.route(/_next\/static\/chunks\//, (r) => (html.includes(r.request().url().split("/").pop().split("?")[0]) ? r.continue() : (cut++, r.abort())));
+          // pasa todo menos lo que dibuja en 3D
+          await p.route(/_next\/static\/chunks\/.*\.js/, async (r) => (/WebGLRenderer|gl_Position/.test(await (await fetch(r.request().url())).text()) ? (cut++, r.abort()) : r.continue()));
         }
         await p.goto(BASE + paths[0]);
         await p.waitForTimeout(2500);

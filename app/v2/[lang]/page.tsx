@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { MotionButton } from "@/components/v2/Chrome";
 import { CopyEmail } from "@/components/v2/CopyEmail";
+import { Demo } from "@/components/v2/demos";
 import { Gallery } from "@/components/v2/Gallery";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import type { HOME } from "@/components/v2/stops";
-import { profile, refLabels } from "@/content/profile";
+import { profile } from "@/content/profile";
 import { STATES, works } from "@/content/projects";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
@@ -16,7 +17,7 @@ import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { CV_URL, LAUNCHED, versionPath, workPath } from "@/lib/site";
 import { today } from "@/lib/today";
-import { experience, filters, tiles } from "@/lib/works";
+import { experience, filters, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
 /** Cada trabajo y su engranaje. */
@@ -39,7 +40,7 @@ function Figures({ items, lang }: { items?: Metric[]; lang: Lang }) {
 /** Una parada: el texto a la izquierda y la figura a la derecha (en el móvil, la figura arriba). */
 function Act({ stop, nav, target, children }: { stop: (typeof HOME)[number]; nav: string; target?: string; children: ReactNode }) {
   return (
-    <section className="act" data-stop={stop} data-nav={nav} data-target-id={target}>
+    <section className="act" id={stop} data-stop={stop} data-nav={nav} data-target-id={target}>
       <div className="act-text">{children}</div>
     </section>
   );
@@ -62,11 +63,12 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
     </a>
   );
   const metric = (id: string, i = 0) => formatMetric(job(id).metrics![i], lang);
-  const facts = [
-    { n: metric("classy-night-society"), text: t(v2.facts.payouts) },
-    { n: metric("prophero"), text: t(v2.facts.tools) },
-    { n: metric("grupo-lalala"), text: t(v2.facts.events) },
-    { n: String((upm.chips ?? []).filter((c) => has(c) && /Matrícula/.test(c.label.en)).length), text: t(v2.facts.honours) },
+  // cada cifra lleva a donde se explica
+  const facts: { n: string; text: string; href: string; only?: string }[] = [
+    { n: metric("classy-night-society"), text: t(v2.facts.payouts), href: workPath(lang, "payout-system") },
+    { n: metric("prophero"), text: t(v2.facts.tools), href: "#projects", only: "prophero" },
+    { n: metric("grupo-lalala"), text: t(v2.facts.events), href: "#lalala" },
+    { n: String((upm.chips ?? []).filter((c) => has(c) && /Matrícula/.test(c.label.en)).length), text: t(v2.facts.honours), href: "#education" },
   ];
   /** Los proyectos hechos en cada trabajo, para enlazarlos desde la experiencia. */
   const made = (id: string) => works.filter((w) => (id === "prophero" ? w.place === "prophero" : id === "classy-night-society" && w.place === "company"));
@@ -99,7 +101,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           <dl className="facts" aria-label={t(v2.hero.facts)}>
             {facts.map((f) => (
               <div key={f.text}>
-                <dt>{f.text}</dt>
+                <dt>{f.href.startsWith("#") ? <a href={f.href} data-only={f.only}>{f.text}</a> : <Link href={f.href}>{f.text}</Link>}</dt>
                 <dd>{f.n}</dd>
               </div>
             ))}
@@ -242,12 +244,32 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                       </tr>
                       {p.stack
                         .filter((s) => s.domain === d.id)
-                        .map((s) => (
-                          <tr key={s.id} data-target-id={s.id}>
-                            <th scope="row">{t(s.label)}</th>
-                            <td>{s.usedIn.map((u) => refLabels[typeof u === "string" ? u : (u as { id: keyof typeof refLabels }).id][lang]).join(", ")}</td>
-                          </tr>
-                        ))}
+                        .map((s) => {
+                          const { works: list, others, find } = uses(s.id, lang);
+                          const more = list.length > 5 ? list.length - 4 : 0;
+                          return (
+                            <tr key={s.id} data-target-id={s.id}>
+                              <th scope="row">{t(s.label)}</th>
+                              <td>
+                                {list.slice(0, more ? 4 : undefined).map((w, i) => (
+                                  <span key={w.id}>
+                                    {i ? ", " : null}
+                                    <Link href={w.href}>{w.name}</Link>
+                                  </span>
+                                ))}
+                                {more ? (
+                                  <>
+                                    {" "}
+                                    <a href="#projects" data-find={find}>
+                                      {t(v2.skills.more).replace("{n}", String(more))}
+                                    </a>
+                                  </>
+                                ) : null}
+                                {others.length ? `${list.length ? ", " : ""}${others.join(", ")}` : null}
+                              </td>
+                            </tr>
+                          );
+                        })}
                     </tbody>
                   ))}
                 </table>
@@ -284,6 +306,9 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 ))}
               </div>
             </section>
+
+            {/* antes de hablar, la cuenta de quien lee: la misma pieza que en el sistema de pagos */}
+            <Demo id="byhand" lang={lang} />
           </div>
         </div>
 

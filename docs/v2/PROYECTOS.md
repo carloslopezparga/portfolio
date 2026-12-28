@@ -16,16 +16,18 @@ Abrir su ficha y cambiar lo que haya cambiado. Lo normal son tres cosas:
 2. En [`content/projects/index.ts`](../../content/projects/index.ts), importarla y ponerla en la lista. El orden de la lista es el de la galería; los dos primeros salen en grande.
 3. Si es de PropHero, `place: "prophero"` la pone en su filtro y en su puesto. El «6» de proyectos en marcha está en `content/v2.ts` (`jobs`): subirlo también.
 4. La figura. En [`components/v2/world/stations.ts`](../../components/v2/world/stations.ts), una línea con el `id` y una de las figuras de `world/figures/`. Sin esa línea sale una de reserva, así que se puede dejar para luego.
-5. Las imágenes (la foto de la página, la portada de la galería y la de compartir):
+5. Las imágenes: la foto de la página, la portada de la galería con la de compartir, y el vídeo de la portada al pasar el ratón:
    ```bash
    node scripts/v2/render.mjs fotos <id>
    node scripts/v2/render.mjs portadas <id>
+   node scripts/v2/render.mjs giros <id>
    ```
-6. Comprobarlo:
+6. Si pide tocarse, su pieza interactiva: un archivo en `components/v2/demos/`, su nombre en `DemoId` (`content/projects/types.ts`) y en `demos/index.tsx`, y `demo: "<nombre>"` en la ficha. Los mandos y las gráficas están en `demos/kit.tsx`. Es opcional.
+7. Comprobarlo:
    ```bash
    npm run check:agent
    npm run build && npx next start -p 3100
-   SOLO=galeria,proyectos node scripts/v2/check.mjs
+   SOLO=galeria,proyectos,piezas node scripts/v2/check.mjs
    ```
 
 ## Qué hay que saber para escribir la ficha
@@ -43,5 +45,6 @@ Con esto basta para pedírsela a Claude:
 
 - **Nada inventado.** Lo que no se sabe no se pone. Si algo no funciona todavía, va en `limits`.
 - **Lo de una empresa, en genérico:** qué hace la herramienta y qué decisiones hay detrás. Sin nombres de personas, clientes ni sistemas internos, sin importes y sin capturas.
+- **Las piezas, con datos inventados y dicho en la propia pieza.** Si usan un modelo de verdad (Quant Vol Stack, OleaCarb, Shortlist), es el mismo código o los mismos parámetros del repositorio.
 - **Dos idiomas siempre.** Si falta uno, no compila.
 - **Corto.** Las frases de la galería, por debajo de 90 caracteres.

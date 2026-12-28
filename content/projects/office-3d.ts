@@ -38,5 +38,6 @@ export const office3d: Work = {
   ],
   limits: { es: "Está a medio construir y solo funciona en mi ordenador.", en: "It is half built and only runs on my computer." },
   stack: [{ label: "React Three Fiber" }, { label: "three.js" }, { label: "Vite" }, { label: "GSAP" }, { label: "Node.js" }, "claude-code"],
+  demo: "events",
   figure: { es: "La maqueta de la oficina: una mesa por proyecto.", en: "The model of the office: one desk per project." },
 };

@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MotionButton } from "@/components/v2/Chrome";
+import { Demo } from "@/components/v2/demos";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { PrintButton } from "@/components/v2/PrintButton";
 import { profile } from "@/content/profile";
-import { STATES, work, works } from "@/content/projects";
+import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { LAUNCHED, versionPath, workPath } from "@/lib/site";
+import { LAUNCHED, SITE_URL, versionPath, workPath } from "@/lib/site";
 import { today } from "@/lib/today";
-import { nextOf, stackLabel } from "@/lib/works";
+import { nextOf, others, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => works.map((w) => ({ lang, id: w.id })));
@@ -45,12 +47,18 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const after = nextOf(w);
   const home = versionPath("v2", lang);
   const year = new Date(await today()).getUTCFullYear();
-  const when = w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : formatRange(w.from, w.from, lang).split(" – ")[0]) : w.to ? formatRange(w.to, w.to, lang).split(" – ")[0] : null;
+  const month = (d: NonNullable<typeof w.from>) => formatRange(d, d, lang).split(" – ")[0];
+  const when = w.when ? t(w.when) : w.from ? (w.to || w.state !== "done" ? formatRange(w.from, w.to ?? null, lang) : month(w.from)) : w.to ? month(w.to) : null;
 
   return (
     <>
       <Poster id={w.id} />
       <main id="main" className="work">
+        {/* solo en papel: de quién es la ficha y dónde está */}
+        <p className="only-print">
+          <b>{profile.name}</b> {profile.email} {SITE_URL.replace(/^https?:\/\//, "")}
+          {workPath(lang, w.id)}
+        </p>
         <section className="open" data-stop={w.id} data-nav="projects">
           <div className="open-in">
             <p className="crumb">
@@ -64,7 +72,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <dl className="card">
               <div>
                 <dt>{t(c.where)}</dt>
-                <dd>{t(w.where)}</dd>
+                <dd>{PLACES[w.place] ? <Link href={`${home}?tema=${w.place}#projects`}>{t(w.where)}</Link> : t(w.where)}</dd>
               </div>
               <div>
                 <dt>{t(c.state)}</dt>
@@ -78,6 +86,17 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                   <dd>{when}</dd>
                 </div>
               ) : null}
+              <div>
+                <dt>{t(c.topics)}</dt>
+                <dd>
+                  {w.fields.map((f, i) => (
+                    <span key={f}>
+                      {i ? ", " : null}
+                      <Link href={`${home}?tema=${f}#projects`}>{t(FIELDS[f])}</Link>
+                    </span>
+                  ))}
+                </dd>
+              </div>
             </dl>
             {w.links ? (
               <p className="acts">
@@ -125,6 +144,8 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
                 ) : null}
               </div>
             </section>
+
+            {w.demo ? <Demo id={w.demo} lang={lang} /> : null}
 
             <section className="steps" data-n={w.steps.length}>
               <h2>{t(c.steps)}</h2>
@@ -185,10 +206,24 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <section className="row">
               <h2>{t(c.stack)}</h2>
               <ul className="mats">
-                {w.stack.map((s) => (
-                  <li key={typeof s === "string" ? s : s.label}>{stackLabel(s, lang)}</li>
-                ))}
+                {w.stack.map((s) => {
+                  const href = others(s, lang);
+                  return <li key={typeof s === "string" ? s : s.label}>{href ? <Link href={href}>{stackLabel(s, lang)}</Link> : stackLabel(s, lang)}</li>;
+                })}
               </ul>
+            </section>
+
+            <section className="row asks">
+              <h2>{t(c.ask)}</h2>
+              <div className="say">
+                <p>{t(c.askText)}</p>
+                <p className="acts">
+                  <a className="btn-ink" href={`mailto:${profile.email}?subject=${encodeURIComponent(t(c.subject).replace("{x}", t(w.name)))}`}>
+                    {t(c.write)}
+                  </a>
+                  <PrintButton className="btn-line">{t(c.print)}</PrintButton>
+                </p>
+              </div>
             </section>
           </div>
         </article>

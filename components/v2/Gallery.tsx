@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { getPrefs } from "@/lib/prefs";
+import { Cover } from "./Cover";
 import { spans } from "./rows";
 
 export interface Tile {
@@ -37,10 +38,29 @@ export interface GalleryCopy {
 
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+/** ?con=Supabase abre la galería con esa búsqueda y ?tema=ai con ese filtro: es como llega quien los pulsa en la página de un proyecto. */
+const asked = () => {
+  const q = new URLSearchParams(window.location.search);
+  return `${q.get("tema") ?? ""}|${q.get("con") ?? ""}`;
+};
+const never = () => () => {};
+
 /** Los proyectos: en galería o en lista, con filtros y buscador. Sin JavaScript salen todos, en galería. */
 export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: string; label: string }[]; t: GalleryCopy }) {
-  const [tag, setTag] = useState("");
-  const [query, setQuery] = useState("");
+  const url = useSyncExternalStore(never, asked, () => "|");
+  /** null: nadie ha tocado nada todavía, vale lo que diga la dirección */
+  const [picked, setTag] = useState<string | null>(null);
+  const [typed, setQuery] = useState<string | null>(null);
+  // la galería sigue montada mientras se ven otras páginas: si se vuelve con otra dirección, manda la nueva
+  const [last, setLast] = useState(url);
+  if (last !== url) {
+    setLast(url);
+    setTag(null);
+    setQuery(null);
+  }
+  const [theme, word] = [url.slice(0, url.indexOf("|")), url.slice(url.indexOf("|") + 1)];
+  const tag = picked ?? (filters.some((f) => f.id === theme) ? theme : "");
+  const query = typed ?? word;
   const [list, setList] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const q = useDeferredValue(query);
@@ -49,6 +69,18 @@ export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: s
     return tiles.filter((x) => (!tag || x.tags.includes(tag)) && words.every((w) => x.text.includes(w)));
   }, [tiles, tag, q]);
   const cols = spans(shown.length);
+
+  // «y 7 más», en la tabla de herramientas, trae a la galería con esa herramienta en el buscador; la cifra de PropHero, con su filtro
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.<HTMLElement>("[data-find], [data-only]");
+      if (!a) return;
+      setTag(a.dataset.only ?? "");
+      setQuery(a.dataset.find ?? "");
+    };
+    document.addEventListener("click", click);
+    return () => document.removeEventListener("click", click);
+  }, []);
 
   /** Cambia lo que se ve dejando que las piezas viajen a su sitio nuevo, donde el navegador sabe. */
   const move = (change: () => void) => {
@@ -129,8 +161,7 @@ export function Gallery({ tiles, filters, t }: { tiles: Tile[]; filters: { id: s
           {shown.map((x, i) => (
             <li key={x.id} data-span={cols[i]} style={{ viewTransitionName: `p-${x.id}` }}>
               <Link href={x.href} data-figure={x.id}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/v2/portadas/${x.id}-640.webp`} srcSet={`/v2/portadas/${x.id}-640.webp 640w, /v2/portadas/${x.id}.webp 1280w`} sizes={cols[i] === 6 ? "(max-width: 760px) 92vw, 46vw" : cols[i] === 4 ? "(max-width: 760px) 45vw, 30vw" : "(max-width: 760px) 45vw, 22vw"} alt="" width={1280} height={960} loading="lazy" decoding="async" />
+                <Cover id={x.id} sizes={cols[i] === 6 ? "(max-width: 820px) 92vw, 46vw" : cols[i] === 4 ? "(max-width: 820px) 45vw, 30vw" : "(max-width: 820px) 45vw, 22vw"} />
                 <h3>{x.name}</h3>
                 <p>{x.line}</p>
                 <p className="meta">

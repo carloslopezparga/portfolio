@@ -1,8 +1,8 @@
-import { profile } from "@/content/profile";
-import { FIELDS, PLACES, STATES, type Work, works } from "@/content/projects";
-import type { Experience, Locale, StackRef } from "@/content/types";
+import { profile, refLabels } from "@/content/profile";
+import { FIELDS, PLACES, STATES, type Work, workIds, works } from "@/content/projects";
+import type { Experience, Locale, RefId, StackRef } from "@/content/types";
 import { v2 } from "@/content/v2";
-import { workPath } from "./site";
+import { versionPath, workPath } from "./site";
 
 export const stackLabel = (s: StackRef, lang: Locale) => (typeof s === "string" ? profile.stack.find((x) => x.id === s)!.label[lang] : s.label);
 
@@ -26,6 +26,23 @@ export const tiles = (lang: Locale) =>
     tags: [w.place, ...w.fields] as string[],
     text: plain([w.name[lang], w.line[lang], w.where[lang], STATES[w.state][lang], ...w.fields.map((f) => FIELDS[f][lang]), ...w.stack.map((s) => stackLabel(s, lang)), ...w.built.map((b) => b[lang])].join(" ")),
   }));
+
+/**
+ * Dónde se ha usado una herramienta: los proyectos cuya ficha la nombra y, además, los trabajos y estudios del perfil que no
+ * salgan ya por uno de esos proyectos.
+ */
+export function uses(id: (typeof profile.stack)[number]["id"], lang: Locale) {
+  const list = works.filter((w) => w.stack.includes(id) || (id === "automation" && w.fields.includes("automation")));
+  const said = new Set<string>([...workIds, ...(list.some((w) => w.place === "prophero") ? ["prophero"] : []), ...(list.some((w) => w.place === "company") ? ["classy-night-society"] : []), "this-site"]);
+  const refs = profile.stack.find((s) => s.id === id)!.usedIn.map((u) => (typeof u === "string" ? u : (u as { id: RefId }).id));
+  return { find: id === "automation" ? FIELDS.automation[lang] : stackLabel(id, lang), works: list.map((w) => ({ id: w.id, name: w.name[lang], href: workPath(lang, w.id) })), others: refs.filter((r) => !said.has(r)).map((r) => refLabels[r][lang]) };
+}
+
+/** La galería con una herramienta en el buscador, si la usa más de un proyecto. */
+export function others(s: StackRef, lang: Locale): string | null {
+  const label = stackLabel(s, lang);
+  return works.filter((w) => w.stack.some((x) => stackLabel(x, lang) === label)).length > 1 ? `${versionPath("v2", lang)}?con=${encodeURIComponent(label)}#projects` : null;
+}
 
 /** Filtros que tienen algún proyecto, en orden. */
 export const filters = (lang: Locale) =>
