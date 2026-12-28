@@ -32,6 +32,16 @@ Sin la IA (sin `ANTHROPIC_API_KEY`, pasado el tope del día o sin red) no se que
 
 **Cómo añadir uno o ponerlo al día: [PROYECTOS.md](PROYECTOS.md).**
 
+## En un minuto
+
+`/es/v2/minuto` y `/v2/minute`: lo más fuerte, en nueve escenas que pasan solas, cada una con su figura y una frase. Es para quien no va a leer más, y para dejarlo puesto en una feria: a pantalla completa se quitan de en medio la cabecera y los mandos, y al acabar vuelve a empezar.
+
+![Ocho de las nueve escenas](muestras/minuto.jpg)
+
+Se para en cuanto alguien mueve la página. Con la barra de abajo o las flechas se va a cualquier escena. Por debajo es una página normal: con menos movimiento no arranca sola, y sin JavaScript se lee con el scroll.
+
+Las escenas están en `content/minute.ts` y no dicen nada que no esté ya en una ficha o en el perfil. Cada una se queda lo que se tarda en leerla, así que una frase más larga alarga el minuto.
+
 ## Una página para cada tipo de puesto
 
 `/es/v2/para/<puesto>` y `/v2/for/<puesto>`: producto y automatización, IA aplicada, datos y mercados, negocio, ingeniería y web y 3D. Es el enlace que conviene mandar con una candidatura: tres pruebas elegidas para ese puesto, qué más lo respalda, con qué trabajo y el contacto. Se guarda en una hoja en PDF. En la portada salen en «Si buscas a alguien para».
@@ -122,6 +132,7 @@ Están en `content/notes.ts`. Van en primera persona y con el nombre de Carlos: 
 En [`muestras/`](muestras/):
 
 - `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier y la tarjeta.
+- `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
 - `portada.mp4` y `medida.mp4`: dos figuras en movimiento.

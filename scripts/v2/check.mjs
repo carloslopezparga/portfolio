@@ -8,7 +8,7 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=axe,ancho,contraste,teclado,agente,aspecto,galeria,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,minuto,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -79,6 +79,7 @@ const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "ci
 const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
 const DOSS = paths.map((h) => `${h === "/" ? "" : h}/dossier`);
 const LAB = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "try" : "probar"}`);
+const MINUTE = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "minute" : "minuto"}`);
 const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
@@ -117,7 +118,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1280, 1920]) {
@@ -155,8 +156,8 @@ const contrast = async (u, w, h) => {
         const s = getComputedStyle(e);
         const r = document.createRange();
         r.selectNodeContents(n);
-        // lo que en ese momento queda detrás de la barra de filtros no cuenta
-        const seen = (q) => e.closest(".gal-bar") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar"));
+        // lo que en ese momento queda detrás de la barra de filtros o de los mandos no cuenta
+        const seen = (q) => e.closest(".gal-bar, .player") || [q.top + 1, q.bottom - 1].every((y) => !document.elementFromPoint(q.left + q.width / 2, y)?.closest(".gal-bar, .player"));
         // ni lo que queda fuera de una lista que se desplaza por dentro
         const box = e.closest(".doss-list, .lab .opts")?.getBoundingClientRect();
         for (const q of r.getClientRects()) if ((!box || (q.top >= box.top && q.bottom <= box.bottom)) && q.top > 84 && q.bottom < innerHeight - 4 && q.width > 4 && seen(q)) o.push({ x: q.left, y: q.top, w: q.width, h: q.height, c: e instanceof SVGElement ? s.fill : s.color, big: parseFloat(s.fontSize) >= 24, t: n.textContent.trim().slice(0, 40) });
@@ -691,6 +692,60 @@ await part("probar", async () => {
       await c.close();
       wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
     }
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// en un minuto: pasa sola, se para en cuanto alguien toma el mando, y se puede ir a cualquier escena
+await part("minuto", async () => {
+  for (const [i, u] of MINUTE.entries()) {
+    const wrong = await linked(u, MINUTE[1 - i]);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(u + "?foto", w, h, { reducedMotion: "no-preference" });
+      const main = p.locator(".player > button").first();
+      const label = () => main.textContent();
+      const reach = (k, ms = 6000) => p.waitForFunction((k) => Math.abs([...document.querySelectorAll(".scene")].at(k).getBoundingClientRect().top) < 2, k, { timeout: ms }).then(() => true, () => false);
+      const n = await p.locator(".scene").count();
+      if (n < 6 || n !== (await p.locator(".player li").count())) wrong.push(`${n} escenas y ${await p.locator(".player li").count()} mandos`);
+      const stop = await label();
+      if (!(await reach(1, 18000))) wrong.push(`a ${w}px no pasa sola a la segunda`);
+      await main.click();
+      const play = await label();
+      if (play === stop) wrong.push("el botón de parar no cambia");
+      const fill = () => p.evaluate(() => document.querySelectorAll(".player i")[1].style.transform);
+      const was = await fill();
+      await p.waitForTimeout(700);
+      if (was !== (await fill())) wrong.push("sigue después de pararla");
+      await p.locator(".player li button").nth(4).click();
+      if (!(await reach(4))) wrong.push("no va a la quinta");
+      await p.keyboard.press("ArrowRight");
+      if (!(await reach(5))) wrong.push("la flecha no pasa a la siguiente");
+      await main.click();
+      if ((await label()) !== stop) wrong.push("no se reanuda");
+      if (w > 500) await p.mouse.wheel(0, 120);
+      else await p.evaluate(() => document.querySelector("main").dispatchEvent(new Event("touchmove", { bubbles: true })));
+      await p.waitForTimeout(200);
+      if ((await label()) !== play) wrong.push("al mover la página a mano no se para");
+      // al final se puede ver otra vez, y vuelve a la primera
+      await p.locator(".player li button").last().click();
+      if (!(await reach(-1))) wrong.push("no va a la última");
+      await main.click();
+      await p.waitForFunction((t) => !t.includes(document.querySelector(".player > button").textContent), [play, stop], { timeout: 9000 }).catch(() => wrong.push("al acabar no ofrece verla otra vez"));
+      await main.click();
+      if (!(await reach(0))) wrong.push("no vuelve a empezar");
+      for (const href of await p.evaluate(() => [...document.querySelectorAll(".scene a[href^='/']")].map((a) => a.getAttribute("href")))) if (!(await exists(href.split("#")[0]))) wrong.push(`${href} no existe`);
+      await p.evaluate(axe);
+      wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      await c.close();
+    }
+    for (const [w, h] of [DESK, HAND, [375, 553], [844, 390], [320, 256]]) wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w} × ${h}: ${t}`));
+    // con menos movimiento no se mueve sola, y con el zoom al máximo los mandos no tapan el texto
+    const calm = await open(u, 320, 256);
+    await calm.p.waitForTimeout(1200);
+    const x = await calm.p.evaluate(() => ({ y: scrollY, fixed: getComputedStyle(document.querySelector(".player")).position }));
+    if (x.y) wrong.push("con menos movimiento se mueve sola");
+    if (x.fixed === "fixed") wrong.push("con mucho zoom los mandos tapan el texto");
+    await calm.c.close();
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
 });
