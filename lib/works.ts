@@ -50,14 +50,15 @@ export const tiles = (lang: Locale) =>
   }));
 
 /**
- * Dónde se ha usado una herramienta: los proyectos cuya ficha la nombra y, además, los trabajos y estudios del perfil que no
- * salgan ya por uno de esos proyectos.
+ * Dónde se ha usado una herramienta: los proyectos cuya ficha la nombra (SQLite cuenta como SQL) y, además, los trabajos y
+ * estudios del perfil que no salgan ya por uno de esos proyectos.
  */
 export function uses(id: (typeof profile.stack)[number]["id"], lang: Locale) {
-  const list = works.filter((w) => !w.plan && (w.stack.includes(id) || (id === "automation" && w.fields.includes("automation"))));
+  const has = (w: Work) => w.stack.includes(id) || (id === "automation" && w.fields.includes("automation")) || (id === "sql" && w.stack.some((s) => typeof s !== "string" && s.label === "SQLite"));
+  const list = works.filter((w) => !w.plan && has(w));
   const said = new Set<string>([...workIds, ...(list.some((w) => w.place === "prophero") ? ["prophero"] : []), ...(list.some((w) => w.place === "company") ? ["classy-night-society"] : []), "this-site"]);
   const refs = [...(v2.skills.extra[id] ?? []), ...profile.stack.find((s) => s.id === id)!.usedIn.map((u) => (typeof u === "string" ? u : (u as { id: RefId }).id))];
-  return { find: id === "automation" ? FIELDS.automation[lang] : stackLabel(id, lang), works: list.map((w) => ({ id: w.id, name: w.name[lang], href: workPath(lang, w.id) })), others: refs.filter((r) => !said.has(r)).map((r) => refLabels[r][lang]) };
+  return { find: id === "automation" ? FIELDS.automation[lang] : stackLabel(id, lang), works: list.map((w) => ({ id: w.id, name: w.name[lang], href: workPath(lang, w.id) })), others: refs.filter((r) => !said.has(r)).map((r) => (r === "giti" ? "ETSII-UPM" : refLabels[r][lang])) };
 }
 
 /** Todos los proyectos con una herramienta en el buscador, si la usa más de uno. */

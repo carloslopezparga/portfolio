@@ -93,6 +93,9 @@ export function Stage({ marks }: { marks: Record<MarkId, string> }) {
         if (now !== lift) box.current!.style.transform = (lift = now) ? `translateY(${-now}px)` : "";
       }
       const near = Math.round(u);
+      // en un móvil el texto pasa por encima de la figura: mientras pasa, sin rótulos que se le crucen
+      const under = portraitNow() && track.past(window.scrollY, near) > 0.2;
+      if (under !== box.current!.hasAttribute("data-under")) box.current!.toggleAttribute("data-under", under);
       if (near !== prev) {
         prev = near;
         setShown({ id: track.ids[near], first: near === 0, portrait: portraitNow() });

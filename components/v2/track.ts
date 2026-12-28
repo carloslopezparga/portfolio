@@ -58,6 +58,12 @@ export class Track {
     return Math.max(0, s.length - 1);
   }
 
+  /** Cuánto se ha pasado de una parada, en pantallas. */
+  past(y: number, i: number): number {
+    const s = this.stops[i];
+    return s ? (y - s.a) / window.innerHeight : 0;
+  }
+
   stop() {
     this.ro.disconnect();
   }
