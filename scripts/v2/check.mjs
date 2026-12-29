@@ -1131,7 +1131,7 @@ await part("tarjeta", async () => {
       for (let k = 0; k < (await doors.count()); k++) {
         await doors.nth(k).click();
         await p.waitForTimeout(80);
-        const url = await p.locator(".face-back p a").first().getAttribute("href");
+        const url = await p.locator(".kard-reach li:last-child a").getAttribute("href");
         const got = await scan(p.locator(w > 500 ? ".faces .qr" : ".kard-code .qr"));
         if (got !== url) wrong.push(`a ${w}px, «${await doors.nth(k).textContent()}» se lee ${got} y es ${url}`);
         if (!(await exists(new URL(url).pathname))) wrong.push(`el código abre ${url}, que no existe`);

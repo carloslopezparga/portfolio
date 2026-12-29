@@ -87,10 +87,10 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
           <b>{name}</b>
           <ul>
             {reach.map((r) => (
-              <li key={r.href}>{label ? <a href={r.href}>{r.label}</a> : r.label}</li>
+              <li key={r.href}>{r.label}</li>
             ))}
           </ul>
-          <p>{label ? <a href={door.url}>{bare(door.url)}</a> : bare(door.url)}</p>
+          <p>{bare(door.url)}</p>
         </div>
         {mark(label)}
       </div>
@@ -113,6 +113,14 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
           <PrintButton className="btn-txt">{t.print}</PrintButton>
         </p>
         <p className="fine">{t.how}</p>
+        {/* lo mismo que lleva la tarjeta, a un tamaño que se pueda tocar: en el dibujo es solo texto */}
+        <ul className="kard-reach">
+          {[...reach, { label: bare(door.url), href: door.url }].map((r) => (
+            <li key={r.href}>
+              <a href={r.href}>{r.label}</a>
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="try-out faces" ref={box} {...fit}>
         <figure>
