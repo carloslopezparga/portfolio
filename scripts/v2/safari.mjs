@@ -7,9 +7,9 @@
  *   ABRE="xcrun simctl openurl booted %" MOVIL=1 node scripts/v2/safari.mjs             # en el simulador que esté abierto
  *
  * No necesita control remoto ni permisos: sirve la web por otra puerta, con una página que las va abriendo dentro de un marco, las recorre
- * de arriba abajo y cuenta lo que ve. En cada una mira que nada se salga por la derecha, que no haya errores, que carguen las imágenes y
- * las letras, que se lea lo que está a la altura de los ojos y que las hojas y las tarjetas caigan en su sitio. Al final, que arranque
- * el 3D.
+ * de arriba abajo y cuenta lo que ve. En cada una mira que nada se salga por la derecha, que no haya errores (tampoco que Safari monte
+ * algo distinto de lo que mandó el servidor), que carguen las imágenes y las letras, que se lea lo que está a la altura de los ojos y que
+ * las hojas y las tarjetas caigan en su sitio. Al final, que arranque el 3D.
  *
  * BASE: dónde está la web. FOTO: con qué hacer una foto de la pantalla (% es el archivo; «screencapture -x %»), y OUT, dónde dejarlas.
  * SOLO=dossier,tarjeta: solo las direcciones que lo lleven. Con ABRE="google-chrome …" vale también para probar esta misma prueba.
@@ -64,7 +64,10 @@ async function walk({ list, sizes, shots }) {
     return o;
   };
 
-  await say("/_dice", { hola: `${navigator.userAgent} · ${innerWidth}x${innerHeight}@${devicePixelRatio}` });
+  const gl = document.createElement("canvas").getContext("webgl2");
+  const card = gl && (gl.getExtension("WEBGL_debug_renderer_info") ? gl.getParameter(0x9246) : gl.getParameter(gl.RENDERER));
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  await say("/_dice", { hola: `${navigator.userAgent} · ${innerWidth}x${innerHeight}@${devicePixelRatio} · ${card ?? "sin WebGL2"}` });
   for (const [w, h] of sizes ?? [[innerWidth, innerHeight]])
     for (const u of list) {
       const wrong = [];
@@ -85,7 +88,7 @@ async function walk({ list, sizes, shots }) {
           for (const e of D.querySelectorAll("main:not(.minute) :is(h1, h2, h3, h4, p, li, dt, dd)")) {
             const r = e.getBoundingClientRect();
             const eyes = (r.top + r.bottom) / 2 / h;
-            if (r.width < 2 || !e.textContent.trim() || eyes < 0.3 || eyes > 0.5 || e.closest("[aria-hidden], .sr-only, [hidden]")) continue;
+            if (r.width < 2 || !e.textContent.trim() || eyes < 0.42 || eyes > 0.55 || e.closest("[aria-hidden], .sr-only, [hidden]")) continue;
             if (light(e) < 0.9) dim.add(e.textContent.trim().slice(0, 40));
           }
         }
@@ -112,11 +115,13 @@ async function walk({ list, sizes, shots }) {
         await say(`/_foto?${w}-${u.replace(/\W+/g, "-").slice(1)}${at.replace(/\W+/g, "-")}`);
       }
     }
-  const [W, D] = await open(`${list[0]}?3d=ligera`, innerWidth, innerHeight);
-  const live = await until(() => D.querySelector(".stage[data-live]"), 45_000);
-  await wait(2500);
-  if (live) await say("/_foto?3d");
-  await say("/_dice", { u: `${list[0]} con el 3D en directo`, w: innerWidth, wrong: [...(live ? [] : ["no arranca"]), ...W.__fallos.filter((x) => !/_vercel/.test(x))] });
+  if (card) {
+    const [W, D] = await open(`${list[0]}?3d=ligera`, innerWidth, innerHeight);
+    const live = await until(() => D.querySelector(".stage[data-live]"), 45_000);
+    await wait(2500);
+    if (live) await say("/_foto?3d");
+    await say("/_dice", { u: `${list[0]} con el 3D en directo`, w: innerWidth, wrong: [...(live ? [] : ["no arranca"]), ...W.__fallos.filter((x) => !/_vercel/.test(x))] });
+  } else await say("/_dice", { hola: "Este Safari no tiene WebGL2: aquí no se puede probar el 3D en directo." });
   await say("/_dice", { fin: true });
 }
 

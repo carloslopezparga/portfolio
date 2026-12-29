@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { pieces } from "@/content/pieces";
+import { MONTHS as SHORT } from "@/lib/i18n";
 import { type DemoProps, Panel, Pick, Range, Tiles } from "./kit";
 
 /**
@@ -24,6 +25,11 @@ const drift = (a: number, b: number) => (a <= AUTUMN && b > AUTUMN ? -1 : 0) + (
 const byHours = (a: number) => a + ADD + (drift(a, a + ADD) < 0 ? -1 : 0);
 const WRONG = Array.from({ length: 365 - ADD }, (_, a) => a).filter((a) => byHours(a) !== a + ADD).length;
 const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(YEAR, m + 1, 0)).getUTCDate());
+
+const LONG = {
+  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
 
 const T = {
   es: {
@@ -64,7 +70,11 @@ export default function Days({ lang }: DemoProps) {
   const t = T[lang];
   const [a, setA] = useState(252);
   const [how, setHow] = useState<"hours" | "days">("hours");
-  const say = (n: number, long = false) => new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: long ? "long" : "short", timeZone: "UTC" }).format(utc(0, 1) + n * DAY);
+  // sin Intl: Safari abrevia septiembre de otra manera que el servidor, y React tiraba la página y la hacía de nuevo
+  const say = (n: number, long = false) => {
+    const d = new Date(utc(0, 1) + n * DAY);
+    return `${d.getUTCDate()} ${long && lang === "es" ? "de " : ""}${(long ? LONG : SHORT)[lang][d.getUTCMonth()]}`;
+  };
   const good = a + ADD;
   const got = how === "hours" ? byHours(a) : good;
   let day = 0;
@@ -93,7 +103,7 @@ export default function Days({ lang }: DemoProps) {
       <div className="year" role="img" aria-label={t.chart}>
         {MONTHS.map((len, m) => (
           <p key={m}>
-            <span>{new Intl.DateTimeFormat(lang === "es" ? "es-ES" : "en-GB", { month: "short", timeZone: "UTC" }).format(utc(m, 1))}</span>
+            <span>{SHORT[lang][m]}</span>
             {Array.from({ length: len }, () => {
               const n = day++;
               return <i key={n} data-on={n >= a && n <= got ? "" : undefined} data-end={n === a || n === got ? "" : undefined} data-miss={got !== good && n === good ? "" : undefined} data-clock={n === SPRING || n === AUTUMN ? "" : undefined} />;
