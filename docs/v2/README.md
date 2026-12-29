@@ -162,6 +162,8 @@ En GitHub va repartido en siete máquinas y tarda unos seis minutos ([`comprobar
 
 **En el Safari de verdad:** ese motor de Safari corre en Linux y no es igual que el de un Mac o un iPhone. En Safari 26 las hojas del dossier salían en blanco y allí se veían bien. Por eso, después de fusionar, [`safari.yml`](../../.github/workflows/safari.yml) abre las páginas de la v2 en el Safari de un Mac y en el de un iPhone simulado (`scripts/v2/safari.mjs`) y deja las fotos del iPhone en *Artifacts*. Va aparte porque GitHub tiene pocos Mac: si no encuentra uno libre lo cancela, y eso no es un fallo de la web.
 
+**Qué mira cada una, y qué hay que probar a mano** con un iPhone y un Mac: [`COMPROBAR.md`](COMPROBAR.md).
+
 **Peso:** la parte `peso` pone un tope a lo que se descarga al llegar y después de leer la página entera, sin contar el 3D. Si una mejora de verdad pide más, se sube el tope en `scripts/v2/check.mjs` y se dice por qué en la PR.
 
 ## Cambiar algo
