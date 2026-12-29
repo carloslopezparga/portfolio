@@ -242,5 +242,7 @@ export function live(box: HTMLElement, o: Options): () => void {
     ro.disconnect();
     off.forEach((f) => f());
     drop();
+    // si se han parado las animaciones, la caja sigue ahí: que enseñe su imagen
+    o.onLive(false);
   };
 }

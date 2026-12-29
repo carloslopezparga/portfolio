@@ -61,7 +61,7 @@ await run(1300, 10);
 await p.addStyleTag({
   content: `:root { --hd: ${top}px !important } .hd, .player > button, .scene .acts, [data-foot] { display: none !important }
     .player { grid-template-columns: minmax(0, 1fr) !important; padding-bottom: ${low}px !important } .film-end { display: grid; gap: 4px }
-    html body::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: #07080b; opacity: var(--negro, 1) }`,
+    html body::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: #07090a; opacity: var(--negro, 1) }`,
 });
 await p.evaluate((linkedin) => {
   const last = [...document.querySelectorAll(".scene")].at(-1);
