@@ -6,6 +6,7 @@ import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { Foot } from "@/components/v2/Foot";
+import { lost } from "@/components/v2/lost";
 import { minutes, nextNote, noteBySlug, notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { work } from "@/content/projects";
@@ -21,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/v2/[lang]/notes/[note]">): Promise<Metadata> {
   const { lang, note } = await params;
   const n = hasLocale(lang) ? noteBySlug(lang, note) : undefined;
-  if (!n || !hasLocale(lang)) return {};
+  if (!n || !hasLocale(lang)) return lost(lang);
   const title = `${n.title[lang]}. ${profile.name}`;
   const description = n.line[lang];
   const url = notePath(lang, n.slug[lang]);

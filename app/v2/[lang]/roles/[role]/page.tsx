@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contact } from "@/components/v2/Contact";
+import { lost } from "@/components/v2/lost";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
@@ -23,7 +24,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/v2/[lang]/roles/[role]">): Promise<Metadata> {
   const { lang, role } = await params;
   const r = hasLocale(lang) ? roleBySlug(lang, role) : undefined;
-  if (!r || !hasLocale(lang)) return {};
+  if (!r || !hasLocale(lang)) return lost(lang);
   const title = `${r.name[lang]}. ${profile.name}`;
   const description = r.lead[lang];
   const url = rolePath(lang, r.slug[lang]);

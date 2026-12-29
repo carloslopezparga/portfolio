@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Contact } from "@/components/v2/Contact";
 import { Ld } from "@/components/v2/Ld";
+import { lost } from "@/components/v2/lost";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { type Chapter, chapterBySlug, chapters, entryOf, inWords, leadOf, legsOf, pointOf, story, worksOf } from "@/content/chapters";
@@ -26,7 +27,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/v2/[lang]/background/[stage]">): Promise<Metadata> {
   const { lang, stage } = await params;
   const c = hasLocale(lang) ? chapterBySlug(lang, stage) : undefined;
-  if (!c || !hasLocale(lang)) return {};
+  if (!c || !hasLocale(lang)) return lost(lang);
   const title = `${c.name[lang]}. ${profile.name}`;
   const description = leadOf(c, lang);
   const at = (l: Lang) => chapterPath(l, c.slug[l]);

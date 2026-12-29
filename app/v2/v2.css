@@ -1234,10 +1234,11 @@ html:fullscreen[data-idle] .player > button { opacity: 0; }
 html:fullscreen .player > button { transition: opacity 0.3s; }
 
 /* ---------------------------------------------------------------- dirección que no existe */
-.lost { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 18px; max-width: calc(var(--max) + var(--gut) * 2); margin: 0 auto; padding: 48px var(--gut); }
-.lost h1 { font-size: clamp(36px, 5vw, 72px); }
-.lost p[lang] { font-size: 20px; color: var(--ink-2); }
-.lost .acts { margin-top: 12px; }
+html:lang(es) .lost > :lang(en), html:lang(en) .lost > :lang(es) { display: none; }
+.lost > div { min-height: 100svh; display: flex; flex-direction: column; }
+.lost .open { flex: 1; width: 100%; min-height: 0; }
+.lost .made { margin-top: 10px; }
+.lost footer { margin-top: 0; }
 
 /* ---------------------------------------------------------------- agente */
 .ask { position: fixed; z-index: 40; inset: auto 24px 24px auto; margin: 0; width: min(420px, calc(100vw - 24px)); max-height: min(680px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: 3px; background: var(--navy-2); color: var(--ink); box-shadow: 0 0 0 1px rgb(206 220 238 / 0.22), 0 24px 64px rgb(0 0 0 / 0.5); animation: rise 0.45s var(--out); }

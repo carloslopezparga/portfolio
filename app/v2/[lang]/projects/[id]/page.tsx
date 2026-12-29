@@ -8,6 +8,7 @@ import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Shots } from "@/components/v2/Shots";
 import { Foot } from "@/components/v2/Foot";
+import { lost } from "@/components/v2/lost";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { FIELDS, STATES, work, works } from "@/content/projects";
@@ -29,7 +30,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/v2/[lang]/projects/[id]">): Promise<Metadata> {
   const { lang, id } = await params;
   const w = work(id);
-  if (!w || !hasLocale(lang)) return {};
+  if (!w || !hasLocale(lang)) return lost(lang);
   const title = `${w.name[lang]}. ${profile.name}`;
   const description = w.line[lang];
   const url = workPath(lang, id);

@@ -592,8 +592,6 @@ await part("proyectos", async () => {
     const wrong = await inner(u, ES.includes(u) ? [DESK, HAND] : [DESK], ES.includes(u), 1);
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
-  const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
-  say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
 });
 
 const known = new Map();
@@ -1051,6 +1049,44 @@ await part("idiomas", async () => {
     say(!wrong.length, `${es} y ${en} dicen lo mismo`, wrong.slice(0, 4).join(" | "));
   }
   await c.close();
+});
+
+// una dirección que no existe: en su idioma, con su figura y con salida a lo importante
+await part("perdido", async () => {
+  const [es, en] = paths.map((h) => (h === "/" ? "" : h));
+  const say404 = { es: "Esta página no existe", en: "This page does not exist" };
+  for (const [u, lang] of [[`${es}/no-existe`, "es"], [`${en}/no-existe`, "en"], [`${es}/proyectos/no-existe`, "es"], [`${en}/notes/no/existe`, "en"], [`${en}/background/no-existe`, "en"]]) {
+    const wrong = [];
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(`${u}?foto`, w, h);
+      wrong.push(...errs.filter((e) => !e.includes("existe")));
+      await p.waitForFunction(() => document.querySelector("main.lost"), null, { timeout: 6000 }).catch(() => wrong.push("no sale la página"));
+      const x = await p.evaluate(() => {
+        const seen = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length);
+        return {
+          title: document.title,
+          lang: document.documentElement.lang,
+          h1: seen("h1").map((e) => e.textContent),
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          photo: document.querySelector(".poster img")?.naturalWidth > 0,
+          ways: seen(".lost .made a").map((a) => a.getAttribute("href")),
+          feet: seen("footer").length,
+        };
+      });
+      if (!x.title.startsWith(say404[lang]) || x.lang !== lang || x.h1.join() !== say404[lang]) wrong.push(`dice «${x.h1.join(" / ")}», con el título «${x.title}» y en «${x.lang}»`);
+      if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
+      if (!x.photo) wrong.push("sin foto");
+      if (x.feet !== 1) wrong.push(`${x.feet} pies`);
+      const dead = (await Promise.all(x.ways.map(async (h) => (await fetch(BASE + h)).ok || h))).filter((r) => r !== true);
+      if (x.ways.length < 5 || dead.length) wrong.push(`salidas: ${x.ways.length}, y no van a ningún sitio ${dead.join(", ") || "ninguna"}`);
+      await p.evaluate(axe);
+      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      await c.close();
+    }
+    const { low } = await contrast(u, ...DESK);
+    wrong.push(...low.slice(0, 3).map((t) => `contraste: ${t}`));
+    say(!wrong.length, `${u} dice que no existe, en su idioma y con salida`, wrong.slice(0, 5).join(" | "));
+  }
 });
 
 // en un minuto: pasa sola, se para en cuanto alguien toma el mando, y se puede ir a cualquier escena

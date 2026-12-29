@@ -57,7 +57,7 @@ jobs:
         navegador: ${{ fromJSON(github.event_name == 'push' && '["webkit","firefox"]' || format('["{0}"]', inputs.navegador || 'chromium')) }}
         # repartido para que ninguna máquina pase de unos cinco minutos: cada parte dice al final lo que ha tardado
         que:
-          - { nombre: "Portada, teclado, agente y peso", partes: "peso,portada,indice,idiomas,axe,ancho,teclado,agente,aspecto,galeria" }
+          - { nombre: "Portada, teclado, agente y peso", partes: "peso,portada,indice,idiomas,perdido,axe,ancho,teclado,agente,aspecto,galeria" }
           - { nombre: "En un minuto", partes: "minuto" }
           - { nombre: "CV, ofertas, dossier y demos", partes: "cifras,preguntas,problemas,cv,encaje,dossier,probar,tarjeta" }
           - { nombre: "Proyectos, 1 de 2", partes: "proyectos,piezas", trozo: "1/2" }
