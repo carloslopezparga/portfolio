@@ -86,7 +86,7 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
                 ) : null}
               </div>
             </div>
-            <Fig id={s.stop} lang={lang} ratio={i ? 1 : 2} sizes={i ? "(min-width: 761px) 52vw, 100vw" : "100vw"} wide />
+            <Fig id={s.stop} lang={lang} ratio={i ? 1 : 2} sizes={i ? "(min-width: 761px) 52vw, 100vw" : "100vw"} wide first={!i} />
           </section>
         ))}
         <Player holds={scenes.map((s) => hold(`${t(s.title)} ${t(s.text)}`))} names={scenes.map((s) => t(s.title))} t={inLang(minute.ui, lang)} />

@@ -128,6 +128,8 @@ export const rgb = (h: string): [number, number, number] => {
 export class Threads {
   readonly gl: WebGL2RenderingContext;
   private prog: WebGLProgram;
+  private parts: WebGLShader[];
+  private apart: { COMPLETION_STATUS_KHR: number } | null;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private n: { fine: number; pearls: number; at: [number, number, number] };
   private w = 2;
@@ -153,18 +155,11 @@ export class Threads {
       gl.compileShader(s);
       return s;
     };
+    this.apart = gl.getExtension("KHR_parallel_shader_compile");
     const p = (this.prog = gl.createProgram()!);
-    const vs = sh(gl.VERTEX_SHADER, HEAD + (shape.form ? FORMS[shape.form] + BY_FORM : BY_THREAD) + MAIN);
-    const fs = sh(gl.FRAGMENT_SHADER, FRAG);
-    gl.attachShader(p, vs);
-    gl.attachShader(p, fs);
+    this.parts = [sh(gl.VERTEX_SHADER, HEAD + (shape.form ? FORMS[shape.form] + BY_FORM : BY_THREAD) + MAIN), sh(gl.FRAGMENT_SHADER, FRAG)];
+    for (const s of this.parts) gl.attachShader(p, s);
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error([gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs), gl.getProgramInfoLog(p)].join("\n"));
-    const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
-    for (let i = 0; i < count; i++) {
-      const { name } = gl.getActiveUniform(p, i)!;
-      this.u[name] = gl.getUniformLocation(p, name);
-    }
     gl.bindVertexArray(gl.createVertexArray());
     if (shape.make) {
       const l = new Loom(shape.gap);
@@ -175,6 +170,18 @@ export class Threads {
       for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
       this.n = { fine: w.beads, pearls: w.pearls, at: [w.threads * 2, w.threads * 2 + w.pearls, 0] };
     } else this.n = { fine: shape.threads! * shape.beads!, pearls: shape.threads! * (shape.pearls ?? 0), at: [0, 0, 0] };
+  }
+
+  /** La gráfica prepara el dibujo por su cuenta. Preguntarle antes de que acabe para la página, así que se espera a que lo diga. */
+  async ready() {
+    const { gl, prog: p, apart } = this;
+    while (apart && !gl.getProgramParameter(p, apart.COMPLETION_STATUS_KHR)) await new Promise((ok) => setTimeout(ok, 12));
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error([...this.parts.map((s) => gl.getShaderInfoLog(s)), gl.getProgramInfoLog(p)].join("\n"));
+    const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
+    for (let i = 0; i < count; i++) {
+      const { name } = gl.getActiveUniform(p, i)!;
+      this.u[name] = gl.getUniformLocation(p, name);
+    }
   }
 
   resize(w: number, h: number, dpr: number) {

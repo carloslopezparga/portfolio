@@ -97,7 +97,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               </div>
             </div>
           </div>
-          <Fig id="portada" lang={lang} sizes="100vw" wide />
+          <Fig id="portada" lang={lang} sizes="100vw" wide first />
           <dl className="facts" aria-label={t(v2.hero.facts)}>
             {lead.map((f) => (
               <div key={f.text} style={wear(f.fig)}>

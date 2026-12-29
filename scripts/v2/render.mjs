@@ -61,6 +61,7 @@ window.at = async ({ id, n, colors, bg, w, h, dpr, t, area, turn }) => {
     T?.dispose();
     document.body.innerHTML = "<canvas></canvas>";
     T = new Threads(document.querySelector("canvas"), await shapeOf(id, n), colors, bg, true);
+    await T.ready();
     T.resize(w, h, dpr);
     last = key;
   }
