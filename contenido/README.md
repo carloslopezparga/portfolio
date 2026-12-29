@@ -60,7 +60,7 @@ Las comillas, el signo menos y el espacio entre una cifra y su `%` se arreglan s
 
 En su archivo, tres cosas:
 
-- **Estado**, uno de estos: `en construcción`, `en validación`, `listo para activar`, `en producción`, `publicado`, `en investigación`, `prototipo` o `terminado`. El número de proyectos en marcha de la portada se cuenta solo.
+- **Estado**, uno de estos: `en construcción`, `en validación`, `listo para activar`, `en producción`, `publicado`, `en investigación`, `prototipo` o `terminado`. El número de proyectos en marcha de la portada se cuenta solo, y en cuántos meses, también.
 - **Ahora**: qué pasa hoy, en una frase.
 - **Lo que no hace** y **Lo siguiente**: quitar lo que ya no sea verdad.
 

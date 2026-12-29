@@ -1,7 +1,8 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { qrPath } from "@/lib/qr";
+import { useCopy } from "./copied";
 import { Pick } from "./demos/kit";
 import { PrintButton } from "./PrintButton";
 import { CARD, useShrink } from "./shrink";
@@ -23,8 +24,7 @@ const PER_SHEET = 10;
 
 export default function Card({ name, line, reach, doors, vcard, t }: Props) {
   const [id, setId] = useState(doors[0].id);
-  const [ok, setOk] = useState(false);
-  const wait = useRef(0);
+  const [ok, copy] = useCopy();
   const [box, fit] = useShrink<HTMLDivElement>(".face", CARD);
   const door = doors.find((d) => d.id === id)!;
   const code = useMemo(() => qrPath(door.url), [door.url]);
@@ -50,18 +50,10 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
       void lock?.release();
     };
   }, []);
-  useEffect(() => () => window.clearTimeout(wait.current), []);
 
   const pass = () => {
     if (shares) return void navigator.share({ title: name, url: door.url }).catch(() => {});
-    navigator.clipboard?.writeText(door.url).then(
-      () => {
-        setOk(true);
-        window.clearTimeout(wait.current);
-        wait.current = window.setTimeout(() => setOk(false), 2200);
-      },
-      () => {},
-    );
+    void copy(door.url);
   };
   // el código se dibuja una vez y las demás lo repiten; en blanco y negro puro, que es como mejor se lee
   const mark = (label?: string, whole?: boolean): ReactNode => (

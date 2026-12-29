@@ -2,10 +2,11 @@
  * Textos propios de la v2: titulares, el método y botones. Los datos no van aquí: lo que se dice de Carlos y de cada proyecto está
  * en contenido/.
  */
-import { quien } from "./generado/perfil";
+import { quien, trabajos } from "./generado/perfil";
 import { portada } from "./generado/portada";
 import { isRunning, works } from "./projects";
 import type { Experience, L, Metric, RefId } from "./types";
+import { inWords } from "./words";
 
 /** Que «ETSII-UPM» no se parta en dos renglones */
 const whole = (x: L): L => ({ es: x.es.replaceAll("ETSII-UPM", "ETSII-\u2060UPM"), en: x.en.replaceAll("ETSII-UPM", "ETSII-\u2060UPM") });
@@ -13,7 +14,16 @@ const whole = (x: L): L => ({ es: x.es.replaceAll("ETSII-UPM", "ETSII-\u2060UPM"
 const STEPS = ["detecto", "automatizo", "mido"] as const;
 
 /** Los de PropHero que están en marcha. */
-const RUNNING = works.filter((w) => w.place === "prophero" && isRunning(w)).length;
+const running = works.filter((w) => w.place === "prophero" && isRunning(w));
+const RUNNING = running.length;
+const month = (date: string) => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+/** En cuántos meses: desde que empecé hasta que arrancó el último de ellos, los dos incluidos. Al añadir otro, la frase sigue siendo verdad. */
+const MONTHS = Math.max(...running.map((w) => month(w.from!))) - month(trabajos.find((e) => e.id === "prophero")!.start) + 1;
+/** Lo que se cuenta solo en contenido/: {marcha}, cuántos hay en marcha, y {meses}, en cuántos meses. */
+export const counted = (x: L): L => {
+  const one = (lang: "en" | "es") => x[lang].replace("{marcha} ", `${RUNNING}\u00a0`).replace("{meses}", inWords(MONTHS, lang));
+  return { es: one("es"), en: one("en") };
+};
 
 export const v2 = {
   meta: {
@@ -81,7 +91,7 @@ export const v2 = {
     offText: quien.off,
   },
   /** Las cuatro cifras de la portada: salen del perfil (métricas de cada puesto y matrículas de honor). */
-  facts: portada.facts,
+  facts: { ...portada.facts, tools: counted(portada.facts.tools) },
   method: {
     title: { en: "How I work", es: "Cómo trabajo" },
     steps: portada.method.map((x, i) => ({ id: STEPS[i], ...x })),
@@ -95,7 +105,7 @@ export const v2 = {
   },
   /** Lo que la v2 añade a un puesto y no se escribe: cuántos proyectos de PropHero hay en marcha, contados con el estado de cada uno. */
   jobs: {
-    prophero: { metrics: [{ value: RUNNING, label: { en: "projects up and running in two months", es: "proyectos en marcha en dos meses" } }] },
+    prophero: { metrics: [{ value: RUNNING, label: counted({ en: "projects up and running in {meses} months", es: "proyectos en marcha en {meses} meses" }) }] },
   } satisfies Record<string, Partial<Experience>>,
   /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
   cv: {

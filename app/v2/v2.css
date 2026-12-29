@@ -502,7 +502,7 @@ tr[data-hl], .cv article[data-hl] { background: #dfe9f1; }
 .try-out > .fine { font-size: 14.5px; }
 .try small { display: block; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .rng { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; align-items: baseline; font-size: 16px; }
-.rng > output { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rng > b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rng input { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
 .rng input:active { cursor: grabbing; }
 .rng input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, var(--signal) var(--p), rgb(206 220 238 / 0.32) 0); }

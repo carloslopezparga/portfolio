@@ -1,6 +1,6 @@
 import { escenas } from "./generado/minuto";
 import type { L } from "./types";
-import { v2 } from "./v2";
+import { counted, v2 } from "./v2";
 
 /**
  * «En un minuto»: quién es, en nueve escenas que pasan solas. Va como la portada, con un poco de todo: cada trabajo con un ejemplo de
@@ -18,9 +18,10 @@ export interface Scene {
   part?: { id: string; label: L };
 }
 
-/** Lo que se cuenta solo: {marcha}, los proyectos en marcha en PropHero, y {disponibilidad}, la frase de la portada. */
-const fill = (x: L): L => {
-  const one = (lang: "en" | "es") => x[lang].replace("{marcha} ", `${v2.jobs.prophero.metrics[0].value}\u00a0`).replace("{disponibilidad}", v2.hero.now[lang]).replaceAll("ETSII-UPM", "ETSII-\u2060UPM");
+/** Lo que se cuenta solo: {marcha} y {meses}, los proyectos en marcha en PropHero y en cuántos meses, y {disponibilidad}, la frase de la portada. */
+const fill = (text: L): L => {
+  const x = counted(text);
+  const one = (lang: "en" | "es") => x[lang].replace("{disponibilidad}", v2.hero.now[lang]).replaceAll("ETSII-UPM", "ETSII-\u2060UPM");
   return { es: one("es"), en: one("en") };
 };
 

@@ -31,10 +31,16 @@ const need = (n, f = (r) => r(n)) => {
 const kind = process.env.NAVEGADOR || "chromium"; // o firefox, o webkit
 const browser = need("playwright")[kind];
 const sharp = need("sharp");
-const axe = fs.readFileSync(
-  need("axe-core", (r) => r.resolve("axe-core/axe.min.js")),
-  "utf8",
-);
+// axe da por bueno un mando metido dentro de un <label>, y el navegador le pone el rótulo al primero que haya dentro: si no es él, se queda sin nombre
+const axe =
+  fs.readFileSync(
+    need("axe-core", (r) => r.resolve("axe-core/axe.min.js")),
+    "utf8",
+  ) +
+  `;axe.configure({
+    checks: [{ id: "con-nombre", evaluate: (e) => !!(e.labels?.length || e.title || ["aria-label", "aria-labelledby"].some((a) => e.getAttribute(a)?.trim())) }],
+    rules: [{ id: "mando-sin-nombre", selector: "input:not([type=hidden]), select, textarea", any: ["con-nombre"], metadata: { description: "", help: "" } }],
+  });`;
 const args = process.argv.slice(2);
 const BASE = args.find((a) => a.startsWith("http")) ?? "http://localhost:3100";
 /** La v2 en español y en inglés: su sitio cambia cuando es la portada (lib/site.ts). */
@@ -109,7 +115,8 @@ const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
   const errs = [];
-  p.on("pageerror", (e) => errs.push(e.message));
+  // lo de ResizeObserver no es un fallo: el navegador avisa de que deja una medida para el fotograma siguiente
+  p.on("pageerror", (e) => /^ResizeObserver loop/.test(e.message) || errs.push(e.message));
   p.on("console", (m) => m.type() === "error" && !/404|_vercel/.test(m.text()) && errs.push(m.text().slice(0, 200)));
   // lo que la página pide y no existe (los guiones de Vercel solo están en Vercel)
   p.on("response", (r) => r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes("/_vercel/") && errs.push(`${r.status()} ${r.url().slice(BASE.length)}`));
@@ -623,6 +630,16 @@ const linked = async (u, twin) => {
 
 // la portada es un portfolio entero, no un catálogo: sus apartados, en su orden, y los proyectos, una ventana que no se lleva el recorrido
 await part("portada", async () => {
+  // en todas las respuestas, también en una imagen y en la versión anterior
+  {
+    const wrong = [];
+    for (const u of [...paths, WORKS[0], "/v2/og/portada-es.jpg", paths.includes("/v2") ? "/es" : "/es/v1"]) {
+      const { headers: h } = await fetch(BASE + u);
+      const bad = [["x-content-type-options", /nosniff/], ["x-frame-options", /SAMEORIGIN/], ["content-security-policy", /frame-ancestors 'self'/], ["referrer-policy", /strict-origin/], ["permissions-policy", /camera=\(\)/]].filter(([k, re]) => !re.test(h.get(k) ?? ""));
+      if (bad.length) wrong.push(`${u}: sin ${bad.map(([k]) => k).join(", ")}`);
+    }
+    say(!wrong.length, "las cabeceras de seguridad van en todas las respuestas", wrong.join(" | "));
+  }
   const ORDER = ["top", "profile", "experience", "prophero", "education", "method", "projects", "skills", "volunteering", "notes", "contact"];
   for (const [i, u] of paths.entries()) {
     const wrong = await linked(u, paths[1 - i]);
@@ -1057,6 +1074,10 @@ await part("perdido", async () => {
   const say404 = { es: "Esta página no existe", en: "This page does not exist" };
   for (const [u, lang] of [[`${es}/no-existe`, "es"], [`${en}/no-existe`, "en"], [`${es}/proyectos/no-existe`, "es"], [`${en}/notes/no/existe`, "en"], [`${en}/background/no-existe`, "en"]]) {
     const wrong = [];
+    // entera en lo que manda el servidor, sin esperar al JavaScript, y con el código de lo que no existe
+    const r = await fetch(BASE + u);
+    const sent = await r.text();
+    if (r.status !== 404 || !sent.includes(`<html lang="${lang}"`) || !sent.includes(`<title>${say404[lang]}`) || !sent.includes(`<h1>${say404[lang]}</h1>`)) wrong.push(`responde ${r.status} y no trae la página hecha`);
     for (const [w, h] of [DESK, HAND]) {
       const { p, c, errs } = await open(`${u}?foto`, w, h);
       wrong.push(...errs.filter((e) => !e.includes("existe")));
@@ -1185,7 +1206,11 @@ await part("traducida", async () => {
     all(document.body);
     new MutationObserver((ms) => {
       for (const m of ms) {
-        for (const n of m.addedNodes) if (n.isConnected) n.nodeType === 3 ? swap(n) : n.nodeType === 1 && n.nodeName !== "FONT" && all(n);
+        for (const n of m.addedNodes) {
+          if (!n.isConnected) continue;
+          if (n.nodeType === 3) swap(n);
+          else if (n.nodeType === 1 && n.nodeName !== "FONT") all(n);
+        }
         if (m.type === "characterData" && m.target.isConnected) swap(m.target);
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
@@ -1234,6 +1259,32 @@ await part("traducida", async () => {
       if (said[0] !== said[k]) wrong.push(`con el traductor de ${name}: «${said[k].slice(Math.max(0, i - 20), i + 30)}» en vez de «${said[0].slice(Math.max(0, i - 20), i + 30)}»`);
     }
     say(said[0].length > 100 && !wrong.length, `${u} traducida por el navegador sigue funcionando`, wrong.slice(0, 3).join(" | "));
+  }
+});
+
+// copiar, donde el navegador no da el portapapeles (el que llevan dentro algunas aplicaciones): lo hace a la antigua y lo dice. Y si ni eso, no se rompe
+await part("copiar", async () => {
+  for (const [i, said] of [[0, /copiad/i], [1, /copied/i]]) {
+    const wrong = [];
+    for (const [u, q, name] of [[paths[i], ".contact .acts button", "el correo"], [CARD[i], ".kard .btn-txt", "la tarjeta"], [DOSS[i], ".doss .btn-txt", "el dossier"], [FIT[i], ".fit .btn-txt", "la oferta"]]) {
+      const { p, c, errs } = await open(`${u}?foto`, ...DESK);
+      const got = await p.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+        window.__got = [];
+        const exec = document.execCommand.bind(document);
+        document.execCommand = (x) => (window.__got.push(String(document.activeElement?.value ?? getSelection())), exec(x), true);
+        return true;
+      });
+      const b = p.locator(q).filter({ hasText: /copi|copy|enlace|link/i }).first();
+      await b.scrollIntoViewIfNeeded().catch(() => {});
+      await b.click({ timeout: 4000 }).catch((e) => wrong.push(`${name}: ${e.message.split("\n")[0]}`));
+      await p.waitForFunction((re) => [...document.querySelectorAll("main button")].some((e) => new RegExp(re, "i").test(e.textContent)), said.source, { timeout: 3000 }).catch(() => wrong.push(`${name}: no dice que lo ha copiado`));
+      const text = await p.evaluate(() => window.__got.join());
+      if (!got || !/@|https?:|Carlos/.test(text)) wrong.push(`${name}: copia «${text.slice(0, 40)}»`);
+      wrong.push(...errs);
+      await c.close();
+    }
+    say(!wrong.length, `copiar sin portapapeles (${i ? "en" : "es"})`, wrong.slice(0, 4).join(" | "));
   }
 });
 

@@ -10,7 +10,7 @@ Estudio Ingeniería Industrial en la ETSII-UPM y trabajo en PropHero como Tech O
 
 ## Las cuatro cifras
 
-<!-- Aquí va lo que se lee debajo de cada número. El número sale solo: de trabajos.md, de los estados de los proyectos de PropHero y de las menciones de estudios.md. También salen en la última hoja del dossier. -->
+<!-- Aquí va lo que se lee debajo de cada número. El número sale solo: de trabajos.md, de los estados de los proyectos de PropHero y de las menciones de estudios.md. {meses} también: va desde que empezaste en PropHero hasta que arrancó el último proyecto en marcha. También salen en la última hoja del dossier. -->
 
 ### Pagos
 
@@ -20,9 +20,9 @@ en el ciclo de pagos de Classy Night Society, con un sistema que hice en Excel/V
 
 ### PropHero
 
-proyectos en marcha en PropHero en mis dos primeros meses
+proyectos en marcha en PropHero en mis {meses} primeros meses
 
-> projects up and running at PropHero in my first two months
+> projects up and running at PropHero in my first {meses} months
 
 ### Eventos
 

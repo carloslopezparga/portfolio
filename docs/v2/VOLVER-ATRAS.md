@@ -72,6 +72,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-pie` | con eso en el pie, antes de escribir el acento en un solo sitio y de poner las láminas de muestra al día (#67) |
 | `respaldo/portfolio-2026-12-28-acento` | con eso, antes de que una dirección que no existe conteste en su idioma y con salida (#68) |
 | `respaldo/portfolio-2026-12-28-perdido` | con eso, antes de que la web aguante que una demo no se descargue o que el navegador la traduzca (#69) |
+| `respaldo/portfolio-2026-12-28-traducida` | con eso, antes de que los meses de PropHero se cuenten solos, de que copiar funcione también dentro de otras aplicaciones y de que la página de una dirección que no existe salga entera del servidor (#70) |
 
 ## Qué toca la v2 de lo que ya había
 

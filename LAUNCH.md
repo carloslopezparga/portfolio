@@ -80,7 +80,8 @@ Ninguno se resuelve en código ni sin Carlos.
    curl -s https://<dominio>/ | grep -oE '<meta name="robots"[^>]*>'
    ```
    Debe decir `index, follow`.
-6. **Después, opcional y decisión de Carlos:** dar de alta el dominio en Google Search Console y enviar `https://<dominio>/sitemap.xml`.
+6. **LinkedIn:** mientras la web está cerrada, `robots.txt` no le deja leerla, y un enlace compartido allí sale sin imagen. Después de lanzar, pasar la dirección de cada idioma por su [Post Inspector](https://www.linkedin.com/post-inspector/), que la lee otra vez y enseña cómo queda.
+7. **Después, opcional y decisión de Carlos:** dar de alta el dominio en Google Search Console y enviar `https://<dominio>/sitemap.xml`.
 
 ## 4. Cómo revertir
 

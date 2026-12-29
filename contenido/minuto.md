@@ -2,7 +2,7 @@
 
 La portada, en escenas que pasan solas (`/es/v2/minuto`). Cada apartado es una escena: el título es la frase grande y debajo van dos líneas. No dicen nada que no esté ya en un proyecto o en el perfil. Cada una se queda lo que se tarda en leerla.
 
-«Figura» es la de un proyecto o la de una parte de la portada. «Lleva a» es lo que abre: un `proyecto` o una parte de la `portada`, y entonces «Botón» dice qué pone. `{marcha}` es cuántos proyectos hay en marcha en PropHero, que se cuenta solo, y `{disponibilidad}`, la frase de disponibilidad de la portada.
+«Figura» es la de un proyecto o la de una parte de la portada. «Lleva a» es lo que abre: un `proyecto` o una parte de la `portada`, y entonces «Botón» dice qué pone. `{marcha}` es cuántos proyectos hay en marcha en PropHero y `{meses}`, en cuántos meses: se cuentan solos, desde que empezaste hasta que arrancó el último. `{disponibilidad}` es la frase de disponibilidad de la portada.
 
 ## Convierto operaciones manuales en sistemas automatizados.
 > I turn manual operations into automated systems.
@@ -20,9 +20,9 @@ Soy Carlos López Parga, estudiante de Ingeniería Industrial en la ETSII-UPM y 
 - **Lleva a:** portada PropHero
 - **Botón:** Qué hago en PropHero | What I do at PropHero
 
-En PropHero acompaño a quien lleva cada proceso, escribo los requisitos y lo construyo. En dos meses, {marcha} proyectos en marcha.
+En PropHero acompaño a quien lleva cada proceso, escribo los requisitos y lo construyo. En {meses} meses, {marcha} proyectos en marcha.
 
-> At PropHero I shadow whoever runs each process, write the requirements and build it. In two months, {marcha} projects up and running.
+> At PropHero I shadow whoever runs each process, write the requirements and build it. In {meses} months, {marcha} projects up and running.
 
 ## Un informe que sale solo cada lunes.
 > A report that sends itself every Monday.
