@@ -4,6 +4,7 @@ import { profile } from "./profile";
 import { isRunning, type Work, works } from "./projects";
 import type { Leg, Point } from "./projects/types";
 import type { L } from "./types";
+import { inWords } from "./words";
 
 /**
  * Las etapas con página propia: /es/v2/trayectoria/<slug> y /v2/background/<slug>. Cuentan entero lo que la portada resume.
@@ -90,12 +91,6 @@ export const story = {
 } satisfies Record<string, L | Record<string, L>>;
 
 /** «nueve», «Nueve»: hasta doce, en letra. */
-const WORDS = {
-  es: ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"],
-  en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
-};
-export const inWords = (n: number, lang: "en" | "es") => WORDS[lang][n] ?? String(n);
-
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** El texto de debajo del nombre, con sus cuentas hechas. */
 export const leadOf = (c: Chapter, lang: "en" | "es") => {

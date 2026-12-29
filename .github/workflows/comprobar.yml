@@ -62,7 +62,7 @@ jobs:
           - { nombre: "CV, ofertas, dossier y demos", partes: "cifras,preguntas,problemas,cv,encaje,dossier,probar,tarjeta" }
           - { nombre: "Proyectos, 1 de 2", partes: "proyectos,piezas", trozo: "1/2" }
           - { nombre: "Proyectos, 2 de 2", partes: "proyectos,piezas", trozo: "2/2" }
-          - { nombre: "PropHero, ETSII, puestos y notas", partes: "etapas,puestos,notas,capturas,cuentas,cortes,traducida" }
+          - { nombre: "PropHero, ETSII, puestos y notas", partes: "etapas,puestos,notas,capturas,cuentas,cortes,traducida,copiar" }
           - { nombre: "Contraste", partes: "contraste" }
     env:
       NAVEGADOR: ${{ matrix.navegador }}
