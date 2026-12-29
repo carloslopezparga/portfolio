@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Fit from "@/components/v2/Fit";
 import { PageIn } from "@/components/v2/page";
 import { Foot } from "@/components/v2/Foot";
+import { Printed } from "@/components/v2/Printed";
 import { asks, samples } from "@/content/fit";
 import { profile } from "@/content/profile";
 import { figureOf, work } from "@/content/projects";
@@ -12,7 +13,7 @@ import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
 import { TERMS } from "@/lib/fit";
 import { hasLocale } from "@/lib/i18n";
-import { fitPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { fitPath, versionPath, workPath } from "@/lib/site";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -45,9 +46,7 @@ export default async function FitPage({ params }: PageProps<"/v2/[lang]/fit">) {
   return (
     <>
       <main id="main" className="vitae">
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email}. {new URL(fitPath(lang), SITE_URL).href.replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={fitPath(lang)} />
         <div className="paper" data-cover="">
           <div className="wrap">
             <header id="top" className="fit-head">

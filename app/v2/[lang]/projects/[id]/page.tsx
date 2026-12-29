@@ -9,6 +9,7 @@ import { PrintButton } from "@/components/v2/PrintButton";
 import { Shots } from "@/components/v2/Shots";
 import { Foot } from "@/components/v2/Foot";
 import { lost } from "@/components/v2/lost";
+import { Printed } from "@/components/v2/Printed";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { FIELDS, STATES, work, works } from "@/content/projects";
@@ -17,7 +18,7 @@ import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { lastChange } from "@/lib/repo";
-import { notePath, problemsPath, SITE_URL, workPath, worksPath } from "@/lib/site";
+import { notePath, problemsPath, workPath, worksPath } from "@/lib/site";
 import { chapterFor, dates, nextOf, others, stackLabel } from "@/lib/works";
 
 /** Con el selector que pide la versión de texto: sin él, el iPhone la pinta como un emoji. */
@@ -65,10 +66,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
       <Poster id={w.id} />
       <main id="main" className="work">
         {/* solo en papel: de quién es la ficha y dónde está */}
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email} {SITE_URL.replace(/^https?:\/\//, "")}
-          {workPath(lang, w.id)}
-        </p>
+        <Printed path={workPath(lang, w.id)} />
         <section className="open" data-stop={w.id} data-nav="projects">
           <div className="open-in">
             <p className="crumb">

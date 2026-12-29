@@ -7,6 +7,7 @@ import { Ld } from "@/components/v2/Ld";
 import { lost } from "@/components/v2/lost";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { type Chapter, chapterBySlug, chapters, entryOf, leadOf, legsOf, pointOf, story, worksOf } from "@/content/chapters";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
@@ -16,7 +17,7 @@ import { has, type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { inWords } from "@/content/words";
 import { formatRange, hasLocale } from "@/lib/i18n";
-import { chapterPath, dossierPath, labPath, notePath, questionsPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { chapterPath, dossierPath, labPath, notePath, questionsPath, versionPath, workPath } from "@/lib/site";
 import { others, stackCount } from "@/lib/works";
 
 type Lang = "en" | "es";
@@ -101,9 +102,7 @@ export default async function ChapterPage({ params }: PageProps<"/v2/[lang]/back
       <Poster id={c.stop} />
       <main id="main" className="work chapter">
         {/* solo en papel: de quién es la hoja y dónde está */}
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email}. {new URL(path, SITE_URL).href.replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={path} />
         <section className="open" id="top" data-stop={c.stop}>
           <div className="open-in">
             <p className="crumb">

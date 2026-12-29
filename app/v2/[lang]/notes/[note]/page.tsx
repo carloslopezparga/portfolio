@@ -7,13 +7,14 @@ import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { Foot } from "@/components/v2/Foot";
 import { lost } from "@/components/v2/lost";
+import { Printed } from "@/components/v2/Printed";
 import { minutes, nextNote, noteBySlug, notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { figureOf, work } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatMonth, hasLocale } from "@/lib/i18n";
-import { notePath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { notePath, versionPath, workPath } from "@/lib/site";
 
 export function generateStaticParams() {
   return LOCALES.flatMap((lang) => notes.map((n) => ({ lang, note: n.slug[lang] })));
@@ -54,9 +55,7 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
       <Poster id={stop} />
       <main id="main" className="work note">
         {/* solo en papel: de quién es la nota y dónde está */}
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email} {new URL(notePath(lang, n.slug[lang]), SITE_URL).href.replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={notePath(lang, n.slug[lang])} />
         <section className="open" id="top" data-stop={stop} data-nav="notes">
           <div className="open-in">
             <p className="crumb">

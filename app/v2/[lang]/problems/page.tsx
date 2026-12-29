@@ -5,12 +5,13 @@ import { Contact } from "@/components/v2/Contact";
 import { PageIn } from "@/components/v2/page";
 import Pains from "@/components/v2/Pains";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { byArea, problems, solved, stateOf } from "@/content/problems";
 import { profile } from "@/content/profile";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
-import { dossierPath, labPath, problemsPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { dossierPath, labPath, problemsPath, versionPath, workPath } from "@/lib/site";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -46,9 +47,7 @@ export default async function ProblemsPage({ params }: PageProps<"/v2/[lang]/pro
     <>
       <Poster id={STOP} />
       <main id="main" className="work note">
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email} {(SITE_URL + problemsPath(lang)).replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={problemsPath(lang)} />
         <section className="open" id="top" data-stop={STOP}>
           <div className="open-in">
             <p className="crumb">

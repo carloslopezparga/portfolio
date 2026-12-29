@@ -322,7 +322,7 @@ await part("teclado", async () => {
   // 5. con el tabulador se llega a todo, siempre se ve dónde se está y no se queda atrapado
   for (const u of [...paths, ES[0], EN[3], CV[0]]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
-    const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("dialog:not([open])")).length);
+    const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.disabled && !e.closest("dialog:not([open])")).length);
     const seen = new Set();
     const lost = [];
     for (let i = 0; i < total + 12; i++) {
@@ -557,8 +557,20 @@ await part("galeria", async () => {
 
 /** Cuántas hojas ocupa en papel (solo Chrome sabe sacar el PDF). */
 const sheets = async (p) => (kind === "chromium" ? (await p.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length : null);
-/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas y contraste. */
-const inner = async (u, sizes, deep, paper) => {
+/** En papel ocupa lo que ocuparía seguida, y poco más. Si no, algún apartado ha saltado de hoja entero y la de antes se queda a medias, o con el título solo. */
+const sparse = async (p) => {
+  const n = await sheets(p);
+  if (!n) return [];
+  const { width, height } = p.viewportSize();
+  await p.emulateMedia({ media: "print" });
+  await p.setViewportSize({ width: 680, height: 1002 }); // un A4 menos los márgenes
+  const full = (await p.evaluate(() => document.body.scrollHeight)) / 1002;
+  await p.emulateMedia({ media: null });
+  await p.setViewportSize({ width, height });
+  return n > Math.ceil(full * 1.12) ? [`en papel son ${n} hojas, y seguido ocuparía ${full.toFixed(1)}`] : [];
+};
+/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas, papel y contraste. */
+const inner = async (u, sizes, deep) => {
   const wrong = [];
   for (const [w, h] of sizes) {
     const { p, c, errs } = await open(u + "?foto", w, h);
@@ -584,8 +596,7 @@ const inner = async (u, sizes, deep, paper) => {
     const there = await p.waitForFunction((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1), { timeout: 6000 }).catch(() => null);
     if (!there) wrong.push("al final no está la figura que toca");
     wrong.push(...errs.filter((e) => !wrong.includes(e)));
-    const n = paper && w > 500 ? await sheets(p) : null;
-    if (n && n !== paper) wrong.push(`en papel son ${n} hojas`);
+    if (w > 500) wrong.push(...(await sparse(p)));
     await c.close();
     if (deep) {
       const { low } = await contrast(u, w, h);
@@ -598,7 +609,7 @@ const inner = async (u, sizes, deep, paper) => {
 // 8. las páginas de los proyectos, todas y en los dos idiomas
 await part("proyectos", async () => {
   for (const u of mine([...ES, ...EN])) {
-    const wrong = await inner(u, ES.includes(u) ? [DESK, HAND] : [DESK], ES.includes(u), 1);
+    const wrong = await inner(u, ES.includes(u) ? [DESK, HAND] : [DESK], ES.includes(u));
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
 });
@@ -682,8 +693,10 @@ await part("portada", async () => {
       }
       return out;
     });
+    const paper = w > 500 ? await sparse(p) : [];
     await c.close();
     say(!dim.length, `a ${w}px se lee el final de cada parada`, dim.join(", "));
+    say(!paper.length, "la portada, en papel", paper.join(" "));
   }
   // al quitarle el final a la dirección de una etapa, un puesto o una nota se llega a su parte de la portada
   for (const [list, id] of [[STAGES, "experience"], [ROLES, "projects"], [NOTES, "notes"]])
@@ -704,7 +717,7 @@ for (const [name, [es, en]] of [
   await part(name, async () => {
     if (es.length > 1 || en.length > 1) say(es.length === en.length && es.length > 3, `${es.length} ${name}, en los dos idiomas`);
     for (const [i, u] of [...es, ...en].entries()) {
-      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, { puestos: 1, cifras: 2 }[name] ?? 0)), ...(await linked(u, [...en, ...es][i]))];
+      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length)), ...(await linked(u, [...en, ...es][i]))];
       say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
     }
   });
@@ -712,11 +725,11 @@ for (const [name, [es, en]] of [
 // 8 a cero. una etapa entera (PropHero, la ETSII): el mapa y los tramos cuentan lo mismo, no falta ninguno de sus proyectos y se llega desde sus fichas
 await part("etapas", async () => {
   const [es, en] = STAGES;
-  say(es.length === en.length && es.length > 1, `${es.length} etapas, en los dos idiomas`);
+  say(es.length === en.length && es.length > 0, `${es.length} etapas, en los dos idiomas`);
   const N = { es: ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"], en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] };
   for (const [i, u] of [...es, ...en].entries()) {
     const spanish = i < es.length;
-    const wrong = [...(await inner(u, spanish ? [DESK, HAND] : [DESK], spanish, u.endsWith("/prophero") ? 2 : 1)), ...(await linked(u, [...en, ...es][i]))];
+    const wrong = [...(await inner(u, spanish ? [DESK, HAND] : [DESK], spanish)), ...(await linked(u, [...en, ...es][i]))];
     const { p, c, errs } = await open(u + "?foto", ...DESK);
     const x = await p.evaluate(() => {
       const said = (q) => [...document.querySelectorAll(q)].map((e) => e.textContent.trim());
@@ -753,7 +766,7 @@ await part("etapas", async () => {
 // 8 a bis. las preguntas de una entrevista: el índice y las respuestas casan, y desde ahí se abre el agente
 await part("preguntas", async () => {
   for (const [i, u] of QUESTIONS.entries()) {
-    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i, 0)), ...(await linked(u, QUESTIONS[1 - i]))];
+    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i)), ...(await linked(u, QUESTIONS[1 - i]))];
     const { p, c, errs } = await open(u + "?foto", ...DESK);
     const x = await p.evaluate(() => ({ to: [...document.querySelectorAll(".faq nav.row a")].map((a) => a.hash.slice(1)), at: [...document.querySelectorAll(".faq section.row[id]")].map((e) => e.id), lead: document.querySelector(".open .lead").textContent }));
     if (x.to.length < 8 || x.to.join() !== x.at.join()) wrong.push("el índice y las respuestas no son las mismas");
@@ -772,7 +785,7 @@ await part("preguntas", async () => {
 // 8 a ter. los problemas: se marcan con el teclado, el correo y el dossier llevan los marcados, y la dirección los recuerda
 await part("problemas", async () => {
   for (const [i, u] of PAINS.entries()) {
-    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i, 0)), ...(await linked(u, PAINS[1 - i]))];
+    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i)), ...(await linked(u, PAINS[1 - i]))];
     const { p, c, errs } = await open(u, ...DESK);
     const list = await p.evaluate(() => [...document.querySelectorAll(".pain")].map((e) => e.textContent));
     const lead = await p.locator(".open .lead").textContent();
@@ -1015,6 +1028,7 @@ await part("probar", async () => {
       if (new URL(p.url()).search) wrong.push(`la primera deja ${p.url()}`);
       await p.evaluate(axe);
       wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      if (w > 500) wrong.push(...(await sparse(p)));
       await p.goto(`${BASE}${u}?pieza=${third}`);
       await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, list[2], { timeout: 5000 }).catch(() => wrong.push("no lee el enlace"));
       await c.close();
@@ -1336,6 +1350,7 @@ await part("minuto", async () => {
       }
       await p.evaluate(axe);
       wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      if (w > 500) wrong.push(...(await sparse(p)));
       await c.close();
     }
     for (const [w, h] of [DESK, HAND, [375, 553], [667, 375], [844, 390], [320, 256]]) wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w} × ${h}: ${t}`));

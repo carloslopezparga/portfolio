@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Foot } from "@/components/v2/Foot";
 import { Lab } from "@/components/v2/Lab";
 import { PageIn } from "@/components/v2/page";
+import { Printed } from "@/components/v2/Printed";
 import { profile } from "@/content/profile";
 import { figureOf } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
@@ -40,6 +41,7 @@ export default async function LabPage({ params }: PageProps<"/v2/[lang]/lab">) {
   return (
     <>
       <main id="main" className="vitae">
+        <Printed path={labPath(lang)} />
         <div className="paper" data-cover="">
           <div className="wrap">
             <header id="top" className="fit-head">
