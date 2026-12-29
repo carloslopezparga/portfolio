@@ -56,7 +56,7 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
   return (
     <>
       <main id="main" className="vitae">
-        <div className="paper" data-cover="">
+        <div className="paper">
           <div className="wrap">
             <header id="top">
               <p className="crumb">

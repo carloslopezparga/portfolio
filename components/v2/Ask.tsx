@@ -192,7 +192,7 @@ export default function Ask({ lang, answers, pages, page, role, onClose }: { lan
   };
   const mail = <a href={`mailto:${profile.email}`}>{profile.email}</a>;
   return (
-    <dialog ref={ref} className="ask" aria-label={c.title[lang]} data-lenis-prevent>
+    <dialog ref={ref} className="ask" aria-label={c.title[lang]}>
       <div className="ask-hd">
         <h2>{c.title[lang]}</h2>
         <button type="button" className="ask-x" onClick={onClose}>

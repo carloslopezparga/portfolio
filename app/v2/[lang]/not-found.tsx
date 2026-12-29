@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { lang as langOf } from "next/root-params";
+import { OpenFig } from "@/components/v2/Fig";
 import { Foot } from "@/components/v2/Foot";
 import { lost } from "@/components/v2/lost";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { works } from "@/content/projects";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
@@ -25,10 +25,9 @@ export default async function NotFound() {
   const home = versionPath("v2", lang);
   return (
     <>
-      <Poster id={STOP} />
       <main id="main" className="work note lost">
         <div>
-          <section className="open" data-stop={STOP}>
+          <section className="open">
             <div className="open-in">
               <h1>{c.title[lang]}</h1>
               <p className="lead">{c.text[lang]}</p>
@@ -48,6 +47,7 @@ export default async function NotFound() {
                 </ul>
               </nav>
             </div>
+            <OpenFig id={STOP} lang={lang} />
           </section>
           <Foot lang={lang} />
         </div>

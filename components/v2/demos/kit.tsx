@@ -18,10 +18,11 @@ export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a
 export const MADE_UP = { es: "Ejemplo con datos inventados.", en: "An example with made-up data." };
 
 /** A la izquierda, qué se puede tocar; a la derecha, lo que cambia. */
-export function Panel({ title, lead, note, controls, children }: { title: string; lead: string; note: string; controls?: ReactNode; children: ReactNode }) {
+/** `second`: lo activo va con el segundo color de la etapa. Para una demo con semáforo, donde el rojo tiene que ser solo suyo. */
+export function Panel({ title, lead, note, controls, second, children }: { title: string; lead: string; note: string; controls?: ReactNode; second?: boolean; children: ReactNode }) {
   const id = useId();
   return (
-    <section className="try" aria-labelledby={id}>
+    <section className="try" aria-labelledby={id} data-second={second ? "" : undefined}>
       <div className="try-side">
         <h2 id={id}>{title}</h2>
         <p className="try-lead">{lead}</p>

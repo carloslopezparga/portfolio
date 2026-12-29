@@ -1,3 +1,4 @@
+import { type Pair, PAIRS } from "@/components/v2/threads/colors";
 import { chapters } from "@/content/chapters";
 import { notes } from "@/content/notes";
 import { pieces } from "@/content/pieces";
@@ -52,19 +53,23 @@ export const partPath = (id: string, lang: Locale) => chapterAt(id, lang) ?? `${
 /** La de un proyecto: la etapa que tiene un tramo para él. */
 export const chapterFor = (w: Work, lang: Locale) => chapterAt(chapters.find((c) => c.path.legs.some((l) => l.id === w.leg))?.id ?? "", lang);
 
-/** Las demos que se pueden probar, en su orden (content/pieces.ts), y de dónde es cada una. Si su proyecto ya no está en la web, ella tampoco. */
+/** Las demos que se pueden probar, en su orden (content/pieces.ts), de dónde es cada una y con qué colores (`fig`). Si su proyecto ya no está en la web, ella tampoco. */
 export const demos = (lang: Locale) =>
   (Object.keys(pieces) as DemoId[]).flatMap((id) => {
     const w = works.find((x) => x.demo === id);
     const e = experience.find((x) => x.demo === id);
     const n = notes.find((x) => x.parts.some((p) => p.demo === id));
     const at = w
-      ? { from: w.name[lang], href: workPath(lang, w.id), of: "work" as const }
+      ? { from: w.name[lang], href: workPath(lang, w.id), of: "work" as const, fig: w.id }
       : e
-        ? { from: e.company, href: partPath(e.id, lang), of: "job" as const }
-        : n && { from: n.title[lang], href: notePath(lang, n.slug[lang]), of: "note" as const };
+        ? { from: e.company, href: partPath(e.id, lang), of: "job" as const, fig: jobAt[e.id] }
+        : n && { from: n.title[lang], href: notePath(lang, n.slug[lang]), of: "note" as const, fig: n.work };
     return at ? [{ id, name: pieces[id][lang], ...at }] : [];
   });
+
+/** Los colores de un proyecto son los de la etapa en la que se hizo (components/v2/threads/colors.ts). */
+const BY_PLACE = { prophero: PAIRS.prophero, university: PAIRS.upm, company: PAIRS.classy, own: PAIRS.own } as const;
+export const pairOf = (w: Work): Pair => BY_PLACE[w.place];
 
 const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -78,6 +83,7 @@ export const tiles = (lang: Locale) =>
     where: w.where[lang],
     state: STATES[w.state][lang],
     on: w.state === "live",
+    colors: pairOf(w),
     before: w.before[lang],
     now: w.now[lang],
     tags: [w.place, ...w.fields] as string[],

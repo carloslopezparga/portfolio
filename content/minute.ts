@@ -9,7 +9,7 @@ import { inWords } from "./words";
  * portada), una frase y dos líneas. Todo lo que se dice aquí está ya en las fichas o en el perfil.
  */
 export interface Scene {
-  /** la figura, que es también la parada: el id de un proyecto o una de las de components/v2/stops.ts */
+  /** la figura, que es también la parada: el id de un proyecto o una de las de components/v2/threads/stations.ts */
   stop: string;
   title: L;
   text: L;

@@ -98,9 +98,9 @@ Lo que no hace todavía, o lo que no demuestra.
 
 ## La figura
 
-Qué representa la figura de acero.
+Qué representa la figura.
 
-> What the steel figure stands for.
+> What the figure stands for.
 
 <!--
 Apartados que se pueden añadir, si hay con qué:

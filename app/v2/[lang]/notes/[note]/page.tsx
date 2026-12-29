@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Demo } from "@/components/v2/demos";
+import { Fig, OpenFig } from "@/components/v2/Fig";
 import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { Foot } from "@/components/v2/Foot";
 import { lost } from "@/components/v2/lost";
 import { Printed } from "@/components/v2/Printed";
@@ -13,6 +13,7 @@ import { profile } from "@/content/profile";
 import { figureOf, work } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { wear } from "@/lib/figures";
 import { formatMonth, hasLocale } from "@/lib/i18n";
 import { notePath, versionPath, workPath } from "@/lib/site";
 
@@ -52,11 +53,10 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
   return (
     <>
       <Ld type="Article" name={t(n.title)} description={t(n.line)} path={notePath(lang, n.slug[lang])} image={`/v2/og/nota-${n.id}-${lang}.jpg`} lang={lang} date={n.date} />
-      <Poster id={stop} />
-      <main id="main" className="work note">
+      <main id="main" className="work note" style={wear(stop)}>
         {/* solo en papel: de quién es la nota y dónde está */}
         <Printed path={notePath(lang, n.slug[lang])} />
-        <section className="open" id="top" data-stop={stop} data-nav="notes">
+        <section className="open" id="top" data-nav="notes">
           <div className="open-in">
             <p className="crumb">
               <Link href={`${versionPath("v2", lang)}#notes`}>
@@ -85,12 +85,10 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
               </div>
             </dl>
           </div>
-          <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(figureOf(stop))}
-          </p>
+          <OpenFig id={stop} lang={lang} say={t(figureOf(stop))} />
         </section>
 
-        <article className="paper" data-cover="" data-nav="notes">
+        <article className="paper" data-nav="notes">
           <div className="wrap">
             {n.parts.map((p) => (
               <div className="part-of" key={p.text[0].en}>
@@ -118,11 +116,14 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
           </div>
         </article>
 
-        <section className="then" data-stop={after.figure ?? after.work} data-nav="notes">
+        <section className="then" data-nav="notes">
           <Link href={notePath(lang, after.slug[lang])} data-figure={after.figure ?? after.work}>
-            <span className="lbl">{t(c.next)}</span>{" "}
-            <span className="name">{t(after.title)}</span>{" "}
-            <span className="lead">{t(after.line)}</span>
+            <span className="then-in">
+              <span className="lbl">{t(c.next)}</span>{" "}
+              <span className="name">{t(after.title)}</span>{" "}
+              <span className="lead">{t(after.line)}</span>
+            </span>
+            <Fig id={after.figure ?? after.work} lang={lang} />
           </Link>
           <Foot lang={lang} />
         </section>

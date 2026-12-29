@@ -114,6 +114,6 @@ Enseña la cola, no la mueve: los documentos se siguen entregando en su platafor
 
 ## La figura
 
-Bloques a medio completar que avanzan hacia un arco. Encendidos, los que llevan demasiado esperando.
+Bloques a medio completar, en fila hacia un arco. Encendidos, los que llevan demasiado esperando.
 
-> Half-finished blocks moving towards an arch. The lit ones have been waiting too long.
+> Half-finished blocks, lined up towards an arch. The lit ones have been waiting too long.

@@ -118,6 +118,6 @@ Falta que quien lleva las ventas confirme los plazos y la plantilla. No cambia d
 
 ## La figura
 
-Un año, con una bola por día. Encendidos, los que van del fin de la obra a la fecha del cliente.
+Un año, con una cuenta por día. Encendidos, los que van del fin de la obra a la fecha del cliente.
 
 > A year, one bead per day. Lit, the ones between the end of the work and the client's date.

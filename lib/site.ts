@@ -7,7 +7,7 @@ export const LAUNCHED = false;
 /**
  * Qué portfolio sale en la portada:
  * - "v1": el de siempre (partículas) en `/` y `/es`; la v2 se ve en `/v2` y `/es/v2`.
- * - "v2": la versión ejecutiva (acero sobre azul noche) en `/` y `/es`; el de siempre queda en `/v1` y `/es/v1`.
+ * - "v2": la versión ejecutiva (hilos de colores sobre negro) en `/` y `/es`; el de siempre queda en `/v1` y `/es/v1`.
  * Cambiar de una a otra, en los dos sentidos, es cambiar esta palabra. No se borra ni se mueve nada (docs/v2/VOLVER-ATRAS.md).
  */
 export const SITE_VERSION: "v1" | "v2" = "v2";

@@ -63,7 +63,7 @@ const pool = (a: Float32Array) => {
   return o;
 };
 
-/** Una rejilla de bolas: el tamaño y el brillo son el valor. */
+/** Una rejilla de bolitas: el tamaño y el brillo son el valor. */
 function Dots({ data, n, hot, label, onPaint }: { data: Float32Array; n: number; hot?: boolean; label: string; onPaint?: (i: number, j: number, first: boolean) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -75,11 +75,14 @@ function Dots({ data, n, hot, label, onPaint }: { data: Float32Array; n: number;
       c.width = c.height = size;
       const g = c.getContext("2d")!;
       const s = size / n;
+      // lo que sale del filtro, en el color de la etapa
+      const a = parseInt(getComputedStyle(c).getPropertyValue("--a").trim().slice(1), 16);
+      const tint = (v: number) => `rgb(${[16, 8, 0].map((k) => Math.round(((a >> k) & 255) * (0.35 + 0.65 * v))).join(" ")})`;
       for (let j = 0; j < n; j++)
         for (let i = 0; i < n; i++) {
           const v = data[j * n + i];
           const r = s * (0.13 + 0.32 * Math.sqrt(v));
-          g.fillStyle = v < 0.06 ? "#2a3648" : hot ? `rgb(${60 + 78 * v} ${88 + 116 * v} ${114 + 122 * v})` : `rgb(${70 + 168 * v} ${82 + 160 * v} ${100 + 147 * v})`;
+          g.fillStyle = v < 0.06 ? "#2d3037" : hot ? tint(v) : `rgb(${78 + 166 * v} ${82 + 163 * v} ${90 + 157 * v})`;
           g.beginPath();
           g.arc((i + 0.5) * s, (j + 0.5) * s, r, 0, 7);
           g.fill();
@@ -126,7 +129,7 @@ const T = {
     k: "El filtro, 3\u00a0×\u00a03",
     foot: "Al entrenar, la red encuentra sola qué filtros le sirven. Aquí los eliges tú.",
     note: "La operación es la de verdad, calculada en tu navegador. Las señales son dibujos.",
-    alt: { a: "Señal dibujada con bolas", b: "Resultado del filtro", c: "Resultado reducido a la mitad" },
+    alt: { a: "Señal dibujada con bolitas", b: "Resultado del filtro", c: "Resultado reducido a la mitad" },
   },
   en: {
     title: pieces.classify.en,

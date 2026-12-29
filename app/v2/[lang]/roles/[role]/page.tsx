@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contact } from "@/components/v2/Contact";
+import { OpenFig } from "@/components/v2/Fig";
 import { lost } from "@/components/v2/lost";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Printed } from "@/components/v2/Printed";
 import { notes } from "@/content/notes";
@@ -13,6 +13,7 @@ import { STATES, work } from "@/content/projects";
 import { type Proof, roleBySlug, roles } from "@/content/roles";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { wear } from "@/lib/figures";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { CV_URL, dossierPath, fitPath, notePath, rolePath, versionPath, workPath } from "@/lib/site";
@@ -57,11 +58,10 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
 
   return (
     <>
-      <Poster id={r.stop} />
-      <main id="main" className="work">
+      <main id="main" className="work" style={wear(r.stop)}>
         {/* solo en papel: de quién es la hoja y dónde está */}
         <Printed path={rolePath(lang, r.slug[lang])} />
-        <section className="open" id="top" data-stop={r.stop}>
+        <section className="open" id="top">
           <div className="open-in">
             <p className="crumb">
               <Link href={home}>
@@ -84,12 +84,10 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
               <PrintButton className="btn-2">{t(c.print)}</PrintButton>
             </p>
           </div>
-          <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(r.figure)}
-          </p>
+          <OpenFig id={r.stop} lang={lang} say={t(r.figure)} />
         </section>
 
-        <article className="paper" data-cover="">
+        <article className="paper">
           <div className="wrap">
             <section className="proofs">
               <h2>{t(c.proof)}</h2>

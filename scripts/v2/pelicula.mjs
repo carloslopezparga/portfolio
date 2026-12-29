@@ -45,7 +45,7 @@ const p = await c.newPage();
 p.on("pageerror", (e) => console.log("ERROR", e.message));
 await p.addInitScript(`Object.defineProperty(window, "devicePixelRatio", { get: () => ${sharp} })`);
 await p.clock.install({ time: new Date("2026-01-01T10:00:00Z") });
-await p.goto(`${BASE}${home}/${lang === "es" ? "minuto" : "minute"}?3d=alta`, { waitUntil: "load" });
+await p.goto(`${BASE}${home}/${lang === "es" ? "minuto" : "minute"}?3d`, { waitUntil: "load" });
 await p.clock.pauseAt(new Date("2026-01-01T10:05:00Z"));
 /** Deja correr el reloj de la página; `real` es lo que se espera de verdad en cada paso, para lo que se hace en los ratos libres. */
 const run = async (ms, real = 0) => {
@@ -61,7 +61,7 @@ await run(1300, 10);
 await p.addStyleTag({
   content: `:root { --hd: ${top}px !important } .hd, .player > button, .scene .acts, [data-foot] { display: none !important }
     .player { grid-template-columns: minmax(0, 1fr) !important; padding-bottom: ${low}px !important } .film-end { display: grid; gap: 4px }
-    html body::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: #070c14; opacity: var(--negro, 1) }`,
+    html body::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: #07080b; opacity: var(--negro, 1) }`,
 });
 await p.evaluate((linkedin) => {
   const last = [...document.querySelectorAll(".scene")].at(-1);
@@ -70,22 +70,22 @@ await p.evaluate((linkedin) => {
   for (const x of [last.querySelector('a[href^="mailto:"]').href.slice(7).split("?")[0], linkedin]) end.append(Object.assign(document.createElement("span"), { textContent: x }));
   last.querySelector(".scene-in > div").append(end);
 }, linkedin);
-for (let i = 0; i < 900 && !(await p.evaluate(() => !!document.querySelector(".stage[data-live]"))); i++) await run(DT, 8);
-if (!(await p.evaluate(() => !!document.querySelector(".stage[data-live]")))) throw new Error("El 3D no ha arrancado: saldría solo la foto");
-await run(1200);
-// que se monten todas las figuras antes de empezar, y vuelta a la primera
+// una vuelta por todas las escenas, para que esté descargado lo que dibuja cada figura, y otra vez a la primera
 await play();
-await run(5300, 12);
-await go(1);
-await run(600);
+const scenes = await p.evaluate(() => document.querySelectorAll(".scene").length);
+for (let k = 0; k < scenes; k++) {
+  await go(k);
+  const on = () => p.evaluate((k) => document.querySelectorAll(".scene")[k].querySelector(".fig")?.dataset.live !== undefined, k);
+  for (let i = 0; i < 600 && !(await on()); i++) await run(DT, 8);
+  if (!(await on())) throw new Error(`La figura de la escena ${k + 1} no ha arrancado: saldría sin ella`);
+}
 await go(0);
-await run(3000);
+await run(3000, 4);
 await p.setViewportSize({ width: w, height: h });
 await run(400);
 await play();
 
 const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(FPS), "-i", "-", "-an", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-c:v", "libx264", "-crf", "23", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
-const scenes = await p.evaluate(() => document.querySelectorAll(".scene").length);
 const fade = 0.8 * FPS;
 let left = Infinity; // lo que le queda, en fotogramas, desde que llega la última escena
 let seen = -1;

@@ -1,16 +1,16 @@
-# Las imágenes de un proyecto las hace GitHub: se sube la ficha a una rama y este robot añade a esa misma rama la foto de la
-# página, la portada de la galería, su vídeo, la hoja del PDF y la imagen que sale al compartir el enlace. También prepara las
+# Las imágenes de un proyecto las hace GitHub: se sube la ficha a una rama y este robot añade a esa misma rama la portada de la
+# galería, la hoja del PDF y la imagen que sale al compartir el enlace. También prepara las
 # capturas que se hayan arrastrado dentro de la ficha. Si no falta nada, no hace nada.
 name: Imágenes
 
 on:
   push:
     branches-ignore: [main, "respaldo/**"]
-    paths: ["contenido/**", "content/**", "components/v2/world/**"]
+    paths: ["contenido/**", "content/**", "components/v2/threads/**"]
   workflow_dispatch:
     inputs:
       cuales:
-        description: "Las que rehacer, separadas por comas (weekly-report,puesto-ai). Vacío: las que falten. todo: todas (si cambia el acento)."
+        description: "Las que rehacer, separadas por comas (weekly-report,puesto-ai). Vacío: las que falten. todo: todas (si cambian los colores o el dibujo)."
         required: false
 
 permissions:
@@ -47,7 +47,6 @@ jobs:
           CUALES: ${{ inputs.cuales }}
           CHROME: /usr/bin/google-chrome
         run: |
-          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           node scripts/v2/render.mjs proyecto "$CUALES"
       - if: steps.lista.outputs.ids != '' || steps.capturas.outputs.ids != ''
         env:
@@ -57,7 +56,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add contenido public/v2 components/v2/marks.json scripts/v2/og.json docs/hero.webp
+          git add contenido public/v2 scripts/v2/og.json docs/hero.webp
           git diff --cached --quiet && exit 0
           git commit -m "${IDS:+Imágenes: $IDS}${IDS:+${CAPTURAS:+. }}${CAPTURAS:+Capturas: $CAPTURAS}"
           git push

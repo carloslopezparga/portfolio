@@ -5,21 +5,23 @@ import { pieces } from "@/content/pieces";
 import { getPrefs } from "@/lib/prefs";
 import { type DemoProps, num, Panel, Pick } from "./kit";
 
-/** Las mismas bolas, otra disposición: la idea de toda la web, en dos dimensiones y con la palabra que se le pida. */
-const N = 1400;
+/** Las mismas bolitas, otra disposición: la idea de toda la web, en dos dimensiones y con la palabra que se le pida. */
+const N = 2600;
+/** Pasos del degradado, de un color de la etapa al otro. */
+const HUES = 24;
 type Mode = "word" | "rows" | "loose";
 const T = {
   es: {
     title: pieces.beads.es,
-    lead: "Son siempre las mismas bolas. No aparece ni desaparece ninguna: solo cambian de sitio.",
+    lead: "Son siempre las mismas bolitas. No aparece ni desaparece ninguna: solo cambian de sitio.",
     word: "Tu palabra",
     first: "Orden",
     mode: "Disposición",
     modes: [["word", "Una palabra"], ["rows", "En filas"], ["loose", "Sueltas"]] as const,
-    n: (x: string) => `${x} bolas`,
+    n: (x: string) => `${x} bolitas`,
     say: (w: string, u: string, r: string) => `«${w}» usa ${u}. Las otras ${r} esperan debajo.`,
-    note: "La versión de esta página, en 3D, mueve 9.600 y las ilumina una a una en la gráfica del equipo.",
-    alt: (w: string) => `Bolas de acero que forman: ${w}`,
+    note: "La figura de la portada, en 3D, mueve más de 90.000, y dónde va cada una lo calcula la gráfica del equipo.",
+    alt: (w: string) => `Bolitas que forman: ${w}`,
   },
   en: {
     title: pieces.beads.en,
@@ -30,12 +32,12 @@ const T = {
     modes: [["word", "A word"], ["rows", "In rows"], ["loose", "Loose"]] as const,
     n: (x: string) => `${x} beads`,
     say: (w: string, u: string, r: string) => `“${w}” takes ${u}. The other ${r} wait below.`,
-    note: "The version behind this page, in 3D, moves 9,600 and lights each one on the computer's graphics card.",
-    alt: (w: string) => `Steel beads forming: ${w}`,
+    note: "The front page figure, in 3D, moves more than 90,000, and the graphics card works out where each one goes.",
+    alt: (w: string) => `Beads forming: ${w}`,
   },
 };
 
-/** Dónde va cada bola, en un lienzo de ancho 1. Devuelve también cuántas usa la palabra y el tamaño de la bola. */
+/** Dónde va cada bola, en un lienzo de ancho 1. Devuelve también cuántas usa la palabra y el tamaño de la bolita. */
 function layout(mode: Mode, word: string, H: number, font: string) {
   const p = new Float32Array(N * 2);
   if (mode === "rows") {
@@ -45,7 +47,7 @@ function layout(mode: Mode, word: string, H: number, font: string) {
       p[i * 2] = 0.03 + ((i % cols) + 0.5) * s;
       p[i * 2 + 1] = H / 2 - ((N / cols) * s) / 2 + (Math.floor(i / cols) + 0.5) * s;
     }
-    return { p, used: N, r: s * 0.46 };
+    return { p, used: N, r: s * 0.3 };
   }
   if (mode === "loose") {
     let q = 11;
@@ -56,7 +58,7 @@ function layout(mode: Mode, word: string, H: number, font: string) {
       p[i * 2] = 0.5 + Math.cos(a) * d * 1.15;
       p[i * 2 + 1] = H / 2 + Math.sin(a) * d * (H / 0.62);
     }
-    return { p, used: N, r: 0.0062 };
+    return { p, used: N, r: 0.0031 };
   }
   // la palabra: se pinta en pequeño y se busca la separación con la que casi todas las bolas caben dentro de las letras
   const W = 900;
@@ -101,7 +103,7 @@ function layout(mode: Mode, word: string, H: number, font: string) {
       p[i * 2 + 1] = H - 0.024 + Math.floor(k / per) * 0.013;
     }
   }
-  return { p, used, r: (hi / W) * 0.5 };
+  return { p, used, r: (hi / W) * 0.36 };
 }
 
 export default function Beads({ lang }: DemoProps) {
@@ -126,29 +128,34 @@ export default function Beads({ lang }: DemoProps) {
     let last = 0;
     let clock = 0;
     let now: [Mode, string] | null = null;
-    let sprite: HTMLCanvasElement | null = null;
+    let dots: HTMLCanvasElement[] = [];
+    let drawn = 0;
     const font = getComputedStyle(document.body).fontFamily;
+    // los dos colores de la etapa, en 24 pasos
+    const css = getComputedStyle(c);
+    const [a, b] = ["--a", "--b"].map((k) => parseInt(css.getPropertyValue(k).trim().slice(1), 16));
+    const mix = (k: number) => [16, 8, 0].map((s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k)).join(" ");
 
-    const ball = (r: number) => {
+    const dot = (r: number, k: number) => {
       const s = document.createElement("canvas");
-      const d = Math.max(4, Math.ceil(r * 2 + 2));
-      s.width = s.height = d;
+      s.width = s.height = Math.ceil(r * 2 + 2);
       const q = s.getContext("2d")!;
-      const f = q.createRadialGradient(d * 0.38, d * 0.3, 0, d / 2, d / 2, r);
-      for (const [k, col] of [[0, "#fff"], [0.24, "#e6ecf3"], [0.6, "#a3b0c1"], [0.88, "#4b5a70"], [1, "#6d7c92"]] as const) f.addColorStop(k, col);
-      q.fillStyle = f;
+      q.fillStyle = `rgb(${mix(k)})`;
       q.beginPath();
-      q.arc(d / 2, d / 2, r, 0, 7);
+      q.arc(s.width / 2, s.width / 2, r, 0, 7);
       q.fill();
       return s;
     };
     const paint = () => {
       const W = c.width;
       g.clearRect(0, 0, W, c.height);
-      const r = Math.max(1.2, rad * W);
-      if (!sprite || Math.abs(sprite.width - Math.ceil(r * 2 + 2)) > 0.5) sprite = ball(r);
-      const o = sprite.width / 2;
-      for (let i = 0; i < N; i++) g.drawImage(sprite, at[i * 2] * W - o, at[i * 2 + 1] * W - o);
+      const r = Math.max(1, rad * W);
+      if (Math.abs(drawn - r) > 0.2) {
+        drawn = r;
+        dots = Array.from({ length: HUES }, (_, k) => dot(r, k / (HUES - 1)));
+      }
+      const o = dots[0].width / 2;
+      for (let i = 0; i < N; i++) g.drawImage(dots[Math.max(0, Math.min(HUES - 1, Math.floor(at[i * 2] * HUES)))], at[i * 2] * W - o, at[i * 2 + 1] * W - o);
     };
     const tick = (ms: number) => {
       const dt = Math.min(0.033, Math.max(0.001, (ms - last) / 1000));
@@ -201,7 +208,7 @@ export default function Beads({ lang }: DemoProps) {
       if (!w || (c.width === w && c.height === h)) return;
       c.width = w;
       c.height = h;
-      sprite = null;
+      drawn = 0;
       if (now) go(now[0], now[1], true);
     };
     const ro = new ResizeObserver(size);

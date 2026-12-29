@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../v2.css";
-import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import type { ReadyAnswer } from "@/components/v2/Ask";
 import { Chrome, MotionButton } from "@/components/v2/Chrome";
 import { extras } from "@/components/v2/Foot";
-import { Stage } from "@/components/v2/Stage";
+import { BLACK } from "@/components/v2/threads/colors";
+import { graphics, KEY } from "@/components/v2/threads/gpu";
 import { chapters, story } from "@/content/chapters";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
@@ -29,7 +29,7 @@ export async function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-export const viewport: Viewport = { themeColor: "#080d16", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: BLACK, colorScheme: "dark" };
 
 export async function generateMetadata({ params }: LayoutProps<"/v2/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -57,9 +57,18 @@ export async function generateMetadata({ params }: LayoutProps<"/v2/[lang]">): P
   };
 }
 
-/** Antes del primer pintado: hay JS, y qué prefiere quien visita (movimiento y ratón o dedo). Mismas claves que la v1. */
-const HEAD = `(function(){var d=document.documentElement;try{var m=sessionStorage.getItem('pref:motion');var r=matchMedia('(prefers-reduced-motion: reduce)').matches;
-d.dataset.motion=(m==='reduce'||(m!=='full'&&r))?'reduce':'full';d.dataset.input=matchMedia('(hover: none), (pointer: coarse)').matches?'touch':'fine'}catch(e){}d.classList.add('js')})()`;
+/**
+ * Antes del primer pintado: hay JS, y qué prefiere quien visita (movimiento y ratón o dedo; mismas claves que la v1). También si las
+ * figuras se quedan en imágenes: porque se pide (?foto), porque antes no pudo con ellas, por ahorro de datos o por los colores del
+ * sistema, o porque no llega el JavaScript de la página. Y nada más pintar, si hay una gráfica de verdad. Con eso en <html>, el CSS
+ * enseña las imágenes sin esperar a nada más.
+ */
+const HEAD = `(function(){var d=document.documentElement,q=location.search,s=function(k){try{return sessionStorage.getItem(k)}catch(e){}},m=s('pref:motion'),h=function(x){return matchMedia(x).matches};
+d.classList.add('js');d.dataset.motion=(m==='reduce'||(m!=='full'&&h('(prefers-reduced-motion: reduce)')))?'reduce':'full';d.dataset.input=h('(hover: none), (pointer: coarse)')?'touch':'fine';
+if(/[?&]foto\\b/.test(q)){d.dataset.figs='still';return}
+addEventListener('error',function(e){if(/_next/.test(e.target.src)&&document.readyState!=='complete')d.dataset.figs='still'},true);if(/[?&]3d\\b/.test(q))return;
+if(s('${KEY}')==='1'||(navigator.connection||{}).saveData||h('(forced-colors: active)'))d.dataset.figs='still';
+else if(d.dataset.motion==='full')requestAnimationFrame(function(){setTimeout(function(){d.dataset.gpu=d.dataset.gpu||((${graphics})()?'yes':'no')})})})()`;
 
 function person(lang: "en" | "es") {
   const job = profile.experience.find((e) => e.featured)!;
@@ -141,23 +150,20 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: person(lang) }} />
-        <SmoothScroll>
-          <a href="#main" className="skip">
-            {N.skip[lang]}
-          </a>
-          <MotionButton className="skip skip-2" pause={N.pause[lang]} resume={N.resume[lang]} />
-          <Stage marks={Object.fromEntries(Object.entries(v2.marks).map(([k, x]) => [k, x[lang]])) as Record<keyof typeof v2.marks, string>} />
-          <Chrome
-            lang={lang}
-            name={profile.name}
-            nav={nav}
-            more={extras(lang)}
-            answers={ready(lang)}
-            twins={twins(lang)}
-            t={{ main: N.main[lang], more: N.more[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
-          />
-          {children}
-        </SmoothScroll>
+        <a href="#main" className="skip">
+          {N.skip[lang]}
+        </a>
+        <MotionButton className="skip skip-2" pause={N.pause[lang]} resume={N.resume[lang]} />
+        <Chrome
+          lang={lang}
+          name={profile.name}
+          nav={nav}
+          more={extras(lang)}
+          answers={ready(lang)}
+          twins={twins(lang)}
+          t={{ main: N.main[lang], more: N.more[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
+        />
+        {children}
         <Suspense fallback={null}>
           <Analytics />
           <SpeedInsights />
