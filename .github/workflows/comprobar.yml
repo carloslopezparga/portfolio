@@ -1,8 +1,12 @@
-# Lo que tiene que pasar antes de fusionar: el código, lo que contesta el agente, y la v2 en un navegador de verdad.
+# Lo que tiene que pasar antes de fusionar: los textos, el código, lo que contesta el agente, y la v2 en un Chrome de verdad.
+# Después de fusionar, lo mismo en los motores de Safari y Firefox: tardan más y casi nunca dicen otra cosa, así que no hacen esperar.
 name: Comprobar
 
 on:
   pull_request:
+  push:
+    branches: [main]
+    paths: ["app/**", "components/**", "contenido/**", "content/**", "lib/**", "public/v2/**", "scripts/**", "next.config.ts", "package-lock.json", ".github/workflows/comprobar.yml"]
   workflow_dispatch:
     inputs:
       navegador:
@@ -15,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprobar-${{ github.head_ref || github.ref_name }}-${{ inputs.navegador || 'chromium' }}
+  group: comprobar-${{ github.head_ref || github.ref_name }}-${{ inputs.navegador || github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -28,6 +32,9 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      - name: Los textos de contenido/
+        run: npm run contenido
+      - run: npm run check:contenido
       - run: npm run lint
       - run: npm run check:agent
       - run: npm run check:fit
@@ -39,19 +46,28 @@ jobs:
           if [ -n "$faltan" ]; then echo "::error::Faltan imágenes de $faltan (node scripts/v2/render.mjs proyecto)"; exit 1; fi
 
   web:
-    name: ${{ matrix.que.nombre }}
+    name: ${{ matrix.que.nombre }}${{ matrix.navegador == 'webkit' && ' (Safari)' || matrix.navegador == 'firefox' && ' (Firefox)' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      # después de fusionar no hay prisa: que no le quite las máquinas a la siguiente PR
+      max-parallel: ${{ github.event_name == 'push' && 4 || 8 }}
       matrix:
+        navegador: ${{ fromJSON(github.event_name == 'push' && '["webkit","firefox"]' || format('["{0}"]', inputs.navegador || 'chromium')) }}
+        # repartido para que ninguna máquina pase de unos cinco minutos: cada parte dice al final lo que ha tardado
         que:
-          - { nombre: "Páginas, teclado y accesibilidad", partes: "portada,indice,idiomas,axe,ancho,teclado,agente,aspecto,galeria,cifras,cv,encaje,dossier,tarjeta,probar,minuto,preguntas,problemas" }
-          - { nombre: "Proyectos, puestos y notas", partes: "proyectos,puestos,notas,capturas,piezas,cuentas" }
+          - { nombre: "Portada, teclado, agente y peso", partes: "peso,portada,indice,idiomas,perdido,axe,ancho,teclado,agente,aspecto,galeria" }
+          - { nombre: "En un minuto", partes: "minuto" }
+          - { nombre: "CV, ofertas, dossier y demos", partes: "cifras,preguntas,problemas,cv,encaje,dossier,probar,tarjeta" }
+          - { nombre: "Proyectos, 1 de 2", partes: "proyectos,piezas", trozo: "1/2" }
+          - { nombre: "Proyectos, 2 de 2", partes: "proyectos,piezas", trozo: "2/2" }
+          - { nombre: "PropHero, ETSII, puestos y notas", partes: "etapas,puestos,notas,capturas,cuentas,cortes,traducida,copiar" }
           - { nombre: "Contraste", partes: "contraste" }
     env:
-      NAVEGADOR: ${{ inputs.navegador || 'chromium' }}
+      NAVEGADOR: ${{ matrix.navegador }}
       SOLO: ${{ matrix.que.partes }}
+      TROZO: ${{ matrix.que.trozo || '1/1' }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

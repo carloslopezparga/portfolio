@@ -58,6 +58,22 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-ofertas` | con el lector de ofertas nuevo, antes del repaso de accesibilidad y móvil (#53) |
 | `respaldo/portfolio-2026-12-28-dedo` | con lo que se toca más grande, antes de la prueba de los dos idiomas y del repaso de demos y textos (#54) |
 | `respaldo/portfolio-2026-12-28-idiomas` | con todo eso, antes del repaso en los motores de Safari y Firefox (#55) |
+| `respaldo/portfolio-2026-12-28-safari` | con ese repaso, antes de las páginas de PropHero y de la ETSII (#56) |
+| `respaldo/portfolio-2026-12-28-etapas` | con esas dos páginas, antes de pasar los textos de los proyectos a Markdown (#57) |
+| `respaldo/portfolio-2026-12-28-markdown` | con los proyectos en Markdown, antes de las preguntas, las notas, los puestos y «En un minuto» (#58) |
+| `respaldo/portfolio-2026-12-28-textos` | con eso también, antes del perfil, los trabajos, los estudios y las páginas de PropHero y de la ETSII (#59) |
+| `respaldo/portfolio-2026-12-28-perfil` | con todos los textos en Markdown, antes de la demo de eventos y del remate de móvil (#60) |
+| `respaldo/portfolio-2026-12-28-remate` | con la demo de eventos y las direcciones recortadas, antes de que el dossier y la tarjeta se vean en Safari 26 (#62) |
+| `respaldo/portfolio-2026-12-28-safari26` | con ese arreglo y la comprobación en el Safari de verdad, antes de que las capturas se puedan arrastrar (#61) |
+| `respaldo/portfolio-2026-12-28-arrastrar` | con las capturas que se arrastran, antes de la demo de Induforum (#63) |
+| `respaldo/portfolio-2026-12-28-induforum` | con esa demo y las fechas arregladas en Safari, antes de la guía de lo que se comprueba (#64) |
+| `respaldo/portfolio-2026-12-28-comprobar` | con esa guía y el lanzamiento ensayado, antes de poner en la tarjeta el contacto a un tamaño que se pueda tocar (#65) |
+| `respaldo/portfolio-2026-12-28-tarjeta` | con eso en la tarjeta, antes de que el pie de cada página lleve a «Contacto» (#66) |
+| `respaldo/portfolio-2026-12-28-pie` | con eso en el pie, antes de escribir el acento en un solo sitio y de poner las láminas de muestra al día (#67) |
+| `respaldo/portfolio-2026-12-28-acento` | con eso, antes de que una dirección que no existe conteste en su idioma y con salida (#68) |
+| `respaldo/portfolio-2026-12-28-perdido` | con eso, antes de que la web aguante que una demo no se descargue o que el navegador la traduzca (#69) |
+| `respaldo/portfolio-2026-12-28-traducida` | con eso, antes de que los meses de PropHero se cuenten solos, de que copiar funcione también dentro de otras aplicaciones y de que la página de una dirección que no existe salga entera del servidor (#70) |
+| `respaldo/portfolio-2026-12-28-nombres` | con eso, y con los mandos de las demos diciendo su nombre a un lector de pantalla, antes de que un proyecto se pueda quitar borrando su archivo (#71) |
 
 ## Qué toca la v2 de lo que ya había
 
@@ -69,7 +85,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `content/profile.ts` | MotionForge tiene siete formatos, no seis (se añade «Paso a paso») |
 | `public/media/projects/motionforge/formats/` | el clip de ese formato |
 
-Todo lo demás es nuevo y vive aparte: `app/v2/`, `components/v2/`, `content/v2.ts`, `content/projects/`, `content/roles.ts`, `content/notes.ts`, `content/fit.ts`, `content/pieces.ts`, `lib/works.ts`, `lib/fit.ts`, `lib/evidence.ts`, `lib/qr.ts`, `lib/search.ts`, `public/v2/`, `scripts/v2/` y `docs/v2/`.
+Todo lo demás es nuevo y vive aparte: `app/v2/`, `components/v2/`, `contenido/`, `content/v2.ts`, `content/projects/`, `content/roles.ts`, `content/notes.ts`, `content/fit.ts`, `content/pieces.ts`, `lib/works.ts`, `lib/fit.ts`, `lib/evidence.ts`, `lib/qr.ts`, `lib/search.ts`, `public/v2/`, `scripts/v2/` y `docs/v2/`.
 
 ## Y la propuesta anterior de v2
 

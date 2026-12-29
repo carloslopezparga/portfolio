@@ -8,16 +8,18 @@ import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Shots } from "@/components/v2/Shots";
 import { Foot } from "@/components/v2/Foot";
+import { lost } from "@/components/v2/lost";
+import { Printed } from "@/components/v2/Printed";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
-import { FIELDS, PLACES, STATES, work, works } from "@/content/projects";
+import { FIELDS, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { lastChange } from "@/lib/repo";
-import { notePath, problemsPath, SITE_URL, workPath, worksPath } from "@/lib/site";
-import { dates, nextOf, others, stackLabel } from "@/lib/works";
+import { notePath, problemsPath, workPath, worksPath } from "@/lib/site";
+import { chapterFor, dates, nextOf, others, stackLabel } from "@/lib/works";
 
 /** Con el selector que pide la versión de texto: sin él, el iPhone la pinta como un emoji. */
 const ARROW = "\u00a0\u2197\ufe0e";
@@ -29,7 +31,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/v2/[lang]/projects/[id]">): Promise<Metadata> {
   const { lang, id } = await params;
   const w = work(id);
-  if (!w || !hasLocale(lang)) return {};
+  if (!w || !hasLocale(lang)) return lost(lang);
   const title = `${w.name[lang]}. ${profile.name}`;
   const description = w.line[lang];
   const url = workPath(lang, id);
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/project
   };
 }
 
-/** La página de un proyecto. Todo sale de su ficha (content/projects/<id>.ts): lo que la ficha no dice, aquí no sale. */
+/** La página de un proyecto. Todo sale de su ficha (contenido/proyectos/<id>.md): lo que la ficha no dice, aquí no sale. */
 export default async function WorkPage({ params }: PageProps<"/v2/[lang]/projects/[id]">) {
   const { lang, id } = await params;
   const w = work(id);
@@ -52,6 +54,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   const c = v2.work;
   const after = nextOf(w);
   const told = notes.filter((n) => n.work === w.id);
+  const whole = chapterFor(w, lang);
   const all = worksPath(lang);
   const when = dates(w, lang);
   const code = w.links?.find((l) => l.kind === "code")?.url;
@@ -63,10 +66,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
       <Poster id={w.id} />
       <main id="main" className="work">
         {/* solo en papel: de quién es la ficha y dónde está */}
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email} {SITE_URL.replace(/^https?:\/\//, "")}
-          {workPath(lang, w.id)}
-        </p>
+        <Printed path={workPath(lang, w.id)} />
         <section className="open" data-stop={w.id} data-nav="projects">
           <div className="open-in">
             <p className="crumb">
@@ -80,7 +80,7 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
             <dl className="card">
               <div>
                 <dt>{t(c.where)}</dt>
-                <dd>{PLACES[w.place] ? <Link href={`${all}?tema=${w.place}`}>{t(w.where)}</Link> : t(w.where)}</dd>
+                <dd>{whole ? <Link href={whole}>{t(w.where)}</Link> : t(w.where)}</dd>
               </div>
               <div>
                 <dt>{t(c.state)}</dt>

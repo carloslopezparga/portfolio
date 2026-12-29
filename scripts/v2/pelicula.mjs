@@ -1,7 +1,7 @@
 /**
  * Graba «En un minuto» en un vídeo, fotograma a fotograma. El reloj de la página lo lleva el script, así que el resultado no
  * depende de lo rápido que sea el equipo. Salen solo las escenas: sin la cabecera ni los botones, y con el correo y el LinkedIn
- * en la última. Cuando cambien los textos (content/minute.ts), se vuelve a grabar y ya está. No lleva sonido.
+ * en la última. Cuando cambien los textos (contenido/minuto.md), se vuelve a grabar y ya está. No lleva sonido.
  *
  *   npm i --no-save playwright        (no es una dependencia de la web; también hace falta ffmpeg)
  *   npm run build && npx next start -p 3100

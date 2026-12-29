@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { profile } from "@/content/profile";
 import type { L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange } from "@/lib/i18n";
-import { experience } from "@/lib/works";
+import { experience, partPath } from "@/lib/works";
 import { Portrait } from "./Portrait";
 
 /**
@@ -16,8 +17,8 @@ export function Profile({ lang }: { lang: "en" | "es" }) {
   const job = experience.find((e) => e.featured)!;
   const upm = p.education.find((e) => e.featured)!;
   const both = [
-    { id: job.id, what: c.work, name: job.company, role: t(job.role), when: formatRange(job.start, job.end, lang), text: t(job.summary as L), go: "#prophero", more: c.moreWork },
-    { id: upm.id, what: c.studies, name: upm.short, role: t(upm.degree), when: formatRange(upm.start, upm.end, lang), text: `${t(v2.education.honours)} ${t(v2.education.exchange)}`, go: "#education", more: c.moreStudies },
+    { id: job.id, what: c.work, name: job.company, role: t(job.role), when: formatRange(job.start, job.end, lang), text: t(job.summary as L), go: partPath(job.id, lang), more: c.moreWork },
+    { id: upm.id, what: c.studies, name: upm.short, role: t(upm.degree), when: formatRange(upm.start, upm.end, lang), text: `${t(v2.education.honours)} ${t(v2.education.exchange)}`, go: partPath(upm.id, lang), more: c.moreStudies },
   ];
   return (
     <section className="paper about-me" id="profile" data-nav="profile" data-cover="">
@@ -37,7 +38,7 @@ export function Profile({ lang }: { lang: "en" | "es" }) {
                 {x.role} <span>{x.when}</span>
               </p>
               <p>{x.text}</p>
-              <a href={x.go}>{t(x.more)}</a>
+              <Link href={x.go}>{t(x.more)}</Link>
             </article>
           ))}
         </div>

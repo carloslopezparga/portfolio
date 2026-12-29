@@ -10,6 +10,9 @@ export type State = "live" | "review" | "ready" | "open" | "building" | "researc
 /** De qué va el problema que resuelve: los grupos de la página de los problemas (content/problems.ts). */
 export type Area = "repeat" | "money" | "track" | "explain" | "decide";
 
+/** En qué parte del trabajo entra, en la página de su etapa (content/chapters.ts). En PropHero, de captar a dirigir; en la ETSII, qué tipo de encargo fue. */
+export type Leg = "find" | "renovate" | "sell" | "collect" | "run" | "plant" | "research" | "part";
+
 /** Un punto con título: un paso de «Cómo funciona» o una decisión. */
 export interface Point {
   name: L;
@@ -26,8 +29,8 @@ export interface Shot {
 }
 
 /**
- * La ficha de un proyecto. Con ella se montan solas la galería, los filtros, la página del proyecto, los enlaces desde la
- * experiencia y las herramientas, y lo que sabe el agente. Para añadir uno: docs/v2/PROYECTOS.md.
+ * La ficha de un proyecto. Se escribe en contenido/proyectos/<id>.md (la guía, en contenido/README.md), y con ella se montan solas
+ * la galería, los filtros, la página del proyecto, los enlaces desde la experiencia y las herramientas, y lo que sabe el agente.
  *
  * Regla de la casa: solo datos comprobables. Lo que no se sabe no se pone; lo que no funciona todavía, se dice en `limits`.
  */
@@ -41,6 +44,8 @@ export interface Work {
   /** Dónde, tal como se lee: «PropHero», «Proyecto propio», «TFG en la ETSII-UPM». */
   where: L;
   fields: Field[];
+  /** Con él, sale en la página de su etapa: /es/v2/trayectoria/prophero o /etsii-upm. */
+  leg?: Leg;
   state: State;
   /** Mes en que empezó y, si terminó, en que terminó. Si no se sabe, se deja fuera. */
   from?: DateISO;
@@ -84,4 +89,7 @@ export interface Work {
   demo?: DemoId;
 }
 
-export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events" | "arbitrage" | "queue" | "days" | "control" | "edge" | "paths" | "guard" | "stall" | "merge";
+/** Como sale de contenido/proyectos: las herramientas, por su nombre. */
+export type RawWork = Omit<Work, "stack"> & { stack: string[] };
+
+export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events" | "arbitrage" | "queue" | "days" | "control" | "edge" | "paths" | "guard" | "stall" | "merge" | "margin" | "reach";

@@ -15,17 +15,19 @@ import type { HOME } from "@/components/v2/stops";
 import { Studies } from "@/components/v2/Studies";
 import { TileItem } from "@/components/v2/Tile";
 import { Years } from "@/components/v2/Years";
+import { story } from "@/content/chapters";
 import { minute } from "@/content/minute";
 import { notes } from "@/content/notes";
 import { pieces } from "@/content/pieces";
 import { profile } from "@/content/profile";
-import { SHOWN, STATES, works } from "@/content/projects";
+import { SHOWN, STATES, work, works } from "@/content/projects";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { inWords } from "@/content/words";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { cvPath, labPath, minutePath, notePath, workPath, worksPath } from "@/lib/site";
-import { experience, facts, madeAt, tiles, uses } from "@/lib/works";
+import { chapterAt, demos, experience, facts, madeAt, partPath, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
 /** Cada trabajo y su engranaje. */
@@ -70,8 +72,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   // cada cifra lleva a donde se explica
   const four = facts(lang);
   const lead: { n: string; text: string; href: string }[] = [
-    { ...four.payouts, href: workPath(lang, "payout-system") },
-    { ...four.tools, href: `${all}?tema=prophero` },
+    { ...four.payouts, href: work("payout-system") ? workPath(lang, "payout-system") : "#classy" },
+    ...(four.tools ? [{ ...four.tools, href: partPath("prophero", lang) }] : []),
     { ...four.events, href: "#lalala" },
     { ...four.honours, href: "#education" },
   ];
@@ -126,7 +128,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
         {JOBS.map(([id, stop]) => {
           const e = job(id);
           const mine = madeAt(id);
-          const rest = mine.length - FEW;
+          const told = chapterAt(id, lang);
           // con muchos proyectos enlazados, la lista ya cuenta lo que dirían los demás puntos
           const points = e.bullets.filter(has).slice(0, mine.length > 2 ? 1 : undefined);
           return (
@@ -149,11 +151,21 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                   ))}
                 </ul>
               )}
+              {e.demo ? (
+                <div className="made made-demo">
+                  <h4>{t(v2.lab.job)}</h4>
+                  <ul>
+                    <li>
+                      <Link href={`${labPath(lang)}?pieza=${e.demo}`}>{t(pieces[e.demo])}</Link> <span>{t(v2.lab.demo)}</span>
+                    </li>
+                  </ul>
+                </div>
+              ) : null}
               {mine.length ? (
                 <div className="made">
                   <h4>{t(P.here)}</h4>
                   <ul>
-                    {mine.slice(0, rest > 1 ? FEW : undefined).map((w) => (
+                    {mine.slice(0, told ? FEW : undefined).map((w) => (
                       <li key={w.id}>
                         <Link href={workPath(lang, w.id)} data-figure={w.id}>
                           {t(w.name)}
@@ -161,12 +173,12 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                         <span>{t(STATES[w.state])}</span>
                       </li>
                     ))}
-                    {rest > 1 ? (
-                      <li>
-                        <Link href={`${all}?tema=${id}`}>{t(P.moreHere).replace("{n}", String(rest))}</Link>
-                      </li>
-                    ) : null}
                   </ul>
+                  {told ? (
+                    <Link href={told} className="made-all">
+                      {t(story.more.prophero).replace("{n}", inWords(mine.length, lang))}
+                    </Link>
+                  ) : null}
                 </div>
               ) : null}
             </Act>
@@ -181,7 +193,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           <header>
             <h2>{t(P.title)}</h2>
             <p>
-              {t(P.few)} <Link href={labPath(lang)}>{t(v2.lab.all).replace("{n}", String(Object.keys(pieces).length))}</Link>
+              {t(P.few)} <Link href={labPath(lang)}>{t(v2.lab.all).replace("{n}", String(demos(lang).length))}</Link>
             </p>
           </header>
           <ul className="wall">

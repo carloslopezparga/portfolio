@@ -6,7 +6,7 @@ import { Foot } from "@/components/v2/Foot";
 import { RecordLeaf, webOf, WorkLeaf } from "@/components/v2/Leaf";
 import { PageIn } from "@/components/v2/page";
 import { profile } from "@/content/profile";
-import { work, works } from "@/content/projects";
+import { figureOf, works } from "@/content/projects";
 import { roles } from "@/content/roles";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/dossier
   const title = `${profile.name}. ${c.name[lang]}`;
   const description = c.lead[lang];
   const url = dossierPath(lang);
-  const images = [{ url: `/v2/og/dossier-${lang}.jpg`, width: 1200, height: 630, alt: work("weekly-report")!.figure[lang] }];
+  const images = [{ url: `/v2/og/dossier-${lang}.jpg`, width: 1200, height: 630, alt: figureOf("weekly-report")[lang] }];
   return {
     title,
     description,
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/dossier
   };
 }
 
-/** Cuántos lleva la selección de entrada: los primeros de content/projects/index.ts. */
+/** Cuántos lleva la selección de entrada: los primeros de contenido/proyectos. */
 const FIRST = 6;
 
 /** Los proyectos en un PDF: se eligen, se ven en hojas A4 y se guardan desde el diálogo de imprimir. */

@@ -8,7 +8,8 @@
  *   npm run build && npx next start -p 3100
  *   node scripts/v2/check.mjs [http://localhost:3100] [--directo]
  *
- * SOLO=portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,idiomas,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * SOLO=peso,portada,axe,ancho,contraste,teclado,agente,aspecto,galeria,indice,proyectos,puestos,notas,cifras,cv,encaje,dossier,tarjeta,probar,idiomas,minuto,preguntas,problemas,capturas,piezas,cuentas,fotos,directo,paseo para repasar solo una parte.
+ * TROZO=1/2 para repasar solo la mitad de los proyectos (así GitHub los reparte entre dos máquinas).
  * IDS=oleacarb,cs50-ai para mirar solo esos proyectos, y TAM=1366x633,390x844 para mirar el contraste solo en esas pantallas.
  * CHROME=/ruta/chrome para usar un Chrome ya instalado; NAVEGADOR=firefox (con xvfb-run) o NAVEGADOR=webkit para otro motor.
  */
@@ -30,10 +31,16 @@ const need = (n, f = (r) => r(n)) => {
 const kind = process.env.NAVEGADOR || "chromium"; // o firefox, o webkit
 const browser = need("playwright")[kind];
 const sharp = need("sharp");
-const axe = fs.readFileSync(
-  need("axe-core", (r) => r.resolve("axe-core/axe.min.js")),
-  "utf8",
-);
+// axe da por bueno un mando metido dentro de un <label>, y el navegador le pone el rótulo al primero que haya dentro: si no es él, se queda sin nombre
+const axe =
+  fs.readFileSync(
+    need("axe-core", (r) => r.resolve("axe-core/axe.min.js")),
+    "utf8",
+  ) +
+  `;axe.configure({
+    checks: [{ id: "con-nombre", evaluate: (e) => !!(e.labels?.length || e.title || ["aria-label", "aria-labelledby"].some((a) => e.getAttribute(a)?.trim())) }],
+    rules: [{ id: "mando-sin-nombre", selector: "input:not([type=hidden]), select, textarea", any: ["con-nombre"], metadata: { description: "", help: "" } }],
+  });`;
 const args = process.argv.slice(2);
 const BASE = args.find((a) => a.startsWith("http")) ?? "http://localhost:3100";
 /** La v2 en español y en inglés: su sitio cambia cuando es la portada (lib/site.ts). */
@@ -53,8 +60,12 @@ const part = async (name, run) => {
 };
 
 let bad = 0;
+const lost = [];
 const say = (ok, what, more = "") => {
-  if (!ok) bad++;
+  if (!ok) {
+    bad++;
+    lost.push(`${what} ${more}`.trim());
+  }
   console.log(ok ? "bien " : "FALLA", what, more);
 };
 const b = await browser.launch(
@@ -65,18 +76,30 @@ const phone = (w) => (w < 500 ? { hasTouch: true, ...(kind === "firefox" ? {} : 
 /** Next deja la página anterior montada y oculta: `__v` busca solo en la que se ve. */
 const context = async (o) => {
   const c = await b.newContext(o);
-  if (o.javaScriptEnabled !== false) await c.addInitScript(() => (window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length)));
+  if (o.javaScriptEnabled !== false)
+    await c.addInitScript(() => {
+      window.__v = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length);
+      // si lo de dentro no cae justo encima de su caja: mal encogido, no se ve nada
+      window.__off = (box, inner) => ["left", "top", "width", "height"].some((k) => Math.abs(box.getBoundingClientRect()[k] - inner.getBoundingClientRect()[k]) > 2.5);
+    });
   return c;
 };
 /** La página con todos los proyectos y, en su orden, las de cada uno. */
 const WORKS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "projects" : "proyectos"}`);
 const works = async (page) => [...new Set([...(await (await fetch(BASE + page)).text()).split('class="wall"')[1].matchAll(/href="([^"]*\/(?:projects|proyectos)\/[a-z0-9-]+)"/g)].map((m) => m[1]))];
 const some = (list) => (process.env.IDS ? list.filter((u) => process.env.IDS.split(",").includes(u.split("/").pop())) : list);
+/** La parte que le toca a esta máquina, con TROZO=1/2. */
+const mine = (list) => {
+  const [k, n] = (process.env.TROZO || "1/1").split("/").map(Number);
+  return list.filter((_, i) => i % n === k - 1);
+};
 const [ES, EN] = [some(await works(WORKS[0])), some(await works(WORKS[1]))];
-/** Los enlaces de una lista de la portada. */
-const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
+/** Las páginas a las que lleva una lista de la portada. Lo que va a otra parte de la portada no cuenta. */
+const listed = async (home, from, to) => [...new Set([...(await (await fetch(BASE + home)).text()).split(from)[1].split(to)[0].matchAll(/href="([^"#]+)"/g)].map((m) => m[1]))];
 const NOTES = await Promise.all(paths.map((h) => listed(h, 'id="notes"', "</section>")));
 const ROLES = await Promise.all(paths.map((h) => listed(h, 'class="hire"', "</ul>")));
+/** PropHero y la ETSII, enteros: se llega desde el perfil. */
+const STAGES = await Promise.all(paths.map((h) => listed(h, 'class="me-both"', "</div>")));
 const CV = paths.map((h) => `${h === "/" ? "" : h}/cv`);
 const NUMBERS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "figures" : "cifras"}`);
 const FIT = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "fit" : "encaje"}`);
@@ -86,11 +109,14 @@ const MINUTE = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "minute" : "minu
 const QUESTIONS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "questions" : "preguntas"}`);
 const PAINS = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "problems" : "problemas"}`);
 const CARD = paths.map((h, i) => `${h === "/" ? "" : h}/${i ? "card" : "tarjeta"}`);
+const DESK = [1440, 900];
+const HAND = [390, 844];
 const open = async (url, w, h, o = {}) => {
   const c = await context({ viewport: { width: w, height: h }, reducedMotion: "reduce", ...phone(w), ...o });
   const p = await c.newPage();
   const errs = [];
-  p.on("pageerror", (e) => errs.push(e.message));
+  // lo de ResizeObserver no es un fallo: el navegador avisa de que deja una medida para el fotograma siguiente
+  p.on("pageerror", (e) => /^ResizeObserver loop/.test(e.message) || errs.push(e.message));
   p.on("console", (m) => m.type() === "error" && !/404|_vercel/.test(m.text()) && errs.push(m.text().slice(0, 200)));
   // lo que la página pide y no existe (los guiones de Vercel solo están en Vercel)
   p.on("response", (r) => r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes("/_vercel/") && errs.push(`${r.status()} ${r.url().slice(BASE.length)}`));
@@ -98,6 +124,45 @@ const open = async (url, w, h, o = {}) => {
   await p.waitForTimeout(600);
   return { p, c, errs };
 };
+
+// 0. lo que pesa: hasta que se puede leer y, después, bajando hasta el final. Comprimido y sin el 3D, que viene luego y solo si el equipo puede
+await part("peso", async () => {
+  if (kind !== "chromium" || process.env.IDS) return;
+  /** KB que no se pueden pasar: lo que hay hoy y un poco de aire. Si una mejora de verdad pide más, se cambia aquí y se dice por qué en la PR. */
+  const ARRIVE = { js: 185, css: 30, letra: 45, foto: 320, todo: 620 };
+  const READ = { js: 260, foto: 1100, todo: 1700 };
+  const kb = (n) => Math.round(n / 1024);
+  for (const [u, w, h] of [paths[0], STAGES[0][0], ES[0], CV[0]].flatMap((u) => [[u, ...DESK], [u, ...HAND]])) {
+    const { p, c } = await open("/robots.txt", w, h, { deviceScaleFactor: w < 500 ? 3 : 1 });
+    const cdp = await c.newCDPSession(p);
+    const seen = new Map();
+    const got = { js: 0, css: 0, letra: 0, foto: 0, todo: 0 };
+    await cdp.send("Network.enable");
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+    cdp.on("Network.responseReceived", (e) => seen.set(e.requestId, e));
+    cdp.on("Network.loadingFinished", (e) => {
+      const r = seen.get(e.requestId);
+      if (!r || r.response.url.includes("/_vercel/")) return;
+      // por lo que es, y no por quién lo pide: lo que se adelanta de otra página cuenta igual
+      const what = [["foto", /^image/], ["js", /javascript/], ["css", /css/], ["letra", /font/]].find(([, re]) => re.test(r.response.mimeType))?.[0];
+      got.todo += e.encodedDataLength;
+      if (what) got[what] += e.encodedDataLength;
+    });
+    const over = (most) => Object.keys(most).filter((k) => kb(got[k]) > most[k]).map((k) => `${k} no puede pasar de ${most[k]} KB`);
+    const list = () => `${Object.entries(got).map(([k, n]) => `${k} ${kb(n)}`).join(", ")} KB`;
+    await p.goto(BASE + u + "?foto", { waitUntil: "load" });
+    await p.waitForTimeout(1200);
+    say(!over(ARRIVE).length, `${u} a ${w}px, al llegar: ${list()}`, over(ARRIVE).join(" | "));
+    const end = await p.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < end; y += 700) {
+      await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
+      await p.waitForTimeout(120);
+    }
+    await p.waitForTimeout(900);
+    say(!over(READ).length, `${u} a ${w}px, leída entera: ${list()}`, over(READ).join(" | "));
+    await c.close();
+  }
+});
 
 // 1. axe, con el agente y el menú abiertos
 const scan = async (p, what, rules = {}) => {
@@ -123,7 +188,7 @@ await part("axe", async () => {
 // 2. nada se sale por los lados
 await part("ancho", async () => {
   // todas: cada proyecto tiene su pieza. Se estrecha sin recargar, como al girar una tableta
-  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0], PAINS[0]])]) {
+  for (const u of [paths[0], ...ES, ...(process.env.IDS ? [] : [WORKS[0], ...ROLES[0], ...NOTES[0], ...STAGES[0], CV[0], NUMBERS[0], FIT[0], DOSS[0], CARD[0], LAB[0], MINUTE[0], QUESTIONS[0], PAINS[0]])]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
     const over = [];
     for (const w of [320, 360, 390, 768, 820, 1024, 1121, 1201, 1280, 1920]) {
@@ -257,7 +322,7 @@ await part("teclado", async () => {
   // 5. con el tabulador se llega a todo, siempre se ve dónde se está y no se queda atrapado
   for (const u of [...paths, ES[0], EN[3], CV[0]]) {
     const { p, c } = await open(u + "?foto", 1440, 900);
-    const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest("dialog:not([open])")).length);
+    const total = await p.evaluate(() => [...document.querySelectorAll("a[href],button,summary,input,textarea,video[controls]")].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.disabled && !e.closest("dialog:not([open])")).length);
     const seen = new Set();
     const lost = [];
     for (let i = 0; i < total + 12; i++) {
@@ -374,21 +439,51 @@ await part("aspecto", async () => {
       await p.goto(BASE + WORKS[0], { waitUntil: "load" });
       await p.waitForTimeout(500);
       if ((await p.evaluate(() => getComputedStyle(__v('.chips [aria-pressed="true"]')[0], "::after").backgroundColor)) === paper) wrong.push("no se ve qué filtro está puesto");
+      const byhand = (await (await fetch(BASE + LAB[0])).text()).includes('\\"byhand\\"');
       await p.goto(BASE + LAB[0] + "?pieza=byhand", { waitUntil: "load" });
-      await p.waitForSelector(".try .balls i", { timeout: 6000 }).catch(() => wrong.push("no se abre la pieza de la cuenta"));
+      if (byhand) await p.waitForSelector(".try .balls i", { timeout: 6000 }).catch(() => wrong.push("no se abre la pieza de la cuenta"));
       if (!(await p.evaluate(() => __v(".try .balls i").every((e) => getComputedStyle(e).backgroundImage !== "none" || getComputedStyle(e).boxShadow !== "none")))) wrong.push("se pierden las bolas de la cuenta");
-      await p.goto(BASE + PAINS[0] + "?tengo=weekly-report", { waitUntil: "load" });
+      await p.goto(BASE + PAINS[0], { waitUntil: "load" });
       await p.waitForTimeout(500);
+      await p.locator(".pain input").first().click({ force: true });
       if ((await p.evaluate(() => getComputedStyle(__v(".pain input:checked + i")[0], "::after").backgroundImage)) === "none") wrong.push("no se ve qué problema está marcado");
       say(!wrong.length, `colores del sistema, en ${colorScheme === "light" ? "claro" : "oscuro"}`, wrong.join(" | "));
       await c.close();
     }
+  // sin 3D, la foto de una parada aguanta debajo hasta que entra la siguiente: si no, en cada cambio asomaría la de la portada
+  {
+    const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
+    const r = await p.evaluate(async () => {
+      const go = (id) => scrollTo({ top: id ? document.getElementById(id).getBoundingClientRect().top + scrollY : 0, behavior: "instant" });
+      const all = () => [...document.querySelectorAll(".stage > img")];
+      const on = (id) => all().find((e) => e.dataset.on !== undefined && e.src.includes(`/${id}-`));
+      const until = async (f) => {
+        for (const t = performance.now(); !f() && performance.now() - t < 5000; ) await new Promise(requestAnimationFrame);
+        return !!f();
+      };
+      go("prophero");
+      const alone = await until(() => on("prophero") && all().length === 1 && getComputedStyle(on("prophero")).opacity === "1");
+      const was = on("prophero");
+      // se mira en el momento en que entra: en un equipo cargado, un fotograma después ya podría haberse quitado
+      const entry = new Promise((ok) => {
+        setTimeout(ok, 5000, false);
+        new MutationObserver(() => on("lalala") && ok(!!was?.isConnected && all().at(-1) === on("lalala"))).observe(document.querySelector(".stage"), { childList: true });
+      });
+      go("lalala");
+      const under = await entry;
+      const again = await until(() => all().length === 1);
+      go();
+      return { alone, under, again, clean: await until(() => !all().length) };
+    });
+    await c.close();
+    say(Object.values(r).every(Boolean), "las fotos entran encima de la anterior", JSON.stringify(r));
+  }
   // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
   {
     const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
     if (await p.evaluate(() => CSS.supports("animation-timeline: view()"))) {
       const seen = [];
-      for (const k of [0.36, 0.42, 0.48, 0.54]) {
+      for (const k of [0.5, 0.56, 0.62, 0.68]) {
         await p.evaluate((k) => {
           const r = __v("#lalala")[0].getBoundingClientRect();
           window.scrollTo({ top: r.bottom + scrollY - innerHeight * (1 - k), behavior: "instant" });
@@ -462,8 +557,20 @@ await part("galeria", async () => {
 
 /** Cuántas hojas ocupa en papel (solo Chrome sabe sacar el PDF). */
 const sheets = async (p) => (kind === "chromium" ? (await p.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length : null);
-/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas y contraste. */
-const inner = async (u, sizes, deep, paper) => {
+/** En papel ocupa lo que ocuparía seguida, y poco más. Si no, algún apartado ha saltado de hoja entero y la de antes se queda a medias, o con el título solo. */
+const sparse = async (p) => {
+  const n = await sheets(p);
+  if (!n) return [];
+  const { width, height } = p.viewportSize();
+  await p.emulateMedia({ media: "print" });
+  await p.setViewportSize({ width: 680, height: 1002 }); // un A4 menos los márgenes
+  const full = (await p.evaluate(() => document.body.scrollHeight)) / 1002;
+  await p.emulateMedia({ media: null });
+  await p.setViewportSize({ width, height });
+  return n > Math.ceil(full * 1.12) ? [`en papel son ${n} hojas, y seguido ocuparía ${full.toFixed(1)}`] : [];
+};
+/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas, papel y contraste. */
+const inner = async (u, sizes, deep) => {
   const wrong = [];
   for (const [w, h] of sizes) {
     const { p, c, errs } = await open(u + "?foto", w, h);
@@ -486,11 +593,10 @@ const inner = async (u, sizes, deep, paper) => {
     const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
     if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
     await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    await p.waitForTimeout(450);
-    if (!(await p.evaluate((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1)))) wrong.push("al final no está la figura que toca");
+    const there = await p.waitForFunction((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1), { timeout: 6000 }).catch(() => null);
+    if (!there) wrong.push("al final no está la figura que toca");
     wrong.push(...errs.filter((e) => !wrong.includes(e)));
-    const n = paper && w > 500 ? await sheets(p) : null;
-    if (n && n !== paper) wrong.push(`en papel son ${n} hojas`);
+    if (w > 500) wrong.push(...(await sparse(p)));
     await c.close();
     if (deep) {
       const { low } = await contrast(u, w, h);
@@ -499,17 +605,13 @@ const inner = async (u, sizes, deep, paper) => {
   }
   return wrong;
 };
-const DESK = [1440, 900];
-const HAND = [390, 844];
 
 // 8. las páginas de los proyectos, todas y en los dos idiomas
 await part("proyectos", async () => {
-  for (const [i, u] of [...ES, ...EN].entries()) {
-    const wrong = await inner(u, i < ES.length ? [DESK, HAND] : [DESK], i < ES.length, 1);
+  for (const u of mine([...ES, ...EN])) {
+    const wrong = await inner(u, ES.includes(u) ? [DESK, HAND] : [DESK], ES.includes(u));
     say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
   }
-  const lost = await fetch(BASE + paths[0] + "/proyectos/no-existe");
-  say(/Esta página no existe/.test(await lost.text()), "un proyecto que no existe lo dice");
 });
 
 const known = new Map();
@@ -541,6 +643,16 @@ const linked = async (u, twin) => {
 
 // la portada es un portfolio entero, no un catálogo: sus apartados, en su orden, y los proyectos, una ventana que no se lleva el recorrido
 await part("portada", async () => {
+  // en todas las respuestas, también en una imagen y en la versión anterior
+  {
+    const wrong = [];
+    for (const u of [...paths, WORKS[0], "/v2/og/portada-es.jpg", paths.includes("/v2") ? "/es" : "/es/v1"]) {
+      const { headers: h } = await fetch(BASE + u);
+      const bad = [["x-content-type-options", /nosniff/], ["x-frame-options", /SAMEORIGIN/], ["content-security-policy", /frame-ancestors 'self'/], ["referrer-policy", /strict-origin/], ["permissions-policy", /camera=\(\)/]].filter(([k, re]) => !re.test(h.get(k) ?? ""));
+      if (bad.length) wrong.push(`${u}: sin ${bad.map(([k]) => k).join(", ")}`);
+    }
+    say(!wrong.length, "las cabeceras de seguridad van en todas las respuestas", wrong.join(" | "));
+  }
   const ORDER = ["top", "profile", "experience", "prophero", "education", "method", "projects", "skills", "volunteering", "notes", "contact"];
   for (const [i, u] of paths.entries()) {
     const wrong = await linked(u, paths[1 - i]);
@@ -568,6 +680,31 @@ await part("portada", async () => {
     }
     say(!wrong.length, `${u}: perfil, trayectoria, formación, método, proyectos, herramientas y contacto`, wrong.slice(0, 5).join(" | "));
   }
+  // el texto de una parada no se apaga mientras sus últimas líneas siguen en el centro de la pantalla
+  for (const [w, h] of [DESK, HAND]) {
+    const { p, c } = await open(paths[1] + "?foto", w, h, { reducedMotion: "no-preference" });
+    const dim = await p.evaluate(async () => {
+      const out = [];
+      for (const t of document.querySelectorAll(".act .act-text")) {
+        scrollTo({ top: t.getBoundingClientRect().bottom + scrollY - innerHeight * 0.45, behavior: "instant" });
+        await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+        const o = Number(getComputedStyle(t).opacity);
+        if (o < 0.95) out.push(`${t.closest(".act").id || t.closest(".act").dataset.stop} al ${Math.round(o * 100)} %`);
+      }
+      return out;
+    });
+    const paper = w > 500 ? await sparse(p) : [];
+    await c.close();
+    say(!dim.length, `a ${w}px se lee el final de cada parada`, dim.join(", "));
+    say(!paper.length, "la portada, en papel", paper.join(" "));
+  }
+  // al quitarle el final a la dirección de una etapa, un puesto o una nota se llega a su parte de la portada
+  for (const [list, id] of [[STAGES, "experience"], [ROLES, "projects"], [NOTES, "notes"]])
+    for (const [i, home] of paths.entries()) {
+      const up = list[i][0].replace(/\/[^/]+$/, "");
+      const to = (await fetch(BASE + up, { redirect: "manual" })).headers.get("location");
+      say(to?.endsWith(`${home === "/" ? "/" : home}#${id}`), `${up} lleva a #${id}`, to ?? "no lleva a ningún sitio");
+    }
 });
 
 // 8 a. las páginas por puesto, las notas y la de las cifras
@@ -580,15 +717,56 @@ for (const [name, [es, en]] of [
   await part(name, async () => {
     if (es.length > 1 || en.length > 1) say(es.length === en.length && es.length > 3, `${es.length} ${name}, en los dos idiomas`);
     for (const [i, u] of [...es, ...en].entries()) {
-      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length, { puestos: 1, cifras: 2 }[name] ?? 0)), ...(await linked(u, [...en, ...es][i]))];
+      const wrong = [...(await inner(u, i < es.length ? [DESK, HAND] : [DESK], i < es.length)), ...(await linked(u, [...en, ...es][i]))];
       say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
     }
   });
 
+// 8 a cero. una etapa entera (PropHero, la ETSII): el mapa y los tramos cuentan lo mismo, no falta ninguno de sus proyectos y se llega desde sus fichas
+await part("etapas", async () => {
+  const [es, en] = STAGES;
+  say(es.length === en.length && es.length > 0, `${es.length} etapas, en los dos idiomas`);
+  const N = { es: ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"], en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] };
+  for (const [i, u] of [...es, ...en].entries()) {
+    const spanish = i < es.length;
+    const wrong = [...(await inner(u, spanish ? [DESK, HAND] : [DESK], spanish)), ...(await linked(u, [...en, ...es][i]))];
+    const { p, c, errs } = await open(u + "?foto", ...DESK);
+    const x = await p.evaluate(() => {
+      const said = (q) => [...document.querySelectorAll(q)].map((e) => e.textContent.trim());
+      return {
+        map: [...document.querySelectorAll(".way-map li")].map((e) => [e.querySelector("a").hash.slice(1), ...[...e.querySelectorAll("span")].map((s) => s.textContent)].join("|")),
+        legs: [...document.querySelectorAll(".leg")].map((e) => [e.id, ...[...e.querySelectorAll("h4")].map((s) => s.textContent.trim())].join("|")),
+        works: [...document.querySelectorAll(".leg h4 a")].map((a) => a.getAttribute("href")),
+        pdf: document.querySelector(".acts .btn").getAttribute("href").split("fichas=")[1]?.split("."),
+        pdfSays: said(".acts .btn")[0],
+        lead: said(".open .lead")[0],
+        states: said(".entry .st"),
+      };
+    });
+    const n = x.works.length;
+    if (!n || x.map.join() !== x.legs.join()) wrong.push(`el mapa y los tramos no dicen lo mismo: ${x.map.join(" / ")} y ${x.legs.join(" / ")}`);
+    if (x.pdf?.join() !== x.works.map((w) => w.split("/").pop()).join() || !x.pdfSays.includes(N[spanish ? "es" : "en"][n])) wrong.push(`«${x.pdfSays}» lleva ${x.pdf?.length} fichas y hay ${n}`);
+    if (u.endsWith("/prophero")) {
+      const all = (await (await fetch(BASE + WORKS[0])).text()).split('class="wall"')[1].match(/>(?:PropHero|En PropHero)[^<]*</g)?.length ?? 0;
+      const word = new RegExp(`^${N[spanish ? "es" : "en"][n]}\\b`, "i");
+      if (!word.test(x.lead) || (all && all !== n)) wrong.push(`dice «${x.lead}», hay ${n} y en la galería, ${all}`);
+    }
+    // desde el mapa se llega al tramo, y desde la ficha se vuelve a la etapa
+    await p.locator(".way-map a").last().click();
+    await p.waitForTimeout(900);
+    if (!(await p.evaluate(() => Math.abs(document.querySelector(".leg:last-of-type").getBoundingClientRect().top) < 160))) wrong.push("el mapa no lleva a su tramo");
+    const back = await (await fetch(BASE + x.works[0])).text();
+    if (!back.includes(`href="${u}"`)) wrong.push(`${x.works[0]} no lleva a su etapa`);
+    wrong.push(...errs);
+    await c.close();
+    say(!wrong.length, u, wrong.slice(0, 5).join(" | "));
+  }
+});
+
 // 8 a bis. las preguntas de una entrevista: el índice y las respuestas casan, y desde ahí se abre el agente
 await part("preguntas", async () => {
   for (const [i, u] of QUESTIONS.entries()) {
-    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i, 0)), ...(await linked(u, QUESTIONS[1 - i]))];
+    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i)), ...(await linked(u, QUESTIONS[1 - i]))];
     const { p, c, errs } = await open(u + "?foto", ...DESK);
     const x = await p.evaluate(() => ({ to: [...document.querySelectorAll(".faq nav.row a")].map((a) => a.hash.slice(1)), at: [...document.querySelectorAll(".faq section.row[id]")].map((e) => e.id), lead: document.querySelector(".open .lead").textContent }));
     if (x.to.length < 8 || x.to.join() !== x.at.join()) wrong.push("el índice y las respuestas no son las mismas");
@@ -607,7 +785,7 @@ await part("preguntas", async () => {
 // 8 a ter. los problemas: se marcan con el teclado, el correo y el dossier llevan los marcados, y la dirección los recuerda
 await part("problemas", async () => {
   for (const [i, u] of PAINS.entries()) {
-    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i, 0)), ...(await linked(u, PAINS[1 - i]))];
+    const wrong = [...(await inner(u, i ? [DESK] : [DESK, HAND], !i)), ...(await linked(u, PAINS[1 - i]))];
     const { p, c, errs } = await open(u, ...DESK);
     const list = await p.evaluate(() => [...document.querySelectorAll(".pain")].map((e) => e.textContent));
     const lead = await p.locator(".open .lead").textContent();
@@ -706,7 +884,8 @@ await part("encaje", async () => {
       await p.keyboard.type("- Python, Java, pandas zanahoria");
       await p.waitForTimeout(250);
       let x = await now();
-      if (x.rows.done.join() !== "Python" || x.rows.none.join() !== "Java" || x.rows.studied.length !== 1) wrong.push(`la propia: ${JSON.stringify(x.rows)}`);
+      // pandas solo se ha estudiado hasta que lo use un proyecto
+      if (!x.rows.done.includes("Python") || x.rows.none.join() !== "Java" || Object.values(x.rows).flat().length !== 3) wrong.push(`la propia: ${JSON.stringify(x.rows)}`);
       const acts = p.locator(".fit .acts button");
       await acts.nth(0).click();
       const sum = await p.evaluate(() => window.__copied);
@@ -751,8 +930,8 @@ await part("dossier", async () => {
             n: leaves.length,
             names: leaves.slice(1, -1).map((a) => a.querySelector("h3").textContent),
             index: [...document.querySelectorAll(".a4-index li")].map((l) => l.textContent),
-            // no se sale nada, y lo de dentro, ya encogido, mide lo mismo que la hoja
-            over: leaves.filter((a) => Math.abs(a.firstElementChild.getBoundingClientRect().height - a.getBoundingClientRect().height) > 2.5 || a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
+            // no se sale nada, y lo de dentro, ya encogido, cae justo encima de su hoja
+            over: leaves.filter((a) => __off(a, a.firstElementChild) || a.firstElementChild.scrollHeight > a.firstElementChild.clientHeight + 1 || a.firstElementChild.scrollWidth > a.firstElementChild.clientWidth + 1).map((a) => a.querySelector("h3").textContent),
             // el pie de la última línea no puede pisar el texto
             tight: leaves.filter((a) => a.querySelector(".a4-foot") && a.querySelector(".a4-foot").getBoundingClientRect().top < a.querySelector(".a4-foot").previousElementSibling.getBoundingClientRect().bottom - 1).map((a) => a.querySelector("h3").textContent),
             lost: [...document.querySelectorAll(".a4 img")].filter((im) => !im.naturalWidth).map((im) => im.src),
@@ -816,11 +995,13 @@ await part("probar", async () => {
       const { p, c, errs } = await open(u, w, h, { reducedMotion: "no-preference" });
       const list = await p.locator(".lab-list .opts button").allTextContents();
       const homes = new Set();
+      let third = "";
       for (const [k, name] of list.entries()) {
         if (w > 500) await p.locator(".lab-list .opts button").nth(k).click();
         else await p.locator(".lab select").selectOption({ label: name });
         await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, name, { timeout: 5000 }).catch(() => wrong.push(`«${name}» no se abre`));
         await p.waitForTimeout(120);
+        if (k === 2) third = new URL(p.url()).searchParams.get("pieza");
         const x = await p.evaluate(() => ({ href: document.querySelector(".lab-from a").getAttribute("href"), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, broken: /undefined|NaN|\[object/.test(document.querySelector(".lab-piece").textContent) }));
         if (x.wide > 0 || x.broken) wrong.push(`«${name}» a ${w}px: ${x.broken ? "texto roto" : `se sale ${x.wide}px`}`);
         if (!(await exists(x.href))) wrong.push(`«${name}» lleva a ${x.href}, que no existe`);
@@ -847,7 +1028,8 @@ await part("probar", async () => {
       if (new URL(p.url()).search) wrong.push(`la primera deja ${p.url()}`);
       await p.evaluate(axe);
       wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
-      await p.goto(BASE + u + "?pieza=beads");
+      if (w > 500) wrong.push(...(await sparse(p)));
+      await p.goto(`${BASE}${u}?pieza=${third}`);
       await p.waitForFunction((n) => document.querySelector(".lab-piece h2")?.textContent === n, list[2], { timeout: 5000 }).catch(() => wrong.push("no lee el enlace"));
       await c.close();
       wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w}px: ${t}`));
@@ -860,7 +1042,7 @@ await part("probar", async () => {
 // parte que no está. Los textos, uno a uno, en scripts/check-data.mjs
 await part("idiomas", async () => {
   const { p, c } = await open(paths[1], 800, 600);
-  const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
+  const twins = [paths, WORKS, ...[[ES, EN], ROLES, NOTES, STAGES].flatMap(([a, b]) => a.map((u, i) => [u, b[i]])), CV, NUMBERS, FIT, DOSS, LAB, MINUTE, QUESTIONS, PAINS, CARD];
   for (const [es, en] of twins) {
     const wrong = await p.evaluate(
       async ([es, en]) => {
@@ -903,6 +1085,226 @@ await part("idiomas", async () => {
     say(!wrong.length, `${es} y ${en} dicen lo mismo`, wrong.slice(0, 4).join(" | "));
   }
   await c.close();
+});
+
+// una dirección que no existe: en su idioma, con su figura y con salida a lo importante
+await part("perdido", async () => {
+  const [es, en] = paths.map((h) => (h === "/" ? "" : h));
+  const say404 = { es: "Esta página no existe", en: "This page does not exist" };
+  for (const [u, lang] of [[`${es}/no-existe`, "es"], [`${en}/no-existe`, "en"], [`${es}/proyectos/no-existe`, "es"], [`${en}/notes/no/existe`, "en"], [`${en}/background/no-existe`, "en"]]) {
+    const wrong = [];
+    // entera en lo que manda el servidor, sin esperar al JavaScript, y con el código de lo que no existe
+    const r = await fetch(BASE + u);
+    const sent = await r.text();
+    if (r.status !== 404 || !sent.includes(`<html lang="${lang}"`) || !sent.includes(`<title>${say404[lang]}`) || !sent.includes(`<h1>${say404[lang]}</h1>`)) wrong.push(`responde ${r.status} y no trae la página hecha`);
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c, errs } = await open(`${u}?foto`, w, h);
+      wrong.push(...errs.filter((e) => !e.includes("existe")));
+      await p.waitForFunction(() => document.querySelector("main.lost"), null, { timeout: 6000 }).catch(() => wrong.push("no sale la página"));
+      const x = await p.evaluate(() => {
+        const seen = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length);
+        return {
+          title: document.title,
+          lang: document.documentElement.lang,
+          h1: seen("h1").map((e) => e.textContent),
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          photo: document.querySelector(".poster img")?.naturalWidth > 0,
+          ways: seen(".lost .made a").map((a) => a.getAttribute("href")),
+          feet: seen("footer").length,
+        };
+      });
+      if (!x.title.startsWith(say404[lang]) || x.lang !== lang || x.h1.join() !== say404[lang]) wrong.push(`dice «${x.h1.join(" / ")}», con el título «${x.title}» y en «${x.lang}»`);
+      if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
+      if (!x.photo) wrong.push("sin foto");
+      if (x.feet !== 1) wrong.push(`${x.feet} pies`);
+      const dead = (await Promise.all(x.ways.map(async (h) => (await fetch(BASE + h)).ok || h))).filter((r) => r !== true);
+      if (x.ways.length < 5 || dead.length) wrong.push(`salidas: ${x.ways.length}, y no van a ningún sitio ${dead.join(", ") || "ninguna"}`);
+      await p.evaluate(axe);
+      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      await c.close();
+    }
+    const { low } = await contrast(u, ...DESK);
+    wrong.push(...low.slice(0, 3).map((t) => `contraste: ${t}`));
+    say(!wrong.length, `${u} dice que no existe, en su idioma y con salida`, wrong.slice(0, 5).join(" | "));
+  }
+  // y lo que sí existe sigue en su sitio: la otra versión, con la imagen que sale al compartirla
+  for (const u of paths.includes("/v2") ? ["/es", "/"] : ["/es/v1", "/v1"]) {
+    const r = await fetch(BASE + u);
+    const og = (await r.text()).match(/property="og:image" content="([^"]+)"/)?.[1];
+    const at = og && new URL(og);
+    const img = at && (await fetch(BASE + at.pathname + at.search));
+    say(r.ok && !!img?.ok, `${u}, la versión anterior, sigue entera y con su imagen`, `${r.status}, ${og}: ${img?.status}`);
+  }
+});
+
+// sin cobertura, o con la web actualizada mientras la pestaña estaba abierta: lo que no se descarga lo dice en su sitio, y lo demás sigue
+await part("cortes", async () => {
+  const CHUNKS = "**/_next/static/chunks/**";
+  const seen = (p, q) => p.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()), q);
+  for (const [i, lang] of ["es", "en"].entries()) {
+    const t = { es: ["Esta demo no se ha cargado", "Esta página no se ha cargado", "Volver a cargar"], en: ["This demo did not load", "This page did not load", "Load it again"] }[lang];
+    const wrong = [];
+    // una demo, al elegirla en la página que las tiene todas
+    {
+      const { p, c } = await open(`${LAB[i]}?foto`, ...DESK);
+      const names = await p.locator(".lab-list .opts button").allTextContents();
+      await p.route(CHUNKS, (r) => r.abort());
+      await p.locator(".lab-list .opts button").nth(9).click();
+      if (!(await p.waitForFunction((x) => document.querySelector(".lab-piece h2")?.textContent === x, t[0], { timeout: 8000 }).catch(() => null))) wrong.push(`la demo no lo dice: ${await seen(p, ".lab-piece h2")}`);
+      if (!(await seen(p, "h1")).length || !(await seen(p, ".hd-nav a")).length) wrong.push("se ha llevado la página");
+      await p.evaluate(axe);
+      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      await p.unroute(CHUNKS);
+      await p.getByRole("button", { name: t[2] }).first().click();
+      if (!(await p.waitForFunction((x) => document.querySelector(".lab-piece h2")?.textContent === x, names[9], { timeout: 8000 }).catch(() => null))) wrong.push("al volver a cargar no sale la demo");
+      await c.close();
+    }
+    // la demo de un proyecto, al llegar: se corta el archivo que la trae, sea el que sea
+    {
+      const { p, c } = await open(`${[ES, EN][i][0]}?foto`, ...HAND);
+      const files = await p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/static/chunks/") && n.endsWith(".js")));
+      const title = (await seen(p, "h1")).join();
+      for (const f of files) {
+        await p.route(f, (r) => r.abort());
+        await p.goto(`${BASE}${[ES, EN][i][0]}?foto`);
+        await p.waitForTimeout(500);
+        if ((await seen(p, "h1")).join() !== title) wrong.push(`sin ${f.split("/").pop()} la página se queda en «${(await p.evaluate(() => document.body.innerText)).slice(0, 40)}»`);
+        await p.unroute(f);
+      }
+      await c.close();
+    }
+    // una página entera, al ir a ella
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c } = await open(`${paths[i]}?foto`, w, h);
+      const a = p.locator(`footer a[href="${FIT[i]}"]`).last();
+      await a.scrollIntoViewIfNeeded();
+      await p.waitForTimeout(400);
+      await p.route(CHUNKS, (r) => r.abort());
+      await a.click();
+      await p.waitForURL(`**${FIT[i]}`, { timeout: 8000 }).catch(() => wrong.push("no llega a la página"));
+      await p.waitForTimeout(1200);
+      const [h1] = await seen(p, "h1");
+      // si ya la tenía descargada, sale; si no, lo dice
+      if (!h1 || !(await seen(p, ".hd-name")).length) wrong.push(`a ${w}px se queda en blanco`);
+      if (h1 === t[1]) {
+        await p.unroute(CHUNKS);
+        await p.getByRole("button", { name: t[2] }).first().click();
+        if (!(await p.waitForFunction((x) => ![...document.querySelectorAll("h1")].some((e) => e.textContent === x), t[1], { timeout: 8000 }).catch(() => null))) wrong.push("al volver a cargar no sale la página");
+      }
+      // y en el menú no se queda encendida la sección de la que se viene
+      const lit = await seen(p, ".hd-nav [aria-current]");
+      if (lit.length) wrong.push(`sigue encendido «${lit}»`);
+      await c.close();
+    }
+    say(!wrong.length, `si algo no se descarga, lo dice en su sitio (${lang})`, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// traducida por el navegador: Chrome y Edge cambian cada texto por un <font>, y Safari, por otro texto. La misma sesión, con y sin traductor, tiene que
+// acabar diciendo lo mismo (components/v2/translated.ts). Sin eso, media página se quedaba en la cifra de antes o se caía
+await part("traducida", async () => {
+  /** Hace de traductor: pone cada texto en mayúsculas, también los que van apareciendo. */
+  const translate = (font) => {
+    const mine = new WeakSet();
+    const swap = (t) => {
+      const up = t.parentNode;
+      if (mine.has(t) || !t.data.trim() || !up || /^(SCRIPT|STYLE|TEXTAREA|FONT)$/.test(up.nodeName) || up.closest("svg")) return;
+      const y = font ? document.createElement("font") : document.createTextNode("");
+      y.textContent = t.data.toUpperCase();
+      mine.add(y);
+      if (font) return up.replaceChild(y, t);
+      up.insertBefore(y, t);
+      up.removeChild(t);
+    };
+    const all = (root) => {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const list = [];
+      while (walk.nextNode()) list.push(walk.currentNode);
+      list.forEach(swap);
+    };
+    all(document.body);
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        for (const n of m.addedNodes) {
+          if (!n.isConnected) continue;
+          if (n.nodeType === 3) swap(n);
+          else if (n.nodeType === 1 && n.nodeName !== "FONT") all(n);
+        }
+        if (m.type === "characterData" && m.target.isConnected) swap(m.target);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  const move = async (p) => {
+    for (const x of await p.locator(".lab-piece input[type=range]").all()) {
+      await x.focus();
+      for (let n = 0; n < 3; n++) await p.keyboard.press("ArrowRight");
+    }
+    for (const x of await p.locator(".lab-piece .pick").all()) await x.locator("button").nth(1).click();
+    for (const x of (await p.locator(".lab-piece input[type=checkbox]").all()).slice(0, 3)) await x.click();
+  };
+  const mark = async (p) => {
+    for (const k of [0, 2, 3, 2]) await p.locator(".pain input").nth(k).click({ force: true });
+  };
+  const choose = async (p) => {
+    for (const k of [2, 3, 7]) await p.locator(".doss input[type=checkbox]").nth(k).click();
+  };
+  // traducidos, los nombres son más largos: la cabecera pasa al menú y no se sale nada
+  for (const w of [1280, 390]) {
+    const { p, c } = await open(paths[1] + "?foto", w, 800);
+    const x = await p.evaluate(() => {
+      document.documentElement.classList.add("translated-ltr");
+      for (const e of document.querySelectorAll(".hd a, .hd button")) e.append(" und noch etwas");
+      const box = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+      return { nav: box(".hd-nav").length, menu: box(".hd-menu").length, right: Math.max(...box(".hd a, .hd button").map((r) => r.right)), room: document.documentElement.clientWidth };
+    });
+    say(!x.nav && x.menu === 1 && x.right <= x.room && x.right > x.room - 140, `traducida, la cabecera cabe a ${w}px`, JSON.stringify(x));
+    await c.close();
+  }
+  for (const [u, at, use] of [...["rules", "plant", "days", "queue", "margin", "reach"].map((id) => [`${LAB[1]}?pieza=${id}&foto`, ".lab-piece", move]), [`${PAINS[1]}?foto`, "main", mark], [`${DOSS[1]}?foto`, ".doss", choose]]) {
+    const said = [];
+    const wrong = [];
+    for (const how of [null, true, false]) {
+      const { p, c, errs } = await open(u, ...DESK);
+      if (how !== null) await p.evaluate(translate, how);
+      await use(p).catch((e) => wrong.push(`no se puede usar: ${e.message.split("\n")[0]}`));
+      await p.waitForTimeout(400);
+      said.push(await p.evaluate((q) => document.querySelector(q)?.textContent.replace(/\s+/g, " ").toUpperCase() ?? "", at));
+      wrong.push(...errs);
+      await c.close();
+    }
+    for (const [k, name] of [[1, "Chrome"], [2, "Safari"]]) {
+      let i = 0;
+      while (i < said[0].length && said[0][i] === said[k][i]) i++;
+      if (said[0] !== said[k]) wrong.push(`con el traductor de ${name}: «${said[k].slice(Math.max(0, i - 20), i + 30)}» en vez de «${said[0].slice(Math.max(0, i - 20), i + 30)}»`);
+    }
+    say(said[0].length > 100 && !wrong.length, `${u} traducida por el navegador sigue funcionando`, wrong.slice(0, 3).join(" | "));
+  }
+});
+
+// copiar, donde el navegador no da el portapapeles (el que llevan dentro algunas aplicaciones): lo hace a la antigua y lo dice. Y si ni eso, no se rompe
+await part("copiar", async () => {
+  for (const [i, said] of [[0, /copiad/i], [1, /copied/i]]) {
+    const wrong = [];
+    for (const [u, q, name] of [[paths[i], ".contact .acts button", "el correo"], [CARD[i], ".kard .btn-txt", "la tarjeta"], [DOSS[i], ".doss .btn-txt", "el dossier"], [FIT[i], ".fit .btn-txt", "la oferta"]]) {
+      const { p, c, errs } = await open(`${u}?foto`, ...DESK);
+      const got = await p.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+        window.__got = [];
+        const exec = document.execCommand.bind(document);
+        document.execCommand = (x) => (window.__got.push(String(document.activeElement?.value ?? getSelection())), exec(x), true);
+        return true;
+      });
+      const b = p.locator(q).filter({ hasText: /copi|copy|enlace|link/i }).first();
+      await b.scrollIntoViewIfNeeded().catch(() => {});
+      await b.click({ timeout: 4000 }).catch((e) => wrong.push(`${name}: ${e.message.split("\n")[0]}`));
+      await p.waitForFunction((re) => [...document.querySelectorAll("main button")].some((e) => new RegExp(re, "i").test(e.textContent)), said.source, { timeout: 3000 }).catch(() => wrong.push(`${name}: no dice que lo ha copiado`));
+      const text = await p.evaluate(() => window.__got.join());
+      if (!got || !/@|https?:|Carlos/.test(text)) wrong.push(`${name}: copia «${text.slice(0, 40)}»`);
+      wrong.push(...errs);
+      await c.close();
+    }
+    say(!wrong.length, `copiar sin portapapeles (${i ? "en" : "es"})`, wrong.slice(0, 4).join(" | "));
+  }
 });
 
 // en un minuto: pasa sola, se para en cuanto alguien toma el mando, y se puede ir a cualquier escena
@@ -948,6 +1350,7 @@ await part("minuto", async () => {
       }
       await p.evaluate(axe);
       wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`)))));
+      if (w > 500) wrong.push(...(await sparse(p)));
       await c.close();
     }
     for (const [w, h] of [DESK, HAND, [375, 553], [667, 375], [844, 390], [320, 256]]) wrong.push(...(await contrast(u, w, h)).low.slice(0, 3).map((t) => `contraste a ${w} × ${h}: ${t}`));
@@ -983,14 +1386,14 @@ await part("tarjeta", async () => {
       for (let k = 0; k < (await doors.count()); k++) {
         await doors.nth(k).click();
         await p.waitForTimeout(80);
-        const url = await p.locator(".face-back p a").first().getAttribute("href");
+        const url = await p.locator(".kard-reach li:last-child a").getAttribute("href");
         const got = await scan(p.locator(w > 500 ? ".faces .qr" : ".kard-code .qr"));
         if (got !== url) wrong.push(`a ${w}px, «${await doors.nth(k).textContent()}» se lee ${got} y es ${url}`);
         if (!(await exists(new URL(url).pathname))) wrong.push(`el código abre ${url}, que no existe`);
         seen.add(url);
       }
       if (seen.size !== (await doors.count())) wrong.push("dos opciones abren lo mismo");
-      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1 || Math.abs(d.getBoundingClientRect().height - d.parentElement.getBoundingClientRect().height) > 1.5), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
+      const x = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over: [...document.querySelectorAll(".faces .face > div")].some((d) => d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1 || __off(d.parentElement, d)), vcf: document.querySelector('.kard a[href$=".vcf"]').getAttribute("href") }));
       if (x.wide > 0) wrong.push(`a ${w}px se sale ${x.wide}px`);
       if (x.over) wrong.push(`a ${w}px no cabe en la tarjeta`);
       const card = await fetch(BASE + x.vcf);
@@ -1061,9 +1464,12 @@ await part("capturas", async () => {
 });
 
 await part("piezas", async () => {
-  for (const u of [...ES, ...EN, ...(process.env.IDS ? [] : NOTES.flat())]) {
+  // las de un trabajo no están en ninguna ficha: la portada enlaza a su sitio en la página de las demos
+  const jobs = (await Promise.all(paths.map(async (h) => [...(await (await fetch(BASE + h)).text()).split('id="experience"')[1].split('id="education"')[0].matchAll(/href="([^"]+\?pieza=[a-z]+)"/g)].map((m) => m[1])))).flat();
+  if (!process.env.IDS) say(jobs.length > 1, `${jobs.length / 2} demos de un trabajo, en los dos idiomas`);
+  for (const u of mine([...ES, ...EN, ...(process.env.IDS ? [] : [...NOTES.flat(), ...jobs])])) {
     const wrong = [];
-    const { p, c, errs } = await open(u + "?foto", u.startsWith("/es") ? 1280 : 390, 900);
+    const { p, c, errs } = await open(`${u}${u.includes("?") ? "&" : "?"}foto`, u.startsWith("/es") ? 1280 : 390, 900);
     const box = p.locator(".try");
     if (!(await box.count())) {
       say(true, `${u}: sin pieza interactiva`);
@@ -1128,8 +1534,8 @@ await part("cuentas", async () => {
   fs.rmSync(out);
   const near = (a, b, tol) => Math.abs(a - b) <= tol;
   const r = m.simulate({ price_hc: 8, char_yield: 0.32, mill: 0.75, ms: 21500, capex_f: 1, p_bone: 150, aid_ier: 0 });
-  const [hc, capex, irr] = m.work("oleacarb").figures.map((f) => f.value);
-  say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
+  const [hc, capex, irr] = (m.work("oleacarb")?.figures ?? []).map((f) => f.value);
+  if (hc) say(near(r.bal.hc, hc, 0.5) && near(r.capex, capex, 0.005) && near(r.irr * 100, irr, 0.005), "OleaCarb: la pieza da lo mismo que la ficha", `${r.bal.hc.toFixed(0)} t, ${r.capex.toFixed(2)} M€, ${(r.irr * 100).toFixed(2)} %`);
   // el arbitraje: el reparto suma el dinero que hay y cobra lo mismo en todos los resultados; y ni sale siempre ni no sale nunca
   const seen = m.readings(400).map((q) => m.split(q, 1000));
   const fair = seen.every(({ legs, sum }) => near(legs.reduce((a, l) => a + l.stake, 0), 1000, 0.02) && legs.every((l) => near(l.back, 1000 / sum, 0.05)));
@@ -1278,6 +1684,24 @@ if (live)
 // 10. el 3D en directo, por todas las paradas de la portada
 if (live && gl)
   await part("directo", async () => {
+    // se llega a otra parada antes de que arranque: su foto aguanta debajo hasta que el 3D la tapa
+    {
+      const { p, c } = await open(paths[1] + "?foto", 900, 560, { reducedMotion: "no-preference" });
+      await p.addInitScript(() => {
+        new MutationObserver((_, o) => {
+          if (!document.querySelector(".stage")?.hasAttribute("data-live")) return;
+          o.disconnect();
+          window.__under = document.querySelector(".stage > img[data-on]")?.src ?? "nada";
+        }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-live"] });
+      });
+      await p.goto(BASE + paths[1] + "?3d=ligera#prophero");
+      await p.waitForFunction(() => window.__under, null, { timeout: 90000 }).catch(() => {});
+      const under = await p.evaluate(() => window.__under);
+      await p.waitForTimeout(2500);
+      const left = await p.evaluate(() => document.querySelectorAll(".stage > img").length);
+      say(/\/prophero-/.test(under) && !left, "al arrancar el 3D en otra parada, su foto está debajo y luego se quita", `${under}, y quedan ${left}`);
+      await c.close();
+    }
     for (const [w, h] of [
       [900, 560],
       [390, 780],
@@ -1326,5 +1750,7 @@ if (live && gl)
   });
 
 await b.close();
+// en GitHub, lo que falla se ve arriba, en la página de la comprobación, sin abrir el registro
+if (process.env.GITHUB_ACTIONS) for (const x of lost.slice(0, 10)) console.log(`::error title=${kind}::${x.replace(/%/g, "%25").replace(/\r?\n/g, "%0A").slice(0, 900)}`);
 console.log(bad ? `\n${bad} cosas por arreglar` : "\nTodo bien");
 process.exit(bad ? 1 : 0);

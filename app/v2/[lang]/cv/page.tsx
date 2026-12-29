@@ -12,7 +12,7 @@ import { has, type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { CV_URL, cvPath, dossierPath, SITE_URL, versionPath, workPath, worksPath } from "@/lib/site";
-import { experience, madeAt } from "@/lib/works";
+import { chapterAt, experience, madeAt } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -39,6 +39,7 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
   const t = <T,>(x: L<T>) => x[lang];
   const p = profile;
   const c = v2.cv;
+  const picked = c.works.flatMap((id) => work(id) ?? []);
   const home = versionPath("v2", lang);
   const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "");
   const out = (label: string, url: string) => (
@@ -96,9 +97,10 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
               <div className="cv">
                 {experience.map((e) => {
                   const mine = madeAt(e.id);
+                  const whole = chapterAt(e.id, lang);
                   return (
                     <article key={e.id} data-target-id={e.id}>
-                      <h3>{e.company}</h3>
+                      <h3>{whole ? <Link href={whole}>{e.company}</Link> : e.company}</h3>
                       <p className="when">{formatRange(e.start, e.end, lang)}</p>
                       <div>
                         <p>
@@ -135,23 +137,20 @@ export default async function CvPage({ params }: PageProps<"/v2/[lang]/cv">) {
                 <p className="under no-print">
                   <Link href={worksPath(lang)}>{t(c.all).replace("{n}", String(works.length))}</Link>
                   <br />
-                  <Link href={`${dossierPath(lang)}?fichas=${c.works.join(".")}`}>{t(v2.dossier.link)}</Link>
+                  <Link href={`${dossierPath(lang)}?fichas=${picked.map((w) => w.id).join(".")}`}>{t(v2.dossier.link)}</Link>
                 </p>
               </div>
               <ul className="index">
-                {c.works.map((id) => {
-                  const w = work(id)!;
-                  return (
-                    <li key={id}>
-                      <Link href={workPath(lang, id)} data-figure={id}>
-                        <b>{t(w.name)}</b>{" "}
-                        <span>
-                          {t(w.line)} <small>{t(w.where)}.</small>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
+                {picked.map((w) => (
+                  <li key={w.id}>
+                    <Link href={workPath(lang, w.id)} data-figure={w.id}>
+                      <b>{t(w.name)}</b>{" "}
+                      <span>
+                        {t(w.line)} <small>{t(w.where)}.</small>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </section>
 

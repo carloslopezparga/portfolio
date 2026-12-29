@@ -5,14 +5,16 @@ import { AskButton } from "@/components/v2/Chrome";
 import { Contact } from "@/components/v2/Contact";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { note } from "@/content/notes";
 import { profile } from "@/content/profile";
-import { work } from "@/content/projects";
+import { figureOf, work } from "@/content/projects";
 import { interview, type Question, questions } from "@/content/questions";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { cvPath, figuresPath, fitPath, labPath, notePath, questionsPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { partPath } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/questio
   const title = `${interview.title[lang]}. ${profile.name}`;
   const description = count(interview.line[lang]);
   const url = questionsPath(lang);
-  const images = [{ url: `/v2/og/preguntas-${lang}.jpg`, width: 1200, height: 630, alt: work(FIGURE)!.figure[lang] }];
+  const images = [{ url: `/v2/og/preguntas-${lang}.jpg`, width: 1200, height: 630, alt: figureOf(FIGURE)[lang] }];
   return {
     title,
     description,
@@ -40,13 +42,13 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/questio
 function place(s: Question["see"][number], lang: "en" | "es"): { href: string; label: string; figure?: string } {
   if ("work" in s) return { href: workPath(lang, s.work), label: work(s.work)!.name[lang], figure: s.work };
   if ("note" in s) return { href: notePath(lang, note(s.note)!.slug[lang]), label: note(s.note)!.title[lang] };
-  if ("home" in s) return { href: `${versionPath("v2", lang)}#${s.home}`, label: s.label[lang] };
+  if ("home" in s) return { href: partPath(s.home, lang), label: s.label[lang] };
   const pages = { figures: [figuresPath, v2.figures.name], fit: [fitPath, v2.fit.title], lab: [labPath, v2.lab.name], cv: [cvPath, v2.cv.see] } as const;
   const [path, label] = pages[s.page];
   return { href: path(lang), label: label[lang] };
 }
 
-/** Las preguntas de una entrevista, contestadas. Están en content/questions.ts. */
+/** Las preguntas de una entrevista, contestadas. Están en contenido/preguntas.md. */
 export default async function QuestionsPage({ params }: PageProps<"/v2/[lang]/questions">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
@@ -65,9 +67,7 @@ export default async function QuestionsPage({ params }: PageProps<"/v2/[lang]/qu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
       <Poster id={FIGURE} />
       <main id="main" className="work note faq">
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email} {(SITE_URL + questionsPath(lang)).replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={questionsPath(lang)} />
         <section className="open" id="top" data-stop={FIGURE}>
           <div className="open-in">
             <p className="crumb">

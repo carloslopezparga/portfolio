@@ -5,6 +5,7 @@ import { Foot } from "@/components/v2/Foot";
 import { PageIn } from "@/components/v2/page";
 import { Player } from "@/components/v2/Player";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { minute, scenes } from "@/content/minute";
 import { profile } from "@/content/profile";
 import { work, works } from "@/content/projects";
@@ -12,6 +13,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { cvPath, minutePath, versionPath, workPath, worksPath } from "@/lib/site";
+import { chapterAt } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -34,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/minute"
 /** Lo que se tarda en leer una escena, a unas cuatro palabras y media por segundo, más un respiro para mirar la figura. */
 const hold = (s: string) => Math.round(1000 * Math.max(4, s.split(/\s+/).length / 4.5 + 0.7));
 
-/** Lo más fuerte, en un minuto y sin tocar nada. Las escenas están en content/minute.ts. */
+/** Lo más fuerte, en un minuto y sin tocar nada. Las escenas están en contenido/minuto.md. */
 export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minute">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
@@ -45,6 +47,7 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
     <>
       <Poster id={scenes[0].stop} small />
       <main id="main" className="minute">
+        <Printed path={minutePath(lang)} />
         <h1 className="sr-only">
           {profile.name}. {t(minute.title)}
         </h1>
@@ -64,7 +67,7 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
                 ) : null}
                 {s.part ? (
                   <p className="acts">
-                    <Link className="btn-2" href={`${versionPath("v2", lang)}#${s.part.id}`}>
+                    <Link className="btn-2" href={chapterAt(s.part.id, lang) ?? `${versionPath("v2", lang)}#${s.part.id}`}>
                       {t(s.part.label)}
                     </Link>
                   </p>

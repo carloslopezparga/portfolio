@@ -1,0 +1,75 @@
+# La v2 en el Safari de verdad, el de un Mac y el de un iPhone simulado. El motor «webkit» de comprobar.yml corre en Linux y no es el mismo.
+# Va aparte y después de fusionar porque GitHub tiene pocos Mac: si no hay ninguno libre en un cuarto de hora, lo cancela, y eso no es un
+# fallo de la web. Las fotos del iPhone quedan en Artifacts durante dos semanas.
+name: Safari de verdad
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "components/**", "contenido/**", "content/**", "lib/**", "public/v2/**", "scripts/v2/safari.mjs", "next.config.ts", "package-lock.json", ".github/workflows/safari.yml"]
+  workflow_dispatch:
+    inputs:
+      movil:
+        description: El aparato simulado
+        default: iPhone 17
+      solo:
+        description: Solo las direcciones que lleven esto (dossier,tarjeta). Vacío, todas
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  # este Mac es una máquina virtual y su Safari no pinta ninguna web, tampoco la de Apple: mide y avisa de los fallos, pero sin fotos ni 3D
+  mac:
+    name: Safari de un Mac
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      SOLO: ${{ inputs.solo }}
+      SIN3D: 1
+      ABRE: open -a Safari %
+    steps:
+      - &repo { uses: actions/checkout@v6 }
+      - &node { uses: actions/setup-node@v6, with: { node-version: 24, cache: npm } }
+      - &instala { run: npm ci }
+      - &compila { run: npm run build }
+      - &abre
+        name: Abrir la web
+        run: |
+          (npx next start -p 3100 > web.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3100/es/v2 && break; sleep 1; done
+      - &recorre { name: Recorrer la v2, run: node scripts/v2/safari.mjs }
+
+  movil:
+    name: Safari de un iPhone simulado
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      SOLO: ${{ inputs.solo }}
+      APARATO: ${{ inputs.movil || 'iPhone 17' }}
+      OUT: fotos
+      MOVIL: 1
+    steps:
+      - *repo
+      - *node
+      - *instala
+      - *compila
+      - *abre
+      - name: Encender el aparato
+        run: |
+          sistema=$(xcrun simctl list runtimes ios available | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+' | tail -1)
+          id=$(xcrun simctl create repaso "$APARATO" "$sistema")
+          echo "$APARATO, $sistema"
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b | tail -1
+          sleep 60
+          echo "FOTO=xcrun simctl io $id screenshot %" >> "$GITHUB_ENV"
+          echo "ABRE=xcrun simctl openurl $id %" >> "$GITHUB_ENV"
+      - *recorre
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with: { name: fotos-iphone, path: fotos, retention-days: 14, if-no-files-found: ignore }

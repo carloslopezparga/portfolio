@@ -10,6 +10,7 @@ import { onUI } from "@/lib/ui-bus";
 import type { ReadyAnswer } from "./Ask";
 import { byId, inPage } from "./dom";
 import { asked, pages } from "./page";
+import "./translated";
 
 type AskC = (typeof import("./Ask"))["default"];
 
@@ -39,7 +40,9 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
   const flip = lang === "en" ? "es" : "en";
   const other = work ? workPath(flip, work) : (twins[seg[1] ?? seg[0]]?.[1] ?? versionPath("v2", flip));
   const page = useSyncExternalStore(pages.subscribe, pages.get, () => 0);
-  const [active, setActive] = useState("top");
+  /** la sección que se está leyendo, y en qué página: al llegar a otra, la de antes ya no vale */
+  const [seen, setSeen] = useState({ page: 0, id: "top" });
+  const active = seen.page === page ? seen.id : "top";
   const [Ask, setAsk] = useState<AskC | null>(null);
   const [asking, setAsking] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
@@ -71,7 +74,7 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
 
   useEffect(() => {
     const ids = nav.map((n) => n.id);
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive((e.target as HTMLElement).dataset.nav!)), { rootMargin: "-45% 0px -50% 0px" });
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setSeen({ page, id: (e.target as HTMLElement).dataset.nav! })), { rootMargin: "-45% 0px -50% 0px" });
     inPage("[data-nav]").forEach((el) => ids.includes(el.dataset.nav!) && io.observe(el));
     return () => io.disconnect();
   }, [nav, page]);

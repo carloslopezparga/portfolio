@@ -20,6 +20,9 @@
 # production
 /build
 
+# los textos de contenido/, tal como los lee la web (scripts/contenido)
+/content/generado
+
 # misc
 .DS_Store
 *.pem

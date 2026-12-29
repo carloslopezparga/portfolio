@@ -2,7 +2,7 @@ import { quotes } from "@/content/quotes";
 import type { L } from "@/content/types";
 import { v2 } from "@/content/v2";
 
-/** Lo que dicen de Carlos quienes han trabajado con él (content/quotes.ts). Sin ninguna, no sale nada. */
+/** Lo que dicen de Carlos quienes han trabajado con él (contenido/citas.md). Sin ninguna, no sale nada. */
 export function Quotes({ lang }: { lang: "en" | "es" }) {
   const t = <T,>(x: L<T>) => x[lang];
   if (!quotes.length) return null;

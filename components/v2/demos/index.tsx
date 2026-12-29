@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { Safe } from "@/components/v2/failed";
 import type { DemoId } from "@/content/projects/types";
 import type { DemoProps } from "./kit";
 
-/** La pieza de cada proyecto y de cada nota. Cada una va en su propio archivo y solo se descarga en su página. */
+/** La pieza de cada proyecto, de cada nota y de algún trabajo. Cada una va en su propio archivo y solo se descarga en su página. */
 const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   report: dynamic(() => import("./Report")),
   readiness: dynamic(() => import("./Readiness")),
@@ -36,9 +37,16 @@ const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   guard: dynamic(() => import("./Guard")),
   stall: dynamic(() => import("./Stall")),
   merge: dynamic(() => import("./Merge")),
+  // las de un trabajo
+  margin: dynamic(() => import("./Margin")),
+  reach: dynamic(() => import("./Reach")),
 };
 
 export function Demo({ id, lang }: { id: DemoId } & DemoProps) {
   const D = DEMOS[id];
-  return <D lang={lang} />;
+  return (
+    <Safe lang={lang}>
+      <D lang={lang} />
+    </Safe>
+  );
 }

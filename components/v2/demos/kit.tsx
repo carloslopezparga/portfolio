@@ -39,7 +39,8 @@ export function Range({ label, value, onChange, min, max, step = 1, show, ends }
   return (
     <label className="rng">
       <span>{label}</span>
-      <output>{show}</output>
+      {/* no es un <output>: el rótulo nombra al primer control que lleva dentro, y el mando se quedaba sin nombre. El valor lo dice él */}
+      <b aria-hidden="true">{show}</b>
       <input type="range" min={min} max={max} step={step} value={value} aria-valuetext={show} onChange={(e) => onChange(Number(e.target.value))} style={{ ["--p" as string]: `${(((value - min) / (max - min)) * 100).toFixed(2)}%` }} />
       {ends ? (
         <span className="rng-ends" aria-hidden="true">

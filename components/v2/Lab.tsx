@@ -8,8 +8,8 @@ import { Demo } from "./demos";
 
 interface Props {
   lang: "es" | "en";
-  items: { id: DemoId; name: string; from: string; href: string; note?: boolean }[];
-  t: Record<"pick" | "work" | "note" | "next", string>;
+  items: { id: DemoId; name: string; from: string; href: string; of: "work" | "note" | "job" }[];
+  t: Record<"pick" | "work" | "note" | "job" | "next", string>;
 }
 
 /** Todas las piezas interactivas, de una en una: a la izquierda se eligen y a la derecha se tocan. ?pieza=plant abre una. */
@@ -44,7 +44,7 @@ export function Lab({ lang, items, t }: Props) {
       </div>
       <div className="lab-out">
         <p className="lab-from">
-          {now.note ? t.note : t.work} <Link href={now.href}>{now.from}</Link>
+          {t[now.of]} <Link href={now.href}>{now.from}</Link>
         </p>
         <div className="lab-piece">
           <Demo key={now.id} id={now.id} lang={lang} />

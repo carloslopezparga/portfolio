@@ -1,8 +1,10 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { setSearch, useSearch } from "@/lib/search";
+import { useCopy } from "./copied";
 import { Pick } from "./demos/kit";
+import { SHEET, useShrink } from "./shrink";
 
 /** Una hoja ya hecha en el servidor: aquí solo se decide si sale, en qué sitio y con qué número. */
 export interface Leaf {
@@ -42,10 +44,8 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
     return list.length || own === "" ? { pick: OWN, ids: list } : { pick: set.id, ids: set.works };
   }, [url, leaves, presets]);
   const [who, setWho] = useState("");
-  const [ok, setOk] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const wait = useRef(0);
-  useEffect(() => () => window.clearTimeout(wait.current), []);
+  const [ok, copy] = useCopy();
+  const [box, fit] = useShrink<HTMLDivElement>(".a4", SHEET);
 
   const choose = (id: string, list: string[]) => setSearch(id === OWN ? `?fichas=${list.join(".")}` : id === presets[0].id ? "" : `?puesto=${id}`);
   const mark = (id: string, on: boolean) => choose(OWN, on ? [...ids, id] : ids.filter((x) => x !== id));
@@ -88,21 +88,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
             <button type="button" className="btn" disabled={!chosen.length} onClick={save}>
               {t.save}
             </button>
-            <button
-              type="button"
-              className="btn-txt"
-              disabled={!chosen.length}
-              onClick={() =>
-                navigator.clipboard?.writeText(window.location.href).then(
-                  () => {
-                    setOk(true);
-                    window.clearTimeout(wait.current);
-                    wait.current = window.setTimeout(() => setOk(false), 2200);
-                  },
-                  () => {},
-                )
-              }
-            >
+            <button type="button" className="btn-txt" disabled={!chosen.length} onClick={() => void copy(window.location.href)}>
               <span aria-live="polite">{ok ? t.copied : t.share}</span>
             </button>
           </p>
@@ -128,7 +114,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
         </div>
       </div>
 
-      <div className="try-out a4s" ref={box}>
+      <div className="try-out a4s" ref={box} {...fit}>
         <h2 className="sr-only">{t.preview}</h2>
         <article className="a4 a4-front" aria-label={t.cover}>
           <div className="a4-in">
@@ -157,7 +143,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
               {chosen.map((l, i) => (
                 <li key={l.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/v2/papel/${l.id}.jpg`} alt="" width={960} height={720} decoding="async" />
+                  <img src={`/v2/papel/${l.id}.jpg`} alt="" width={960} height={720} fetchPriority="low" decoding="async" />
                   <span>{i + 2}</span> <b>{l.name}</b>
                 </li>
               ))}
@@ -165,7 +151,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
           </div>
         </article>
         {[...chosen, ...(chosen.length ? [last] : [])].map((l, i) => (
-          <article key={l.id} className="a4">
+          <article key={l.id} className="a4" aria-label={l.name}>
             <div className="a4-in">
               {l.node}
               {foot(l.web, i + 2)}

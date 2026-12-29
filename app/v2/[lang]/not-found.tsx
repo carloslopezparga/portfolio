@@ -1,26 +1,58 @@
-import { profile } from "@/content/profile";
+import Link from "next/link";
+import { lang as langOf } from "next/root-params";
+import { Foot } from "@/components/v2/Foot";
+import { lost } from "@/components/v2/lost";
+import { PageIn } from "@/components/v2/page";
+import { Poster } from "@/components/v2/Poster";
+import { works } from "@/content/projects";
 import { v2 } from "@/content/v2";
-import { CV_URL, versionPath } from "@/lib/site";
+import { hasLocale } from "@/lib/i18n";
+import { cvPath, versionPath, worksPath } from "@/lib/site";
+import { partPath } from "@/lib/works";
 
-/** No recibe el idioma (Next no se lo pasa a este archivo), así que lo dice en los dos. */
-export default function NotFound() {
-  const n = v2.notFound;
+/** Lo suelto, y una luz que lo va leyendo: la misma figura que abre los proyectos por problema. */
+const STOP = "detecto";
+
+export async function generateMetadata() {
+  return lost(await langOf());
+}
+
+/** Una dirección que no existe, o una ficha, una nota o un puesto que no se encuentra. */
+export default async function NotFound() {
+  const at = await langOf();
+  const lang = hasLocale(at) ? at : "en";
+  const c = v2.notFound;
+  const home = versionPath("v2", lang);
   return (
-    <main className="lost">
-      <p className="hd-name">{profile.name}</p>
-      <h1>{n.title.en}</h1>
-      <p lang="es">{n.title.es}</p>
-      <div className="acts">
-        <a href={versionPath("v2", "en")} className="btn">
-          {n.home.en}
-        </a>
-        <a href={versionPath("v2", "es")} className="btn-2" lang="es">
-          {n.home.es}
-        </a>
-        <a href={CV_URL} download className="btn-2">
-          {v2.nav.cv.en}
-        </a>
-      </div>
-    </main>
+    <>
+      <Poster id={STOP} />
+      <main id="main" className="work note lost">
+        <div>
+          <section className="open" data-stop={STOP}>
+            <div className="open-in">
+              <h1>{c.title[lang]}</h1>
+              <p className="lead">{c.text[lang]}</p>
+              <nav className="made" aria-label={c.next[lang]}>
+                <ul>
+                  {[
+                    [home, v2.cv.home[lang]],
+                    [worksPath(lang), v2.projects.see[lang].replace("{n}", String(works.length))],
+                    [partPath("prophero", lang), v2.profile.moreWork[lang]],
+                    [cvPath(lang), v2.cv.see[lang]],
+                    [`${home}#contact`, v2.stops.contact[lang]],
+                  ].map(([href, label]) => (
+                    <li key={href}>
+                      <Link href={href}>{label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </section>
+          <Foot lang={lang} />
+        </div>
+      </main>
+      <PageIn />
+    </>
   );
 }

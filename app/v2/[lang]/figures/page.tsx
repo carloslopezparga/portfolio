@@ -5,15 +5,16 @@ import type { ReactNode } from "react";
 import { Contact } from "@/components/v2/Contact";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { profile } from "@/content/profile";
-import { work, works } from "@/content/projects";
+import { figureOf, works } from "@/content/projects";
 import type { L } from "@/content/types";
 import { LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { figuresPath, SITE_URL, versionPath, workPath } from "@/lib/site";
-import { experience, jobAt, madeAt } from "@/lib/works";
+import { figuresPath, versionPath, workPath } from "@/lib/site";
+import { experience, madeAt, partPath } from "@/lib/works";
 
 /** La figura que la abre: las dos columnas del ciclo de pagos. */
 const STOP = "payout-system";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/figures
   const title = `${c.title[lang]}. ${profile.name}`;
   const description = c.lead[lang];
   const url = figuresPath(lang);
-  const images = [{ url: `/v2/og/cifras-${lang}.jpg`, width: 1200, height: 630, alt: work(STOP)!.figure[lang] }];
+  const images = [{ url: `/v2/og/cifras-${lang}.jpg`, width: 1200, height: 630, alt: figureOf(STOP)[lang] }];
   return {
     title,
     description,
@@ -80,9 +81,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
     <>
       <Poster id={STOP} />
       <main id="main" className="work">
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email}. {new URL(figuresPath(lang), SITE_URL).href.replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={figuresPath(lang)} />
         <section className="open" id="top" data-stop={STOP}>
           <div className="open-in">
             <p className="crumb">
@@ -95,7 +94,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
             <p className="lead">{t(c.lead)}</p>
           </div>
           <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(work(STOP)!.figure)}
+            <b>{t(v2.work.figure)}</b> {t(figureOf(STOP))}
           </p>
         </section>
 
@@ -107,7 +106,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
                 {experience
                   .filter((e) => e.metrics?.length)
                   .map((e) => (
-                    <Block key={e.id} name={e.company} href={`${home}#${jobAt[e.id]}`} items={e.metrics!} source={t(c.sources[e.id as keyof typeof c.sources])} lang={lang} />
+                    <Block key={e.id} name={e.company} href={partPath(e.id, lang)} items={e.metrics!} source={t(c.sources[e.id as keyof typeof c.sources])} lang={lang} />
                   ))}
               </div>
             </section>
@@ -122,7 +121,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
             <section className="row">
               <h2>{t(c.studies)}</h2>
               <div className="ledge">
-                <Block name={t(v2.education.title)} href={`${home}#education`} items={c.marks} source={t(c.sources.studies)} lang={lang} />
+                <Block name={t(v2.education.title)} href={partPath("education", lang)} items={c.marks} source={t(c.sources.studies)} lang={lang} />
               </div>
             </section>
           </div>

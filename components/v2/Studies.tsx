@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { story } from "@/content/chapters";
 import { profile } from "@/content/profile";
 import { STATES, works } from "@/content/projects";
 import type { L } from "@/content/types";
@@ -6,6 +7,7 @@ import { v2 } from "@/content/v2";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { workPath } from "@/lib/site";
+import { partPath } from "@/lib/works";
 
 /**
  * La formación en la portada: la ETSII con su propia figura (una distribución normal con el 5 % de arriba encendido) y, con la
@@ -55,6 +57,9 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
                 </li>
               ))}
             </ul>
+            <Link href={partPath(upm.id, lang)} className="made-all">
+              {t(story.more.upm)}
+            </Link>
           </div>
         </div>
       </section>

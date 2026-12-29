@@ -15,7 +15,7 @@ The site has two complete, independent versions that share the same content.
 | **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
 | **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. The front page is a whole portfolio (who I am, experience, education, how I work, a window with six projects, skills, volunteering, notes and contact) and every part opens a page of its own: all the projects, each with something to try, and all the demos together; a one-minute version that plays by itself; one page for each kind of job; a page that reads a job posting and says where I fit; the projects by the problem they solve, to tick yours and write to me with it; the questions I would get in an interview, answered; a dossier that turns the projects you pick into a PDF, one sheet each; a card with a QR code; short notes; the CV on one page; and an agent that also answers with the AI off |
 
-[![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
+[![v1 on the left, v2 on the right: hero, experience, projects and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
 
 `SITE_VERSION` in [`lib/site.ts`](lib/site.ts) says which one answers at `/`; switching either way is that one word. How v2 works: [`docs/v2/README.md`](docs/v2/README.md). How to go back: [`docs/v2/VOLVER-ATRAS.md`](docs/v2/VOLVER-ATRAS.md). The rest of this file is common to both unless it says otherwise.
 
@@ -37,18 +37,21 @@ npm start             # serves the production build on http://localhost:3000
 npm run lint
 npx tsc --noEmit      # type-check only
 npm run todos         # lists every TODO still missing in content/profile.ts
+npm run contenido     # reads the texts of contenido/ (install, build and the checks do it by themselves)
+npm run check:contenido  # checks what it says when one of those texts has a mistake; no network, no keys
 npm run check:agent   # checks the agent's prompt, request limits and UI whitelist; no network, no keys
 npm run check:fit     # checks how a pasted job posting is read (lib/fit.ts); no network, no keys
 npm run check:data    # checks that both languages of v2 say the same, and that every figure in a summary has a source; no network, no keys
 npm run check         # goes over v2 in a real browser; needs a running build (scripts/v2/check.mjs)
+npm run check:safari  # the same site in the Safari of this Mac (scripts/v2/safari.mjs)
 npm run proyecto      # makes the images a project card is missing (scripts/v2/render.mjs)
 npm run check:palettes  # checks the six palettes of /paletas (tokens, generated CSS, AA contrast); --md prints the table
 ```
 
 ## Edit the content
 
-- **Profile:** everything lives in **`content/profile.ts`**, with both languages side by side (`{ en, es }`). It mirrors the CV, which is the source of truth: when the CV changes, update both. Unknown data is a string starting with `TODO:`. It is never shown, and the sentence, metric or card simply disappears until you fill it in.
-- **Projects, kinds of job and notes (v2):** one card per project in `content/projects/`, the job pages in `content/roles.ts` and the notes in `content/notes.ts`. The gallery, the filters, every page and what the agent knows come from there. How to add or update one: [`docs/v2/PROYECTOS.md`](docs/v2/PROYECTOS.md) (Spanish). Push the card to a branch and a robot adds its images ([`imagenes.yml`](.github/workflows/imagenes.yml)); in the pull request, another one checks the code, the agent and every page of v2 in a browser ([`comprobar.yml`](.github/workflows/comprobar.yml)).
+- **Profile:** contact, headline, availability, languages, jobs, studies and volunteering are text files in [`contenido/`](contenido/README.md) (`perfil.md`, `trabajos.md`, `estudios.md`, `voluntariado.md`), shared by both versions; the rest of v2's home is in `portada.md`. **`content/profile.ts`** reads them and adds the rest: logos and colours, the skills and the cards of v1's projects, with both languages side by side (`{ en, es }`). It mirrors the CV, which is the source of truth: when the CV changes, update both. Unknown data is a string starting with `TODO:`. It is never shown, and the sentence, metric or card simply disappears until you fill it in.
+- **Projects, kinds of job and notes (v2):** one text file each in [`contenido/`](contenido/README.md), in Markdown, together with the interview questions, the scenes of «In one minute» and what people say about Carlos. The gallery, the filters, every page and what the agent knows come from there. How to change or add one from the GitHub website, without touching code: [`contenido/README.md`](contenido/README.md) (Spanish). Push the card to a branch and a robot adds its images ([`imagenes.yml`](.github/workflows/imagenes.yml)); in the pull request, another one checks the code, the agent and every page of v2 in a browser ([`comprobar.yml`](.github/workflows/comprobar.yml)).
 - **What a job posting can ask for (v2's «Do I fit your opening?»):** `content/fit.ts`: each topic, the words postings use for it and where it shows on the site. After editing it, `npm run check:fit`.
 - **CV:** `public/cv/CV_Carlos_Lopez_Parga.pdf` (English). Every «Download CV» button and the agent's `download_cv` tool download this file. To update it, upload a new PDF with the same name. v2 also has the CV as a page, in both languages, built from the profile (`/v2/cv`, `/es/v2/cv`).
 - **Interface copy:** buttons, labels and agent messages are in `lib/copy.ts`.

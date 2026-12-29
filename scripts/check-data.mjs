@@ -1,6 +1,6 @@
 // Checks the texts of v2 without a browser: no id is used twice, both languages say the same (numbers, placeholders, final stops), each one is written its
 // own way (10,2 % and «» in Spanish, 10.2% and “” in English), and every figure quoted in a summary is on a project card or in the
-// profile. No network, no keys.
+// profile. And that the accent is written once in the stylesheet, so that it can be changed. No network, no keys.
 //   npm run check:data
 // Needs Node 22.18 or later (it runs the .ts sources directly).
 import assert from "node:assert/strict";
@@ -27,12 +27,15 @@ register("data:text/javascript," + encodeURIComponent(hooks), import.meta.url);
 /** The cards, the profile and the notes, each told in full: where every figure comes from. */
 const SOURCES = ["projects/index", "profile", "notes"];
 /** What sums them up. */
-const SUMMARIES = ["minute", "roles", "questions", "problems", "v2"];
+const SUMMARIES = ["minute", "chapters", "roles", "questions", "problems", "v2"];
 const OTHERS = ["pieces", "quotes", "fit"];
 /** Differences that are meant: in Spain a school mark is out of 10 without saying so, 3.12 is a version of Python and a card is measured in millimetres. */
 const MEANT = { numbers: ["retamar.chips", "job-hunt-copilot.built"], figures: ["v2.card.ui.how"] };
 const load = async (name) => [name, await import(`../content/${name}.ts`)];
 const mods = Object.fromEntries(await Promise.all([...SOURCES, ...SUMMARIES, ...OTHERS].map(load)));
+/** Projects taken off the site: a stretch of a chapter may be left with none, and then it does not show. */
+const { fuera } = await import("./contenido/index.mjs");
+const gone = fuera();
 
 /** Every { es, en } pair of strings, with its path. A project card reached from two places counts once. */
 function pairs(value, path, seen = new Set(), out = []) {
@@ -144,7 +147,50 @@ check("every figure in a summary is on a card or in the profile", () => {
   const wrong = [];
   for (const name of SUMMARIES)
     for (const x of own(name)) for (const n of numbers(x.es, "es")) if ((n >= 10 || n % 1) && !known.has(n) && !meant("figures", x)) wrong.push(`${x.path}: ${n} in «${x.es.slice(0, 110)}»`);
+  if (wrong.length && gone.length) wrong.push(`Has quitado ${gone.join(", ")}. Si la cifra era suya, cambia también esa frase: está en contenido/, y la lupa de GitHub la encuentra.`);
   none(wrong);
+});
+
+check("every project of a chapter has its stretch, every stretch has a project, and what a chapter quotes is still on the cards", () => {
+  const { chapters, legsOf, pointOf } = mods.chapters;
+  const { works } = mods["projects/index"];
+  const wrong = [];
+  const legs = chapters.flatMap((c) => c.path.legs.map((l) => l.id));
+  for (const w of works) {
+    if (w.leg && !legs.includes(w.leg)) wrong.push(`${w.id}: no chapter has a stretch called ${w.leg}`);
+    if (w.place === "prophero" && !w.leg) wrong.push(`${w.id}: a PropHero project without its \`leg\` does not show on the PropHero page`);
+  }
+  for (const c of chapters) {
+    for (const l of legsOf(c)) if (!l.works.length && !gone.length) wrong.push(`${c.id}: nothing in ${l.id}`);
+    for (const [id, name] of (c.habits?.list ?? []).flatMap((h) => h.seen)) {
+      try {
+        pointOf(id, name);
+      } catch (err) {
+        wrong.push(err.message);
+      }
+    }
+    for (const s of c.subjects?.list ?? []) if (!works.some((w) => w.id === s.at)) wrong.push(`${c.id}: ${s.at} is not a project`);
+    for (const id of c.asked) if (!mods.questions.questions.some((q) => q.id === id)) wrong.push(`${c.id}: ${id} is not a question`);
+  }
+  none(wrong);
+});
+
+check("no text counts PropHero's projects when there are none left on the site", () => {
+  const { isRunning, works } = mods["projects/index"];
+  if (works.some((w) => w.place === "prophero" && isRunning(w))) return;
+  const text = readFileSync(new URL("../contenido/minuto.md", import.meta.url), "utf8").split("\n");
+  none(text.flatMap((x, i) => (i > 6 && /\{(marcha|meses)\}/.test(x) ? [`contenido/minuto.md:${i + 1}: «${x.slice(0, 90)}…» cuenta los proyectos de PropHero en marcha, y en la web ya no hay ninguno. Cambia la frase.`] : [])));
+});
+
+check("the accent is written once, at the top of v2.css", () => {
+  const css = readFileSync(new URL("../app/v2/v2.css", import.meta.url), "utf8");
+  const value = (name) => css.match(new RegExp(`--${name}: ([^;]+);`))?.[1] ?? assert.fail(`--${name} is missing`);
+  const rgb = value("accent-rgb");
+  const hex = "#" + rgb.split(" ").map((n) => (+n).toString(16).padStart(2, "0")).join("");
+  // an accent with no colour is the same as the ink, which is written elsewhere
+  const inks = [value("ink"), value("paper-ink")];
+  const times = (x) => css.toLowerCase().split(x).length - 1;
+  none([[hex, rgb, 1], [hex, hex, 0], [value("accent-paper"), value("accent-paper"), 1]].filter(([c, x, n]) => !inks.includes(c) && times(x) > n).map(([, x]) => `${x} is also written by hand: use var(--signal), or rgb(var(--accent-rgb) / 0.5)`));
 });
 
 console.log(`\n${passed} checks passed, over ${all.length} texts.`);

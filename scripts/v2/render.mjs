@@ -4,6 +4,7 @@
  *
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
  *   node scripts/v2/render.mjs proyecto [proyecto,proyecto]           → todo lo de un proyecto: fotos, portada, giro, imagen de compartir y hoja del PDF. Sin nombres, lo que falte
+ *   node scripts/v2/render.mjs proyecto todo                          → todas las imágenes de la web, de cero: cuando cambia el acento o la luz (unos veinte minutos)
  *   node scripts/v2/render.mjs faltan                                 → los que no tienen alguna imagen, o han cambiado de nombre o de frase
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
@@ -44,10 +45,10 @@ const sharp = need("sharp");
 /** Las paradas de la portada, los proyectos, los puestos y las notas, leídos del propio código. */
 async function lists() {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
-  await esbuild.build({ stdin: { contents: `export { HOME, INNER } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  await esbuild.build({ stdin: { contents: `export { HOME, INNER } from "./components/v2/stops"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { chapters, leadOf } from "./content/chapters"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
   return import(out);
 }
-const { HOME, INNER, works, workIds, roles, notes, v2, minute, interview, questions, problems, solved } = await lists();
+const { HOME, INNER, works, workIds, roles, chapters, leadOf, notes, v2, minute, interview, questions, problems, solved } = await lists();
 const STATIONS = [...HOME, ...INNER, ...workIds];
 /** el segundo en el que cada figura se lee mejor (las demás, a los 8) */
 const AT = { portada: 12, detecto: 18.6, automatizo: 12, metodo: 12, etsii: 7, estudios: 7, prophero: 3, lalala: 3, induforum: 3, classy: 3, contacto: 1.6, "quant-vol-stack": 5.4, "payout-system": 9, "weekly-report": 6.4, "leadership-brief": 17, motionforge: 9.6, "handover-demo": 1.6, "github-profile": 9.5, "office-3d": 3, "cs50-ai": 2.4 };
@@ -75,6 +76,8 @@ async function paper(id) {
   fs.mkdirSync(out, { recursive: true });
   const shot = works.find((w) => w.id === id).shots?.[0].id;
   for (const [from, to, width] of [[`portadas/${id}.webp`, `${id}.jpg`, 960], ...(shot ? [[`capturas/${id}/${shot}.webp`, `${id}-captura.jpg`, 1280]] : [])]) {
+    // un proyecto nuevo todavía no tiene su portada: se hace después, con lo demás
+    if (!fs.existsSync(path.join(ROOT, "public/v2", from))) continue;
     await sharp(path.join(ROOT, "public/v2", from)).resize(width).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(out, to));
     console.log(`papel/${to}`, Math.round(fs.statSync(path.join(out, to)).size / 1024), "KB");
   }
@@ -116,6 +119,7 @@ const CARDS = [
   ...works.map((w) => ({ id: w.id, stop: w.id, title: w.name, line: w.line })),
   ...roles.map((r) => ({ id: `puesto-${r.id}`, stop: r.stop, title: r.name, line: r.line })),
   ...notes.map((n) => ({ id: `nota-${n.id}`, stop: n.figure ?? n.work, title: n.title, line: n.line })),
+  ...chapters.map((c) => ({ id: `etapa-${c.id}`, stop: c.stop, title: c.name, line: { en: leadOf(c, "en"), es: leadOf(c, "es") } })),
   { id: "proyectos", stop: "proyectos", title: v2.projects.title, line: v2.projects.meta },
   { id: "cifras", stop: "payout-system", title: v2.figures.title, line: v2.figures.lead },
   { id: "encaje", stop: "job-hunt-copilot", title: v2.fit.title, line: v2.fit.lead },
@@ -140,13 +144,14 @@ const [cmd, ...a] = process.argv.slice(2);
 if (cmd === "faltan") {
   console.log(missing().join(","));
 } else if (cmd === "proyecto") {
-  const ids = a[0] ? a[0].split(",") : missing();
+  const all = a[0] === "todo";
+  const ids = all ? CARDS.map((c) => c.id) : a[0] ? a[0].split(",") : missing();
   const odd = ids.filter((id) => !CARDS.some((c) => c.id === id));
-  if (odd.length) throw new Error(`No hay ficha de ${odd.join(", ")} en content/projects/index.ts`);
+  if (odd.length) throw new Error(`No hay ficha de ${odd.join(", ")} en contenido/proyectos`);
   if (!ids.length) console.log("No falta ninguna imagen.");
   // si solo ha cambiado el texto, basta con la imagen de compartir
   const full = a[0] ? ids.filter((id) => workIds.includes(id)) : bare();
-  for (const [c, list] of [["fotos", full], ["portadas", full], ["giros", full], ["og", ids]]) {
+  for (const [c, list] of [["fotos", all ? STATIONS : full], ["portadas", full], ["giros", full], ["og", ids], ...(all ? [["tarjeta", [""]], ["cabecera", [""]]] : [])]) {
     if (!list.length) continue;
     const code = await new Promise((ok) => spawn(process.execPath, [fileURLToPath(import.meta.url), c, list.join(",")], { stdio: "inherit" }).on("close", ok));
     if (code) process.exit(code);

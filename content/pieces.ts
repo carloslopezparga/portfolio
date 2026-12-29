@@ -3,7 +3,7 @@ import type { L } from "./types";
 
 /**
  * El título de cada pieza interactiva (components/v2/demos), en el orden en que salen en la página que las junta: /es/v2/probar.
- * De qué proyecto o de qué nota es cada una lo dicen sus fichas (`demo`).
+ * De qué proyecto, nota o trabajo es cada una lo dicen sus textos («Demo»).
  */
 export const pieces: Record<DemoId, L> = {
   plant: { es: "¿Sale a cuenta la planta?", en: "Does the plant pay off?" },
@@ -26,6 +26,8 @@ export const pieces: Record<DemoId, L> = {
   noise: { es: "Del ruido a la imagen", en: "From noise to image" },
   classify: { es: "Lo que ve la primera capa", en: "What the first layer sees" },
   cutting: { es: "A qué velocidad se corta", en: "How fast to cut" },
+  margin: { es: "¿Desde cuánta gente gana un evento?", en: "How many people before an event pays off?" },
+  reach: { es: "¿A cuántas empresas hay que escribir?", en: "How many companies do you have to write to?" },
   byhand: { es: "¿Cuánto cuesta hacerlo a mano?", en: "What does doing it by hand cost?" },
   formats: { es: "Siete formatos, el mismo código", en: "Seven formats, the same code" },
   digest: { es: "Diez correos, un vistazo", en: "Ten emails, one glance" },

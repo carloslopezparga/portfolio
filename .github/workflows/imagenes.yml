@@ -1,15 +1,16 @@
 # Las imágenes de un proyecto las hace GitHub: se sube la ficha a una rama y este robot añade a esa misma rama la foto de la
-# página, la portada de la galería, su vídeo, la hoja del PDF y la imagen que sale al compartir el enlace. Si no falta nada, no hace nada.
+# página, la portada de la galería, su vídeo, la hoja del PDF y la imagen que sale al compartir el enlace. También prepara las
+# capturas que se hayan arrastrado dentro de la ficha. Si no falta nada, no hace nada.
 name: Imágenes
 
 on:
   push:
     branches-ignore: [main, "respaldo/**"]
-    paths: ["content/**", "components/v2/world/**"]
+    paths: ["contenido/**", "content/**", "components/v2/world/**"]
   workflow_dispatch:
     inputs:
       cuales:
-        description: "Las que rehacer, separadas por comas (weekly-report,puesto-ai). Vacío: las que falten."
+        description: "Las que rehacer, separadas por comas (weekly-report,puesto-ai). Vacío: las que falten. todo: todas (si cambia el acento)."
         required: false
 
 permissions:
@@ -30,6 +31,13 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: 24, cache: npm }
       - run: npm ci && npm i --no-save esbuild playwright
+      # si una captura no se puede preparar, lo dice al lado de su línea y sigue con lo demás; al final, en rojo
+      - id: capturas
+        run: |
+          node scripts/contenido/capturas.mjs || echo "mal=1" >> "$GITHUB_OUTPUT"
+          npm run contenido
+      - if: steps.capturas.outputs.ids != ''
+        run: node scripts/v2/render.mjs papel "${{ steps.capturas.outputs.ids }}"
       - id: lista
         env:
           CUALES: ${{ inputs.cuales }}
@@ -37,17 +45,25 @@ jobs:
       - if: steps.lista.outputs.ids != ''
         env:
           CUALES: ${{ inputs.cuales }}
-          IDS: ${{ steps.lista.outputs.ids }}
           CHROME: /usr/bin/google-chrome
-          GH_TOKEN: ${{ github.token }}
         run: |
           command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           node scripts/v2/render.mjs proyecto "$CUALES"
+      - if: steps.lista.outputs.ids != '' || steps.capturas.outputs.ids != ''
+        env:
+          IDS: ${{ steps.lista.outputs.ids }}
+          CAPTURAS: ${{ steps.capturas.outputs.ids }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/v2 components/v2/marks.json scripts/v2/og.json
+          git add contenido public/v2 components/v2/marks.json scripts/v2/og.json docs/hero.webp
           git diff --cached --quiet && exit 0
-          git commit -m "Imágenes: $IDS"
+          git commit -m "${IDS:+Imágenes: $IDS}${IDS:+${CAPTURAS:+. }}${CAPTURAS:+Capturas: $CAPTURAS}"
           git push
           # lo que sube un robot no despierta a los demás: se le pide a mano que lo revise
           gh workflow run comprobar.yml --ref "$GITHUB_REF_NAME" || true
+      - if: steps.capturas.outputs.mal
+        run: |
+          echo "::error::Hay una captura que no se ha podido preparar. El motivo está en la ficha, al lado de su línea."
+          exit 1

@@ -1,3 +1,4 @@
+import { chapters, legsOf } from "@/content/chapters";
 import { profile, refLabels } from "@/content/profile";
 import { notes } from "@/content/notes";
 import { FIELDS, STATES, works } from "@/content/projects";
@@ -8,7 +9,7 @@ import { roles } from "@/content/roles";
 import { has, isTodo, type DateISO } from "@/content/types";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric, isSkill } from "@/lib/metrics";
-import { cardPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, worksPath } from "@/lib/site";
+import { cardPath, chapterPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, worksPath } from "@/lib/site";
 import { experience, stackLabel } from "@/lib/works";
 import { idsFor, type Site } from "./site";
 import { bookingEnabled } from "./tools";
@@ -42,14 +43,15 @@ function pages() {
   return [
     `- All his projects, with filters and a search box: ${worksPath("en")} · ${worksPath("es")}`,
     `- His CV on one page: ${cvPath("en")} · ${cvPath("es")} (the PDF is only in English)`,
-    `- Who he is in one minute, nine scenes that play by themselves: ${minutePath("en")} · ${minutePath("es")}`,
+    `- Who he is in one minute, in scenes that play by themselves: ${minutePath("en")} · ${minutePath("es")}`,
     `- What an interviewer would ask him, answered by him (${questions.map((x) => `${x.q.en} ${x.short.en}`).join(" ")}): ${questionsPath("en")} · ${questionsPath("es")}`,
     `- His projects by the problem they solve, to tick the ones that sound familiar and write to him with them. When a visitor describes a problem like one of these, point to its project: ${solved.map((w) => `[${w.id}] ${w.pain.en}`).join(" ")} ${problemsPath("en")} · ${problemsPath("es")}`,
     `- A PDF with the projects the visitor picks, one sheet each (or the set for a kind of job): ${dossierPath("en")} · ${dossierPath("es")}`,
-    `- Every interactive demo on the site, one for each project and note: ${labPath("en")} · ${labPath("es")}`,
+    `- Every interactive demo on the site, one for each project and note, and two about his jobs in events and at the careers fair: ${labPath("en")} · ${labPath("es")}`,
     `- His card, to save his contact or show a QR code: ${cardPath("en")} · ${cardPath("es")}`,
     `- Every figure on the site, with its source: ${figuresPath("en")} · ${figuresPath("es")}`,
     `- Paste a job posting and see what it asks for, where he has done it and what is missing (it runs in the visitor's browser): ${fitPath("en")} · ${fitPath("es")}`,
+    ...chapters.map((c) => `- ${c.name.en}, told in full: ${legsOf(c).map((l) => `${l.name.en} (${l.ask.en})`).join(", ")}: ${chapterPath("en", c.slug.en)} · ${chapterPath("es", c.slug.es)}`),
     ...roles.map((r) => `- For people hiring for ${r.name.en} (${r.jobs.en}): ${rolePath("en", r.slug.en)} · ${rolePath("es", r.slug.es)}`),
     ...notes.map((n) => `- Note, "${n.title.en}". ${n.line.en} ${notePath("en", n.slug.en)} · ${notePath("es", n.slug.es)}`),
   ];

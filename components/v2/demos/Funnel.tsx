@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useCopy } from "@/components/v2/copied";
 import { pieces } from "@/content/pieces";
 import { Check, type DemoProps, MADE_UP, Panel, Pick } from "./kit";
 
@@ -59,7 +60,7 @@ export default function Funnel({ lang }: DemoProps) {
   const t = T[lang];
   const [zone, setZone] = useState(-1);
   const [mark, setMark] = useState(true);
-  const [ok, setOk] = useState(false);
+  const [ok, copy] = useCopy();
   const pick = zone < 0 ? COUNT : [COUNT[zone]];
   const rows = STAGES.map((s, i) => ({ s, go: pick.reduce((a, z) => a + z[i][0], 0), idle: pick.reduce((a, z) => a + z[i][1], 0) }));
   const n = rows.reduce((a, r) => a + r.go + r.idle, 0);
@@ -77,10 +78,7 @@ export default function Funnel({ lang }: DemoProps) {
             label={t.zone}
             options={[[-1, t.all] as const, ...ZONES.map((z, i) => [i, z[lang]] as const)]}
             value={zone}
-            onChange={(z) => {
-              setZone(z);
-              setOk(false);
-            }}
+            onChange={setZone}
           />
           <Check checked={mark} onChange={setMark}>
             {t.show}
@@ -108,7 +106,7 @@ export default function Funnel({ lang }: DemoProps) {
         <p className="msg" aria-live="polite">
           {text}
         </p>
-        <button type="button" className="btn-ink" onClick={() => void navigator.clipboard?.writeText(text).then(() => setOk(true), () => {})}>
+        <button type="button" className="btn-ink" onClick={() => void copy(text)}>
           {ok ? t.copied : t.copy}
         </button>
       </div>

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { profile } from "@/content/profile";
 import { has, type L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatMonth, formatRange } from "@/lib/i18n";
+import { partPath } from "@/lib/works";
 
 type Lang = "en" | "es";
 
@@ -20,7 +22,7 @@ export function Education({ lang, cv }: { lang: Lang; cv?: boolean }) {
       <h2>{t(v2.education.title)}</h2>
       <div className="cv">
         <article data-target-id="upm">
-          <h3>{t(upm.institution)}</h3>
+          <h3>{cv ? <Link href={partPath(upm.id, lang)}>{t(upm.institution)}</Link> : t(upm.institution)}</h3>
           <p className="when">{formatRange(upm.start, upm.end, lang)}</p>
           <div>
             <p>{t(upm.degree)}</p>

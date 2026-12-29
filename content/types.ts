@@ -1,3 +1,5 @@
+import type { DemoId } from "./projects/types";
+
 export const LOCALES = ["en", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
@@ -157,6 +159,8 @@ export interface Experience {
   skills?: StackRef[];
   /** Bigger card with the "Current" badge. */
   featured?: boolean;
+  /** v2: something to try that shows what the job is about (components/v2/demos). */
+  demo?: DemoId;
 }
 
 export interface Chip {

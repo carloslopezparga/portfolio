@@ -6,6 +6,7 @@ import { profile } from "@/content/profile";
 import type { Topic } from "@/lib/evidence";
 import { fromHash, type Hit, read, type Reading, settle, toHash } from "@/lib/fit";
 import { dossierPath } from "@/lib/site";
+import { useCopy } from "./copied";
 import { type Lang, Pick } from "./demos/kit";
 import { PrintButton } from "./PrintButton";
 
@@ -98,24 +99,9 @@ const T = {
 };
 
 function Copy({ text, children, done }: { text: () => string; children: ReactNode; done: string }) {
-  const [ok, setOk] = useState(false);
-  const wait = useRef(0);
-  useEffect(() => () => window.clearTimeout(wait.current), []);
+  const [ok, copy] = useCopy();
   return (
-    <button
-      type="button"
-      className="btn-txt"
-      onClick={() =>
-        navigator.clipboard?.writeText(text()).then(
-          () => {
-            setOk(true);
-            window.clearTimeout(wait.current);
-            wait.current = window.setTimeout(() => setOk(false), 2200);
-          },
-          () => {},
-        )
-      }
-    >
+    <button type="button" className="btn-txt" onClick={() => void copy(text())}>
       <span aria-live="polite">{ok ? done : children}</span>
     </button>
   );

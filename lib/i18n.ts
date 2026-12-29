@@ -11,7 +11,8 @@ export function t(value: Maybe<L> | undefined, lang: Locale): string | null {
 /** Un grupo entero de textos en un idioma: { a: { es, en } } → { a: "…" }. */
 export const inLang = <T extends Record<string, L>>(texts: T, lang: Locale) => Object.fromEntries(Object.entries(texts).map(([k, v]) => [k, v[lang]])) as Record<keyof T, string>;
 
-const MONTHS: Record<Locale, string[]> = {
+/** Escritos a mano: cada navegador abrevia «Sept» a su manera, y lo que hace el servidor tiene que ser lo mismo que lo que hace la página. */
+export const MONTHS: Record<Locale, string[]> = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
 };

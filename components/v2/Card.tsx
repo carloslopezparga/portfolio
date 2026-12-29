@@ -1,9 +1,11 @@
 "use client";
 
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { qrPath } from "@/lib/qr";
+import { useCopy } from "./copied";
 import { Pick } from "./demos/kit";
 import { PrintButton } from "./PrintButton";
+import { CARD, useShrink } from "./shrink";
 
 interface Props {
   name: string;
@@ -22,8 +24,8 @@ const PER_SHEET = 10;
 
 export default function Card({ name, line, reach, doors, vcard, t }: Props) {
   const [id, setId] = useState(doors[0].id);
-  const [ok, setOk] = useState(false);
-  const wait = useRef(0);
+  const [ok, copy] = useCopy();
+  const [box, fit] = useShrink<HTMLDivElement>(".face", CARD);
   const door = doors.find((d) => d.id === id)!;
   const code = useMemo(() => qrPath(door.url), [door.url]);
   const shares = useSyncExternalStore(never, () => typeof navigator.share === "function", () => false);
@@ -48,18 +50,10 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
       void lock?.release();
     };
   }, []);
-  useEffect(() => () => window.clearTimeout(wait.current), []);
 
   const pass = () => {
     if (shares) return void navigator.share({ title: name, url: door.url }).catch(() => {});
-    navigator.clipboard?.writeText(door.url).then(
-      () => {
-        setOk(true);
-        window.clearTimeout(wait.current);
-        wait.current = window.setTimeout(() => setOk(false), 2200);
-      },
-      () => {},
-    );
+    void copy(door.url);
   };
   // el código se dibuja una vez y las demás lo repiten; en blanco y negro puro, que es como mejor se lee
   const mark = (label?: string, whole?: boolean): ReactNode => (
@@ -72,7 +66,7 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
     <div className="face face-front">
       <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/v2/papel/tarjeta.jpg" alt="" width={1020} height={660} decoding="async" />
+        <img src="/v2/papel/tarjeta.jpg" alt="" width={1020} height={660} fetchPriority="low" decoding="async" />
         <b>{name}</b>
         <span>{line}</span>
       </div>
@@ -85,10 +79,10 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
           <b>{name}</b>
           <ul>
             {reach.map((r) => (
-              <li key={r.href}>{label ? <a href={r.href}>{r.label}</a> : r.label}</li>
+              <li key={r.href}>{r.label}</li>
             ))}
           </ul>
-          <p>{label ? <a href={door.url}>{bare(door.url)}</a> : bare(door.url)}</p>
+          <p>{bare(door.url)}</p>
         </div>
         {mark(label)}
       </div>
@@ -111,8 +105,16 @@ export default function Card({ name, line, reach, doors, vcard, t }: Props) {
           <PrintButton className="btn-txt">{t.print}</PrintButton>
         </p>
         <p className="fine">{t.how}</p>
+        {/* lo mismo que lleva la tarjeta, a un tamaño que se pueda tocar: en el dibujo es solo texto */}
+        <ul className="kard-reach">
+          {[...reach, { label: bare(door.url), href: door.url }].map((r) => (
+            <li key={r.href}>
+              <a href={r.href}>{r.label}</a>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="try-out faces">
+      <div className="try-out faces" ref={box} {...fit}>
         <figure>
           {front}
           <figcaption>{t.front}</figcaption>
