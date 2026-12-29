@@ -23,7 +23,7 @@
  "mail-autopilot": "bebeaf96c5",
  "billing-sheet": "2f9f4e7e96",
  "machined-part": "721e69e42a",
- "puesto-product": "1d92c8bd21",
+ "puesto-product": "a92120a872",
  "puesto-ai": "f947b156c0",
  "puesto-data": "638ea29e07",
  "puesto-business": "c010450b65",
@@ -41,7 +41,7 @@
  "encaje": "d4e0b474b8",
  "probar": "493972baba",
  "preguntas": "335f8c1b5d",
- "problemas": "d35c856cdf",
+ "problemas": "e7e46412a5",
  "minuto": "c0d43f0188",
  "dossier": "70f1fd3205",
  "figura:portada": "05158bc1d9",
@@ -53,7 +53,7 @@
  "figura:proyectos": "f6a9b97738",
  "figura:contacto": "d2dbff168d",
  "figura:etsii": "c30270b040",
- "figura:detecto": "d2dbff168d",
- "figura:automatizo": "d2dbff168d",
- "figura:metodo": "d2dbff168d"
+ "figura:detecto": "05158bc1d9",
+ "figura:automatizo": "05158bc1d9",
+ "figura:metodo": "05158bc1d9"
 }

@@ -639,6 +639,23 @@ await part("portada", async () => {
       wrong.push(...errs);
       await c.close();
     }
+    // al llegar a una parte desde el menú, su título se ve entero y cerca de la cabecera
+    for (const [w, h] of [DESK, HAND, [320, 640], [820, 1180], [1920, 1080]]) {
+      const { p, c } = await open(u + "?foto", w, h);
+      const off = await p.evaluate((ids) => {
+        const hd = document.querySelector(".hd").getBoundingClientRect().bottom;
+        return ids.flatMap((id) => {
+          const e = document.getElementById(id);
+          e.scrollIntoView({ block: "start", behavior: "instant" });
+          const text = document.createRange();
+          text.selectNodeContents(e.querySelector("h2, h3"));
+          const top = Math.round(text.getBoundingClientRect().top - hd);
+          return top < 8 || top > innerHeight * 0.35 ? `${id} (${top}px)` : [];
+        });
+      }, ORDER.slice(1));
+      if (off.length) wrong.push(`a ${w}px, desde el menú el título no queda a la vista: ${off.join(", ")}`);
+      await c.close();
+    }
     say(!wrong.length, `${u}: perfil, trayectoria, formación, método, proyectos, herramientas y contacto`, wrong.slice(0, 5).join(" | "));
   }
   // el scroll es el del navegador: la rueda mueve lo que mueve, y mientras se baja nada se queda fijo, se apaga ni cambia de sitio

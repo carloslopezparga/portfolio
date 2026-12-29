@@ -66,6 +66,7 @@ const report: Make = (l) => {
 
 /** Cada columna es un proyecto que se va llenando; el anillo marca cuándo está listo. */
 const launch: Make = (l) => {
+  l.gain = 1.25;
   [0.42, 0.66, 1, 0.3, 0.84, 1, 0.55].forEach((f, i) => {
     const x = (i - 3) * 1.28;
     drum(l, [x, -0.3, 0], 0.46, 4.4, 28, (k) => (k <= f ? { hue: k, light: 1.05, pearls: k > f - 0.04 ? 2 : 0, speed: 0.5 } : { light: 0.16 }));
@@ -94,6 +95,7 @@ const revenue: Make = (l) => {
 
 /** Una balanza: a un lado la cifra calculada; al otro, la registrada. */
 const scales: Make = (l) => {
+  l.gain = 1.25;
   const top = 2.45;
   for (let k = 0; k < 7; k++) l.path([[(k - 3) * 0.045, -2.75, 0], [(k - 3) * 0.045, top + 0.1, 0]], { light: 0.75 });
   for (let k = 0; k < 10; k++) l.ring([0, -2.75 + k * 0.014, 0], 1.45 - k * 0.12, { light: 0.6 });
@@ -153,6 +155,7 @@ const calendar: Make = (l) => {
 
 /** Cada línea de una hoja viaja por su hilo hasta su columna. Encendidas, las dos que faltaban en la suma. */
 const billing: Make = (l) => {
+  l.gain = 1.7;
   const ROWS = 15;
   const PER = 5;
   const y = (i: number, k: number) => 2.68 - i * 0.372 - k * 0.052;
@@ -171,7 +174,7 @@ const billing: Make = (l) => {
         pts.push([lerp(-2.7, z[0], u), lerp(a[1], z[1], e), Math.sin(u * Math.PI) * (col - 2) * 0.55]);
       }
       pts.push([z[0] + 0.62, z[1], 0]);
-      l.path(pts, hot ? { hue: [0, 1], light: 1.2, pearls: k === 2 ? 5 : 0, speed: 0.9, size: 1.1 } : { light: 0.42, pearls: k === 2 ? 1 : 0, speed: 0.8, size: 0.75 });
+      l.path(pts, hot ? { hue: [0, 1], light: 1.2, r: 1.5, pearls: k === 2 ? 5 : 0, speed: 0.9, size: 1.1 } : { light: 0.42, pearls: k === 2 ? 1 : 0, speed: 0.8, size: 0.75 });
     }
   }
   for (let c = 0; c < 5; c++) l.frame([1.86 + c * 0.82, 0, 0], 0.72, 5.9, { light: 0.6 });
@@ -189,14 +192,14 @@ const brief: Make = (l) => {
       const w = i ? 0.55 + r() * 0.55 : 1.02;
       if (Math.hypot(x + w / 2 - c[0] + 0.1, y - c[1]) > R + 0.5) l.path([[x, y, 0], [x + w, y, 0]], { light: j ? 0.42 : 1.1, r: j ? 1 : 1.4 });
     }
-  for (let k = 0; k < 13; k++) l.ring(c, R + k * 0.034, { plane: "frente", hue: [0, 1], light: k % 12 ? 0.75 : 1.3, pearls: k === 6 ? 7 : 0, speed: 0.6 });
+  for (let k = 0; k < 13; k++) l.ring(c, R + k * 0.034, { plane: "frente", hue: [0, 1], light: k % 12 ? 0.85 : 1.3, r: 1.15, pearls: k === 6 ? 7 : 0, speed: 0.6 });
   for (let k = 0; k < 9; k++) {
     const d = (k - 4) * 0.034;
     const [a, b] = [c[0] + (R + 0.42) * 0.707, c[1] - (R + 0.42) * 0.707];
     l.path([[a + d, b + d, c[2]], [a + 1.2 + d, b - 1.2 + d, c[2]]], { hue: 0, light: 0.95 });
   }
   [1.2, 0.94, 1.12].forEach((w, i) => {
-    for (let k = 0; k < 6; k++) words(l, (x, y) => [c[0] + x, c[1] + y, c[2]], -1.2, 0.72 - i * 0.6 - k * 0.042, w * 2, rng(40 + i), { hue: 0.1 + i * 0.4, light: 1.25 });
+    for (let k = 0; k < 6; k++) words(l, (x, y) => [c[0] + x, c[1] + y, c[2]], -1.2, 0.72 - i * 0.6 - k * 0.042, w * 2, rng(40 + i), { hue: 0.1 + i * 0.4, light: 1.25, r: 1.5 });
   });
 };
 
@@ -249,6 +252,7 @@ const frames: Make = (l) => {
 /** La probabilidad de cerrar al alza según el precio y el tiempo que queda. */
 const phi = (x: number) => 1 / (1 + Math.exp(-1.702 * x));
 const surface: Make = (l) => {
+  l.gain = 1.9;
   const W = 5.4;
   const D = 3.3;
   const left = (z: number) => lerp(1, 0.02, clamp01((z + D) / (2 * D)));
@@ -303,6 +307,7 @@ const carbon: Make = (l) => {
 
 /** Cada bolita es una oferta leída, 6.400 en total. Las que mejor encajan suben al centro. */
 const shortlist: Make = (l) => {
+  l.gain = 1.1;
   const all = Array.from({ length: 6400 }, (_, i): P => {
     const r = 0.0565 * Math.sqrt(i + 0.5);
     const a = i * 2.39996;
@@ -390,6 +395,7 @@ const mail: Make = (l) => {
 
 /** Una página despiezada: el texto delante, la interfaz en medio y el 3D detrás. */
 const layers: Make = (l) => {
+  l.gain = 1.2;
   const Z = 2.3;
   for (const z of [-Z, 0, Z]) l.frame([0, 0, z], 5.6, 3.7, { light: z ? 0.6 : 0.75 });
   for (const x of [-2.8, 2.8]) for (const y of [-1.85, 1.85]) l.path([[x, y, -Z], [x, y, Z]], { light: 0.22 });
@@ -417,6 +423,7 @@ const layers: Make = (l) => {
 
 /** Una imagen que pasa del ruido a la forma, casilla a casilla. */
 const pixels: Make = (l) => {
+  l.gain = 1;
   const [nx, ny] = [46, 34];
   const [W, H] = [7.4, 5.4];
   const r = rng(14);
@@ -550,6 +557,7 @@ const part: Make = (l) => {
 
 /** El mundo, con una luz en Madrid y un hilo a París, a donde va de intercambio. */
 const globe: Make = (l) => {
+  l.gain = 1;
   const raw = atob(LAND);
   const dry = (lat: number, lon: number) => {
     const k = Math.min(LAND_H - 1, Math.floor(((90 - lat) / 180) * LAND_H)) * LAND_W + Math.min(LAND_W - 1, Math.floor(((lon + 180) / 360) * LAND_W));

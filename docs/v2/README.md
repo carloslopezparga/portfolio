@@ -23,7 +23,7 @@ Todas las figuras son lo mismo: **miles de bolitas de uno a tres píxeles que ha
 
 Las cifras de las cuatro esferas salen del perfil: si cambia el número, cambia el dibujo.
 
-**La página se baja con el scroll del navegador.** No hay suavizado por JavaScript, nada se queda fijo, el texto no aparece ni desaparece y cada figura está en su sitio, como una imagen. `SOLO=portada node scripts/v2/check.mjs` lo comprueba.
+**La página se baja con el scroll del navegador.** No hay suavizado por JavaScript, nada se queda fijo, el texto no aparece ni desaparece y cada figura está en su sitio, como una imagen. Desde el menú se llega a cada parte con su título entero debajo de la cabecera. `SOLO=portada node scripts/v2/check.mjs` lo comprueba.
 
 Lo que se lee como un informe (el perfil, las herramientas, el voluntariado, las notas y el cuerpo de cada proyecto) va sobre papel claro.
 

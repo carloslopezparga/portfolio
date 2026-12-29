@@ -8,7 +8,7 @@ export type P = readonly [number, number, number];
 export interface Thread {
   /** en qué punto del degradado de la etapa va, de 0 a 1 (dos números: el principio y el final). Sin él, plata */
   hue?: number | readonly [number, number];
-  /** cuánta luz lleva, de 0 a 1,5 */
+  /** cuánta luz lleva, frente a los demás hilos de su figura, de 0 a 1,5 */
   light?: number;
   /** grosor de las bolitas, sobre el normal */
   r?: number;
@@ -48,6 +48,8 @@ export const WIDE = 1024;
 
 export class Loom {
   private made: { pts: number[]; o: Thread; loose?: boolean }[] = [];
+  /** la luz de toda la figura: multiplica la de cada hilo, que nunca pasa de 1,5 para que el color no se queme */
+  gain = 1.45;
   /** distancia entre bolitas si el hilo no dice otra */
   constructor(private gap = 0.05) {}
 
@@ -144,7 +146,7 @@ export class Loom {
     this.made.forEach(({ pts, o, loose }, i) => {
       const n = pts.length / 3;
       const [h0, h1] = typeof o.hue === "number" ? [o.hue, o.hue] : (o.hue ?? [-1, -1]);
-      data.set([k, n, h0, h1, o.light ?? 0.6, o.r ?? 1, loose ? 2 : o.belt ? 1 : 0, o.order ?? 0], i * 8);
+      data.set([k, n, h0, h1, Math.min(1.5, (o.light ?? 0.6) * this.gain), o.r ?? 1, loose ? 2 : o.belt ? 1 : 0, o.order ?? 0], i * 8);
       const long = Math.max(1, n - 1) * (o.gap ?? this.gap);
       for (let j = 0; j < (o.pearls ?? 0); j++) data.set([i, o.speed === 0 ? (o.pearls! > 1 ? (j / (o.pearls! - 1)) * 0.99999 : 0.5) : (j + r() * 0.6) / o.pearls!, (o.speed ?? 0.5) / long, o.size ?? 1], q++ * 4);
       const at = (threads * 2 + pearls + k) * 4;
