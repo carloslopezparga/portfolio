@@ -21,8 +21,11 @@ export const extras = (lang: "en" | "es") => [
   { href: fitPath(lang), label: v2.fit.title[lang] },
 ];
 
-/** El pie de todas las páginas de la v2. `still`: sin nada que se mueva, no hay nada que parar. */
-export async function Foot({ lang, say, still }: { lang: "en" | "es"; say?: string; still?: boolean }) {
+/**
+ * El pie de todas las páginas de la v2. `still`: sin nada que se mueva, no hay nada que parar. `below`: va debajo de la sección de
+ * contacto. En las demás páginas, el pie empieza por el enlace que lleva a ella: que ninguna acabe sin forma de escribir.
+ */
+export async function Foot({ lang, say, still, below }: { lang: "en" | "es"; say?: string; still?: boolean; below?: boolean }) {
   const year = new Date(await today()).getUTCFullYear();
   return (
     <footer data-foot="">
@@ -30,6 +33,7 @@ export async function Foot({ lang, say, still }: { lang: "en" | "es"; say?: stri
         © {year} {profile.name}. {say}
       </p>
       <nav aria-label={v2.nav.more[lang]}>
+        {below ? null : <Link href={`${versionPath("v2", lang)}#contact`}>{v2.stops.contact[lang]}</Link>}
         {extras(lang).map((x) => (
           <Link key={x.href} href={x.href}>
             {x.label}
