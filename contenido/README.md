@@ -12,6 +12,8 @@ Aquí están los textos del portfolio: todos los de la versión nueva (`/es/v2` 
 
 Si algo no se entiende, la primera comprobación («Código, agente y fichas») se pone en rojo y dice el archivo, la línea y cómo arreglarlo: *«en validasión» no vale en «Estado». ¿Querías decir «En validación»?* Mientras tanto no cambia nada en la web.
 
+Si lo único en rojo es **Vercel**, con el aviso *Deployment rate limited*, tu cambio está bien: el plan gratuito publica como mucho 100 veces al día, contando todos tus proyectos, y cada cambio gasta dos. Los huecos vuelven a las 24 horas de usarlos. Antes de fusionar, espera unas horas y toca algo más en la misma pull request, para que lo vuelva a intentar. Si pasa al fusionar, el cambio ya está guardado y la web sigue como estaba: sale con el siguiente, o en Vercel, en el proyecto, **Deployments → Create Deployment** y escribiendo `main`.
+
 Para deshacer un cambio ya publicado: en esa pull request, botón **Revert**.
 
 ## Qué archivo es
