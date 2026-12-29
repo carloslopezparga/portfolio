@@ -35,7 +35,7 @@ const LOST = [
   { source: "/v2/:rest((?!(?:en|es)(?:/|$)).+)", destination: "/v2/en/:rest" },
   ...(SITE_VERSION === "v2"
     ? [
-        { source: "/es/:rest((?!(?:v1|paletas)(?:/|$)).+)", destination: "/v2/es/:rest" },
+        { source: "/es/:rest((?!(?:v1|paletas|opengraph-image)(?:/|$)).+)", destination: "/v2/es/:rest" },
         { source: "/:rest((?!(?:en|es|v1|v2|paletas|chip|api|_next|_vercel)(?:/|$)).+)", destination: "/v2/en/:rest" },
       ]
     : []),
