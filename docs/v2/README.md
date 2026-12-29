@@ -165,6 +165,8 @@ En GitHub va repartido en siete máquinas y tarda unos seis minutos ([`comprobar
 
 **Qué mira cada una, y qué hay que probar a mano** con un iPhone y un Mac: [`COMPROBAR.md`](COMPROBAR.md).
 
+**Las comprobaciones no dependen de lo que ponga hoy en los textos.** Las del lector usan textos inventados ([`scripts/contenido/pruebas`](../../scripts/contenido/pruebas/README.md)), y las del agente comparan con lo que haya en `contenido/`. Se ha probado con dieciocho cambios de los que se harán de verdad (acabar un trabajo, el nivel de inglés, la disponibilidad, una cifra, el orden, una cita, quitar un proyecto…), de uno en uno y todos a la vez. Si se añade una comprobación, que no cite una frase de `contenido/`.
+
 **Peso:** la parte `peso` pone un tope a lo que se descarga al llegar y después de leer la página entera, sin contar el 3D. Si una mejora de verdad pide más, se sube el tope en `scripts/v2/check.mjs` y se dice por qué en la PR.
 
 ## Cambiar algo

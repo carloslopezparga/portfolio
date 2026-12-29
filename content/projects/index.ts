@@ -1,6 +1,6 @@
 import { fichas } from "../generado/proyectos";
 import { profile } from "../profile";
-import type { StackRef } from "../types";
+import type { L, StackRef } from "../types";
 import type { Place, Work } from "./types";
 
 export { FIELDS, STATES } from "../labels.mjs";
@@ -23,6 +23,8 @@ export const isRunning = (w: Work) => ["live", "review", "ready"].includes(w.sta
 
 export const workIds = works.map((w) => w.id);
 export const work = (id: string) => works.find((w) => w.id === id);
+/** Qué representa la figura de un proyecto. La figura se queda aunque su proyecto ya no esté en la web. */
+export const figureOf = (id: string): L => work(id)?.figure ?? { es: "Una figura hecha con bolas de acero.", en: "A figure made of steel balls." };
 
 /** Filtro por sitio: solo el que lo merece por número. */
 export const PLACES: Partial<Record<Place, { es: string; en: string }>> = { prophero: { es: "En PropHero", en: "At PropHero" } };

@@ -6,7 +6,7 @@ import { PageIn } from "@/components/v2/page";
 import { Foot } from "@/components/v2/Foot";
 import { asks, samples } from "@/content/fit";
 import { profile } from "@/content/profile";
-import { work } from "@/content/projects";
+import { figureOf, work } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { languages, record, topics } from "@/lib/evidence";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/fit">):
   const title = `${c.title[lang]} ${profile.name}`;
   const description = c.lead[lang];
   const url = fitPath(lang);
-  const images = [{ url: `/v2/og/encaje-${lang}.jpg`, width: 1200, height: 630, alt: work("job-hunt-copilot")!.figure[lang] }];
+  const images = [{ url: `/v2/og/encaje-${lang}.jpg`, width: 1200, height: 630, alt: figureOf("job-hunt-copilot")[lang] }];
   return {
     title,
     description,
@@ -69,7 +69,7 @@ export default async function FitPage({ params }: PageProps<"/v2/[lang]/fit">) {
                     <h3>{t(p.name)}</h3>
                     <p>
                       {fill(t(p.text))}
-                      {"work" in p ? (
+                      {"work" in p && work(p.work) ? (
                         <>
                           {" "}
                           <Link href={workPath(lang, p.work)}>{t(v2.figures.whole)}</Link>

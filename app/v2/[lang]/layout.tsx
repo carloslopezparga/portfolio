@@ -18,7 +18,7 @@ import { v2 } from "@/content/v2";
 import { inWords } from "@/content/words";
 import { hasLocale } from "@/lib/i18n";
 import { cardPath, chapterPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, robotsMeta, rolePath, SITE_URL, SITE_VERSION, versionPath, worksPath } from "@/lib/site";
-import { chapterAt, experience, madeAt } from "@/lib/works";
+import { experience, madeAt, partPath } from "@/lib/works";
 import { sans } from "../fonts";
 
 /**
@@ -83,12 +83,12 @@ function person(lang: "en" | "es") {
 function ready(lang: "en" | "es"): ReadyAnswer[] {
   const t = (x: L) => x[lang];
   const job = experience.find((e) => e.id === "prophero")!;
-  const mf = work("motionforge")!;
+  const best = work("motionforge") ?? works[0];
   const done = works.filter((w) => w.fields.includes("automation") && ["live", "done", "open"].includes(w.state)).slice(0, 4);
   return [
-    { id: "prophero", q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: `${[job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" ")} [${t(story.more.prophero).replace("{n}", inWords(madeAt("prophero").length, lang))}](${chapterAt("prophero", lang)}).`, go: { type: "highlight", targetId: "prophero" } },
+    { id: "prophero", q: t({ en: "What does he do at PropHero?", es: "¿Qué hace en PropHero?" }), a: `${[job.summary, job.bullets[1]].filter(has).map((x) => t(x as L)).join(" ")} [${t(story.more.prophero).replace("{n}", inWords(madeAt("prophero").length, lang))}](${partPath("prophero", lang)}).`, go: { type: "highlight", targetId: "prophero" } },
     { id: "automated", q: t({ en: "What has he automated?", es: "¿Qué ha automatizado?" }), a: done.map((w) => `${t(w.name)}: ${t(w.now)}`).join(" "), go: { type: "scroll_to", sectionId: "projects" } },
-    { id: "first", q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(mf.name)}. ${t(mf.line)} ${t(mf.now)}`, go: { type: "open_project", projectId: "motionforge" } },
+    { id: "first", q: t({ en: "Which project should I open first?", es: "¿Qué proyecto abro primero?" }), a: `${t(best.name)}. ${t(best.line)} ${t(best.now)}`, go: { type: "open_project", projectId: best.id } },
     { id: "cv", q: t({ en: "Can I see his CV?", es: "¿Puedo ver su CV?" }), a: t({ en: `Yes, [on one page](${cvPath("en")}). You can download the PDF from there too.`, es: `Sí, [en una página y en español](${cvPath("es")}). Desde ahí se descarga también el PDF, que está en inglés.` }) },
     { id: "fit", q: t({ en: "Does he fit my opening?", es: "¿Encaja en mi oferta?" }), a: t({ en: `[Paste it here](${fitPath("en")}) and you will see what it asks for, where he has done it and what is missing. The posting stays in your browser.`, es: `[Pégala aquí](${fitPath("es")}) y verás qué pide, dónde lo ha hecho y qué le falta. La oferta no sale de tu navegador.` }) },
     { id: "when", q: t({ en: "When is he available?", es: "¿Cuándo está disponible?" }), a: `${t(v2.hero.now)} ${t(v2.education.exchange)}`, go: { type: "scroll_to", sectionId: "contact" } },

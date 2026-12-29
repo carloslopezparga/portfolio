@@ -1,0 +1,1 @@
+Textos inventados para `npm run check:contenido`. No salen en la web. Las pruebas cambian algo aquí y miran qué dice el lector, así que cambiar los de verdad, los de [`contenido/`](../../../contenido/README.md), no puede romper ninguna.

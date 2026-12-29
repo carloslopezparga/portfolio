@@ -9,7 +9,7 @@ import { Foot } from "@/components/v2/Foot";
 import { lost } from "@/components/v2/lost";
 import { minutes, nextNote, noteBySlug, notes } from "@/content/notes";
 import { profile } from "@/content/profile";
-import { work } from "@/content/projects";
+import { figureOf, work } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { formatMonth, hasLocale } from "@/lib/i18n";
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/notes/[
   const title = `${n.title[lang]}. ${profile.name}`;
   const description = n.line[lang];
   const url = notePath(lang, n.slug[lang]);
-  const images = [{ url: `/v2/og/nota-${n.id}-${lang}.jpg`, width: 1200, height: 630, alt: work(n.figure ?? n.work)!.figure[lang] }];
+  const images = [{ url: `/v2/og/nota-${n.id}-${lang}.jpg`, width: 1200, height: 630, alt: figureOf(n.figure ?? n.work)[lang] }];
   return {
     title,
     description,
@@ -45,19 +45,19 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
   const c = v2.notes;
   const w = work(n.work)!;
   /** la figura que la abre, que suele ser la de su proyecto */
-  const f = work(n.figure ?? n.work)!;
+  const stop = n.figure ?? n.work;
   const after = nextNote(n);
 
   return (
     <>
       <Ld type="Article" name={t(n.title)} description={t(n.line)} path={notePath(lang, n.slug[lang])} image={`/v2/og/nota-${n.id}-${lang}.jpg`} lang={lang} date={n.date} />
-      <Poster id={f.id} />
+      <Poster id={stop} />
       <main id="main" className="work note">
         {/* solo en papel: de quién es la nota y dónde está */}
         <p className="only-print">
           <b>{profile.name}</b> {profile.email} {new URL(notePath(lang, n.slug[lang]), SITE_URL).href.replace(/^https?:\/\//, "")}
         </p>
-        <section className="open" id="top" data-stop={f.id} data-nav="notes">
+        <section className="open" id="top" data-stop={stop} data-nav="notes">
           <div className="open-in">
             <p className="crumb">
               <Link href={`${versionPath("v2", lang)}#notes`}>
@@ -87,7 +87,7 @@ export default async function NotePage({ params }: PageProps<"/v2/[lang]/notes/[
             </dl>
           </div>
           <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(f.figure)}
+            <b>{t(v2.work.figure)}</b> {t(figureOf(stop))}
           </p>
         </section>
 

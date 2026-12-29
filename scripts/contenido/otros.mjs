@@ -6,14 +6,15 @@ const PAGINAS = { figures: "cifras", fit: "encaje", lab: "demos", cv: "cv" };
 export const PORTADA = { profile: "perfil", experience: "trayectoria", prophero: "PropHero", lalala: "Grupo Lalala", induforum: "Induforum", classy: "Classy", education: "formación", method: "cómo trabajo", projects: "proyectos", skills: "herramientas", volunteering: "voluntariado", notes: "notas", contact: "contacto" };
 
 /** «proyecto weekly-report, portada trayectoria»: a dónde lleva algo. */
-function lugares(l, d, { proyectos, notas }) {
+function lugares(l, d, { proyectos, notas, fuera }) {
   return d.valor
     .split(/\s*,\s*/)
     .filter(Boolean)
-    .map((x) => {
+    .flatMap((x) => {
       const [, que, cual] = /^(\S+)\s+(.+)$/.exec(x) ?? [];
       const uno = { ...d, valor: cual ?? "" };
       if (que === "proyecto" || que === "nota") {
+        if (l.quitado(cual, d.linea, que === "nota" ? fuera.notas : fuera.proyectos)) return [];
         const lista = que === "nota" ? notas : proyectos;
         if (!lista.includes(cual)) l.falla(d.linea, `No hay ${que === "nota" ? "ninguna nota" : "ningún proyecto"} «${cual}». ${l.opciones(cual, lista)}`);
         return { [que === "nota" ? "note" : "work"]: cual };
@@ -45,13 +46,17 @@ export function preguntas(archivo, texto, avisos, saben) {
   });
 }
 
-/** contenido/notas/<id>.md */
-export function nota(archivo, id, texto, avisos, { proyectos, demos }) {
+/** contenido/notas/<id>.md. Sin su proyecto no hay nota: null. La figura puede ser la de uno que ya no está. */
+export function nota(archivo, id, texto, avisos, { proyectos, demos, fuera }) {
   const l = new Lector(archivo, texto, avisos);
   const { doc } = l;
   const d = l.datos(doc, { Dirección: "slug", "En una frase": "line", Fecha: "date", Proyecto: "work", Figura: "figure" });
   falta(l, doc, d, { line: "En una frase", date: "Fecha", work: "Proyecto" });
-  for (const k of ["work", "figure"]) if (d[k] && !proyectos.includes(d[k].valor)) l.falla(d[k].linea, `No hay ningún proyecto «${d[k].valor}». ${l.opciones(d[k].valor, proyectos)}`);
+  if (d.work && fuera.proyectos.includes(d.work.valor)) {
+    l.duda(d.work.linea, `Esta nota va sobre «${d.work.valor}», que ya no está en la web: tampoco sale ella.`);
+    return null;
+  }
+  for (const k of ["work", "figure"]) if (d[k] && ![...proyectos, ...fuera.proyectos].includes(d[k].valor)) l.falla(d[k].linea, `No hay ningún proyecto «${d[k].valor}». ${l.opciones(d[k].valor, proyectos)}`);
   const trozo = (p, title) => {
     const pieza = p.trozos.find((t) => t.tipo === "li");
     const demo = pieza && /^\**Demo:\**\s*(\S+)$/.exec(pieza.texto)?.[1];
@@ -70,8 +75,8 @@ export function nota(archivo, id, texto, avisos, { proyectos, demos }) {
   };
 }
 
-/** contenido/puestos/<id>.md. Las cifras se nombran por su rótulo: `fichas` dice cuál es. */
-export function puesto(archivo, id, texto, avisos, { proyectos, notas, fichas }) {
+/** contenido/puestos/<id>.md. Las cifras se nombran por su rótulo: `fichas` dice cuál es. Si ninguna de sus pruebas sigue en la web, null. */
+export function puesto(archivo, id, texto, avisos, { proyectos, notas, fichas, fuera }) {
   const l = new Lector(archivo, texto, avisos);
   const { doc } = l;
   const d = l.datos(doc, { Dirección: "slug", "En la lista": "line", "Se anuncia como": "jobs", Figura: "stop", "Con qué": "stack", Notas: "read", "Más proyectos": "more" });
@@ -82,6 +87,10 @@ export function puesto(archivo, id, texto, avisos, { proyectos, notas, fichas })
     if (!opciones.includes(x)) l.falla(linea, `No hay ${que} «${x}». ${l.opciones(x, opciones)}`);
     return x;
   };
+  if (a.proof?.partes.length && a.proof.partes.every((p) => fuera.proyectos.includes(p.nombre))) {
+    l.duda(a.proof.linea, "Ninguna de sus pruebas sigue en la web: esta página tampoco sale.");
+    return null;
+  }
   return {
     id,
     slug: direccion(l, d.slug, doc),
@@ -91,27 +100,29 @@ export function puesto(archivo, id, texto, avisos, { proyectos, notas, fichas })
     jobs: d.jobs ? l.doble(d.jobs.valor) : { es: "", en: "" },
     stop: d.stop?.valor,
     ...(a.figure ? { figure: l.uno(a.figure) } : {}),
-    proof: (a.proof?.partes ?? []).map((p) => {
+    proof: (a.proof?.partes ?? []).flatMap((p) => {
+      if (l.quitado(p.nombre, p.linea, fuera.proyectos)) return [];
       const x = l.datos(p, { Cifra: "figure", Captura: "shot" });
       const work = hay(p.nombre, p.linea, proyectos, "ningún proyecto");
       const cifras = (fichas[work]?.figures ?? []).map((f) => f.label.es);
       const capturas = (fichas[work]?.shots ?? []).map((s) => s.id);
       return { work, ...(x.figure ? { figure: cifras.indexOf(hay(x.figure.valor.replaceAll(" %", "\u00a0%"), x.figure.linea, cifras, `en ${work} ninguna cifra`)) } : {}), ...(x.shot ? { shot: hay(x.shot.valor, x.shot.linea, capturas, `en ${work} ninguna captura`) } : {}), text: l.uno(p) };
     }),
-    back: (a.back?.partes ?? []).map((p) => ({ text: l.uno(p), at: proyectos.includes(p.nombre) ? p.nombre : l.una({ clave: "Qué más lo respalda", valor: p.nombre, linea: p.linea }, PORTADA) })),
+    back: (a.back?.partes ?? []).filter((p) => !l.quitado(p.nombre, p.linea, fuera.proyectos)).map((p) => ({ text: l.uno(p), at: proyectos.includes(p.nombre) ? p.nombre : l.una({ clave: "Qué más lo respalda", valor: p.nombre, linea: p.linea }, PORTADA) })),
     stack: lista(d.stack),
-    ...(d.read ? { read: lista(d.read).map((x) => hay(x, d.read.linea, notas, "ninguna nota")) } : {}),
-    more: lista(d.more).map((x) => hay(x, d.more.linea, proyectos, "ningún proyecto")),
+    ...(d.read ? { read: lista(d.read).filter((x) => !l.quitado(x, d.read.linea, fuera.notas)).map((x) => hay(x, d.read.linea, notas, "ninguna nota")) } : {}),
+    more: lista(d.more).filter((x) => !l.quitado(x, d.more.linea, fuera.proyectos)).map((x) => hay(x, d.more.linea, proyectos, "ningún proyecto")),
   };
 }
 
-/** contenido/minuto.md: cada escena, un apartado, en su orden. */
-export function minuto(archivo, texto, avisos, { proyectos }) {
+/** contenido/minuto.md: cada escena, un apartado, en su orden. La que lleva a un proyecto que ya no está habla de él: tampoco sale. */
+export function minuto(archivo, texto, avisos, { proyectos, fuera }) {
   const l = new Lector(archivo, texto, avisos);
-  return l.doc.partes.map((p) => {
+  return l.doc.partes.flatMap((p) => {
     const d = l.datos(p, { Figura: "stop", "Lleva a": "to", Botón: "label" });
     falta(l, p, d, { stop: "Figura" });
-    const a = d.to && lugares(l, d.to, { proyectos, notas: [] })[0];
+    const a = d.to && lugares(l, d.to, { proyectos, notas: [], fuera })[0];
+    if (d.to && !a) return [];
     if (a?.home && !d.label) l.falla(p.linea, `A la escena «${p.nombre}» le falta «Botón»: qué pone en el que lleva a la portada.`);
     return { stop: d.stop?.valor, ...(a?.work ? { work: a.work } : {}), ...(a?.home ? { part: { id: a.home, label: l.doble(d.label?.valor ?? "") } } : {}), title: l.titulo(p), text: l.uno(p) };
   });

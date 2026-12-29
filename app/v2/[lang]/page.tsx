@@ -20,14 +20,14 @@ import { minute } from "@/content/minute";
 import { notes } from "@/content/notes";
 import { pieces } from "@/content/pieces";
 import { profile } from "@/content/profile";
-import { SHOWN, STATES, works } from "@/content/projects";
+import { SHOWN, STATES, work, works } from "@/content/projects";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { inWords } from "@/content/words";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { cvPath, labPath, minutePath, notePath, workPath, worksPath } from "@/lib/site";
-import { chapterAt, experience, facts, madeAt, tiles, uses } from "@/lib/works";
+import { chapterAt, demos, experience, facts, madeAt, partPath, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
 /** Cada trabajo y su engranaje. */
@@ -72,8 +72,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   // cada cifra lleva a donde se explica
   const four = facts(lang);
   const lead: { n: string; text: string; href: string }[] = [
-    { ...four.payouts, href: workPath(lang, "payout-system") },
-    { ...four.tools, href: chapterAt("prophero", lang)! },
+    { ...four.payouts, href: work("payout-system") ? workPath(lang, "payout-system") : "#classy" },
+    ...(four.tools ? [{ ...four.tools, href: partPath("prophero", lang) }] : []),
     { ...four.events, href: "#lalala" },
     { ...four.honours, href: "#education" },
   ];
@@ -193,7 +193,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           <header>
             <h2>{t(P.title)}</h2>
             <p>
-              {t(P.few)} <Link href={labPath(lang)}>{t(v2.lab.all).replace("{n}", String(Object.keys(pieces).length))}</Link>
+              {t(P.few)} <Link href={labPath(lang)}>{t(v2.lab.all).replace("{n}", String(demos(lang).length))}</Link>
             </p>
           </header>
           <ul className="wall">

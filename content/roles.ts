@@ -1,5 +1,5 @@
 import { puestos } from "./generado/puestos";
-import { tool, type Work, work } from "./projects";
+import { figureOf, tool, type Work, work } from "./projects";
 import type { L, StackRef } from "./types";
 
 /** Una prueba: un proyecto y por qué cuenta para este puesto. */
@@ -50,7 +50,7 @@ export type RawRole = Omit<Role, "proof" | "more" | "stack" | "figure"> & { proo
 
 export const roles: Role[] = puestos.map((r) => ({
   ...r,
-  figure: r.figure ?? w(r.stop).figure,
+  figure: r.figure ?? figureOf(r.stop),
   proof: r.proof.map((p) => ({ ...p, work: w(p.work) })),
   more: r.more.map(w),
   stack: r.stack.map(tool),

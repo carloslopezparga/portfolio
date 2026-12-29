@@ -31,7 +31,7 @@ export function topics(lang: Locale): Topic[] {
   const built = works.filter((w) => !w.plan);
   return asks.map((a: Ask) => {
     const uses = (w: (typeof works)[number]) => !!a.uses?.some((u) => w.stack.some((s) => (typeof s === "string" ? s : s.label) === u));
-    const first = (a.works ?? []).map((id) => works.find((w) => w.id === id)!);
+    const first = (a.works ?? []).flatMap((id) => works.find((w) => w.id === id) ?? []);
     const list = [...first, ...built.filter((w) => !first.includes(w) && (uses(w) || (a.field && w.fields.includes(a.field))))];
     const real = list.filter((w) => !COURSE.includes(w.id));
     const jobs = (a.jobs ?? []).map((id) => ({ label: experience.find((e) => e.id === id)!.company, href: partPath(id, lang) }));
