@@ -15,7 +15,7 @@ The site has two complete, independent versions that share the same content.
 | **v1** | the front page: `/` and `/es` | A 3D point cloud, dark by default with a light theme on the toggle |
 | **v2** | `/v2` and `/es/v2` | Its sober, corporate evolution: the dots become steel beads that rebuild one 3D object, section by section. The front page is a whole portfolio (who I am, experience, education, how I work, a window with six projects, skills, volunteering, notes and contact) and every part opens a page of its own: all the projects, each with something to try, and all the demos together; a one-minute version that plays by itself; one page for each kind of job; a page that reads a job posting and says where I fit; the projects by the problem they solve, to tick yours and write to me with it; the questions I would get in an interview, answered; a dossier that turns the projects you pick into a PDF, one sheet each; a card with a QR code; short notes; the CV on one page; and an agent that also answers with the AI off |
 
-[![v1 on the left, v2 on the right: hero, experience and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
+[![v1 on the left, v2 on the right: hero, experience, projects and contact](docs/v2/muestras/antes-despues-escritorio.jpg)](docs/v2/README.md)
 
 `SITE_VERSION` in [`lib/site.ts`](lib/site.ts) says which one answers at `/`; switching either way is that one word. How v2 works: [`docs/v2/README.md`](docs/v2/README.md). How to go back: [`docs/v2/VOLVER-ATRAS.md`](docs/v2/VOLVER-ATRAS.md). The rest of this file is common to both unless it says otherwise.
 

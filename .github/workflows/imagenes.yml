@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       cuales:
-        description: "Las que rehacer, separadas por comas (weekly-report,puesto-ai). Vacío: las que falten."
+        description: "Las que rehacer, separadas por comas (weekly-report,puesto-ai). Vacío: las que falten. todo: todas (si cambia el acento)."
         required: false
 
 permissions:
@@ -57,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add contenido public/v2 components/v2/marks.json scripts/v2/og.json
+          git add contenido public/v2 components/v2/marks.json scripts/v2/og.json docs/hero.webp
           git diff --cached --quiet && exit 0
           git commit -m "${IDS:+Imágenes: $IDS}${IDS:+${CAPTURAS:+. }}${CAPTURAS:+Capturas: $CAPTURAS}"
           git push
