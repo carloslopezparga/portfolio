@@ -12,6 +12,8 @@
 
 Si una de Safari sale cancelada es que no había ningún Mac libre. Se repite desde *Actions → Safari de verdad → Run workflow*, y ahí se puede elegir otro aparato (`iPad Air 11-inch (M3)`, `iPhone SE (3rd generation)`).
 
+El día del lanzamiento hay una más: `node scripts/v2/lanzada.mjs https://<dominio>` mira que la web se deje indexar, que cada página diga bien su dirección y que lo que no es portada siga sin salir ([`LAUNCH.md`](../../LAUNCH.md)). Está ensayada en local con las dos portadas.
+
 ## A mano: diez minutos con un iPhone y, si se puede, un Mac
 
 Un simulador no tiene la gráfica ni la pantalla de un teléfono, y no deja imprimir. Esto solo se sabe con el aparato en la mano:
