@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contact } from "@/components/v2/Contact";
+import { OpenFig } from "@/components/v2/Fig";
 import { Gallery } from "@/components/v2/Gallery";
 import { Hire } from "@/components/v2/Hire";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { profile } from "@/content/profile";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
@@ -43,9 +43,8 @@ export default async function ProjectsPage({ params }: PageProps<"/v2/[lang]/pro
 
   return (
     <>
-      <Poster id={STOP} />
       <main id="main" className="work">
-        <section className="open open-low" id="top" data-stop={STOP} data-nav="projects">
+        <section className="open open-low" id="top" data-nav="projects">
           <div className="open-in">
             <p className="crumb">
               <Link href={versionPath("v2", lang)}>
@@ -61,8 +60,9 @@ export default async function ProjectsPage({ params }: PageProps<"/v2/[lang]/pro
               </Link>
             </p>
           </div>
+          <OpenFig id={STOP} lang={lang} />
         </section>
-        <section className="show show-page" data-nav="projects" data-cover="">
+        <section className="show show-page" data-nav="projects">
           <h2 className="sr-only">{t(v2.work.back)}</h2>
           <Gallery
             tiles={tiles(lang)}

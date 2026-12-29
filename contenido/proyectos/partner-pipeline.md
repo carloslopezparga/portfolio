@@ -114,6 +114,6 @@ Trabaja con una foto fija de los datos: el siguiente paso es que los lea en vivo
 
 ## La figura
 
-Un embudo de cinco anillos: en cada uno quedan menos bolas, y mejores.
+Un embudo de hilos: de aro en aro pasan menos, y mejores.
 
-> A funnel of five rings: each one holds fewer beads, and better ones.
+> A funnel of threads: fewer get through each ring, and better ones.

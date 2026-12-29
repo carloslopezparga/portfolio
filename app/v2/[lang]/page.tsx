@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { Contact } from "@/components/v2/Contact";
+import { Fig } from "@/components/v2/Fig";
 import { Hire } from "@/components/v2/Hire";
 import { Method } from "@/components/v2/Method";
 import { PageIn } from "@/components/v2/page";
 import { Portrait } from "@/components/v2/Portrait";
-import { Poster } from "@/components/v2/Poster";
 import { Profile } from "@/components/v2/Profile";
 import { Quotes } from "@/components/v2/Quotes";
 import { Volunteering } from "@/components/v2/Record";
 import { spans } from "@/components/v2/rows";
-import type { HOME } from "@/components/v2/stops";
 import { Studies } from "@/components/v2/Studies";
 import { TileItem } from "@/components/v2/Tile";
 import { Years } from "@/components/v2/Years";
@@ -24,13 +22,14 @@ import { SHOWN, STATES, work, works } from "@/content/projects";
 import { has, type L, type Metric } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { inWords } from "@/content/words";
+import { wear } from "@/lib/figures";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { cvPath, labPath, minutePath, notePath, workPath, worksPath } from "@/lib/site";
 import { chapterAt, demos, experience, facts, madeAt, partPath, tiles, uses } from "@/lib/works";
 
 type Lang = "en" | "es";
-/** Cada trabajo y su engranaje. */
+/** Cada trabajo y su figura, que es también su ancla. */
 const JOBS = [["prophero", "prophero"], ["grupo-lalala", "lalala"], ["induforum", "induforum"], ["classy-night-society", "classy"]] as const;
 /** Cuántos proyectos se nombran dentro de un trabajo; si hay más, la lista acaba en un enlace a los demás. */
 const FEW = 6;
@@ -49,15 +48,6 @@ function Figures({ items, lang }: { items?: Metric[]; lang: Lang }) {
   );
 }
 
-/** Una parada: el texto a la izquierda y la figura a la derecha (en el móvil, la figura arriba). */
-function Act({ stop, nav, target, children }: { stop: (typeof HOME)[number]; nav: string; target?: string; children: ReactNode }) {
-  return (
-    <section className="act" id={stop} data-stop={stop} data-nav={nav} data-target-id={target}>
-      <div className="act-text">{children}</div>
-    </section>
-  );
-}
-
 /**
  * La portada, en el orden en que se conoce a alguien: quién es, dónde ha trabajado, qué ha estudiado, cómo trabaja, qué ha
  * construido, con qué y cómo hablar con él. Los proyectos son una ventana más; todos juntos están en su página.
@@ -69,13 +59,13 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
   const p = profile;
   const job = (id: string) => experience.find((e) => e.id === id)!;
   const all = worksPath(lang);
-  // cada cifra lleva a donde se explica
+  // cada cifra lleva a donde se explica, y va con los colores de su etapa
   const four = facts(lang);
-  const lead: { n: string; text: string; href: string }[] = [
-    { ...four.payouts, href: work("payout-system") ? workPath(lang, "payout-system") : "#classy" },
-    ...(four.tools ? [{ ...four.tools, href: partPath("prophero", lang) }] : []),
-    { ...four.events, href: "#lalala" },
-    { ...four.honours, href: "#education" },
+  const lead: { n: string; text: string; href: string; fig: string }[] = [
+    { ...four.payouts, href: work("payout-system") ? workPath(lang, "payout-system") : "#classy", fig: "classy" },
+    ...(four.tools ? [{ ...four.tools, href: partPath("prophero", lang), fig: "prophero" }] : []),
+    { ...four.events, href: "#lalala", fig: "lalala" },
+    { ...four.honours, href: "#education", fig: "etsii" },
   ];
   const P = v2.projects;
   const shown = tiles(lang).slice(0, SHOWN);
@@ -83,9 +73,8 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
 
   return (
     <>
-      <Poster id="portada" small />
       <main id="main">
-        <section className="hero" id="top" data-stop="portada" data-nav="top">
+        <section className="hero" id="top" data-nav="top">
           <div className="hero-in">
             <h1>
               <span className="sr-only">{p.name}. </span>
@@ -108,9 +97,10 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
               </div>
             </div>
           </div>
+          <Fig id="portada" lang={lang} sizes="100vw" wide />
           <dl className="facts" aria-label={t(v2.hero.facts)}>
             {lead.map((f) => (
-              <div key={f.text}>
+              <div key={f.text} style={wear(f.fig)}>
                 <dt>{f.href.startsWith("#") ? <a href={f.href}>{f.text}</a> : <Link href={f.href}>{f.text}</Link>}</dt>
                 <dd>{f.n}</dd>
               </div>
@@ -120,76 +110,88 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
 
         <Profile lang={lang} />
 
-        <header className="head" id="experience" data-nav="experience">
-          <h2>{t(v2.stops.experience)}</h2>
-          <p>{t(v2.experience.intro)}</p>
-          <Years lang={lang} />
-        </header>
-        {JOBS.map(([id, stop]) => {
-          const e = job(id);
-          const mine = madeAt(id);
-          const told = chapterAt(id, lang);
-          // con muchos proyectos enlazados, la lista ya cuenta lo que dirían los demás puntos
-          const points = e.bullets.filter(has).slice(0, mine.length > 2 ? 1 : undefined);
-          return (
-            <Act key={id} stop={stop} nav="experience" target={e.id}>
-              <h3 className="name">{e.company}</h3>
-              <p className="role">
-                {t(e.role)}{" "}
-                <span>
-                  {formatRange(e.start, e.end, lang)}
-                  {e.context && has(e.context) ? `. ${e.context[lang]}` : ""}
-                </span>
-              </p>
-              <Figures items={e.metrics} lang={lang} />
-              {points.length === 1 ? (
-                <p className="pt">{t(points[0] as L)}</p>
-              ) : (
-                <ul className="pts">
-                  {points.map((b) => (
-                    <li key={(b as L).en}>{t(b as L)}</li>
-                  ))}
-                </ul>
-              )}
-              {e.demo ? (
-                <div className="made made-demo">
-                  <h4>{t(v2.lab.job)}</h4>
-                  <ul>
-                    <li>
-                      <Link href={`${labPath(lang)}?pieza=${e.demo}`}>{t(pieces[e.demo])}</Link> <span>{t(v2.lab.demo)}</span>
-                    </li>
-                  </ul>
+        <section className="stops" id="experience" data-nav="experience">
+          <header className="head">
+            <div>
+              <h2>{t(v2.stops.experience)}</h2>
+              <p>{t(v2.experience.intro)}</p>
+            </div>
+            <Years lang={lang} />
+          </header>
+          {JOBS.map(([id, stop]) => {
+            const e = job(id);
+            const mine = madeAt(id);
+            const told = chapterAt(id, lang);
+            // con muchos proyectos enlazados, la lista ya cuenta lo que dirían los demás puntos
+            const points = e.bullets.filter(has).slice(0, mine.length > 2 ? 1 : undefined);
+            return (
+              <article className="act" key={id} id={stop} data-target-id={e.id} style={wear(stop)}>
+                <figure>
+                  <Fig id={stop} lang={lang} ratio={1} sizes="(min-width: 761px) 26vw, 44vw" />
+                  {e.figure ? <figcaption>{t(e.figure)}</figcaption> : null}
+                </figure>
+                <div className="act-text">
+                  <h3 className="name">{e.company}</h3>
+                  <p className="role">
+                    {t(e.role)}{" "}
+                    <span>
+                      {formatRange(e.start, e.end, lang)}
+                      {e.context && has(e.context) ? `. ${e.context[lang]}` : ""}
+                    </span>
+                  </p>
+                  {points.length === 1 ? (
+                    <p className="pt">{t(points[0] as L)}</p>
+                  ) : (
+                    <ul className="pts">
+                      {points.map((b) => (
+                        <li key={(b as L).en}>{t(b as L)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              ) : null}
-              {mine.length ? (
-                <div className="made">
-                  <h4>{t(P.here)}</h4>
-                  <ul>
-                    {mine.slice(0, told ? FEW : undefined).map((w) => (
-                      <li key={w.id}>
-                        <Link href={workPath(lang, w.id)} data-figure={w.id}>
-                          {t(w.name)}
-                        </Link>{" "}
-                        <span>{t(STATES[w.state])}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {told ? (
-                    <Link href={told} className="made-all">
-                      {t(story.more.prophero).replace("{n}", inWords(mine.length, lang))}
-                    </Link>
+                <div className="act-side">
+                  <Figures items={e.metrics} lang={lang} />
+                  {mine.length ? (
+                    <div className="made">
+                      <h4>{t(P.here)}</h4>
+                      <ul>
+                        {mine.slice(0, told ? FEW : undefined).map((w) => (
+                          <li key={w.id}>
+                            <Link href={workPath(lang, w.id)} data-figure={w.id}>
+                              {t(w.name)}
+                            </Link>{" "}
+                            <span>{t(STATES[w.state])}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {told ? (
+                        <Link href={told} className="made-all">
+                          {t(story.more.prophero).replace("{n}", inWords(mine.length, lang))}
+                        </Link>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {e.demo ? (
+                    <div className="made">
+                      <h4>{t(v2.lab.job)}</h4>
+                      <ul>
+                        <li>
+                          <Link href={`${labPath(lang)}?pieza=${e.demo}`}>{t(pieces[e.demo])}</Link> <span>{t(v2.lab.demo)}</span>
+                        </li>
+                      </ul>
+                    </div>
                   ) : null}
                 </div>
-              ) : null}
-            </Act>
-          );
-        })}
+              </article>
+            );
+          })}
+        </section>
 
         <Studies lang={lang} />
 
         <Method lang={lang} />
 
-        <section className="show" id="projects" data-nav="projects" data-target-id="projects" data-cover="">
+        <section className="show" id="projects" data-nav="projects" data-target-id="projects">
           <header>
             <h2>{t(P.title)}</h2>
             <p>
@@ -209,7 +211,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
           <Hire lang={lang} />
         </section>
 
-        <div className="paper" data-cover="">
+        <div className="paper">
           <div className="wrap">
             <Quotes lang={lang} />
 

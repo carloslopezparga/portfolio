@@ -20,7 +20,7 @@ export interface Chapter {
   /** su parte de la portada */
   home: "prophero" | "education";
   slug: L;
-  /** su figura (components/v2/stops.ts), y qué representa */
+  /** su figura (components/v2/threads/stations.ts), y qué representa */
   stop: "prophero" | "etsii";
   figure: L;
   name: L;

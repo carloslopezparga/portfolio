@@ -13,9 +13,9 @@
 
 ## La figura
 
-Dos engranajes que giran juntos: Operaciones y Tecnología.
+Una esfera tejida con un aro por cada proyecto en marcha.
 
-> Two gears that turn together: Operations and Technology.
+> A sphere woven with one ring for each project up and running.
 
 ## Qué hago
 

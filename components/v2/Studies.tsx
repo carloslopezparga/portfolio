@@ -4,14 +4,16 @@ import { profile } from "@/content/profile";
 import { STATES, works } from "@/content/projects";
 import type { L } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { wear } from "@/lib/figures";
 import { formatMonth, formatRange } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { workPath } from "@/lib/site";
 import { partPath } from "@/lib/works";
+import { Fig } from "./Fig";
 
 /**
- * La formación en la portada: la ETSII con su propia figura (una distribución normal con el 5 % de arriba encendido) y, con la
- * cámara más cerca, lo de antes y lo de al lado. En el CV va la misma información en papel (Record.tsx).
+ * La formación en la portada: la ETSII con su figura (la curva de una clase, con el 5 % de arriba encendido) y, debajo, los cursos
+ * y el colegio. En el CV va la misma información en papel (Record.tsx).
  */
 export function Studies({ lang }: { lang: "en" | "es" }) {
   const t = <T,>(x: L<T>) => x[lang];
@@ -22,8 +24,8 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
   /** lo hecho en la carrera; lo de los cursos va con su curso */
   const made = works.filter((w) => w.place === "university" && !profile.courses.some((x) => w.id.startsWith(x.id)));
   return (
-    <>
-      <section className="act study" id="education" data-stop="etsii" data-nav="education" data-target-id="upm">
+    <section className="study" id="education" data-nav="education" style={wear("etsii")}>
+      <div className="study-top" data-target-id="upm">
         <div className="act-text">
           <h2>{t(c.title)}</h2>
           <h3 className="name">{t(upm.institution)}</h3>
@@ -45,62 +47,61 @@ export function Studies({ lang }: { lang: "en" | "es" }) {
               </li>
             ))}
           </ul>
-          <div className="made">
-            <h4>{t(v2.projects.here)}</h4>
-            <ul>
-              {made.map((w) => (
-                <li key={w.id}>
-                  <Link href={workPath(lang, w.id)} data-figure={w.id}>
-                    {t(w.name)}
-                  </Link>{" "}
-                  <span>{t(STATES[w.state])}</span>
-                </li>
-              ))}
-            </ul>
-            <Link href={partPath(upm.id, lang)} className="made-all">
-              {t(story.more.upm)}
-            </Link>
-          </div>
         </div>
-      </section>
-      <section className="act study" data-stop="estudios" data-nav="education">
-        <div className="act-text">
-          {profile.courses.map((x) => (
-            <article key={x.id} data-target-id={x.id}>
-              <h3 className="name">
-                {x.provider} {x.name}
-              </h3>
-              <p className="role">
-                <i lang="en">{t(x.detail)}</i> <span>{x.date ? formatMonth(x.date, lang) : null}</span>
-              </p>
-              {works
-                .filter((w) => w.id.startsWith(x.id))
-                .map((w) => (
-                  <p key={w.id} className="seen">
-                    <Link href={workPath(lang, w.id)} data-figure={w.id}>
-                      {t(c.course)}
-                    </Link>
-                  </p>
-                ))}
-            </article>
-          ))}
-          <article data-target-id={school.id}>
-            <h3 className="name">{t(school.institution)}</h3>
+        <Fig id="etsii" lang={lang} sizes="(min-width: 761px) 54vw, 100vw" />
+      </div>
+      <div className="study-more">
+        <div className="made">
+          <h3>{t(v2.projects.here)}</h3>
+          <ul>
+            {made.map((w) => (
+              <li key={w.id}>
+                <Link href={workPath(lang, w.id)} data-figure={w.id}>
+                  {t(w.name)}
+                </Link>{" "}
+                <span>{t(STATES[w.state])}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={partPath(upm.id, lang)} className="made-all">
+            {t(story.more.upm)}
+          </Link>
+        </div>
+        {profile.courses.map((x) => (
+          <article key={x.id} data-target-id={x.id}>
+            <h3>
+              {x.provider} {x.name}
+            </h3>
             <p className="role">
-              {t(school.degree)} <span>{formatMonth(school.end!, lang)}</span>
+              <i lang="en">{t(x.detail)}</i> <span>{x.date ? formatMonth(x.date, lang) : null}</span>
             </p>
-            <dl className="figs" data-n={2}>
-              {[grade, exam].map((m) => (
-                <div key={m.label.en}>
-                  <dt>{t(m.label)}</dt>
-                  <dd>{formatMetric(m, lang)}</dd>
-                </div>
+            {works
+              .filter((w) => w.id.startsWith(x.id))
+              .map((w) => (
+                <p key={w.id} className="seen">
+                  <Link href={workPath(lang, w.id)} data-figure={w.id}>
+                    {t(c.course)}
+                  </Link>
+                </p>
               ))}
-            </dl>
-            <p>{t(v2.cv.school)}</p>
           </article>
-        </div>
-      </section>
-    </>
+        ))}
+        <article data-target-id={school.id}>
+          <h3>{t(school.institution)}</h3>
+          <p className="role">
+            {t(school.degree)} <span>{formatMonth(school.end!, lang)}</span>
+          </p>
+          <dl className="figs" data-n={2}>
+            {[grade, exam].map((m) => (
+              <div key={m.label.en}>
+                <dt>{t(m.label)}</dt>
+                <dd>{formatMetric(m, lang)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>{t(v2.cv.school)}</p>
+        </article>
+      </div>
+    </section>
   );
 }

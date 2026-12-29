@@ -86,7 +86,7 @@ export function Shots({ items, t }: { items: ShotView[]; t: { title: string; lis
             {t.close}
           </button>
         </div>
-        <div className="big-shot-view" data-lenis-prevent="" tabIndex={0} role="group" aria-label={it.name}>
+        <div className="big-shot-view" tabIndex={0} role="group" aria-label={it.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {full ? <img key={it.id} src={`${it.src}.webp`} width={1600} height={1000} alt={it.text} /> : null}
         </div>

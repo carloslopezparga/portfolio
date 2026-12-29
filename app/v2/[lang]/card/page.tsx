@@ -42,7 +42,7 @@ export default async function CardPage({ params }: PageProps<"/v2/[lang]/card">)
   return (
     <>
       <main id="main" className="vitae">
-        <div className="paper" data-cover="">
+        <div className="paper">
           <div className="wrap">
             <header id="top" className="fit-head no-print">
               <p className="crumb">

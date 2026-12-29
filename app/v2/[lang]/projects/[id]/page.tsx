@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Demo } from "@/components/v2/demos";
+import { Fig, OpenFig } from "@/components/v2/Fig";
 import { Ld } from "@/components/v2/Ld";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
 import { Shots } from "@/components/v2/Shots";
 import { Foot } from "@/components/v2/Foot";
@@ -15,6 +15,7 @@ import { profile } from "@/content/profile";
 import { FIELDS, STATES, work, works } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { wear } from "@/lib/figures";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { lastChange } from "@/lib/repo";
@@ -63,11 +64,10 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
   return (
     <>
       <Ld type="CreativeWork" name={t(w.name)} description={t(w.line)} path={workPath(lang, w.id)} image={`/v2/og/${w.id}-${lang}.jpg`} lang={lang} />
-      <Poster id={w.id} />
-      <main id="main" className="work">
+      <main id="main" className="work" style={wear(w.id)}>
         {/* solo en papel: de quién es la ficha y dónde está */}
         <Printed path={workPath(lang, w.id)} />
-        <section className="open" data-stop={w.id} data-nav="projects">
+        <section className="open" data-nav="projects">
           <div className="open-in">
             <p className="crumb">
               <Link href={all}>
@@ -117,12 +117,10 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
               </p>
             ) : null}
           </div>
-          <p className="fig-cap">
-            <b>{t(c.figure)}</b> {t(w.figure)}
-          </p>
+          <OpenFig id={w.id} lang={lang} say={t(w.figure)} />
         </section>
 
-        <article className="paper" data-cover="" data-nav="projects">
+        <article className="paper" data-nav="projects">
           <div className="wrap">
             <dl className="turn">
               <div>
@@ -261,11 +259,14 @@ export default async function WorkPage({ params }: PageProps<"/v2/[lang]/project
           </div>
         </article>
 
-        <section className="then" data-stop={after.id} data-nav="projects">
+        <section className="then" data-nav="projects">
           <Link href={workPath(lang, after.id)} data-figure={after.id}>
-            <span className="lbl">{t(c.more)}</span>{" "}
-            <span className="name">{t(after.name)}</span>{" "}
-            <span className="lead">{t(after.line)}</span>
+            <span className="then-in">
+              <span className="lbl">{t(c.more)}</span>{" "}
+              <span className="name">{t(after.name)}</span>{" "}
+              <span className="lead">{t(after.line)}</span>
+            </span>
+            <Fig id={after.id} lang={lang} />
           </Link>
           <Foot lang={lang} />
         </section>

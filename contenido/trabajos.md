@@ -2,7 +2,7 @@
 
 En el orden en que salen. De cada uno, el primer párrafo es el resumen (en «Perfil» y en lo que contesta el agente) y los demás, los puntos de su parada en la portada y del CV. Si sigue en marcha, «Terminó» no se pone. Las cifras, como en los proyectos: `- **~400** eventos al año | **~400** events a year`.
 
-El número de proyectos en marcha en PropHero no se escribe: se cuenta con el estado de cada uno. «Demo» es una pieza para tocar, si la hay: se enlaza debajo. «Nombre interno» no se cambia. Un trabajo nuevo necesita además su logo y su color, que son código: se escribe aquí y se le pide a Claude que lo ponga.
+El número de proyectos en marcha en PropHero no se escribe: se cuenta con el estado de cada uno. «Demo» es una pieza para tocar, si la hay: se enlaza debajo. «Figura» es lo que se lee bajo su esfera: cuenta la primera cifra de cada trabajo, y si la cifra cambia, la esfera también. «Nombre interno» no se cambia. Un trabajo nuevo necesita además su logo y su color, que son código: se escribe aquí y se le pide a Claude que lo ponga.
 
 ## PropHero
 
@@ -12,6 +12,7 @@ El número de proyectos en marcha en PropHero no se escribe: se cuenta con el es
 - **Dónde:** Madrid
 - **Cómo:** Presencial | On-site
 - **Empezó:** 3 de noviembre de 2026
+- **Figura:** Cada aro, un proyecto en marcha | Each ring, a project up and running
 
 Hago de puente entre Operaciones y Tecnología en una proptech: encuentro el trabajo manual de cada flujo y lo convierto en herramientas internas, que construyo con agentes de programación.
 
@@ -37,6 +38,7 @@ En validación: un cuadro que cruza las cifras del equipo con las de Finanzas, l
 - **Dónde:** Madrid
 - **Empezó:** noviembre de 2025
 - **Demo:** margin
+- **Figura:** Cada cuenta, un evento del año | Each bead, an event of the year
 - **~400** eventos al año | **~400** events a year
 - **~2.000** asistentes de media | **~2,000** attendees on average
 
@@ -61,6 +63,7 @@ Negocio con patrocinadores y marcas; estandaricé procesos entre formatos de eve
 - **Cómo:** Híbrido | Hybrid
 - **Empezó:** octubre de 2026
 - **Demo:** reach
+- **Figura:** Cada hilo, una empresa de la feria | Each thread, a company at the fair
 - **50+** empresas al año | **50+** employers a year
 
 Llevo las carteras de empresas de IA/Tecnología y Logística de la feria de empleo de la escuela, organizada por alumnos, desde el primer contacto hasta la participación confirmada.
@@ -78,6 +81,7 @@ Llevo las carteras de empresas de IA/Tecnología y Logística de la feria de emp
 - **Dónde:** Madrid
 - **Empezó:** enero de 2024
 - **Terminó:** noviembre de 2025
+- **Figura:** Encendido, lo que quedó del ciclo de pagos | Lit, what was left of the payment cycle
 - **−80 %** ciclo de pagos | **−80%** payment cycle
 
 Construí un sistema en Excel/VBA que automatizó los pagos a artistas, salas y staff y redujo un 80 % el ciclo de pagos.

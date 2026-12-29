@@ -78,7 +78,7 @@ Seleccionado por el departamento de Química para la Olimpiada de Química (2022
 
 ## Cómo trabajo
 
-<!-- Tres pasos, cada uno encima de su parte de la figura. -->
+<!-- Tres pasos, en tres frases. Cada una lleva a donde se ve. -->
 
 ### Detecto
 > Detect

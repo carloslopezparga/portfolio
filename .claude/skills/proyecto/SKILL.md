@@ -15,7 +15,7 @@ Cada proyecto es un archivo de texto, `contenido/proyectos/<id>.md`. La guía en
    - dos o más decisiones discutibles y por qué se tomaron;
    - en qué punto está de verdad y qué no hace;
    - cifras, solo si se pueden comprobar.
-3. **Escribe el archivo** en los dos idiomas a partir de `contenido/proyectos/_plantilla.md`, y ponlo en la lista. `npm run contenido` dice si falta algo, con su línea. Si quieres figura propia, su línea en `components/v2/world/stations.ts`.
+3. **Escribe el archivo** en los dos idiomas a partir de `contenido/proyectos/_plantilla.md`, y ponlo en la lista. `npm run contenido` dice si falta algo, con su línea. Si quieres figura propia, sus hilos en `components/v2/threads/figures.ts` y su línea en `stations.ts`.
 4. **Súbelo a una rama** (`claude/proyecto-<id>`) y abre una PR. GitHub hace las imágenes que falten y las añade a la rama (`imagenes.yml`), y repasa los textos, el código y la v2 entera en un navegador (`comprobar.yml`). En local es lo mismo: `npm run proyecto` y `npm run check`.
 5. **Mira la página** en la vista previa, en los dos idiomas y en un móvil, antes de dar la PR por buena.
 

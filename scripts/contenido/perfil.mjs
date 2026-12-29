@@ -57,7 +57,7 @@ export function trabajos(archivo, texto, avisos, { trabajos: conoce, demos = [] 
   const l = new Lector(archivo, texto, avisos);
   return l.doc.partes.map((p) => {
     const metrics = cifras(l, p);
-    const d = l.datos(p, { "Nombre interno": "id", Puesto: "role", "Qué es": "context", Dónde: "location", Cómo: "mode", Empezó: "start", Terminó: "end", Demo: "demo" });
+    const d = l.datos(p, { "Nombre interno": "id", Puesto: "role", "Qué es": "context", Dónde: "location", Cómo: "mode", Empezó: "start", Terminó: "end", Demo: "demo", Figura: "figure" });
     if (d.demo && !demos.includes(d.demo.valor)) l.falla(d.demo.linea, `No hay ninguna demo que se llame «${d.demo.valor}». ${l.opciones(d.demo.valor, demos)}`);
     falta(l, p, d, { role: "Puesto", location: "Dónde", start: "Empezó" });
     const [summary = VACIO, ...bullets] = l.parejas(p);
@@ -75,6 +75,7 @@ export function trabajos(archivo, texto, avisos, { trabajos: conoce, demos = [] 
       bullets,
       ...(metrics.length ? { metrics } : {}),
       ...(d.demo ? { demo: d.demo.valor } : {}),
+      ...(d.figure ? { figure: doble(l, d.figure) } : {}),
     };
   });
 }

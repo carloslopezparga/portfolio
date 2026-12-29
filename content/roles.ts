@@ -27,7 +27,7 @@ export interface Role {
   lead: L;
   /** Con qué nombres se anuncia este puesto en una oferta: quien selecciona busca el suyo */
   jobs: L;
-  /** La figura que la abre: una parada de components/v2/world/stations.ts, y qué representa */
+  /** La figura que la abre: una parada de components/v2/threads/stations.ts, y qué representa */
   stop: string;
   figure: L;
   proof: Proof[];

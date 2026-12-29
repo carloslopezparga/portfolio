@@ -96,7 +96,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
         </div>
         <div className="chks" role="group" aria-labelledby="doss-list">
           <p id="doss-list">{t.list}</p>
-          <div className="doss-list" data-lenis-prevent>
+          <div className="doss-list">
             {leaves.map((l) => (
               <label key={l.id} className="chk">
                 <input type="checkbox" checked={ids.includes(l.id)} onChange={(e) => mark(l.id, e.target.checked)} />
@@ -143,7 +143,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
               {chosen.map((l, i) => (
                 <li key={l.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/v2/papel/${l.id}.jpg`} alt="" width={960} height={720} fetchPriority="low" decoding="async" />
+                  <img src={`/v2/papel/${l.id}.jpg`} alt="" width={960} height={600} fetchPriority="low" decoding="async" />
                   <span>{i + 2}</span> <b>{l.name}</b>
                 </li>
               ))}

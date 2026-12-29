@@ -3,11 +3,10 @@ import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../v2.css";
-import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import type { ReadyAnswer } from "@/components/v2/Ask";
 import { Chrome, MotionButton } from "@/components/v2/Chrome";
 import { extras } from "@/components/v2/Foot";
-import { Stage } from "@/components/v2/Stage";
+import { BLACK } from "@/components/v2/threads/colors";
 import { chapters, story } from "@/content/chapters";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
@@ -29,7 +28,7 @@ export async function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-export const viewport: Viewport = { themeColor: "#080d16", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: BLACK, colorScheme: "dark" };
 
 export async function generateMetadata({ params }: LayoutProps<"/v2/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -141,23 +140,20 @@ export default async function V2Layout({ children, params }: LayoutProps<"/v2/[l
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: person(lang) }} />
-        <SmoothScroll>
-          <a href="#main" className="skip">
-            {N.skip[lang]}
-          </a>
-          <MotionButton className="skip skip-2" pause={N.pause[lang]} resume={N.resume[lang]} />
-          <Stage marks={Object.fromEntries(Object.entries(v2.marks).map(([k, x]) => [k, x[lang]])) as Record<keyof typeof v2.marks, string>} />
-          <Chrome
-            lang={lang}
-            name={profile.name}
-            nav={nav}
-            more={extras(lang)}
-            answers={ready(lang)}
-            twins={twins(lang)}
-            t={{ main: N.main[lang], more: N.more[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
-          />
-          {children}
-        </SmoothScroll>
+        <a href="#main" className="skip">
+          {N.skip[lang]}
+        </a>
+        <MotionButton className="skip skip-2" pause={N.pause[lang]} resume={N.resume[lang]} />
+        <Chrome
+          lang={lang}
+          name={profile.name}
+          nav={nav}
+          more={extras(lang)}
+          answers={ready(lang)}
+          twins={twins(lang)}
+          t={{ main: N.main[lang], more: N.more[lang], menu: N.menu[lang], close: N.close[lang], home: N.home[lang], lang: N.lang[lang], langShort: N.langShort[lang], cv: N.cv[lang], agent: N.agent[lang] }}
+        />
+        {children}
         <Suspense fallback={null}>
           <Analytics />
           <SpeedInsights />

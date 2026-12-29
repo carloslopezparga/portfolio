@@ -36,19 +36,19 @@ Una memoria de ingeniería convertida en una web que se recorre: el viaje de una
 
 ### portfolio
 
-- **Cifra:** bolas de acero, las mismas en todas las figuras
+- **Cifra:** pesa el motor 3D; el anterior, sobre three.js, 170
 
-Esta web. Las bolas se reorganizan en una figura para cada proyecto, con un motor propio sobre three.js.
+Esta web. Cada proyecto tiene su figura, hecha de hilos, con un motor propio y sin ninguna librería.
 
-> This site. The beads rearrange into a figure for every project, with an engine of its own on top of three.js.
+> This site. Every project has its own figure, made of threads, with an engine of my own and no libraries.
 
 ## Qué más lo respalda
 
 ### portfolio
 
-Primero sale una foto y después el 3D. Si el equipo no llega, se queda la foto.
+Solo se dibuja lo que se está viendo. Si el equipo no llega, quedan las imágenes.
 
-> A photo comes first and the 3D after it. If the device cannot keep up, the photo stays.
+> Only what is on screen gets drawn. If the device cannot keep up, the images stay.
 
 ### portfolio
 

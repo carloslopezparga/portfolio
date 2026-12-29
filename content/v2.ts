@@ -32,8 +32,8 @@ export const v2 = {
       es: "Estudiante de Ingeniería Industrial en la ETSII-UPM y Tech Operations Intern en PropHero. Encuentro el trabajo manual de una operación y lo convierto en un sistema.",
     } satisfies L,
     ogAlt: {
-      en: "Carlos López Parga. I turn manual operations into automated systems. Behind the text, loose steel beads enter a network and come out in even batches.",
-      es: "Carlos López Parga. Convierto operaciones manuales en sistemas automatizados. Detrás, bolas de acero sueltas entran en una red y salen en lotes iguales.",
+      en: "Carlos López Parga. I turn manual operations into automated systems. Below the text, tangled threads enter a network and come out in order.",
+      es: "Carlos López Parga. Convierto operaciones manuales en sistemas automatizados. Debajo, unos hilos enredados entran en una red y salen ordenados.",
     } satisfies L,
   },
   nav: {
