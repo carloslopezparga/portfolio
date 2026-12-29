@@ -110,7 +110,7 @@ La versión anterior sigue entera. Cambiar de una a otra es cambiar una palabra.
 ## En cifras
 
 - **9.600** bolas de acero, las mismas en todas las figuras | **9,600** steel beads, the same ones in every figure
-- **300+** pruebas en tres navegadores antes de cada cambio | **300+** tests in three browsers before every change
+- **300+** pruebas en cada cambio, en tres navegadores | **300+** tests on every change, in three browsers
 
 En un ordenador; en el móvil son 3.600 bolas. Pruebas a diciembre de 2026.
 

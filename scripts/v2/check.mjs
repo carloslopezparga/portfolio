@@ -696,7 +696,7 @@ await part("portada", async () => {
     const paper = w > 500 ? await sparse(p) : [];
     await c.close();
     say(!dim.length, `a ${w}px se lee el final de cada parada`, dim.join(", "));
-    say(!paper.length, "la portada, en papel", paper.join(" "));
+    if (w > 500) say(!paper.length, "la portada, en papel", paper.join(" "));
   }
   // al quitarle el final a la dirección de una etapa, un puesto o una nota se llega a su parte de la portada
   for (const [list, id] of [[STAGES, "experience"], [ROLES, "projects"], [NOTES, "notes"]])
