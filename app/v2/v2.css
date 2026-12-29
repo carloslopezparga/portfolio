@@ -1789,10 +1789,11 @@ html:lang(es) .lost > :lang(en), html:not(:lang(es)) .lost > :lang(es) { display
   .made a { padding: 0; font-weight: 400; text-decoration: none; }
   .made-demo { display: none; }
   .show > .wall { display: grid; margin-top: 6pt; }
-  .wall .meta { display: block; }
+  .wall .meta, .wall li[data-span="6"] .meta { display: block; margin: 1pt 0 0; }
   .wall .meta span, .wall li:not([data-span="6"]) .meta span:last-child { display: inline; font-size: 8.5pt; line-height: 1.4; }
+  .wall .meta span + span::before { content: "· "; }
   .show-all a { padding: 0; }
-  #skills { break-inside: avoid; }
+  #skills, #notes { break-inside: avoid; }
   .tools a { text-decoration: none; }
   #notes h2 { font-size: 16pt; }
   main a { min-height: 0; }
