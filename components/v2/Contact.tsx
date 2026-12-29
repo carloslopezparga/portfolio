@@ -44,7 +44,7 @@ export async function Contact({ lang, subject }: { lang: "en" | "es"; subject?: 
           <Link href={cardPath(lang)}>{t(v2.card.title)}</Link>
         </p>
       </div>
-      <Foot lang={lang} say={t(c.offclock)} />
+      <Foot lang={lang} say={t(c.offclock)} below />
     </section>
   );
 }
