@@ -1358,6 +1358,7 @@ html:lang(es) .lost > :lang(en), html:not(:lang(es)) .lost > :lang(es) { display
   .open-fig .fig { aspect-ratio: 5 / 4; }
   /* a la derecha no cabe: encima, y sin su raya */
   .mk[data-mark="sodio"] b { translate: -88% calc(-100% - 14px); }
+  .mk[data-mark="honor"] b { translate: -72% -100%; }
   .mk[data-mark="sodio"] b::after { content: none; }
   .fig-cap { margin: 0; padding: 0 var(--gut); }
   .turn { grid-template-columns: 1fr; gap: 28px; }
