@@ -409,6 +409,8 @@ await part("aspecto", async () => {
       const parts = [];
       for (const y of [0, 0.3, 0.75]) {
         await p.evaluate((y) => window.scrollTo(0, document.documentElement.scrollHeight * y), y);
+        // con las imágenes que se ven, enteras: un equipo cargado puede tardar
+        await p.waitForFunction(() => __v(".fig, .cover").every((e) => { const r = e.getBoundingClientRect(); const i = e.querySelector("img"); return r.bottom < 0 || r.top > innerHeight || (i?.complete && i.naturalWidth); }), null, { timeout: 10000 }).catch(() => {});
         await p.waitForTimeout(500);
         parts.push(
           await sharp(await p.screenshot())

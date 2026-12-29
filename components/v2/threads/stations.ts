@@ -41,7 +41,7 @@ export const STATIONS: Record<string, Station> = {
   induforum: { shot: orbe, shape: (n) => ({ form: "meridianos", threads: n, beads: 300, pearls: 1, size: 0.046, run: 0.05, k: [0.18, 2.1, 0, 0] }) },
   classy: { shot: orbe, shape: (n) => ({ form: "cruzados", threads: 30, beads: 420, pearls: 1, size: 0.05, run: 0.05, k: [0.12, 2.4, Math.round(100 / (100 - Math.abs(n))), 0] }) },
   proyectos: { shot: orbe, shape: (n) => ({ form: "hebras", threads: n * 2, beads: 420, pearls: 1, size: 0.05, run: 0.04, k: [0.2, 2.9, 2, 0], seed: 3 }) },
-  etsii: { shot: { c: [0.15, 0.05, 0], w: 10, h: 6.6, yaw: -0.36, pitch: 0.2 }, shape: () => ({ form: "campana", threads: 46, beads: 220, pearls: 2, size: 0.05, run: 0.035, deep: 4.5 }), marks: [["honor", [3, 0.1, 0]]] },
+  etsii: { shot: { c: [0.15, 0.05, 0], w: 10, h: 6.6, yaw: -0.36, pitch: 0.2 }, shape: () => ({ form: "campana", threads: 46, beads: 220, pearls: 2, size: 0.05, run: 0.035, deep: 4.5 }), marks: [["honor", [3.6, -0.25, 0]]] },
   contacto: { shot: { c: [0, 0, 0], w: 6.2, h: 6.2, yaw: 0, pitch: 0 }, shape: () => ({ sway: 0, deep: 2.6, size: 0.036 }), marks: [["madrid", place(MADRID, GLOBE + 0.05)]] },
 
   "weekly-report": work(10.47, 7.25, -0.44, 0.14, [-0.73, 0.16, -0.25]),
@@ -64,7 +64,7 @@ export const STATIONS: Record<string, Station> = {
   "github-profile": work(9, 7.54, -0.34, 0.08, [-0.36, -0.03, -0.13]),
   "office-3d": work(13.76, 7.49, -0.56, 0.5, [-0.13, -1.06, 0.09]),
   "cs50-ai": work(10.25, 6.35, -0.66, 0.14, [-1.05, -0.5, -0.42]),
-  "payout-system": work(7.83, 7.45, -0.36, 0.2, [-0.15, -0.05, -0.05], [["antes", [-1.75, 2.75, 0]], ["despues", [1.75, -1.15, 0]]]),
+  "payout-system": work(7.83, 7.45, -0.36, 0.2, [-0.15, -0.05, -0.05], [["antes", [-1.75, 2.88, 0]], ["despues", [1.75, -0.98, 0]]]),
   "odds-arbitrage": work(7.11, 8, -0.5, 0.2, [-0.2, 0.08, -0.13]),
   "machined-part": work(10.32, 5.13, -0.76, 0.2, [-1.24, -0.35, -0.19]),
 };

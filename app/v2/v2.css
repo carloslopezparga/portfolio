@@ -56,7 +56,9 @@ button { cursor: pointer; }
 /* rótulos sobre la figura */
 .mk { position: absolute; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.6s linear 0.6s; }
 .fig[data-live] .mk, picture ~ .mk, html:not(.js) .mk { opacity: 1; }
-.mk b { position: absolute; display: block; white-space: nowrap; font-size: 15px; font-weight: 500; line-height: 1.2; color: #fff; text-shadow: 0 0 3px var(--navy), 0 0 10px var(--navy); translate: -50% -100%; }
+.mk b { position: absolute; display: block; white-space: nowrap; font-size: 15px; font-weight: 500; line-height: 1.2; color: #fff; translate: -50% -100%; }
+/* un poco de negro detrás: se lee también encima de los hilos */
+.mk b::before { content: ""; position: absolute; inset: -9px -16px; z-index: -1; background: radial-gradient(closest-side, rgb(var(--navy-rgb) / 0.88) 35%, transparent); }
 .mk b::after { content: ""; position: absolute; background: currentColor; }
 .mk[data-mark="madrid"] b { translate: calc(-100% - 22px) -50%; }
 .mk[data-mark="madrid"] b::after { left: calc(100% + 5px); top: 50%; width: 11px; height: 1px; }

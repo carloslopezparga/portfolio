@@ -36,7 +36,7 @@ Una memoria de ingeniería convertida en una web que se recorre: el viaje de una
 
 ### portfolio
 
-- **Cifra:** pesa el motor 3D; el anterior, 170
+- **Cifra:** pesa el motor 3D; el anterior, sobre three.js, 170
 
 Esta web. Cada proyecto tiene su figura, hecha de hilos, con un motor propio y sin ninguna librería.
 

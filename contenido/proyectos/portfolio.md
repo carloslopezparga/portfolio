@@ -42,17 +42,17 @@ Quien contrata tiene unos minutos. Hay que enseñar deprisa qué sé hacer, sin 
 
 ## Lo que construí
 
-Una web en dos idiomas en la que cada etapa y cada proyecto tienen su figura 3D: bolitas finas que corren por hilos, colocadas por la gráfica del equipo. El motor es propio, sin librerías, y pesa 10 KB; el anterior, sobre three.js, 170.
+Una web en dos idiomas en la que cada etapa y cada proyecto tienen su figura 3D: bolitas finas que corren por hilos, colocadas por la gráfica del equipo. El motor es propio, sin librerías.
 
-> A site in two languages where every stage and project has its own 3D figure: fine beads running along threads, placed by the graphics card. The engine is my own, with no libraries, and weighs 10 KB; the previous one, on top of three.js, 170.
+> A site in two languages where every stage and project has its own 3D figure: fine beads running along threads, placed by the graphics card. The engine is my own, with no libraries.
 
 El agente contesta con los datos de esta página y lleva a quien pregunta al sitio del que habla. Tiene una lista cerrada de acciones y límites por persona y por día.
 
 > The agent answers from the data on this page and can take whoever asks to the place it is talking about. It only has a closed list of actions, with limits per person and per day.
 
-Añadir un proyecto es escribir una ficha. De ella salen su página, su hoja del PDF y lo que contesta el agente; un robot hace las imágenes y pasa las pruebas.
+Un proyecto nuevo es una ficha. De ella salen su página, su PDF y lo que contesta el agente; un robot hace las imágenes.
 
-> Adding a project means writing one card. Its page, its PDF sheet and the agent's answers come from it; a robot makes the images and runs the tests.
+> A new project is one card. Its page, its PDF and the agent's answers come from it; a robot makes the images.
 
 ## Cómo funciona
 
@@ -66,16 +66,16 @@ La página se lee desde el primer instante: ninguna figura retrasa una palabra.
 ### Luego, los hilos
 > Then, the threads
 
-Cada figura se enciende al acercarse y se apaga al alejarse. Solo se dibuja lo que se ve.
+Cada figura se enciende al acercarse y se apaga al alejarse.
 
-> Each figure switches on as you get close and off as you leave. Only what you see gets drawn.
+> Each figure switches on as you get close and off as you leave.
 
 ### Se mide a sí mismo
 > It measures itself
 
-Si el equipo no llega, dibuja con menos detalle y, si hace falta, pasa a imágenes.
+Si el equipo no llega, dibuja con menos detalle o pasa a imágenes.
 
-> If the device cannot keep up, it draws with less detail and, if need be, switches to images.
+> If the device cannot keep up, it draws with less detail or switches to images.
 
 ### Y se comprueba
 > And it is checked
@@ -109,7 +109,7 @@ La versión anterior sigue entera. Cambiar de una a otra es cambiar una palabra.
 
 ## En cifras
 
-- **10 KB** pesa el motor 3D; el anterior, 170 | **10 KB** is what the 3D engine weighs; the previous one, 170
+- **10 KB** pesa el motor 3D; el anterior, sobre three.js, 170 | **10 KB** for the 3D engine; the previous one, on three.js, was 170
 - **98.000** bolitas en la figura de la portada | **98,000** beads in the front page figure
 - **300+** pruebas en cada cambio, en tres navegadores | **300+** tests on every change, in three browsers
 
