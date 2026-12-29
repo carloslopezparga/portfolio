@@ -106,7 +106,11 @@ async function walk({ list, sizes, shots, flat }) {
         });
         if (off.length) wrong.push(`${off.length} hojas o tarjetas mal encogidas: no se ve lo que llevan dentro`);
         const images = [...D.images].filter((i) => i.getClientRects().length && !i.closest("[hidden]"));
-        await until(() => images.every((i) => i.complete), 6000);
+        // la que se ha pasado de largo antes de que saliera se carga al volver
+        for (const i of images.filter((i) => !(i.complete && i.naturalWidth))) {
+          i.scrollIntoView({ block: "center", behavior: "instant" });
+          await until(() => i.complete && i.naturalWidth, 6000);
+        }
         const lost = images.filter((i) => !i.naturalWidth);
         if (lost.length) wrong.push(`${lost.length} imágenes que no cargan: ${lost[0].currentSrc || lost[0].src}`);
         if (![...D.fonts].some((f) => f.status === "loaded")) wrong.push("no cargan las letras");

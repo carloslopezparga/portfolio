@@ -11,7 +11,7 @@ vec3 node(int l, float j){
   return vec3(-3. + float(l) * 1.86 + (hash(j * 7. + float(l)) - .5) * .5, y + (hash(j * 5. + float(l) * 3.) - .5) * .3, (hash(float(l) * 9. + j * 3. + 2.) - .5) * 2.4);
 }
 void bead(float i, float s, inout Bead b){
-  const float X0 = -12., X1 = 16.5, C = .53, R = .71;
+  const float X0 = -12., X1 = 19., C = .53, R = .71;
   float r1 = h2(i, 1.), r2 = h2(i, 2.), r3 = h2(i, 3.), r4 = h2(i, 4.), r5 = h2(i, 5.), r6 = h2(i, 6.);
   float u = fract(s + uT * .009), per = floor(uN / 5.), bun = mod(i, 5.), lane = floor(i / 5.), tone = 0.;
   vec3 n0 = node(0, floor(r1 * 4.)), n1 = node(1, floor(r2 * 5.)), n2 = node(2, floor(r3 * 5.)), n3 = node(3, bun);
