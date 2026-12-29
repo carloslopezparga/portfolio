@@ -23,9 +23,9 @@ Las imágenes del perfil pesaban 20,7 MB.
 
 ## Ahora
 
-Pesan 2,4 MB, se mueven y siguen el tema claro u oscuro.
+Pesan 1,1 MB, se mueven y siguen el tema claro u oscuro.
 
-> They weigh 2.4 MB, they move and they follow the light or dark theme.
+> They weigh 1.1 MB, they move and they follow the light or dark theme.
 
 ## El problema
 
@@ -39,9 +39,9 @@ Un estudio de fotografía en Python: una paleta, una luz, una lente y las piezas
 
 > A photo studio in Python: one palette, one light, one lens and the parts everything is built from. Each project has its machine, which does what the project does. Blender renders them and GitHub Actions provides the computers.
 
-Cinco de las máquinas se abren también en el navegador: se giran, se para el tiempo y cada pieza cuenta qué hace.
+Seis de las máquinas se abren también en el navegador: se giran, se para el tiempo y cada pieza cuenta qué hace.
 
-> Five of the machines also open in the browser: turn them, stop time, and each part says what it does.
+> Six of the machines also open in the browser: turn them, stop time, and each part says what it does.
 
 ## Cómo funciona
 
@@ -69,9 +69,9 @@ Un bucle en AVIF y una imagen fija, para cada tema.
 ### Se comprueba
 > Check it
 
-Un programa revisa peso, enlaces y textos alternativos de los siete repositorios.
+Un programa revisa el peso, los enlaces y los textos alternativos de los repositorios.
 
-> A program checks weight, links and alternative texts across the seven repositories.
+> A program checks the weight, links and alternative texts of the repositories.
 
 ## Decisiones que lo explican
 
@@ -91,8 +91,8 @@ La escultura de Quant Vol Stack son las curvas ajustadas del modelo, no un adorn
 
 ## En cifras
 
-- **−88 %** de peso en el perfil | **−88%** profile weight
-- **10** escenas en Python | **10** scenes in Python
+- **−95 %** de peso en el perfil | **−95%** profile weight
+- **23** escenas en Python | **23** scenes in Python
 - **16** trozos por escena, a la vez | **16** slices per scene, at once
 
 ## Enlaces

@@ -74,6 +74,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-perdido` | con eso, antes de que la web aguante que una demo no se descargue o que el navegador la traduzca (#69) |
 | `respaldo/portfolio-2026-12-28-traducida` | con eso, antes de que los meses de PropHero se cuenten solos, de que copiar funcione también dentro de otras aplicaciones y de que la página de una dirección que no existe salga entera del servidor (#70) |
 | `respaldo/portfolio-2026-12-28-nombres` | con eso, y con los mandos de las demos diciendo su nombre a un lector de pantalla, antes de que un proyecto se pueda quitar borrando su archivo (#71) |
+| `respaldo/portfolio-2026-12-28-completa` | con eso, y con cada página bien repartida al imprimirla, antes de poner al día las cifras de dos fichas (#72) |
 
 ## Qué toca la v2 de lo que ya había
 
