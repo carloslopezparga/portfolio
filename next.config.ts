@@ -27,6 +27,20 @@ const PARENTS: [(lang: "en" | "es") => string, string][] = [
   [(l) => notePath(l, ""), "notes"],
 ];
 
+/**
+ * Una dirección que no es ninguna página: a la de «no existe» de la v2, en su idioma. Va después de los archivos, porque en /v2
+ * están también las imágenes.
+ */
+const LOST = [
+  { source: "/v2/:rest((?!(?:en|es)(?:/|$)).+)", destination: "/v2/en/:rest" },
+  ...(SITE_VERSION === "v2"
+    ? [
+        { source: "/es/:rest((?!(?:v1|paletas)(?:/|$)).+)", destination: "/v2/es/:rest" },
+        { source: "/:rest((?!(?:en|es|v1|v2|paletas|chip|api|_next|_vercel)(?:/|$)).+)", destination: "/v2/en/:rest" },
+      ]
+    : []),
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   experimental: {
@@ -67,7 +81,7 @@ const nextConfig: NextConfig = {
         ...(SITE_VERSION === "v2" ? [{ source: versionPath("v1", "es"), destination: "/es" }] : []),
         { source: "/paletas", destination: "/es/paletas" },
       ],
-      afterFiles: [],
+      afterFiles: LOST,
       fallback: [],
     };
   },

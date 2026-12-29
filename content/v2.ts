@@ -388,7 +388,8 @@ export const v2 = {
   },
   notFound: {
     title: { en: "This page does not exist", es: "Esta página no existe" },
-    home: { en: "Go to the portfolio", es: "Ir al portfolio" },
+    text: { en: "The address may have been cut short when it was copied. From here you can get to everything.", es: "Puede que la dirección se haya cortado al copiarla. Desde aquí se llega a todo." },
+    next: { en: "Where to go from here", es: "Por dónde seguir" },
   },
   agent: {
     title: { en: "Ask about Carlos", es: "Pregunta por Carlos" },
