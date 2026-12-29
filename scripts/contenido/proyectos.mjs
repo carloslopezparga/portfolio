@@ -127,8 +127,8 @@ export function proyecto(archivo, id, texto, avisos, { demos }) {
   };
 }
 
-/** El orden: los enlaces de contenido/proyectos/README.md, de arriba abajo. */
-export function orden(archivo, texto, avisos, ids) {
+/** El orden: los enlaces de contenido/proyectos/README.md, de arriba abajo. Los de `fuera` se saltan. */
+export function orden(archivo, texto, avisos, ids, fuera = []) {
   const l = new Lector(archivo, texto, avisos);
   const lista = l.doc.partes.flatMap(function dentro(p) {
     return [...p.trozos, ...p.partes.flatMap(dentro)];
@@ -136,7 +136,7 @@ export function orden(archivo, texto, avisos, ids) {
   const puestos = [];
   for (const t of [...l.doc.trozos, ...lista].filter((t) => t.tipo === "li")) {
     const id = /\]\((?:\.\/)?([a-z0-9-]+)\.md\)/.exec(t.texto)?.[1];
-    if (!id) continue;
+    if (!id || fuera.includes(id)) continue;
     if (!ids.includes(id)) l.falla(t.linea, `La lista nombra ${id}.md, que no está en esta carpeta.`);
     else if (puestos.includes(id)) l.falla(t.linea, `${id}.md está dos veces en la lista.`);
     else puestos.push(id);

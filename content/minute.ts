@@ -1,9 +1,10 @@
 import { escenas } from "./generado/minuto";
 import type { L } from "./types";
 import { counted, v2 } from "./v2";
+import { inWords } from "./words";
 
 /**
- * «En un minuto»: quién es, en nueve escenas que pasan solas. Va como la portada, con un poco de todo: cada trabajo con un ejemplo de
+ * «En un minuto»: quién es, en unas pocas escenas que pasan solas. Va como la portada, con un poco de todo: cada trabajo con un ejemplo de
  * lo que hizo en él, los estudios con otro, el método y el contacto. Cada una es una figura (la de un proyecto, o una parada de la
  * portada), una frase y dos líneas. Todo lo que se dice aquí está ya en las fichas o en el perfil.
  */
@@ -32,7 +33,7 @@ export const minute = {
   name: { es: "En un minuto", en: "In one minute" },
   link: { es: "Verlo en un minuto", en: "See it in one minute" },
   title: { es: "En un minuto", en: "In one minute" },
-  line: { es: "Quién soy, qué hago y dónde ha funcionado, en nueve escenas.", en: "Who I am, what I do and where it has worked, in nine scenes." },
+  line: { es: `Quién soy, qué hago y dónde ha funcionado, en ${inWords(scenes.length, "es")} escenas.`, en: `Who I am, what I do and where it has worked, in ${inWords(scenes.length, "en")} scenes.` },
   see: { es: "Ver el proyecto", en: "See the project" },
   ui: {
     controls: { es: "Reproducción", en: "Playback" },

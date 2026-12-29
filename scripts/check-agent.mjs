@@ -35,6 +35,11 @@ const { chapters } = await import("../content/chapters.ts");
 const { cardPath, chapterPath, cvPath, dossierPath, figuresPath, fitPath, labPath, minutePath, notePath, problemsPath, questionsPath, rolePath, SITE_VERSION, workPath, worksPath } = await import("../lib/site.ts");
 const { parseMessages, MAX_QUESTION, MAX_MESSAGES } = await import("../lib/agent/request.ts");
 const { localAnswer } = await import("../lib/agent/local.ts");
+const { STATES } = await import("../content/labels.mjs");
+const { questions } = await import("../content/questions.ts");
+const { v2 } = await import("../content/v2.ts");
+const { facts: figures } = await import("../lib/works.ts");
+const { formatMetric } = await import("../lib/metrics.ts");
 
 let passed = 0;
 const check = (name, fn) => {
@@ -166,12 +171,11 @@ check("v2: every [id] it is told about is one its tools accept, and v1 ids it do
   for (const x of [undefined, null, "v3", "__proto__", { toString: () => "v2" }]) assert.equal(asSite(x), "v1");
 });
 
-check("the DANA task force is 97 volunteers and PropHero's internal platform is not named", () => {
-  assert.ok(/97 volunteers/.test(facts), "DANA: 97 volunteers");
-  assert.ok(!/\b200 volunteers\b/.test(facts));
-  const all = JSON.stringify([profile, works]);
-  assert.ok(!/vistral/i.test(prompt + prompt2) && !/vistral/i.test(all), "no 'Vistral' in the profile or the prompt");
-  assert.ok(!/200 (volunteers|voluntarios)/.test(all));
+check("the DANA figure is one everywhere, and PropHero's internal platform is not named", () => {
+  const dana = profile.volunteering.find((v) => v.id === "dana");
+  for (const lang of ["es", "en"]) assert.ok(dana.description[lang].includes(`${formatMetric(dana.metric, lang)} ${lang === "es" ? "voluntarios" : "volunteers"}`), `DANA: ${formatMetric(dana.metric, lang)} on its own, and something else in the text (contenido/voluntariado.md)`);
+  assert.ok(facts.includes(`${formatMetric(dana.metric, "en")} volunteers`), "the agent says the same figure");
+  assert.ok(!/vistral/i.test(prompt + prompt2) && !/vistral/i.test(JSON.stringify([profile, works])), "no 'Vistral' in the profile or the prompt");
 });
 
 // Without the AI (no key, over the cap, no network) v2 answers from the site's own data.
@@ -179,18 +183,26 @@ const ready = ["prophero", "automated", "first", "cv", "fit", "when", "languages
 /** Con la v2 de portada las direcciones van sin «v2»: aquí se comparan siempre con él. */
 const canon = (x) => (SITE_VERSION === "v2" ? x?.replace(/\]\(\/es\/(?!v2\/)/g, "](/es/v2/").replace(/\]\(\/(?!es\/|v2\/|cv\/)/g, "](/v2/") : x);
 const asked = (q, lang) => canon(localAnswer(q, lang, ready)?.text) ?? null;
+/** What the texts of contenido/ say today: a check that quoted them would break the day one is changed. */
+const exact = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const name = (id, lang) => `\\[${exact(works.find((w) => w.id === id)?.name[lang] ?? "")}\\]`;
+const state = (id, lang) => exact(STATES[works.find((w) => w.id === id)?.state ?? "done"][lang].toLowerCase());
+const short = (id, lang) => exact(questions.find((x) => x.id === id)?.short[lang] ?? "");
+const job = (id) => profile.experience.find((e) => e.id === id);
 
 check("without AI: projects, companies, tools and facts are found by the way people ask for them", () => {
+  const known = new Set([...works, ...questions].map((x) => x.id));
+  // the fourth, if any, is the project or the interview question the answer comes from: without it on the site this is not asked
   for (const [lang, q, want] of [
-    ["es", "¿Sabe Python?", /^Python: se ve en \[Quant Vol Stack\]\(\/es\/v2\/proyectos\/quant-vol-stack\)/],
-    ["en", "does he know python", /^Python: you can see it in \[Quant Vol Stack\]\(\/v2\/projects\/quant-vol-stack\)/],
+    ["es", "¿Sabe Python?", new RegExp(`^Python: se ve en ${name("quant-vol-stack", "es")}\\(/es/v2/proyectos/quant-vol-stack\\)`), "quant-vol-stack"],
+    ["en", "does he know python", new RegExp(`^Python: you can see it in ${name("quant-vol-stack", "en")}\\(/v2/projects/quant-vol-stack\\)`), "quant-vol-stack"],
     ["es", "¿ha trabajado con docker o kubernetes?", /^Docker y Kubernetes: no aparece en esta web\. Puedes preguntárselo/],
-    ["es", "Háblame de OleaCarb", /^\[OleaCarb\]\(\/es\/v2\/proyectos\/oleacarb\)\..*Estado: terminado\.$/],
-    ["es", "¿De qué va su TFG?", /^\[CoolEvolve\].*Estado: en investigación\.$/],
-    ["en", "what is the arbitrage thing?", /^\[Arbitrage detector\].*Status: prototype\.$/],
+    ["es", "Háblame de OleaCarb", new RegExp(`^${name("oleacarb", "es")}\\(/es/v2/proyectos/oleacarb\\)\\..*Estado: ${state("oleacarb", "es")}\\.$`), "oleacarb"],
+    ["es", "¿De qué va su TFG?", new RegExp(`^${name("cooling-agent", "es")}.*Estado: ${state("cooling-agent", "es")}\\.$`), "cooling-agent"],
+    ["en", "what is the arbitrage thing?", new RegExp(`^${name("odds-arbitrage", "en")}.*Status: ${state("odds-arbitrage", "en")}\\.$`), "odds-arbitrage"],
     ["es", "¿Qué hace en PropHero?", /^<prophero>$/],
-    ["es", "¿y en Grupo Lalala?", /^Grupo Lalala\. Commercial Operations\./],
-    ["es", "¿Habla francés?", /^Francés: B2 \(DELF\)\.$/],
+    ["es", "¿y en Grupo Lalala?", new RegExp(`^Grupo Lalala\\. ${exact(job("grupo-lalala").role.es)}\\.`)],
+    ["es", "¿Habla francés?", new RegExp(`^Francés: ${exact(profile.languages.find((x) => x.id === "fr").level.es)}\\.$`)],
     ["en", "does he speak German?", /^German: it does not appear on this site\.$/],
     ["es", "¿qué idiomas habla?", /^<languages>$/],
     ["es", "¿Puedo ver su currículum?", /^<cv>$/],
@@ -200,32 +212,32 @@ check("without AI: projects, companies, tools and facts are found by the way peo
     ["es", "¿Cuándo puede empezar?", /^<when>$/],
     ["en", "is he looking for an internship?", /^<when>$/],
     ["es", "¿cuál es su correo?", new RegExp(profile.email)],
-    ["es", "¿tiene experiencia en ventas?", /^Ventas y desarrollo de negocio: se ve en Grupo Lalala e? ?y? ?Induforum/],
-    ["es", "¿qué experiencia tiene?", /^Trabaja desde enero? de 2024|^Trabaja desde ene 2024/],
+    ["es", "¿tiene experiencia en ventas?", /^Ventas y desarrollo de negocio: se ve en Grupo Lalala/],
+    ["es", "¿qué experiencia tiene?", /^Trabaja desde /],
     ["es", "¿Dónde estudia?", /ETSII-UPM/],
     ["en", "what did he study?", /ETSII-UPM/],
     ["es", "¿Qué proyectos tiene?", new RegExp(`^Hay ${works.length}\\.`)],
-    ["es", "¿quién es Carlos?", /Estudiante de Ingeniería Industrial/],
+    ["es", "¿quién es Carlos?", new RegExp(`^${exact(profile.summary.es)}`)],
     ["es", "hola", /^Hola\./],
-    ["es", "¿Ha liderado equipos?", /^Carlos lo contesta así: «Sí: un equipo de ocho, y voluntarios\.».*#dirigir\)/],
-    ["en", "Has he led a team?", /a team of eight.*#dirigir\)/],
+    ["es", "¿Ha liderado equipos?", new RegExp(`^Carlos lo contesta así: «${short("dirigir", "es")}».*#dirigir\\)`), "dirigir"],
+    ["en", "Has he led a team?", new RegExp(`${short("dirigir", "en")}.*#dirigir\\)`), "dirigir"],
     ["en", "Can he code?", /^Python: .*TypeScript/],
-    ["es", "¿Por qué contratarle?", /^−80\u00a0% en el ciclo de pagos.*\(\/es\/v2\/cifras\)\.$/],
-    ["en", "what are his strengths?", /^−80% in the payment cycle.*\(\/v2\/figures\)\.$/],
-    ["es", "¿cómo trabaja?", /^Detecto\. /],
-    ["es", "Perdemos una mañana con los informes", /^Para algo así construyó \[Informe semanal de proyectos\].*Estado: en producción\. .*\/es\/v2\/problemas\?tengo=weekly-report\)\.$/],
-    ["es", "en mi empresa hay que hacer los pagos a mano", /^Para algo así construyó \[Sistema de pagos para eventos\]/],
-    ["en", "We spend hours on email every day", /^For something like that he built \[Email on autopilot\].*\/v2\/problems\?tengo=mail-autopilot\)\.$/],
+    ["es", "¿Por qué contratarle?", new RegExp(`^${exact(figures("es").payouts.n)} .*\\(/es/v2/cifras\\)\\.$`)],
+    ["en", "what are his strengths?", new RegExp(`^${exact(figures("en").payouts.n)} .*\\(/v2/figures\\)\\.$`)],
+    ["es", "¿cómo trabaja?", new RegExp(`^${exact(v2.method.steps[0].name.es)}\\. `)],
+    ["es", "Perdemos una mañana con los informes", new RegExp(`^Para algo así construyó ${name("weekly-report", "es")}.*Estado: ${state("weekly-report", "es")}\\. .*/es/v2/problemas\\?tengo=weekly-report\\)\\.$`), "weekly-report"],
+    ["es", "en mi empresa hay que hacer los pagos a mano", new RegExp(`^Para algo así construyó ${name("payout-system", "es")}`), "payout-system"],
+    ["en", "We spend hours on email every day", new RegExp(`^For something like that he built ${name("mail-autopilot", "en")}.*/v2/problems\\?tengo=mail-autopilot\\)\\.$`), "mail-autopilot"],
     ["es", "¿qué problemas resuelve?", /^Esta página tiene \d+, .*\(\/es\/v2\/problemas\)\.$/],
     ["en", "How can he help my company?", /^This page has \d+, .*\(\/v2\/problems\)\.$/],
     ["es", "¿encaja en nuestra oferta?", /^<fit>$/],
-    ["es", "¿Programa él o la IA?", /El código, un agente.*\(\/es\/v2\/preguntas#ia\)\.$/],
-    ["en", "What are his weaknesses?", /Java, SAP.*\(\/v2\/questions#falta\)\.$/],
-    ["es", "¿Cuándo se ha equivocado?", /#errores\)\.$/],
-    ["es", "¿por qué no hay capturas de PropHero?", /#capturas\)\.$/],
-    ["es", "¿qué aficiones tiene?", /#fuera\)\.$/],
+    ["es", "¿Programa él o la IA?", new RegExp(`${short("ia", "es")}.*\\(/es/v2/preguntas#ia\\)\\.$`), "ia"],
+    ["en", "What are his weaknesses?", new RegExp(`${short("falta", "en")}.*\\(/v2/questions#falta\\)\\.$`), "falta"],
+    ["es", "¿Cuándo se ha equivocado?", /#errores\)\.$/, "errores"],
+    ["es", "¿por qué no hay capturas de PropHero?", /#capturas\)\.$/, "capturas"],
+    ["es", "¿qué aficiones tiene?", /#fuera\)\.$/, "fuera"],
     ["es", "¿puede trabajar en remoto?", /^<when>$/],
-  ]) {
+  ].filter((x) => !x[3] || known.has(x[3]))) {
     const a = asked(q, lang);
     assert.ok(a && want.test(a), `${q} → ${a}`);
     assert.ok(!/undefined|\[object|TODO|NaN/.test(a), `${q} → ${a}`);

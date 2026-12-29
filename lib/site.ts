@@ -45,7 +45,7 @@ export const fitPath = single("fit", "encaje");
 export const dossierPath = single("dossier", "dossier");
 /** Todas las piezas interactivas. Con ?pieza=<id>, una de ellas. */
 export const labPath = single("try", "probar");
-/** Quién es, en nueve escenas que pasan solas (contenido/minuto.md) */
+/** Quién es, en unas pocas escenas que pasan solas (contenido/minuto.md) */
 export const minutePath = single("minute", "minuto");
 /** Las preguntas de una entrevista (contenido/preguntas.md). Cada una, en #<id>. */
 export const questionsPath = single("questions", "preguntas");

@@ -2,7 +2,7 @@
 // Sin red ni navegador.
 //   npm run check:contenido
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
@@ -21,8 +21,10 @@ const check = (nombre, prueba) => {
   pasan++;
   console.log(`ok  ${nombre}`);
 };
-const BASE = readFileSync(new URL("../contenido/proyectos/quant-vol-stack.md", import.meta.url), "utf8");
-const lee = (texto, id = "quant-vol-stack") => {
+/** Un texto inventado, de scripts/contenido/pruebas: con uno de verdad, cambiarlo en la web rompería la prueba. */
+const prueba = (f) => readFileSync(new URL(`contenido/pruebas/${f}.md`, import.meta.url), "utf8");
+const BASE = prueba("proyecto");
+const lee = (texto, id = "modelo") => {
   const avisos = new Avisos();
   const w = proyecto("prueba.md", id, texto, avisos, { demos: ["probability", "report"] });
   return { w, ...avisos };
@@ -42,8 +44,22 @@ const dice = (r, re, donde) => {
 
 check("los textos que hay se leen enteros y sin avisos", () => {
   const { avisos } = compilar();
-  // una captura recién arrastrada no es un fallo: el robot la prepara en un par de minutos
-  assert.deepEqual([...avisos.fallos, ...avisos.dudas.filter((x) => !/la prepara un robot/.test(x.texto))], []);
+  // una captura recién arrastrada no es un fallo: el robot la prepara en un par de minutos. Ni un proyecto que se ha quitado
+  assert.deepEqual([...avisos.fallos, ...avisos.dudas.filter((x) => !/la prepara un robot|ya no está en la web|sigue en la web: esta/.test(x.texto))], []);
+});
+
+check("se puede quitar cualquier proyecto, o todos los de PropHero: basta con su archivo, y no queda nada suyo a medias", () => {
+  const { sale } = compilar({ sin: [] });
+  const nombra = (x, id) => JSON.stringify(x, (k, v) => (["figure", "stop"].includes(k) && typeof v === "string" ? undefined : v)).includes(`"${id}"`);
+  for (const ids of [...sale.proyectos.map((w) => [w.id]), sale.proyectos.filter((w) => w.place === "prophero").map((w) => w.id)]) {
+    const r = compilar({ sin: ids });
+    assert.deepEqual(r.avisos.fallos, [], ids.join(", "));
+    assert.equal(r.sale.proyectos.length, sale.proyectos.length - ids.length);
+    for (const id of ids) for (const [archivo, x] of Object.entries(r.sale)) assert.ok(!nombra(x, id), `${archivo} sigue nombrando ${id}`);
+    // ni una página vacía: el puesto que se queda sin pruebas y la etapa que se queda sin proyectos tampoco salen
+    for (const p of r.sale.puestos) assert.ok(p.proof.length, p.id);
+    for (const c of r.sale.etapas) assert.ok(r.sale.proyectos.some((w) => c.path.legs.some((l) => l.id === w.leg)), c.id);
+  }
 });
 
 check("una ficha bien escrita no da ningún aviso, y la plantilla tampoco", () => {
@@ -106,7 +122,7 @@ check("una cifra distinta en cada idioma, o que no se entiende", () => {
 
 check("una fecha, una dirección o una demo que no valen", () => {
   dice(con("noviembre de 2026", "nobiembre de 2026"), /No entiendo la fecha/);
-  dice(con("https://github.com/carloslopezparga/quant-vol-stack", "github.com/x"), /empieza por https/);
+  dice(con("https://github.com/ejemplo/modelo", "github.com/x"), /empieza por https/);
   dice(con("- **Demo:** probability", "- **Demo:** probabilit"), /¿Querías decir «probability»\?/);
 });
 
@@ -125,7 +141,7 @@ check("la lista del orden: uno que no está, uno repetido y uno que falta", () =
   assert.match(r.dudas[0].texto, /a\.md y b\.md no están en la lista/);
 });
 
-const SABEN = { proyectos: ["weekly-report", "oleacarb"], notas: ["agent"], demos: ["edge"], fichas: { oleacarb: { figures: [{ label: { es: "TIR real del proyecto" } }], shots: [{ id: "planta" }] } } };
+const SABEN = { fuera: { proyectos: [], notas: [] }, proyectos: ["weekly-report", "oleacarb"], notas: ["agent"], demos: ["edge"], fichas: { oleacarb: { figures: [{ label: { es: "TIR real del proyecto" } }], shots: [{ id: "planta" }] } } };
 const con2 = (leer, texto) => {
   const avisos = new Avisos();
   return { x: leer(avisos, texto), ...avisos };
@@ -170,29 +186,30 @@ check("una escena que lleva a la portada necesita su botón; una cita, permiso p
 });
 
 check("una etapa: cita decisiones que siguen en sus proyectos, y dice cuál ha cambiado de nombre", () => {
-  const bien = readFileSync(new URL("../contenido/trayectoria/prophero.md", import.meta.url), "utf8");
-  const de = new URL("../contenido/proyectos/", import.meta.url);
-  const fichas = Object.fromEntries(readdirSync(de).filter((x) => /^[a-z].*\.md$/.test(x)).map((x) => [x.slice(0, -3), { choices: [...readFileSync(new URL(x, de), "utf8").matchAll(/^### (.+)$/gm)].map((m) => ({ name: { es: m[1] } })) }]));
-  const saben = { proyectos: Object.keys(fichas), preguntas: ["camino", "ia", "equipo", "errores"], fichas };
-  const lee1 = (t) => con2((a, x) => etapa("prophero.md", "prophero", x, a, saben), t);
+  const bien = prueba("etapa");
+  const decide = (...nombres) => ({ leg: "renovate", choices: nombres.map((es) => ({ name: { es } })) });
+  const saben = { ...SABEN, proyectos: ["cola", "resumen"], preguntas: ["camino", "ia"], fichas: { cola: decide("Lee, y no toca"), resumen: decide("Nunca escribe") } };
+  const lee1 = (t, mas) => con2((a, x) => etapa("etapa.md", "empresa", x, a, { ...saben, ...mas }), t);
   assert.deepEqual(lee1(bien).fallos, []);
   dice(lee1(bien.replace("«Lee, y no toca»", "«Lee y no toca»")), /¿Querías decir «Lee, y no toca»\?/);
   dice(lee1(bien.replace("camino, ia", "camino, iaa")), /ninguna pregunta «iaa»/);
+  // quitado un proyecto, lo que se repite se queda con los demás; y lo que solo se veía en él, fuera
+  const r = lee1(bien, { proyectos: ["cola"], fuera: { proyectos: ["resumen"], notas: [] } });
+  assert.deepEqual([r.fallos.length, r.x.habits.list.map((x) => x.seen.length), r.dudas.length], [0, [1], 2]);
+  assert.equal(lee1(bien, { proyectos: [], fichas: {}, fuera: { proyectos: ["cola", "resumen"], notas: [] } }).x, null);
 });
-
-const suyo = (f) => readFileSync(new URL(`../contenido/${f}.md`, import.meta.url), "utf8");
 check("el perfil: un correo mal escrito, un idioma sin nivel y un apartado que falta", () => {
-  const bien = suyo("perfil");
+  const bien = prueba("perfil");
   const lee1 = (t) => con2((a, x) => perfil("perfil.md", x, a), t);
   assert.deepEqual(lee1(bien).fallos, []);
-  dice(lee1(bien.replace(/(\*\*Correo:\*\*) \S+/, "$1 carlos.gmail.com")), /no parece un correo/);
+  dice(lee1(bien.replace(/(\*\*Correo:\*\*) \S+/, "$1 ana.ejemplo.es")), /no parece un correo/);
   dice(lee1(bien.replace(/- \*\*Nivel:\*\*.*\n/, "")), /Falta el dato «Nivel»/);
   dice(lee1(bien.replace("## Disponibilidad\n", "## Disponible\n")), /¿Querías decir «Disponibilidad»\?/);
 });
 
 check("un trabajo: el que sigue no lleva fin, y uno nuevo avisa de lo que falta en el código", () => {
-  const bien = suyo("trabajos");
-  const saben = { trabajos: ["prophero", "grupo-lalala", "induforum", "classy-night-society"], demos: ["margin", "reach"] };
+  const bien = prueba("trabajos");
+  const saben = { trabajos: ["uno", "dos"], demos: ["margin", "reach"] };
   const lee1 = (t) => con2((a, x) => trabajos("trabajos.md", x, a, saben), t);
   const r = lee1(bien);
   assert.deepEqual(r.fallos, []);
@@ -200,18 +217,18 @@ check("un trabajo: el que sigue no lleva fin, y uno nuevo avisa de lo que falta 
   const fin = lee1(bien.replace("- **Empezó:** 3 de noviembre de 2026", "- **Empezó:** 3 de noviembre de 2026\n- **Terminó:** febrero de 2027"));
   assert.deepEqual([fin.fallos.length, fin.x[0].start, fin.x[0].end], [0, "2026-11-03", "2027-02"]);
   dice(lee1(bien.replace("**Demo:** margin", "**Demo:** margen")), /¿Querías decir «margin»\?/);
-  dice(lee1(bien.replace("**Nombre interno:** induforum", "**Nombre interno:** otra-empresa")), /necesita su logo y su color/);
+  dice(lee1(bien.replace("**Nombre interno:** dos", "**Nombre interno:** otra-empresa")), /necesita su logo y su color/);
 });
 
 check("los estudios: las menciones y las asignaturas, las mismas en los dos idiomas", () => {
-  const bien = suyo("estudios");
+  const bien = prueba("estudios");
   const lee1 = (t) => con2((a, x) => estudios("estudios.md", x, a, { centros: ["upm", "retamar"], cursos: ["cs50"] }), t);
   assert.deepEqual(lee1(bien).fallos, []);
-  dice(lee1(bien.replace("Programación, Estadística,", "Programación, Estadística, Termodinámica,")), /En «Asignaturas» hay 9 en español y 8 en inglés/);
+  dice(lee1(bien.replace("Programación, Estadística |", "Programación, Estadística, Termodinámica |")), /En «Asignaturas» hay 3 en español y 2 en inglés/);
 });
 
 check("la portada: están todas sus frases y los tres pasos", () => {
-  const bien = suyo("portada");
+  const bien = prueba("portada");
   const lee1 = (t) => con2((a, x) => portada("portada.md", x, a), t);
   assert.deepEqual(lee1(bien).fallos, []);
   dice(lee1(bien.replace("### Intercambio\n", "### Intercanvio\n")), /¿Querías decir «Intercambio»\?/);

@@ -110,9 +110,16 @@ La mejor es apaisada, de 1.600 × 1.000 o más. La de un móvil sale entera, con
 
 **Add file → Upload files** en [`public/photos/`](../public/photos/), con el nombre `carlos.jpg`, y proponer el cambio. Sale sola en la presentación y en el CV en una página. Vertical, de unos 1.000 × 1.250. Antes de subirla, quítale la ubicación: una foto del móvil lleva dentro dónde se hizo, y el repositorio es público (en el iPhone, **Compartir → Opciones → Ubicación**, apagada).
 
-### Quitar uno sin borrarlo
+### Quitar un proyecto
 
-Cambia el nombre de su archivo para que empiece por un guion bajo (`_mi-proyecto.md`) y quita su línea de la lista. Para que vuelva, al revés.
+**Borra su archivo**, o cámbiale el nombre para que empiece por un guion bajo (`_mi-proyecto.md`) si es posible que vuelva. No hace falta nada más: desaparece de la portada, de la galería, de las páginas de puesto, de la de PropHero o la ETSII, de las cifras, de las demos, del PDF y de lo que contesta el agente. Se van con él las notas y las escenas de «En un minuto» que iban sobre él, y su dirección pasa a decir que no existe.
+
+Quedan dos cosas para ti:
+
+- **Las frases que lo cuentan con otras palabras.** La comprobación deja un aviso amarillo en cada sitio donde había algo suyo, por si el texto de al lado lo nombra. Si alguna daba una cifra que solo estaba en su ficha, se pone en rojo y dice cuál.
+- **El historial.** El repositorio es público y lo borrado se puede seguir viendo en los cambios de antes. El archivo con guion bajo, también.
+
+Una nota o una página de puesto se quitan igual, con el guion bajo.
 
 ### Los datos de un proyecto
 

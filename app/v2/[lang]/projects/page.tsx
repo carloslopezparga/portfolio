@@ -6,13 +6,12 @@ import { Gallery } from "@/components/v2/Gallery";
 import { Hire } from "@/components/v2/Hire";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
-import { pieces } from "@/content/pieces";
 import { profile } from "@/content/profile";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { labPath, versionPath, worksPath } from "@/lib/site";
-import { filters, tiles } from "@/lib/works";
+import { demos, filters, tiles } from "@/lib/works";
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
@@ -58,7 +57,7 @@ export default async function ProjectsPage({ params }: PageProps<"/v2/[lang]/pro
             <p className="lead">{t(P.intro)}</p>
             <p className="acts">
               <Link href={labPath(lang)} className="btn-2">
-                {t(v2.lab.all).replace("{n}", String(Object.keys(pieces).length))}
+                {t(v2.lab.all).replace("{n}", String(demos(lang).length))}
               </Link>
             </p>
           </div>

@@ -8,7 +8,7 @@ import { works } from "@/content/projects";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { cvPath, versionPath, worksPath } from "@/lib/site";
-import { chapterAt } from "@/lib/works";
+import { partPath } from "@/lib/works";
 
 /** Lo suelto, y una luz que lo va leyendo: la misma figura que abre los proyectos por problema. */
 const STOP = "detecto";
@@ -37,7 +37,7 @@ export default async function NotFound() {
                   {[
                     [home, v2.cv.home[lang]],
                     [worksPath(lang), v2.projects.see[lang].replace("{n}", String(works.length))],
-                    [chapterAt("prophero", lang)!, v2.profile.moreWork[lang]],
+                    [partPath("prophero", lang), v2.profile.moreWork[lang]],
                     [cvPath(lang), v2.cv.see[lang]],
                     [`${home}#contact`, v2.stops.contact[lang]],
                   ].map(([href, label]) => (

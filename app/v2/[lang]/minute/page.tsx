@@ -5,6 +5,7 @@ import { Foot } from "@/components/v2/Foot";
 import { PageIn } from "@/components/v2/page";
 import { Player } from "@/components/v2/Player";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { minute, scenes } from "@/content/minute";
 import { profile } from "@/content/profile";
 import { work, works } from "@/content/projects";
@@ -46,6 +47,7 @@ export default async function MinutePage({ params }: PageProps<"/v2/[lang]/minut
     <>
       <Poster id={scenes[0].stop} small />
       <main id="main" className="minute">
+        <Printed path={minutePath(lang)} />
         <h1 className="sr-only">
           {profile.name}. {t(minute.title)}
         </h1>

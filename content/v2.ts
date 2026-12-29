@@ -18,7 +18,7 @@ const running = works.filter((w) => w.place === "prophero" && isRunning(w));
 const RUNNING = running.length;
 const month = (date: string) => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
 /** En cuántos meses: desde que empecé hasta que arrancó el último de ellos, los dos incluidos. Al añadir otro, la frase sigue siendo verdad. */
-const MONTHS = Math.max(...running.map((w) => month(w.from!))) - month(trabajos.find((e) => e.id === "prophero")!.start) + 1;
+const MONTHS = RUNNING ? Math.max(...running.map((w) => month(w.from!))) - month(trabajos.find((e) => e.id === "prophero")!.start) + 1 : 0;
 /** Lo que se cuenta solo en contenido/: {marcha}, cuántos hay en marcha, y {meses}, en cuántos meses. */
 export const counted = (x: L): L => {
   const one = (lang: "en" | "es") => x[lang].replace("{marcha} ", `${RUNNING}\u00a0`).replace("{meses}", inWords(MONTHS, lang));
@@ -105,7 +105,7 @@ export const v2 = {
   },
   /** Lo que la v2 añade a un puesto y no se escribe: cuántos proyectos de PropHero hay en marcha, contados con el estado de cada uno. */
   jobs: {
-    prophero: { metrics: [{ value: RUNNING, label: counted({ en: "projects up and running in {meses} months", es: "proyectos en marcha en {meses} meses" }) }] },
+    prophero: RUNNING ? { metrics: [{ value: RUNNING, label: counted({ en: "projects up and running in {meses} months", es: "proyectos en marcha en {meses} meses" }) }] } : {},
   } satisfies Record<string, Partial<Experience>>,
   /** El CV en una página: todo sale del perfil y de las fichas. Aquí, qué proyectos lleva y sus rótulos. */
   cv: {

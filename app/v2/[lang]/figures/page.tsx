@@ -5,14 +5,15 @@ import type { ReactNode } from "react";
 import { Contact } from "@/components/v2/Contact";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { profile } from "@/content/profile";
-import { work, works } from "@/content/projects";
+import { figureOf, works } from "@/content/projects";
 import type { L } from "@/content/types";
 import { LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { figuresPath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { figuresPath, versionPath, workPath } from "@/lib/site";
 import { experience, madeAt, partPath } from "@/lib/works";
 
 /** La figura que la abre: las dos columnas del ciclo de pagos. */
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/figures
   const title = `${c.title[lang]}. ${profile.name}`;
   const description = c.lead[lang];
   const url = figuresPath(lang);
-  const images = [{ url: `/v2/og/cifras-${lang}.jpg`, width: 1200, height: 630, alt: work(STOP)!.figure[lang] }];
+  const images = [{ url: `/v2/og/cifras-${lang}.jpg`, width: 1200, height: 630, alt: figureOf(STOP)[lang] }];
   return {
     title,
     description,
@@ -80,9 +81,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
     <>
       <Poster id={STOP} />
       <main id="main" className="work">
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email}. {new URL(figuresPath(lang), SITE_URL).href.replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={figuresPath(lang)} />
         <section className="open" id="top" data-stop={STOP}>
           <div className="open-in">
             <p className="crumb">
@@ -95,7 +94,7 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
             <p className="lead">{t(c.lead)}</p>
           </div>
           <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(work(STOP)!.figure)}
+            <b>{t(v2.work.figure)}</b> {t(figureOf(STOP))}
           </p>
         </section>
 

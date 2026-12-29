@@ -5,9 +5,10 @@ import { AskButton } from "@/components/v2/Chrome";
 import { Contact } from "@/components/v2/Contact";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
+import { Printed } from "@/components/v2/Printed";
 import { note } from "@/content/notes";
 import { profile } from "@/content/profile";
-import { work } from "@/content/projects";
+import { figureOf, work } from "@/content/projects";
 import { interview, type Question, questions } from "@/content/questions";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/v2/[lang]/questio
   const title = `${interview.title[lang]}. ${profile.name}`;
   const description = count(interview.line[lang]);
   const url = questionsPath(lang);
-  const images = [{ url: `/v2/og/preguntas-${lang}.jpg`, width: 1200, height: 630, alt: work(FIGURE)!.figure[lang] }];
+  const images = [{ url: `/v2/og/preguntas-${lang}.jpg`, width: 1200, height: 630, alt: figureOf(FIGURE)[lang] }];
   return {
     title,
     description,
@@ -66,9 +67,7 @@ export default async function QuestionsPage({ params }: PageProps<"/v2/[lang]/qu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
       <Poster id={FIGURE} />
       <main id="main" className="work note faq">
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email} {(SITE_URL + questionsPath(lang)).replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={questionsPath(lang)} />
         <section className="open" id="top" data-stop={FIGURE}>
           <div className="open-in">
             <p className="crumb">

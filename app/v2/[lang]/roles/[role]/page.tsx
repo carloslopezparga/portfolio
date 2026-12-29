@@ -6,6 +6,7 @@ import { lost } from "@/components/v2/lost";
 import { PageIn } from "@/components/v2/page";
 import { Poster } from "@/components/v2/Poster";
 import { PrintButton } from "@/components/v2/PrintButton";
+import { Printed } from "@/components/v2/Printed";
 import { notes } from "@/content/notes";
 import { profile } from "@/content/profile";
 import { STATES, work } from "@/content/projects";
@@ -14,7 +15,7 @@ import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
-import { CV_URL, dossierPath, fitPath, notePath, rolePath, SITE_URL, versionPath, workPath } from "@/lib/site";
+import { CV_URL, dossierPath, fitPath, notePath, rolePath, versionPath, workPath } from "@/lib/site";
 import { others, partPath, stackLabel } from "@/lib/works";
 
 export function generateStaticParams() {
@@ -59,9 +60,7 @@ export default async function RolePage({ params }: PageProps<"/v2/[lang]/roles/[
       <Poster id={r.stop} />
       <main id="main" className="work">
         {/* solo en papel: de quién es la hoja y dónde está */}
-        <p className="only-print">
-          <b>{profile.name}</b> {profile.email}. {new URL(rolePath(lang, r.slug[lang]), SITE_URL).href.replace(/^https?:\/\//, "")}
-        </p>
+        <Printed path={rolePath(lang, r.slug[lang])} />
         <section className="open" id="top" data-stop={r.stop}>
           <div className="open-in">
             <p className="crumb">

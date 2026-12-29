@@ -212,6 +212,13 @@ export class Lector {
     return out;
   }
 
+  /** Si lo que se nombra ya no está en la web (`fuera`), de aquí se quita, y se avisa: el texto de al lado puede seguir hablando de ello. */
+  quitado(id, linea, fuera) {
+    if (!fuera.includes(id)) return false;
+    this.duda(linea, `«${id}» ya no está en la web y de aquí se quita solo. Mira si el texto de al lado todavía lo nombra.`);
+    return true;
+  }
+
   opciones(dicho, lista) {
     const p = parecida(dicho, lista);
     return p ? `¿Querías decir «${p}»?` : `Los que hay: ${lista.map((x) => `«${x}»`).join(", ")}.`;
