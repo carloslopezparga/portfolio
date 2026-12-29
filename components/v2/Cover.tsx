@@ -35,7 +35,7 @@ export function Cover({ id, colors, sizes }: { id: string; colors: Pair; sizes: 
   return (
     <span className="cover" ref={box} onPointerEnter={start} onPointerLeave={stop} style={{ "--a": a, "--b": b } as CSSProperties}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${src}-640.webp`} srcSet={`${src}-640.webp 640w, ${src}.webp 1280w`} sizes={sizes} alt="" width={1280} height={960} loading="lazy" decoding="async" />
+      <img src={`${src}-640.webp`} srcSet={`${src}-640.webp 640w, ${src}.webp 1280w`} sizes={sizes} alt="" width={1280} height={800} loading="lazy" decoding="async" />
     </span>
   );
 }

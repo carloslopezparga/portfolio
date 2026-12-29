@@ -367,7 +367,7 @@ const mail: Make = (l) => {
     const mid = Math.max(y0 - H / 2, low - 1.55);
     const x = W / 2;
     const reach = (low - mid) / 1.55;
-    l.path([[-x, low, 0.02], [-x + (W / 2) * reach, mid, 0.02]], { hue: [0, 0.5], light: k ? 0.42 : 1.2 }).path([[x - (W / 2) * reach, mid, 0.02], [x, low, 0.02]], { hue: [0.5, 1], light: k ? 0.42 : 1.2 });
+    l.path([[-x, low, 0.02], [-x + (W / 2) * reach, mid, 0.02]], { hue: [0, 0.5], light: k ? 0.62 : 1.3 }).path([[x - (W / 2) * reach, mid, 0.02], [x, low, 0.02]], { hue: [0.5, 1], light: k ? 0.62 : 1.3 });
     const h = k / N;
     l.path([[(-W / 2) * (1 - h), y0 + H / 2 + h * 1.45, -0.5 * h], [(W / 2) * (1 - h), y0 + H / 2 + h * 1.45, -0.5 * h]], { hue: [0, 1], light: 0.36 });
   }
@@ -383,7 +383,7 @@ const mail: Make = (l) => {
     for (let k = 0; k < 4; k++) {
       const to: P = [(i - 8) * 0.24 + (k - 1.5) * 0.05, y0 + H / 2 - 0.5, -0.1];
       const s = at(-w + ((k + 0.5) / 4) * w * 2, -h);
-      l.curve((u) => [lerp(s[0], to[0], u * u * (3 - 2 * u)), lerp(s[1], to[1], u) + Math.sin(u * Math.PI) * 0.2, lerp(s[2], to[2], u)], { hue: 0.5 + a * 0.38, light: 0.5, pearls: k === 1 ? 1 : 0, speed: 0.8 });
+      l.curve((u) => [lerp(s[0], to[0], u * u * (3 - 2 * u)), lerp(s[1], to[1], u) + Math.sin(u * Math.PI) * 0.2, lerp(s[2], to[2], u)], { hue: 0.5 + a * 0.38, light: 0.75, pearls: k === 1 ? 1 : 0, speed: 0.8 });
     }
   }
 };
@@ -512,7 +512,7 @@ const payout: Make = (l) => {
 const odds: Make = (l) => {
   let at = 0.25;
   [0.42, 0.28, 0.2].forEach((p, i) => {
-    for (let k = 0; k < 24; k++) l.ring([0, 0, 0], 2.15 + k * 0.0405, { plane: "frente", from: at + 0.006, to: at + p - 0.006, hue: i / 2, light: k % 23 ? 0.66 : 1.3, pearls: k % 6 === 2 ? 1 : 0, speed: 0.55 });
+    for (let k = 0; k < 24; k++) l.ring([0, 0, 0], 2.15 + k * 0.0405, { plane: "frente", from: at + 0.006, to: at + p - 0.006, hue: i / 2, light: k % 23 ? 0.95 : 1.4, pearls: k % 6 === 2 ? 1 : 0, speed: 0.55 });
     at += p;
   });
   // el hueco: radios sueltos, encendidos

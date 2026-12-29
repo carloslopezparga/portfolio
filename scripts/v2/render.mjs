@@ -14,6 +14,7 @@
  *   node scripts/v2/render.mjs banner <carpeta>                       → linkedin-{en,es}.png: la portada para el perfil de LinkedIn (1584 × 396, al doble)
  *   node scripts/v2/render.mjs cabecera                               → docs/hero.webp: la cabecera del README
  *   node scripts/v2/render.mjs foto <figura[@segundo],…> <WxH> <carpeta> → una por figura, para mirar. DPR=2 al doble; COLORES='#ff6a55,#5b7cff' con otros colores
+ *   node scripts/v2/render.mjs encuadre [proyecto,proyecto]           → el ancho, el alto y el centro que necesita su figura para salir centrada y con aire: van en su línea de threads/stations.ts
  *   node scripts/v2/render.mjs video <figura> <WxH> <seg> <fps> <salida.mp4> [kbps=6000] [giro=0.4]
  *
  * CHROME=/ruta/chrome para usar un navegador ya instalado. Para los vídeos hace falta ffmpeg.
@@ -43,10 +44,10 @@ const sharp = need("sharp");
 /** Los proyectos, los puestos y las notas, y con qué colores y qué cifra va cada figura, leídos del propio código. */
 async function lists() {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "v2-")), "l.mjs");
-  await esbuild.build({ stdin: { contents: `export { OWN } from "./components/v2/threads/images"; export { STATIONS } from "./components/v2/threads/stations"; export { BLACK } from "./components/v2/threads/colors"; export { colorsOf, countOf } from "./lib/figures"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { chapters, leadOf } from "./content/chapters"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
+  await esbuild.build({ stdin: { contents: `export { OWN } from "./components/v2/threads/images"; export { FIGURES } from "./components/v2/threads/figures"; export { Loom } from "./components/v2/threads/loom"; export { onScreen } from "./components/v2/threads/project"; export { STATIONS } from "./components/v2/threads/stations"; export { BLACK } from "./components/v2/threads/colors"; export { colorsOf, countOf } from "./lib/figures"; export { works, workIds } from "./content/projects"; export { roles } from "./content/roles"; export { chapters, leadOf } from "./content/chapters"; export { notes } from "./content/notes"; export { v2 } from "./content/v2"; export { minute } from "./content/minute"; export { interview, questions } from "./content/questions"; export { problems, solved } from "./content/problems";`, resolveDir: ROOT, loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, alias: { "@": ROOT }, logLevel: "error" });
   return import(out);
 }
-const { OWN, STATIONS, BLACK, colorsOf, countOf, works, workIds, roles, chapters, leadOf, notes, v2, minute, interview, questions, problems, solved } = await lists();
+const { OWN, FIGURES, Loom, onScreen, STATIONS, BLACK, colorsOf, countOf, works, workIds, roles, chapters, leadOf, notes, v2, minute, interview, questions, problems, solved } = await lists();
 
 const entry = `
 import { Threads } from "${ROOT}/components/v2/threads/gl";
@@ -160,6 +161,38 @@ async function compose(w, h, dpr, html) {
   return { p, shot: () => p.screenshot() };
 }
 
+/** Mide lo que ocupa una figura vista desde su sitio y dice qué encuadre la deja centrada en 16:10, con un 7,5 % de aire por cada lado. */
+function framing(id) {
+  const { shot, marks = [] } = STATIONS[id] ?? { shot: { c: [0, 0, 0], w: 10, h: 6.5, yaw: -0.4, pitch: 0.15 } };
+  const { yaw, pitch } = shot;
+  const l = new Loom();
+  FIGURES[id](l);
+  const pts = l.made.flatMap(({ pts, o }) => ((o.light ?? 0.6) < 0.13 && !o.pearls ? [] : Array.from({ length: Math.ceil(pts.length / 9) }, (_, i) => pts.slice(i * 9, i * 9 + 3))));
+  let [c, h] = [[...shot.c], shot.h];
+  /** lo que ocupa, de 0 a 1: izquierda, derecha, arriba y abajo. Unas pocas bolitas sueltas no cuentan, y un rótulo sí */
+  const box = () => {
+    const [x, y] = [0, 1].map((k) => pts.map((p) => onScreen(p, { c, w: 0.01, h, yaw, pitch }, 1.6)[k]).sort((a, b) => a - b));
+    const b = [x, y].flatMap((v) => [v[Math.round(v.length * 0.001)], v[Math.round((v.length - 1) * 0.999)]]);
+    for (const [, p] of marks) {
+      const [x, y] = onScreen(p, { c, w: 0.01, h, yaw, pitch }, 1.6);
+      b.splice(0, 4, Math.min(b[0], x - 0.03), Math.max(b[1], x + 0.03), Math.min(b[2], y - 0.05), Math.max(b[3], y));
+    }
+    return b;
+  };
+  const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
+  const [X, Y] = [[cy, 0, -sy], [-sy * sp, cp, -cy * sp]];
+  let size;
+  for (let k = 0; k < 40; k++) {
+    const [a, b, d, e] = box();
+    size = [((b - a) * h * 1.6) / 0.85, ((e - d) * h) / 0.85];
+    const [dx, dy] = [((a + b) / 2 - 0.5) * h * 1.6, (0.5 - (d + e) / 2) * h];
+    c = c.map((v, i) => v + X[i] * dx + Y[i] * dy);
+    h = Math.max(size[0] / 1.6, size[1]);
+  }
+  const n = (x) => +x.toFixed(2);
+  return `"${id}": work(${n(size[0])}, ${n(size[1])}, ${yaw}, ${pitch}, [${c.map(n).join(", ")}]${marks.length ? ", …" : ""})`;
+}
+
 async function figures(ids) {
   const out = path.join(ROOT, "public/v2/figuras");
   fs.mkdirSync(out, { recursive: true });
@@ -181,8 +214,8 @@ async function covers(ids) {
   // cada tamaño se dibuja para él: encogida, a una figura de puntos se le apagan los hilos
   const pair = async (id, name) => {
     const f = path.join(out, name);
-    await webp(await shoot(id, 640, 480, 2), `${f}.webp`, 74);
-    await webp(await shoot(id, 320, 240, 2), `${f}-640.webp`, 74);
+    await webp(await shoot(id, 640, 400, 2), `${f}.webp`, 74);
+    await webp(await shoot(id, 320, 200, 2), `${f}-640.webp`, 74);
     console.log(`portadas/${name}`, `${kb(`${f}.webp`)} y ${kb(`${f}-640.webp`)} KB`);
   };
   for (const id of ids) {
@@ -252,7 +285,8 @@ if (cmd === "faltan") {
     await card();
     await header();
   }
-} else if (cmd === "figuras") await figures(some(Object.keys(OWN)));
+} else if (cmd === "encuadre") for (const id of some(Object.keys(FIGURES).filter((id) => workIds.includes(id)))) console.log(framing(id));
+else if (cmd === "figuras") await figures(some(Object.keys(OWN)));
 else if (cmd === "portadas") await covers(some(workIds));
 else if (cmd === "og") await cards(CARDS.filter((c) => !a[0] || a[0].split(",").includes(c.id)));
 else if (cmd === "tarjeta") await card();
@@ -291,5 +325,5 @@ else if (cmd === "banner") {
   ff.stdin.end();
   await new Promise((ok) => ff.on("close", ok));
   console.log(out, kb(out), "KB");
-} else console.log("proyecto | faltan | figuras | portadas | papel | tarjeta | og | banner | cabecera | foto | video");
+} else console.log("proyecto | faltan | figuras | portadas | papel | tarjeta | og | banner | cabecera | foto | encuadre | video");
 await close();

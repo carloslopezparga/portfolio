@@ -13,5 +13,5 @@ export function picture(id: string) {
   if (id === "portada") return { ...at(id), srcSet: "/v2/figuras/portada-1280.webp 1280w, /v2/figuras/portada.webp 1920w", tall: at("portada-alta") };
   if (OWN[id]) return at(id);
   const src = `/v2/portadas/${STATIONS[id] ? id : "reserva"}`;
-  return { src: `${src}-640.webp`, srcSet: `${src}-640.webp 640w, ${src}.webp 1280w`, w: 1280, h: 960 };
+  return { src: `${src}-640.webp`, srcSet: `${src}-640.webp 640w, ${src}.webp 1280w`, w: 1280, h: 800 };
 }
