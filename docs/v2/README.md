@@ -139,7 +139,7 @@ Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera 
 
 ## Reglas
 
-- **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace.
+- **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace. [Tres para elegir](#el-acento).
 - **Letra:** IBM Plex Sans, una familia. Titulares en 300, texto en 400, datos destacados en 500 o 600.
 - **3D con motivo:** si la figura no explica nada de la sección, no va.
 - **Datos:** todo lo que se dice de Carlos y de cada proyecto está en [`contenido/`](../../contenido/README.md), en Markdown. `content/v2.ts` tiene los rótulos y los botones, y `content/profile.ts`, lo que no es texto (logos, colores, herramientas) y las tarjetas de la v1.
@@ -179,11 +179,27 @@ En GitHub va repartido en siete máquinas y tarda unos seis minutos ([`comprobar
 
 En [`muestras/`](muestras/):
 
-- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier, la tarjeta, las preguntas de entrevista, los proyectos por problema y «En un minuto».
+- `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `trayectoria.jpg`: las páginas de PropHero y de la ETSII, las dos demos de los trabajos y la galería. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier, la tarjeta, las preguntas de entrevista, los proyectos por problema y «En un minuto».
 - `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
 - `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
 - `portada.mp4` y `formacion.mp4`: dos figuras en movimiento.
-- `opciones-acento.jpg`: el mismo diseño con tres acentos. Está puesto el A. Para cambiarlo: `HEX.signal` en `components/v2/world/util.ts`, `--signal` en `app/v2/v2.css` y rehacer las fotos.
+- `opciones-acento.jpg`: el mismo diseño con tres acentos. Cómo se cambia, justo debajo.
+
+## El acento
+
+Está puesto el A. Los otros dos están preparados, por si gustan más:
 
 ![Tres acentos](muestras/opciones-acento.jpg)
+
+| | Sobre oscuro (`--accent-rgb`) | Sobre papel (`--accent-paper`) | En el 3D (`HEX.signal`) |
+| --- | --- | --- | --- |
+| A, azul hielo | `138 204 236` | `#0a5a82` | `#69bfe8` |
+| B, sin color | `238 242 247` | `#0e1723` | `#ffffff` |
+| C, latón apagado | `226 189 140` | `#7a4a12` | `#e0a75e` |
+
+Los tres se leen de sobra: 9:1 o más sobre oscuro y casi 7:1 o más sobre papel, cuando se pide 4,5:1. Para cambiarlo, en una rama:
+
+1. Los dos primeros valores, arriba del todo en `app/v2/v2.css`. No están escritos en ningún otro sitio (`npm run check:data` lo vigila).
+2. El tercero, en `HEX` (`components/v2/world/util.ts`).
+3. *Actions → Imágenes → Run workflow*, con esa rama y `todo`: rehace las fotos, las portadas, los vídeos de la galería, el dossier, la tarjeta y lo que sale al compartir un enlace, y lo sube a la rama. Tarda un rato. En un ordenador: `npm run proyecto todo`.

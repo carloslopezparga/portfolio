@@ -69,6 +69,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-induforum` | con esa demo y las fechas arregladas en Safari, antes de la guía de lo que se comprueba (#64) |
 | `respaldo/portfolio-2026-12-28-comprobar` | con esa guía y el lanzamiento ensayado, antes de poner en la tarjeta el contacto a un tamaño que se pueda tocar (#65) |
 | `respaldo/portfolio-2026-12-28-tarjeta` | con eso en la tarjeta, antes de que el pie de cada página lleve a «Contacto» (#66) |
+| `respaldo/portfolio-2026-12-28-pie` | con eso en el pie, antes de escribir el acento en un solo sitio y de poner las láminas de muestra al día (#67) |
 
 ## Qué toca la v2 de lo que ya había
 

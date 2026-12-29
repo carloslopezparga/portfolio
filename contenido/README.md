@@ -140,4 +140,6 @@ Cambia el nombre de su archivo para que empiece por un guion bajo (`_mi-proyecto
 
 La portada (v1 o v2), el lanzamiento, el dominio y el `noindex` están en [`lib/site.ts`](../lib/site.ts) y los decide Carlos. Las figuras de acero, las demos y el diseño son código: con Claude Code, `/proyecto` y contarle qué ha cambiado.
 
+Un botón para reservar una llamada de quince minutos ya está hecho, y apagado. Se enciende en Vercel (**Settings → Environment Variables**), con la dirección de tu página de citas en `NEXT_PUBLIC_BOOKING_URL`, y desplegando otra vez. Sale en «Contacto», en las dos versiones, y lo ofrece el agente.
+
 <!-- Quien toque el código: scripts/contenido lee estos archivos y escribe content/generado/, que es lo que importa la web. Un dato o un apartado nuevo se añade en scripts/contenido y en su tipo, y se prueba en scripts/check-contenido.mjs. -->

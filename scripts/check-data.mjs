@@ -1,6 +1,6 @@
 // Checks the texts of v2 without a browser: no id is used twice, both languages say the same (numbers, placeholders, final stops), each one is written its
 // own way (10,2 % and «» in Spanish, 10.2% and “” in English), and every figure quoted in a summary is on a project card or in the
-// profile. No network, no keys.
+// profile. And that the accent is written once in the stylesheet, so that it can be changed. No network, no keys.
 //   npm run check:data
 // Needs Node 22.18 or later (it runs the .ts sources directly).
 import assert from "node:assert/strict";
@@ -169,6 +169,17 @@ check("every project of a chapter has its stretch, every stretch has a project, 
     for (const id of c.asked) if (!mods.questions.questions.some((q) => q.id === id)) wrong.push(`${c.id}: ${id} is not a question`);
   }
   none(wrong);
+});
+
+check("the accent is written once, at the top of v2.css", () => {
+  const css = readFileSync(new URL("../app/v2/v2.css", import.meta.url), "utf8");
+  const value = (name) => css.match(new RegExp(`--${name}: ([^;]+);`))?.[1] ?? assert.fail(`--${name} is missing`);
+  const rgb = value("accent-rgb");
+  const hex = "#" + rgb.split(" ").map((n) => (+n).toString(16).padStart(2, "0")).join("");
+  // an accent with no colour is the same as the ink, which is written elsewhere
+  const inks = [value("ink"), value("paper-ink")];
+  const times = (x) => css.toLowerCase().split(x).length - 1;
+  none([[hex, rgb, 1], [hex, hex, 0], [value("accent-paper"), value("accent-paper"), 1]].filter(([c, x, n]) => !inks.includes(c) && times(x) > n).map(([, x]) => `${x} is also written by hand: use var(--signal), or rgb(var(--accent-rgb) / 0.5)`));
 });
 
 console.log(`\n${passed} checks passed, over ${all.length} texts.`);

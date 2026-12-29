@@ -4,6 +4,7 @@
  *
  *   npm i --no-save esbuild playwright        (no son dependencias de la web)
  *   node scripts/v2/render.mjs proyecto [proyecto,proyecto]           → todo lo de un proyecto: fotos, portada, giro, imagen de compartir y hoja del PDF. Sin nombres, lo que falte
+ *   node scripts/v2/render.mjs proyecto todo                          → todas las imágenes de la web, de cero: cuando cambia el acento o la luz (unos veinte minutos)
  *   node scripts/v2/render.mjs faltan                                 → los que no tienen alguna imagen, o han cambiado de nombre o de frase
  *   node scripts/v2/render.mjs fotos [parada,parada]                 → public/v2/figuras/<parada>-{h,v}.webp
  *   node scripts/v2/render.mjs portadas [proyecto,proyecto]           → public/v2/portadas/<proyecto>{,-640}.webp
@@ -143,13 +144,14 @@ const [cmd, ...a] = process.argv.slice(2);
 if (cmd === "faltan") {
   console.log(missing().join(","));
 } else if (cmd === "proyecto") {
-  const ids = a[0] ? a[0].split(",") : missing();
+  const all = a[0] === "todo";
+  const ids = all ? CARDS.map((c) => c.id) : a[0] ? a[0].split(",") : missing();
   const odd = ids.filter((id) => !CARDS.some((c) => c.id === id));
   if (odd.length) throw new Error(`No hay ficha de ${odd.join(", ")} en contenido/proyectos`);
   if (!ids.length) console.log("No falta ninguna imagen.");
   // si solo ha cambiado el texto, basta con la imagen de compartir
   const full = a[0] ? ids.filter((id) => workIds.includes(id)) : bare();
-  for (const [c, list] of [["fotos", full], ["portadas", full], ["giros", full], ["og", ids]]) {
+  for (const [c, list] of [["fotos", all ? STATIONS : full], ["portadas", full], ["giros", full], ["og", ids], ...(all ? [["tarjeta", [""]], ["cabecera", [""]]] : [])]) {
     if (!list.length) continue;
     const code = await new Promise((ok) => spawn(process.execPath, [fileURLToPath(import.meta.url), c, list.join(",")], { stdio: "inherit" }).on("close", ok));
     if (code) process.exit(code);
