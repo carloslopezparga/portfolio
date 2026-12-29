@@ -1719,6 +1719,14 @@ if (live && gl)
       const img = await p.evaluate(() => performance.getEntriesByType("resource").filter((e) => /\/figuras\//.test(e.name)).length);
       if (img) wrong.push(`descarga ${img} imágenes que no hacen falta`);
       say(!wrong.length && !errs.length, `figuras en marcha a ${w}px: ${n}, y como mucho ${most} a la vez`, [...wrong, ...new Set(errs)].slice(0, 4).join(" | "));
+      // «Parar las animaciones», con figuras en marcha a la vista: se quedan en su imagen, y al reanudar vuelven a moverse
+      const press = () => p.evaluate(() => __v("[data-foot] button")[0].click());
+      await press();
+      await p.waitForTimeout(600);
+      const still = await photos(p);
+      await press();
+      const again = await p.waitForFunction((i) => { const f = __v(".fig")[i]; return f.dataset.live !== undefined && f.querySelector("canvas") && getComputedStyle(f.querySelector("picture")).display === "none"; }, n - 1, { timeout: 30000 }).catch(() => null);
+      say(!still.wrong.length && !!again, `al parar las animaciones a ${w}px quedan las ${still.n} imágenes, y al reanudarlas vuelven`, [...still.wrong, ...(again ? [] : ["no vuelven a moverse"])].slice(0, 4).join(" | "));
       await c.close();
     }
   });

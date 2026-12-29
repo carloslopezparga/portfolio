@@ -6,6 +6,8 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { register } from "node:module";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const root = new URL("../", import.meta.url).href;
 const hooks = `
@@ -190,6 +192,19 @@ check("the colours are written once, in threads/colors.ts", () => {
   none([["a", PAIRS.prophero[0]], ["b", PAIRS.prophero[1]], ["navy", BLACK]].filter(([k, x]) => value(k) !== x).map(([k, x]) => `--${k} is ${value(k)} in app/v2/v2.css and ${x} in components/v2/threads/colors.ts`));
   none(value("navy-rgb") === BLACK.slice(1).match(/../g).map((x) => parseInt(x, 16)).join(" ") ? [] : ["--navy-rgb is not --navy"]);
   none([...new Set(Object.values(PAIRS).flat())].filter((x) => css.split(x).length - 1 > (PAIRS.prophero.includes(x) ? 1 : 0)).map((x) => `${x} is also written by hand in app/v2/v2.css: use var(--a), var(--b) or var(--signal)`));
+});
+
+const drawn = new URL("../public/v2/figuras/", import.meta.url);
+/** The colour most of a corner has, by channel: a lossy picture is never quite flat. */
+const corner = async (file) => {
+  const px = await sharp(fileURLToPath(new URL(file, drawn))).removeAlpha().extract({ left: 0, top: 0, width: 40, height: 40 }).raw().toBuffer();
+  return [0, 1, 2].map((c) => [...px].filter((_, i) => i % 3 === c).sort((a, b) => a - b)[800]).join(" ");
+};
+const corners = await Promise.all(readdirSync(drawn).filter((f) => f.endsWith(".webp")).map(async (f) => [f, await corner(f)]));
+check("the pictures of the figures end in the black of the page, so that their edge does not show", () => {
+  const page = BLACK.slice(1).match(/../g).map((x) => parseInt(x, 16)).join(" ");
+  assert.ok(corners.length > 8, "the pictures are missing");
+  none(corners.filter(([, c]) => c !== page).map(([f, c]) => `public/v2/figuras/${f} ends in rgb(${c}) and the page is rgb(${page})`));
 });
 
 console.log(`\n${passed} checks passed, over ${all.length} texts.`);

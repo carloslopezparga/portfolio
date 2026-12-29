@@ -12,5 +12,5 @@ export const PAIRS = {
   upm: ["#ffd98a", "#ff8a3d"],
   own: ["#4db4ff", "#eaf6ff"],
 } as const satisfies Record<string, Pair>;
-/** El negro de la página: las figuras se dibujan sobre él. El mismo que --navy en app/v2/v2.css. */
-export const BLACK = "#07080b";
+/** El negro de la página: las figuras se dibujan sobre él. El mismo que --navy en app/v2/v2.css. Es uno que una imagen WebP repite igual, y así no se ve dónde acaba. */
+export const BLACK = "#07090a";
