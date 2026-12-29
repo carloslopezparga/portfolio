@@ -1,5 +1,6 @@
 import type { Pair } from "./colors";
 import { type Shape, Threads } from "./gl";
+import { allowed, FORCED, stay } from "./mount";
 import { onScreen } from "./project";
 import { shapeOf } from "./shapes";
 import { shotOf, stationOf } from "./stations";
@@ -23,31 +24,9 @@ let late = 0;
 /** 0, todo · 1, menos detalle · 2, imágenes */
 let level = 0;
 
-const ENTRY = typeof window === "undefined" ? "" : window.location.search;
-/** ?3d fuerza las figuras en marcha en cualquier equipo y ?foto las deja en imágenes: para revisarlo. Vale para toda la visita. */
-export const FORCED = /[?&]3d\b/.test(ENTRY);
-const STILL = /[?&]foto\b/.test(ENTRY);
-const KEY = "v2:fotos";
-
-function allowed(): boolean {
-  if (STILL || level > 1) return false;
-  if (FORCED) return true;
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (connection?.saveData || matchMedia("(forced-colors: active)").matches) return false;
-  try {
-    return sessionStorage.getItem(KEY) !== "1";
-  } catch {
-    return true;
-  }
-}
-
 function lower() {
-  level++;
-  if (level > 1)
-    try {
-      sessionStorage.setItem(KEY, "1");
-    } catch {}
-  document.documentElement.dataset.figs = level > 1 ? "still" : "light";
+  if (++level > 1) stay();
+  else document.documentElement.dataset.figs = "light";
   watching.forEach((f) => f(level));
 }
 
@@ -100,7 +79,7 @@ export interface Options {
   /** los rótulos, en el orden de stations.ts */
   marks?: (HTMLElement | null)[];
   onLive: (on: boolean) => void;
-  /** no se puede poner en marcha: hace falta su imagen */
+  /** esta no se puede poner en marcha: hace falta su imagen */
   onStill: () => void;
 }
 
@@ -108,10 +87,6 @@ const soft = (low: boolean, s: Shape): Shape => (low && s.form ? { ...s, threads
 
 /** Una figura en marcha dentro de una caja; devuelve cómo quitarla. Se llega por mount.ts. */
 export function live(box: HTMLElement, o: Options): () => void {
-  if (!allowed()) {
-    o.onStill();
-    return () => {};
-  }
   const st = stationOf(o.id);
   let fig: Threads | null = null;
   let gone = false;
@@ -163,31 +138,47 @@ export function live(box: HTMLElement, o: Options): () => void {
     fig?.canvas.remove();
     fig = null;
   };
+  /** El sistema le ha quitado la gráfica: se vuelve a montar una vez; a la segunda, su imagen. */
+  const again = () => {
+    if (++lost < 2) window.setTimeout(() => near && void make(), 400);
+    else o.onStill();
+  };
+  /** La figura, lista para dibujar; o nada, si aquí no puede ser */
+  const build = async (): Promise<Threads | null> => {
+    const shape = await shapeOf(o.id, o.n).catch(() => null);
+    if (gone || !near) return null;
+    if (!shape) return (o.onStill(), null); // sin red, o la web se ha actualizado mientras se leía
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !FORCED });
+    if (!gl) return (lower2(), null);
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      if (gone || fig?.canvas !== canvas) return; // la suelta la propia página, o aún se estaba montando
+      drop();
+      o.onLive(false);
+      again();
+    });
+    try {
+      const it = new Threads(canvas, soft(low, shape), o.colors, o.bg);
+      await it.ready();
+      return it;
+    } catch {
+      if (gone) return null;
+      if (gl.isContextLost()) again();
+      else lower2();
+      return null;
+    }
+  };
   const make = async () => {
     if (fig || busy || gone || !allowed()) return;
     busy = true;
-    const shape = await shapeOf(o.id, o.n).catch(() => null);
+    const next = await build();
     busy = false;
-    if (gone || !near || fig) return;
-    if (!shape) return o.onStill(); // sin red, o la web se ha actualizado mientras se leía
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true");
-    // si la gráfica es de mentira (la hace el procesador), mejor la imagen
-    const probe = !FORCED && !canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: true });
-    if (probe) return void lower2();
-    try {
-      fig = new Threads(canvas, soft(low, shape), o.colors, o.bg);
-    } catch {
-      return void lower2();
-    }
-    canvas.addEventListener("webglcontextlost", (e) => {
-      e.preventDefault();
-      if (gone || !fig || fig.canvas !== canvas) return; // la suelta la propia página
-      drop();
-      o.onLive(false);
-      if (++lost < 2) window.setTimeout(() => near && void make(), 400);
-      else o.onStill();
-    });
+    if (!next) return;
+    if (gone || !near || !allowed()) return next.dispose();
+    fig = next;
+    const { canvas } = fig;
     box.append(canvas);
     size();
     draw(0, 0);
@@ -224,7 +215,6 @@ export function live(box: HTMLElement, o: Options): () => void {
     if (l > 1) {
       drop();
       o.onLive(false);
-      o.onStill();
     } else size();
   };
   watching.add(onLevel);

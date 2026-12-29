@@ -1546,11 +1546,12 @@ const fake = (o) => {
     HTMLCanvasElement.prototype.getContext = function (t, a) {
       return /webgl/.test(t) ? null : get.call(this, t, a);
     };
-  else {
-    // que la gráfica por software de este navegador pase por una de verdad
+  else
     HTMLCanvasElement.prototype.getContext = function (t, a) {
       return get.call(this, t, a && { ...a, failIfMajorPerformanceCaveat: false });
     };
+  // que la gráfica por software de este navegador pase por una de verdad
+  if (!o.sin && !o.procesador) {
     const q = WebGL2RenderingContext.prototype.getParameter;
     WebGL2RenderingContext.prototype.getParameter = function (k) {
       const v = q.call(this, k);
@@ -1591,9 +1592,11 @@ if (live)
   await part("fotos", async () => {
     const cases = [
       ["sin WebGL", { sin: true }, {}],
+      ["si la gráfica la hace el procesador", { procesador: true }, {}],
       ["con movimiento reducido", {}, { reducedMotion: "reduce" }],
       ["con ahorro de datos", { ahorro: true }, {}],
       ["si el 3D no se descarga", { corta: true }, {}],
+      ["si no llega el JavaScript de la página", { nada: true }, {}],
     ];
     for (const [what, o, ctx] of cases)
       for (const [w, h] of [
@@ -1610,14 +1613,19 @@ if (live)
           // pasa todo menos lo que dibuja en 3D
           await p.route(/_next\/static\/chunks\/.*\.js/, async (r) => (/gl_Position/.test(await (await fetch(r.request().url())).text()) ? (cut++, r.abort()) : r.continue()));
         }
+        if (o.nada) await p.route(/_next\/static\/chunks\/.*\.js/, (r) => r.abort());
         await p.goto(BASE + paths[0]);
         await p.waitForTimeout(2500);
         const r = await photos(p);
+        // si se van a quedar las imágenes, no se descarga lo que dibuja
+        if (!o.corta && !o.nada)
+          for (const u of await p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((u) => /_next\/static\/chunks\/.*\.js/.test(u))))
+            if (/gl_Position/.test(await (await fetch(u)).text())) r.wrong.push("se ha descargado el motor de las figuras");
         // y al entrar en un proyecto también
         await p.locator(".wall a").first().click();
         await p.waitForFunction((n) => location.pathname.split("/").length > n, paths[0].split("/").length, { timeout: 15000 }).catch(() => r.wrong.push("no se abre el proyecto"));
         await p.waitForTimeout(900);
-        const r2 = o.corta ? { wrong: [] } : await photos(p);
+        const r2 = o.corta || o.nada ? { wrong: [] } : await photos(p);
         r.wrong.push(...r2.wrong.map((x) => `proyecto, ${x}`));
         if (o.corta && !cut) r.wrong.push("no se ha cortado ninguna descarga");
         say(!r.wrong.length && !errs.length && r.kinds >= 7, `imágenes ${what} a ${w}px: ${r.n} figuras, ${r.kinds} imágenes`, [...r.wrong, ...errs].slice(0, 3).join(" | "));

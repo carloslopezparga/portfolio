@@ -6,7 +6,7 @@ import { onScreen } from "./threads/project";
 import { shotOf, stationOf } from "./threads/stations";
 
 /** Una figura, con sus colores, su imagen y sus rótulos. `ratio` es el de su caja: con él se coloca el rótulo antes de que haya nada en marcha. */
-export function Fig({ id, lang, ratio = 4 / 3, ...rest }: { id: string; lang: "en" | "es"; ratio?: number; className?: string; wide?: boolean; sizes?: string }) {
+export function Fig({ id, lang, ratio = 4 / 3, ...rest }: { id: string; lang: "en" | "es"; ratio?: number; className?: string; wide?: boolean; first?: boolean; sizes?: string }) {
   const st = stationOf(id);
   const marks = st.marks?.map(([m, p]) => {
     const [x, y] = onScreen(p, shotOf(st, ratio), ratio);
@@ -19,7 +19,7 @@ export function Fig({ id, lang, ratio = 4 / 3, ...rest }: { id: string; lang: "e
 export function OpenFig({ id, lang, say }: { id: string; lang: "en" | "es"; say?: string }) {
   return (
     <figure className="open-fig">
-      <Fig id={id} lang={lang} sizes="(min-width: 761px) 56vw, 100vw" wide />
+      <Fig id={id} lang={lang} sizes="(min-width: 761px) 56vw, 100vw" wide first />
       {say ? (
         <figcaption className="fig-cap">
           <b>{v2.work.figure[lang]}</b> {say}

@@ -77,6 +77,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-completa` | con eso, y con cada página bien repartida al imprimirla, antes de poner al día las cifras de dos fichas (#72) |
 | `respaldo/portfolio-2026-12-28-al-dia` | con eso, antes de explicar en la guía qué hacer cuando Vercel no publica (#73) |
 | `respaldo/portfolio-2026-12-28-guia` | la v2 de las bolas de acero, entera: antes del scroll normal, los hilos finos y los dos colores por etapa (#74) |
+| `respaldo/portfolio-2026-12-29-hilos` | con eso, antes de que las imágenes de recambio salgan con el texto en un equipo sin gráfica o con menos movimiento (#75) |
 
 ## Qué toca la v2 de lo que ya había
 
