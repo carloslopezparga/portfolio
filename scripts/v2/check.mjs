@@ -1087,6 +1087,154 @@ await part("perdido", async () => {
     wrong.push(...low.slice(0, 3).map((t) => `contraste: ${t}`));
     say(!wrong.length, `${u} dice que no existe, en su idioma y con salida`, wrong.slice(0, 5).join(" | "));
   }
+  // y lo que sí existe sigue en su sitio: la otra versión, con la imagen que sale al compartirla
+  for (const u of paths.includes("/v2") ? ["/es", "/"] : ["/es/v1", "/v1"]) {
+    const r = await fetch(BASE + u);
+    const og = (await r.text()).match(/property="og:image" content="([^"]+)"/)?.[1];
+    const at = og && new URL(og);
+    const img = at && (await fetch(BASE + at.pathname + at.search));
+    say(r.ok && !!img?.ok, `${u}, la versión anterior, sigue entera y con su imagen`, `${r.status}, ${og}: ${img?.status}`);
+  }
+});
+
+// sin cobertura, o con la web actualizada mientras la pestaña estaba abierta: lo que no se descarga lo dice en su sitio, y lo demás sigue
+await part("cortes", async () => {
+  const CHUNKS = "**/_next/static/chunks/**";
+  const seen = (p, q) => p.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()), q);
+  for (const [i, lang] of ["es", "en"].entries()) {
+    const t = { es: ["Esta demo no se ha cargado", "Esta página no se ha cargado", "Volver a cargar"], en: ["This demo did not load", "This page did not load", "Load it again"] }[lang];
+    const wrong = [];
+    // una demo, al elegirla en la página que las tiene todas
+    {
+      const { p, c } = await open(`${LAB[i]}?foto`, ...DESK);
+      const names = await p.locator(".lab-list .opts button").allTextContents();
+      await p.route(CHUNKS, (r) => r.abort());
+      await p.locator(".lab-list .opts button").nth(9).click();
+      if (!(await p.waitForFunction((x) => document.querySelector(".lab-piece h2")?.textContent === x, t[0], { timeout: 8000 }).catch(() => null))) wrong.push(`la demo no lo dice: ${await seen(p, ".lab-piece h2")}`);
+      if (!(await seen(p, "h1")).length || !(await seen(p, ".hd-nav a")).length) wrong.push("se ha llevado la página");
+      await p.evaluate(axe);
+      wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
+      await p.unroute(CHUNKS);
+      await p.getByRole("button", { name: t[2] }).first().click();
+      if (!(await p.waitForFunction((x) => document.querySelector(".lab-piece h2")?.textContent === x, names[9], { timeout: 8000 }).catch(() => null))) wrong.push("al volver a cargar no sale la demo");
+      await c.close();
+    }
+    // la demo de un proyecto, al llegar: se corta el archivo que la trae, sea el que sea
+    {
+      const { p, c } = await open(`${[ES, EN][i][0]}?foto`, ...HAND);
+      const files = await p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/static/chunks/") && n.endsWith(".js")));
+      const title = (await seen(p, "h1")).join();
+      for (const f of files) {
+        await p.route(f, (r) => r.abort());
+        await p.goto(`${BASE}${[ES, EN][i][0]}?foto`);
+        await p.waitForTimeout(500);
+        if ((await seen(p, "h1")).join() !== title) wrong.push(`sin ${f.split("/").pop()} la página se queda en «${(await p.evaluate(() => document.body.innerText)).slice(0, 40)}»`);
+        await p.unroute(f);
+      }
+      await c.close();
+    }
+    // una página entera, al ir a ella
+    for (const [w, h] of [DESK, HAND]) {
+      const { p, c } = await open(`${paths[i]}?foto`, w, h);
+      const a = p.locator(`footer a[href="${FIT[i]}"]`).last();
+      await a.scrollIntoViewIfNeeded();
+      await p.waitForTimeout(400);
+      await p.route(CHUNKS, (r) => r.abort());
+      await a.click();
+      await p.waitForURL(`**${FIT[i]}`, { timeout: 8000 }).catch(() => wrong.push("no llega a la página"));
+      await p.waitForTimeout(1200);
+      const [h1] = await seen(p, "h1");
+      // si ya la tenía descargada, sale; si no, lo dice
+      if (!h1 || !(await seen(p, ".hd-name")).length) wrong.push(`a ${w}px se queda en blanco`);
+      if (h1 === t[1]) {
+        await p.unroute(CHUNKS);
+        await p.getByRole("button", { name: t[2] }).first().click();
+        if (!(await p.waitForFunction((x) => ![...document.querySelectorAll("h1")].some((e) => e.textContent === x), t[1], { timeout: 8000 }).catch(() => null))) wrong.push("al volver a cargar no sale la página");
+      }
+      // y en el menú no se queda encendida la sección de la que se viene
+      const lit = await seen(p, ".hd-nav [aria-current]");
+      if (lit.length) wrong.push(`sigue encendido «${lit}»`);
+      await c.close();
+    }
+    say(!wrong.length, `si algo no se descarga, lo dice en su sitio (${lang})`, wrong.slice(0, 5).join(" | "));
+  }
+});
+
+// traducida por el navegador: Chrome y Edge cambian cada texto por un <font>, y Safari, por otro texto. La misma sesión, con y sin traductor, tiene que
+// acabar diciendo lo mismo (components/v2/translated.ts). Sin eso, media página se quedaba en la cifra de antes o se caía
+await part("traducida", async () => {
+  /** Hace de traductor: pone cada texto en mayúsculas, también los que van apareciendo. */
+  const translate = (font) => {
+    const mine = new WeakSet();
+    const swap = (t) => {
+      const up = t.parentNode;
+      if (mine.has(t) || !t.data.trim() || !up || /^(SCRIPT|STYLE|TEXTAREA|FONT)$/.test(up.nodeName) || up.closest("svg")) return;
+      const y = font ? document.createElement("font") : document.createTextNode("");
+      y.textContent = t.data.toUpperCase();
+      mine.add(y);
+      if (font) return up.replaceChild(y, t);
+      up.insertBefore(y, t);
+      up.removeChild(t);
+    };
+    const all = (root) => {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const list = [];
+      while (walk.nextNode()) list.push(walk.currentNode);
+      list.forEach(swap);
+    };
+    all(document.body);
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        for (const n of m.addedNodes) if (n.isConnected) n.nodeType === 3 ? swap(n) : n.nodeType === 1 && n.nodeName !== "FONT" && all(n);
+        if (m.type === "characterData" && m.target.isConnected) swap(m.target);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  const move = async (p) => {
+    for (const x of await p.locator(".lab-piece input[type=range]").all()) {
+      await x.focus();
+      for (let n = 0; n < 3; n++) await p.keyboard.press("ArrowRight");
+    }
+    for (const x of await p.locator(".lab-piece .pick").all()) await x.locator("button").nth(1).click();
+    for (const x of (await p.locator(".lab-piece input[type=checkbox]").all()).slice(0, 3)) await x.click();
+  };
+  const mark = async (p) => {
+    for (const k of [0, 2, 3, 2]) await p.locator(".pain input").nth(k).click({ force: true });
+  };
+  const choose = async (p) => {
+    for (const k of [2, 3, 7]) await p.locator(".doss input[type=checkbox]").nth(k).click();
+  };
+  // traducidos, los nombres son más largos: la cabecera pasa al menú y no se sale nada
+  for (const w of [1280, 390]) {
+    const { p, c } = await open(paths[1] + "?foto", w, 800);
+    const x = await p.evaluate(() => {
+      document.documentElement.classList.add("translated-ltr");
+      for (const e of document.querySelectorAll(".hd a, .hd button")) e.append(" und noch etwas");
+      const box = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+      return { nav: box(".hd-nav").length, menu: box(".hd-menu").length, right: Math.max(...box(".hd a, .hd button").map((r) => r.right)), room: document.documentElement.clientWidth };
+    });
+    say(!x.nav && x.menu === 1 && x.right <= x.room && x.right > x.room - 140, `traducida, la cabecera cabe a ${w}px`, JSON.stringify(x));
+    await c.close();
+  }
+  for (const [u, at, use] of [...["rules", "plant", "days", "queue", "margin", "reach"].map((id) => [`${LAB[1]}?pieza=${id}&foto`, ".lab-piece", move]), [`${PAINS[1]}?foto`, "main", mark], [`${DOSS[1]}?foto`, ".doss", choose]]) {
+    const said = [];
+    const wrong = [];
+    for (const how of [null, true, false]) {
+      const { p, c, errs } = await open(u, ...DESK);
+      if (how !== null) await p.evaluate(translate, how);
+      await use(p).catch((e) => wrong.push(`no se puede usar: ${e.message.split("\n")[0]}`));
+      await p.waitForTimeout(400);
+      said.push(await p.evaluate((q) => document.querySelector(q)?.textContent.replace(/\s+/g, " ").toUpperCase() ?? "", at));
+      wrong.push(...errs);
+      await c.close();
+    }
+    for (const [k, name] of [[1, "Chrome"], [2, "Safari"]]) {
+      let i = 0;
+      while (i < said[0].length && said[0][i] === said[k][i]) i++;
+      if (said[0] !== said[k]) wrong.push(`con el traductor de ${name}: «${said[k].slice(Math.max(0, i - 20), i + 30)}» en vez de «${said[0].slice(Math.max(0, i - 20), i + 30)}»`);
+    }
+    say(said[0].length > 100 && !wrong.length, `${u} traducida por el navegador sigue funcionando`, wrong.slice(0, 3).join(" | "));
+  }
 });
 
 // en un minuto: pasa sola, se para en cuanto alguien toma el mando, y se puede ir a cualquier escena

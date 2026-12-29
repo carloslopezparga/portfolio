@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { Safe } from "@/components/v2/failed";
 import type { DemoId } from "@/content/projects/types";
 import type { DemoProps } from "./kit";
 
@@ -43,5 +44,9 @@ const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
 
 export function Demo({ id, lang }: { id: DemoId } & DemoProps) {
   const D = DEMOS[id];
-  return <D lang={lang} />;
+  return (
+    <Safe lang={lang}>
+      <D lang={lang} />
+    </Safe>
+  );
 }
