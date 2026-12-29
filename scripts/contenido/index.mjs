@@ -39,7 +39,7 @@ const nombres = (archivo, desde) => [...lee(archivo).split(desde)[1].split(";")[
 /** Los que están guardados: su archivo empieza por un guion bajo. */
 const guardados = (carpeta) => readdirSync(path.join(DE, carpeta)).flatMap((f) => /^_(.+)\.md$/.exec(f)?.[1] ?? []).filter((id) => id !== "plantilla");
 /** Los proyectos que ya no salen: los guardados y los borrados, que se conocen porque la web sigue teniendo su figura. */
-const quitados = (hay) => [...lee("components/v2/world/stations.ts").matchAll(/^ {2}"?([a-z0-9-]+)"?: work\(/gm)].map((m) => m[1]).concat(guardados("proyectos")).filter((id) => !hay.includes(id));
+const quitados = (hay) => [...lee("components/v2/threads/stations.ts").matchAll(/^ {2}"?([a-z0-9-]+)"?: work\(/gm)].map((m) => m[1]).concat(guardados("proyectos")).filter((id) => !hay.includes(id));
 /** Los que faltan ahora mismo, para no pedirle a la web nada suyo en las pruebas. */
 export const fuera = () => quitados(textos("proyectos").map((f) => f.slice(0, -3)));
 

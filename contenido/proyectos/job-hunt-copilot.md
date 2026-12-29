@@ -122,6 +122,6 @@ Las ofertas con su nota y, debajo, el CV y la carta que prepara para una de ella
 
 ## La figura
 
-Cada bola es una oferta leída, 6.400 en total. Las que mejor encajan suben al centro.
+Cada bolita es una oferta leída, 6.400 en total. Las que mejor encajan suben al centro.
 
 > Each bead is a posting it has read, 6,400 in all. The best fits rise to the centre.

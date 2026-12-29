@@ -18,7 +18,7 @@ El día del lanzamiento hay una más: `node scripts/v2/lanzada.mjs https://<domi
 
 Un simulador no tiene la gráfica ni la pantalla de un teléfono, y no deja imprimir. Esto solo se sabe con el aparato en la mano:
 
-1. **La portada** (`/es/v2`), hasta el final y a ritmo normal. El 3D se mueve sin tirones y el texto se lee siempre. Si va a tirones, apunta en qué parada y con qué móvil: se arregla bajando las bolas en `components/v2/world/engine.ts`.
+1. **La portada** (`/es/v2`), hasta el final y a ritmo normal. La página baja como cualquier otra y las figuras se mueven sin tirones. Si va a tirones, apunta en qué figura y con qué móvil: se arregla bajando los hilos o la resolución en `components/v2/threads/live.ts`.
 2. **Girar el móvil** a mitad de la página y volver a ponerlo de pie. No se pierde el sitio y nada se sale por un lado.
 3. **El dossier** (`/es/v2/dossier`), «Guardar en PDF». Sale el diálogo de imprimir con ocho páginas y, ya guardado, los enlaces se pueden tocar.
 4. **La tarjeta** (`/es/v2/tarjeta`), «Guardar contacto». Se abre la ficha del contacto. Y otro móvil lee el código con la cámara.

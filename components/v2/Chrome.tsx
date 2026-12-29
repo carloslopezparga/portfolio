@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegments } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useLenis } from "@/components/providers/SmoothScroll";
 import { getPrefs, toggleMotion, useReducedMotion } from "@/lib/prefs";
 import { CV_URL, versionPath, workPath } from "@/lib/site";
 import { onUI } from "@/lib/ui-bus";
@@ -31,7 +30,6 @@ export interface ChromeProps {
  * ejecuta lo que pide el agente (ir a una sección, resaltar, abrir un proyecto), aunque esté en otra página.
  */
 export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps) {
-  const lenis = useLenis();
   const router = useRouter();
   const seg = useSelectedLayoutSegments();
   const work = seg[0] === "projects" ? seg[1] : undefined;
@@ -82,9 +80,7 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
   useEffect(() => {
     const go = (el: HTMLElement | null, focus = false) => {
       const y = el && el.id !== "top" ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)) : 0;
-      const reduced = getPrefs().reduced;
-      if (lenis && !reduced) lenis.scrollTo(y, { duration: Math.min(2.4, 0.9 + Math.abs(y - window.scrollY) / 9000), force: true });
-      else window.scrollTo({ top: y, behavior: "auto" });
+      window.scrollTo({ top: y, behavior: getPrefs().reduced ? "instant" : "smooth" });
       if (focus && el) {
         el.setAttribute("tabindex", "-1");
         el.focus({ preventScroll: true });
@@ -137,7 +133,7 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
       document.removeEventListener("click", click);
       offs.forEach((f) => f());
     };
-  }, [lenis, router, lang]);
+  }, [router, lang]);
 
   const links = nav.filter((n) => n.main);
   const actions = (
@@ -184,7 +180,7 @@ export function Chrome({ lang, name, nav, more, t, answers, twins }: ChromeProps
           {t.menu}
         </button>
       </header>
-      <dialog ref={menu} className="menu" aria-label={t.menu} data-lenis-prevent>
+      <dialog ref={menu} className="menu" aria-label={t.menu}>
         <button type="button" className="menu-x" onClick={() => menu.current?.close()}>
           {t.close}
         </button>
@@ -226,7 +222,7 @@ export function AskButton({ className, children }: { className?: string; childre
   );
 }
 
-/** WCAG 2.2.2: parar lo que se mueve (el 3D, si lo hay, y el vídeo de MotionForge). Va en el pie y, para teclado, al principio de la página. */
+/** WCAG 2.2.2: parar lo que se mueve (las figuras y el vídeo de MotionForge). Va en el pie y, para teclado, al principio de la página. */
 export function MotionButton({ pause, resume, className }: { pause: string; resume: string; className?: string }) {
   const reduced = useReducedMotion();
   return (

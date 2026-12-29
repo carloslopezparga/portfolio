@@ -8,7 +8,7 @@ Con Claude Code, en este repositorio, es `/proyecto` y contar qué ha cambiado.
 
 ## Lo que lo mejora, y ya es código
 
-- **Su figura.** En [`components/v2/world/stations.ts`](../../components/v2/world/stations.ts), una línea con el `id` y una de las figuras de `world/figures/`. Sin esa línea sale una de reserva.
+- **Su figura.** Los hilos, en [`components/v2/threads/figures.ts`](../../components/v2/threads/figures.ts), con su nombre en `FIGURES`, y desde dónde se mira, en una línea `work(…)` de [`stations.ts`](../../components/v2/threads/stations.ts). Tiene que decir lo que pone en «La figura». Sin ella sale una de reserva. Los colores los pone el sitio donde se hizo el proyecto.
 - **Sus capturas**, si tiene algo público que enseñar. Desde GitHub [se arrastran dentro de su archivo](../../contenido/README.md#poner-una-captura) y el robot las prepara. En local, `node scripts/v2/captura.mjs <id> <nombre> <dirección o imagen>`, y en su archivo el apartado `## Capturas`, con un título, la imagen (`![](../../public/v2/capturas/<id>/<nombre>.webp)`) y qué se ve. La primera es la que sale en su hoja del dossier. Valen más que cualquier adjetivo. Si los datos son de ejemplo, el pie lo dice.
 - **Una demo**, si pide tocarse: un archivo en `components/v2/demos/`, su nombre en `DemoId` (`content/projects/types.ts`) y en `demos/index.tsx`, su título en `content/pieces.ts` (con eso sale también en la página de todas las demos), y `- **Demo:** <nombre>` en su archivo. Los mandos y las gráficas están en `demos/kit.tsx`.
 - **Si es la mejor prueba de algo que piden las ofertas**, ponerlo el primero en ese tema de [`content/fit.ts`](../../content/fit.ts) (`works`). Las herramientas de «Hecho con» ya cuentan solas.
@@ -17,7 +17,7 @@ Si cambian el nombre o la frase, la imagen que sale al compartir el enlace se qu
 
 ### Rehacer una imagen
 
-Desde GitHub: *Actions → Imágenes → Run workflow*, con la rama y los nombres (`weekly-report,puesto-ai`). En local, `npm run proyecto weekly-report` (hace falta Chrome y ffmpeg), o una sola cosa con `node scripts/v2/render.mjs fotos|portadas|giros|og|papel <id>`.
+Desde GitHub: *Actions → Imágenes → Run workflow*, con la rama y los nombres (`weekly-report,puesto-ai`). En local, `npm run proyecto weekly-report` (hace falta Chrome), o una sola cosa con `node scripts/v2/render.mjs portadas|og|papel <id>`.
 
 ## Qué hay que saber para escribir la ficha
 

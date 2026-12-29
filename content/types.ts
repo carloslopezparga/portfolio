@@ -161,6 +161,8 @@ export interface Experience {
   featured?: boolean;
   /** v2: something to try that shows what the job is about (components/v2/demos). */
   demo?: DemoId;
+  /** v2: what its figure counts, as read under it ("Each ring, a project under way"). */
+  figure?: L;
 }
 
 export interface Chip {

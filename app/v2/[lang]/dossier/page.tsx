@@ -52,7 +52,7 @@ export default async function DossierPage({ params }: PageProps<"/v2/[lang]/doss
   return (
     <>
       <main id="main" className="vitae">
-        <div className="paper" data-cover="">
+        <div className="paper">
           <div className="wrap">
             <header id="top" className="fit-head no-print">
               <p className="crumb">

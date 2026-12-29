@@ -9,10 +9,10 @@
  * No necesita control remoto ni permisos: sirve la web por otra puerta, con una página que las va abriendo dentro de un marco, las recorre
  * de arriba abajo y cuenta lo que ve. En cada una mira que nada se salga por la derecha, que no haya errores (tampoco que Safari monte
  * algo distinto de lo que mandó el servidor), que carguen las imágenes y las letras, que se lea lo que está a la altura de los ojos y que
- * las hojas y las tarjetas caigan en su sitio. Al final, que arranque el 3D.
+ * las hojas y las tarjetas caigan en su sitio. Al final, que se pongan en marcha todas las figuras de la portada.
  *
  * BASE: dónde está la web. FOTO: con qué hacer una foto de la pantalla (% es el archivo; «screencapture -x %»), y OUT, dónde dejarlas.
- * SOLO=dossier,tarjeta: solo las direcciones que lo lleven. SIN3D=1: sin probar el 3D, si la máquina no puede con él. Con
+ * SOLO=dossier,tarjeta: solo las direcciones que lo lleven. SIN3D=1: sin las figuras en marcha, si la máquina no puede con ellas. Con
  * ABRE="google-chrome …" vale también para probar esta misma prueba.
  */
 import { exec } from "node:child_process";
@@ -121,12 +121,16 @@ async function walk({ list, sizes, shots, flat }) {
       }
     }
   if (card && !flat) {
-    const [W, D] = await open(`${list[0]}?3d=ligera`, innerWidth, innerHeight);
-    const live = await until(() => D.querySelector(".stage[data-live]"), 45_000);
-    await wait(2500);
-    if (live) await say("/_foto?3d");
-    await say("/_dice", { u: `${list[0]} con el 3D en directo`, w: innerWidth, wrong: [...(live ? [] : ["no arranca"]), ...W.__fallos.filter((x) => !/_vercel/.test(x))] });
-  } else await say("/_dice", { hola: "Aquí no se prueba el 3D en directo." });
+    const [W, D] = await open(`${list[0]}?3d`, innerWidth, innerHeight);
+    const wrong = [];
+    for (const [i, f] of [...D.querySelectorAll(".fig")].entries()) {
+      f.scrollIntoView({ block: "center", behavior: "instant" });
+      if (!(await until(() => "live" in f.dataset, i ? 15_000 : 45_000))) wrong.push(`${f.dataset.fig} no arranca`);
+      await wait(1500);
+      if (i < 3) await say(`/_foto?3d-${f.dataset.fig}`);
+    }
+    await say("/_dice", { u: `${list[0]} con las figuras en marcha`, w: innerWidth, wrong: [...wrong, ...W.__fallos.filter((x) => !/_vercel/.test(x))] });
+  } else await say("/_dice", { hola: "Aquí no se prueban las figuras en marcha." });
   await say("/_dice", { fin: true });
 }
 

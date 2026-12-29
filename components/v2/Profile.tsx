@@ -21,7 +21,7 @@ export function Profile({ lang }: { lang: "en" | "es" }) {
     { id: upm.id, what: c.studies, name: upm.short, role: t(upm.degree), when: formatRange(upm.start, upm.end, lang), text: `${t(v2.education.honours)} ${t(v2.education.exchange)}`, go: partPath(upm.id, lang), more: c.moreStudies },
   ];
   return (
-    <section className="paper about-me" id="profile" data-nav="profile" data-cover="">
+    <section className="paper about-me" id="profile" data-nav="profile">
       <div className="wrap">
         <div className="me">
           <h2>{t(c.title)}</h2>

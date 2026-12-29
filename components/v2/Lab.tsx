@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { type CSSProperties, useRef } from "react";
 import type { DemoId } from "@/content/projects/types";
 import { setSearch, useSearch } from "@/lib/search";
 import { Demo } from "./demos";
 
 interface Props {
   lang: "es" | "en";
-  items: { id: DemoId; name: string; from: string; href: string; of: "work" | "note" | "job" }[];
+  items: { id: DemoId; name: string; from: string; href: string; of: "work" | "note" | "job"; colors: CSSProperties }[];
   t: Record<"pick" | "work" | "note" | "job" | "next", string>;
 }
 
@@ -34,7 +34,7 @@ export function Lab({ lang, items, t }: Props) {
             ))}
           </select>
         </label>
-        <div className="opts" role="group" aria-label={t.pick} data-lenis-prevent>
+        <div className="opts" role="group" aria-label={t.pick}>
           {items.map((x) => (
             <button key={x.id} type="button" aria-pressed={x === now} onClick={() => open(x.id)}>
               {x.name}
@@ -46,7 +46,7 @@ export function Lab({ lang, items, t }: Props) {
         <p className="lab-from">
           {t[now.of]} <Link href={now.href}>{now.from}</Link>
         </p>
-        <div className="lab-piece">
+        <div className="lab-piece" style={now.colors}>
           <Demo key={now.id} id={now.id} lang={lang} />
         </div>
         <p className="lab-next">

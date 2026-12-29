@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Contact } from "@/components/v2/Contact";
+import { OpenFig } from "@/components/v2/Fig";
 import { Ld } from "@/components/v2/Ld";
 import { lost } from "@/components/v2/lost";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { Printed } from "@/components/v2/Printed";
 import { type Chapter, chapterBySlug, chapters, entryOf, leadOf, legsOf, pointOf, story, worksOf } from "@/content/chapters";
 import { notes } from "@/content/notes";
@@ -16,6 +16,7 @@ import { questions } from "@/content/questions";
 import { has, type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { inWords } from "@/content/words";
+import { wear } from "@/lib/figures";
 import { formatRange, hasLocale } from "@/lib/i18n";
 import { chapterPath, dossierPath, labPath, notePath, questionsPath, versionPath, workPath } from "@/lib/site";
 import { others, stackCount } from "@/lib/works";
@@ -99,11 +100,10 @@ export default async function ChapterPage({ params }: PageProps<"/v2/[lang]/back
   return (
     <>
       <Ld type="WebPage" name={`${t(c.name)}. ${profile.name}`} description={leadOf(c, lang)} path={path} image={`/v2/og/etapa-${c.id}-${lang}.jpg`} lang={lang} />
-      <Poster id={c.stop} />
-      <main id="main" className="work chapter">
+      <main id="main" className="work chapter" style={wear(c.stop)}>
         {/* solo en papel: de quién es la hoja y dónde está */}
         <Printed path={path} />
-        <section className="open" id="top" data-stop={c.stop}>
+        <section className="open" id="top">
           <div className="open-in">
             <p className="crumb">
               <Link href={`${home}#${c.id === "upm" ? "education" : "experience"}`}>
@@ -123,12 +123,10 @@ export default async function ChapterPage({ params }: PageProps<"/v2/[lang]/back
               </a>
             </p>
           </div>
-          <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(c.figure)}
-          </p>
+          <OpenFig id={c.stop} lang={lang} say={t(c.figure)} />
         </section>
 
-        <article className="paper" data-cover="">
+        <article className="paper">
           <div className="wrap">
             {c.part ? (
               <section className="row">

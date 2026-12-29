@@ -1,26 +1,31 @@
 # v2: versión ejecutiva
 
-La misma idea de la v1, llevada más lejos y contada para quien tiene poco tiempo: un responsable de selección o un cliente. Se ve en `/v2` (inglés) y `/es/v2` (español). La portada sigue siendo la v1 hasta que Carlos decida (`SITE_VERSION` en `lib/site.ts`). Cómo deshacerlo: [VOLVER-ATRAS.md](VOLVER-ATRAS.md).
+La misma idea de la v1, llevada más lejos y contada para quien tiene poco tiempo: un responsable de selección o un cliente. Se ve en `/v2` (inglés) y `/es/v2` (español). La portada sigue siendo la v1 hasta que Carlos decida (`SITE_VERSION` en `lib/site.ts`). Cómo deshacerlo: [VOLVER-ATRAS.md](VOLVER-ATRAS.md). Qué webs y qué estudios hay detrás del diseño: [REFERENCIAS.md](REFERENCIAS.md).
 
 ![Antes y después en escritorio](muestras/antes-despues-escritorio.jpg)
 
 ## La idea
 
-El hero de la v1 era una red de puntos. Aquí esa red es el centro de un proceso completo: a la izquierda entra trabajo suelto y desordenado; la red lo lee; a la derecha salen lotes iguales que avanzan solos. Es el titular («Convierto operaciones manuales en sistemas automatizados») en una imagen.
+El hero de la v1 era una red de puntos finos que se movía. Aquí esa red es el centro de un proceso completo: a la izquierda entran hilos enredados; la red los lee; a la derecha salen ordenados y con color. Es el titular («Convierto operaciones manuales en sistemas automatizados») en una imagen.
 
-Todo el 3D es **un solo objeto que se reorganiza**. Las mismas bolas de acero vuelan de una figura a la siguiente, también al pasar de una página a otra:
+Todas las figuras son lo mismo: **miles de bolitas de uno a tres píxeles que hacen hilos, y unas pocas cuentas más grandes que corren por ellos.** No adornan: cada una dice o cuenta algo de lo que tiene al lado.
 
-| Sección | Figura | De dónde viene | Qué cuenta |
-| --- | --- | --- | --- |
-| Portada | proceso | la red 4-5-5-3 de la v1 | del desorden al sistema |
-| Trayectoria | tren de cuatro engranajes | los engranajes de la v1 | un engranaje por trabajo; se ilumina el que se está leyendo |
-| Formación | tablero de Galton | las bolas de la v1 | caen por los clavos y se reparten en una distribución normal; encendido, el 5 % de arriba, que es a cuánta gente se le da, como mucho, una Matrícula de Honor |
-| Cómo trabajo | el mismo proceso, de lado a lado | la portada | tres pasos, cada uno encima de su parte: lo suelto, la red y los lotes iguales |
-| Contacto | globo | la esfera de la v1 | Madrid, encendido |
-| Todos los proyectos | un cubo que se ordena | | del desorden a la estantería |
-| Cada proyecto | la suya | | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro |
+| Sección | Figura | Qué cuenta |
+| --- | --- | --- |
+| Portada | el proceso: enredo, red e hilos en orden | del desorden al sistema |
+| PropHero | una esfera de aros | un aro por proyecto en marcha |
+| Grupo Lalala | un ovillo con cuentas | una cuenta por evento del año |
+| Induforum | una esfera de meridianos | un hilo por empresa de la feria |
+| Classy Night Society | aros cruzados | encendido, lo que quedó del ciclo de pagos |
+| Formación | la curva de una clase | encendido, el 5 % de arriba, que es a cuánta gente se le da, como mucho, una Matrícula de Honor |
+| Contacto | el mundo | una luz en Madrid y un hilo a París, a donde va de intercambio |
+| Cada proyecto | la suya | lo que hace ese proyecto. La de Quant Vol Stack es una t de Student de verdad; la de OleaCarb, el hard carbon por dentro; la de Shortlist tiene un punto por oferta leída |
 
-Lo que se lee como un informe (el perfil, las herramientas, el voluntariado, las notas y el cuerpo de cada proyecto) va sobre papel claro, sin 3D.
+Las cifras de las cuatro esferas salen del perfil: si cambia el número, cambia el dibujo.
+
+**La página se baja con el scroll del navegador.** No hay suavizado por JavaScript, nada se queda fijo, el texto no aparece ni desaparece y cada figura está en su sitio, como una imagen. `SOLO=portada node scripts/v2/check.mjs` lo comprueba.
+
+Lo que se lee como un informe (el perfil, las herramientas, el voluntariado, las notas y el cuerpo de cada proyecto) va sobre papel claro.
 
 ## La portada
 
@@ -28,9 +33,9 @@ Es un portfolio entero, no un catálogo. Va en el orden en que se conoce a algui
 
 1. **Portada:** qué hace y cuatro cifras.
 2. **Perfil** (`Profile.tsx`): quién es, en una frase; el trabajo y los estudios de ahora, uno al lado del otro y con el mismo peso; y lo que se pregunta primero (dónde vive, qué busca, idiomas, con qué trabaja).
-3. **Trayectoria:** la línea de años y los cuatro trabajos.
+3. **Trayectoria:** la línea de años y los cuatro trabajos, uno por fila: su figura, qué hace en él, y las cifras y los proyectos que lo prueban.
 4. **Formación** (`Studies.tsx`): la ETSII-UPM, el curso de HarvardX y el colegio.
-5. **Cómo trabajo** (`Method.tsx`): tres pasos en una pantalla.
+5. **Cómo trabajo** (`Method.tsx`): tres pasos, en tres frases.
 6. **Proyectos:** una ventana con los seis primeros de la lista y un botón a [todos](#los-proyectos). Debajo, «Si buscas a alguien para».
 7. **Herramientas e idiomas, voluntariado y notas.**
 8. **Contacto.**
@@ -139,27 +144,29 @@ Están en [`contenido/notas/`](../../contenido/notas/README.md). Van en primera 
 
 ## Reglas
 
-- **Color:** azul noche, acero y un acento (`--signal`). El acento es siempre «señal»: lo que circula, lo activo, un enlace. [Tres para elegir](#el-acento).
+- **Color:** la interfaz va en blanco y negro. El color es de cada etapa, dos por etapa, y solo lo llevan su figura, la de sus proyectos, la raya que abre su fila y el punto de «en producción». [Cómo se cambia](#el-color).
 - **Letra:** IBM Plex Sans, una familia. Titulares en 300, texto en 400, datos destacados en 500 o 600.
-- **3D con motivo:** si la figura no explica nada de la sección, no va.
+- **Figuras con motivo:** si no explica nada de lo que tiene al lado, no va.
 - **Datos:** todo lo que se dice de Carlos y de cada proyecto está en [`contenido/`](../../contenido/README.md), en Markdown. `content/v2.ts` tiene los rótulos y los botones, y `content/profile.ts`, lo que no es texto (logos, colores, herramientas) y las tarjetas de la v1.
 
 ## Cómo está hecho
 
-- `app/v2/`: layout raíz, portada, páginas de dentro y CSS propios. `components/v2/`: cabecera, agente, galería y el lienzo (`Stage.tsx`).
-- El lienzo, la cabecera y el agente viven en el layout: al cambiar de página no se desmontan. Cada página dice sus paradas en el HTML con `data-stop="…"`; `track.ts` traduce el scroll a paradas y, al llegar a otra página, `World.route` lleva la cámara y las bolas a la figura nueva.
+- `app/v2/`: layout raíz, portada, páginas de dentro y CSS propios. `components/v2/`: cabecera, agente, galería y las figuras.
+- Una figura se pone con `<Fig id="…" lang={lang} />` (`Fig.tsx`): su sitio en la página, sus colores (`colorsOf`), la cifra que cuenta (`countOf`), sus rótulos y su imagen de repuesto. `OpenFig` es la que abre una página, con su pie.
+- `components/v2/threads/`: el dibujo. `stations.ts` (qué dibuja cada figura y desde dónde se mira), `forms.ts` (las que son una fórmula: el proceso, las esferas y la campana), `figures.ts` (las que se tejen hilo a hilo: los proyectos y el mundo), `loom.ts` (el telar: rectas, curvas, aros, cajas, nubes), `gl.ts` (quien dibuja, en WebGL2 y sin librería: dónde cae cada bolita lo calcula la gráfica) y `live.ts` (cuándo se enciende y se apaga cada una).
 - Next deja la página anterior montada y oculta para que «atrás» la encuentre igual. Por eso `components/v2/dom.ts` busca solo en lo que se ve.
-- `components/v2/world/`: el motor. `engine.ts` (cámara y cambio de figura), `beads.ts` (9.600 bolas en escritorio y 3.600 en el móvil, cada una un cuadrado que se ilumina como esfera, con muelle y empuje del puntero), `solid.ts` (acero mecanizado), `studio.ts` (los reflejos del plató, calculados en cada píxel: sin mapa de reflejos que preparar), `post.ts` (oclusión, foco, brillo y curva de película), `stations.ts` (qué figura lleva cada parada y su encuadre) y `figures/`, que se descargan de una en una cuando hacen falta.
 - **Cuando algo va mal:** `app/v2/[lang]/not-found.tsx` (una dirección que no existe: `next.config.ts` cuenta las que sí, y manda las demás a una sola página, `app/v2/[lang]/[...rest]`, que sale entera del servidor y con un 404), `components/v2/failed.tsx` (una demo o una página que no llega a descargarse) y `components/v2/translated.ts` (la web traducida por el navegador: el traductor cambia los textos sin avisar a React, y sin esto la página se caía o se quedaba en la cifra de antes).
-- Sin dependencias nuevas: three.js ya estaba.
+- Sin dependencias nuevas, y con dos menos en esta versión: three.js y Lenis solo los usa ya la v1.
 
-**Carga.** Primero sale una foto de la figura, que va en el HTML. El 3D (unos 165 KB comprimidos) se descarga después, cuando el navegador está libre. Arranca a trozos y con la gráfica al día antes de cada uno (`World.warm`): primero se compilan todos los programas a la vez y después se estrena cada uno donde no se ve, para que la página no se pare. Cada figura estrena los suyos antes de salir (`World.buildNext`). Se quedan las fotos, y no se descarga nada más, si no hay WebGL2, si la gráfica es por software, con ahorro de datos o con movimiento reducido. Si el equipo no llega, baja la resolución y después pasa a las fotos; si va a menos de 9 fotogramas por segundo, pasa directamente, en unos 3 segundos, y en esa visita no lo vuelve a intentar. Si el sistema le quita la gráfica a la página, el 3D se vuelve a montar una vez. Con los colores forzados del sistema no hay figuras. Bajo las secciones de papel el 3D se para.
+**Carga.** Lo primero es el texto, que va en el HTML. El motor (10 KB comprimidos) se descarga aparte, una vez, y los hilos de los proyectos (otros 9 KB), solo si hace falta. Cada figura se enciende cuando le falta media pantalla para verse, se dibuja mientras se ve y se suelta al alejarse. Sin nadie moviendo la página, va a la mitad de fotogramas.
+
+Si el equipo no llega, dibuja con menos detalle; si ni así, pasa a las imágenes y en esa visita no lo vuelve a intentar (`html[data-figs]`). Las imágenes (`public/v2/figuras` y `public/v2/portadas`) solo se descargan entonces, o si no hay WebGL2, si la gráfica es por software, con ahorro de datos, con movimiento reducido, con los colores del sistema o sin JavaScript. Si el sistema le quita la gráfica a una figura, se vuelve a montar una vez.
 
 **En papel:** cualquier página se puede guardar en PDF con el navegador. Sale sin figuras ni mandos y con el correo y su dirección arriba (`Printed.tsx`; los estilos, en `@media print`, al final de `v2.css`). La portada ocupa cinco hojas; cada proyecto, cada nota y cada página de puesto, una; las preguntas y los problemas, dos. La comprobación mira que ninguna deje una hoja a medias.
 
-**Para mirar:** `?foto` fuerza las fotos y `?3d` fuerza el directo (`?3d=alta` o `?3d=ligera`, también el nivel).
+**Para mirar:** `?foto` deja las figuras en imágenes y `?3d` las pone en marcha en cualquier equipo.
 
-**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, el orden de la portada, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las demos, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, el 3D por todas las paradas, un paseo por todos los proyectos sin que se vuelva a montar y todos los casos en los que tienen que quedar las fotos. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
+**Para revisar:** `node scripts/v2/check.mjs` pasa accesibilidad, el orden de la portada, contraste sobre los píxeles (también en móviles cortos, tumbados y con zoom del 200 % y del 400 %), desbordes, teclado, sistema en claro, en oscuro y con colores forzados, la galería, el CV, el dossier, la tarjeta (leyendo su código), las demos, las cifras, «¿Encajo en tu oferta?», las páginas por puesto, las notas, las páginas de todos los proyectos, sus capturas y todos los mandos de sus piezas; con `--directo`, además, todas las figuras en marcha, un paseo por todos los proyectos y todos los casos en los que tienen que salir las imágenes. `SOLO=galeria,proyectos` repasa solo esas partes. `NAVEGADOR=firefox` (con `xvfb-run`) o `NAVEGADOR=webkit` lo repite en otro motor.
 
 En GitHub va repartido en siete máquinas y tarda unos seis minutos ([`comprobar.yml`](../../.github/workflows/comprobar.yml)). Después de fusionar se repite solo en los motores de Safari y Firefox; a mano, *Actions → Comprobar → Run workflow*. Lo que falla se lee en la propia página de la comprobación.
 
@@ -169,42 +176,38 @@ En GitHub va repartido en siete máquinas y tarda unos seis minutos ([`comprobar
 
 **Las comprobaciones no dependen de lo que ponga hoy en los textos.** Las del lector usan textos inventados ([`scripts/contenido/pruebas`](../../scripts/contenido/pruebas/README.md)), y las del agente comparan con lo que haya en `contenido/`. Se ha probado con dieciocho cambios de los que se harán de verdad (acabar un trabajo, el nivel de inglés, la disponibilidad, una cifra, el orden, una cita, quitar un proyecto…), de uno en uno y todos a la vez. Si se añade una comprobación, que no cite una frase de `contenido/`.
 
-**Peso:** la parte `peso` pone un tope a lo que se descarga al llegar y después de leer la página entera, sin contar el 3D. Si una mejora de verdad pide más, se sube el tope en `scripts/v2/check.mjs` y se dice por qué en la PR.
+**Peso:** la parte `peso` pone un tope a lo que se descarga al llegar y después de leer la página entera, en el peor caso, que es con todas las imágenes. Si una mejora de verdad pide más, se sube el tope en `scripts/v2/check.mjs` y se dice por qué en la PR.
 
 ## Cambiar algo
 
 - **Lo que dicen de ti:** dos o tres frases de gente con la que hayas trabajado, en [`contenido/citas.md`](../../contenido/citas.md). Tal cual las dijeron y con su permiso. Con la primera sale la sección en la portada, antes de las herramientas; mientras no haya, no se nota que falta.
 - **El retrato:** subir la foto como `public/photos/carlos.jpg` (vertical, 4:5) y desplegar. Sale sola en la portada (en el ordenador, junto a la presentación), en el perfil y en la página del CV. Al imprimir el CV no sale. Mientras no esté, no se nota que falta.
-- Un encuadre: `components/v2/world/stations.ts`. La paleta del 3D: `world/util.ts`. La de la página: arriba del todo en `app/v2/v2.css`.
-- Después de tocar una figura, rehacer sus imágenes: `npm run proyecto <proyecto>`, o `node scripts/v2/render.mjs fotos <parada>` si es de la portada. El resto de comandos, en la cabecera del script.
-- El código dice qué imágenes faltan y cuáles se han quedado viejas porque ha cambiado su texto (`node scripts/v2/render.mjs faltan`, con las huellas en `scripts/v2/og.json`). En una rama las hace [`imagenes.yml`](../../.github/workflows/imagenes.yml). Que haya cambiado una figura no lo nota: esas se piden a mano.
+- **Una figura:** qué dibuja y desde dónde se mira, en `components/v2/threads/stations.ts`; sus hilos, en `figures.ts`. Para una nueva: una función que recibe el telar, su nombre en `FIGURES` y una línea `work(…)` en `stations.ts`. En `npm run dev` se ve al guardar.
+- **Los colores:** [más abajo](#el-color). Los de la página, arriba del todo en `app/v2/v2.css`.
+- Después de tocar una figura, rehacer sus imágenes: `npm run proyecto <proyecto>`, o `node scripts/v2/render.mjs figuras <figura>` si es de la portada. Todas son un minuto: `npm run proyecto todo`. El resto de comandos, en la cabecera del script.
+- El código dice qué imágenes faltan y cuáles se han quedado viejas porque ha cambiado su texto, sus colores o la cifra que cuentan (`node scripts/v2/render.mjs faltan`, con las huellas en `scripts/v2/og.json`). En una rama las hace [`imagenes.yml`](../../.github/workflows/imagenes.yml). Que haya cambiado el dibujo no lo nota: esas se piden a mano.
 - La fecha del último cambio que sale en los proyectos de código abierto se lee de GitHub una vez al día (`lib/repo.ts`), desde el servidor.
 
 ## Muestras
 
 En [`muestras/`](muestras/):
 
+- `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v2 del 28 y la del 29 de diciembre, lado a lado.
+- `v1-v2.jpg`: la v1 y la v2.
 - `secciones.jpg` y `secciones-movil.jpg`: la portada entera. `trayectoria.jpg`: las páginas de PropHero y de la ETSII, las dos demos de los trabajos y la galería. `paginas.jpg`: una página de puesto, dos de proyecto, una nota, el CV, «¿Encajo en tu oferta?», las demos, el dossier, la tarjeta, las preguntas de entrevista, los proyectos por problema y «En un minuto».
+- `figuras.jpg`: las veintitrés de los proyectos. `portada.mp4`: la de la portada, en movimiento.
 - `minuto.jpg`: ocho de las nueve escenas de «En un minuto».
 - `dossier.jpg` y `tarjeta.jpg`: cuatro páginas del PDF y las dos caras de la tarjeta.
-- `antes-despues-escritorio.jpg` y `antes-despues-movil.jpg`: la v1 y la v2, lado a lado.
-- `portada.mp4` y `formacion.mp4`: dos figuras en movimiento.
-- `opciones-acento.jpg`: el mismo diseño con tres acentos. Cómo se cambia, justo debajo.
+- `opciones-color.jpg`: el mismo diseño con tres maneras de usar el color.
 
-## El acento
+## El color
 
-Está puesto el A. Los otros dos están preparados, por si gustan más:
+Está puesta la A. Las otras dos están hechas, por si gustan más:
 
-![Tres acentos](muestras/opciones-acento.jpg)
+![Tres maneras de usar el color](muestras/opciones-color.jpg)
 
-| | Sobre oscuro (`--accent-rgb`) | Sobre papel (`--accent-paper`) | En el 3D (`HEX.signal`) |
-| --- | --- | --- | --- |
-| A, azul hielo | `138 204 236` | `#0a5a82` | `#69bfe8` |
-| B, sin color | `238 242 247` | `#0e1723` | `#ffffff` |
-| C, latón apagado | `226 189 140` | `#7a4a12` | `#e0a75e` |
+- **A, dos colores por etapa.** Se sabe dónde se hizo cada proyecto sin leerlo. La interfaz, en blanco y negro.
+- **B, dos colores para todo.** Los de la portada, en todas las figuras.
+- **C, sin color.** Solo plata.
 
-Los tres se leen de sobra: 9:1 o más sobre oscuro y casi 7:1 o más sobre papel, cuando se pide 4,5:1. Para cambiarlo, en una rama:
-
-1. Los dos primeros valores, arriba del todo en `app/v2/v2.css`. No están escritos en ningún otro sitio (`npm run check:data` lo vigila).
-2. El tercero, en `HEX` (`components/v2/world/util.ts`).
-3. *Actions → Imágenes → Run workflow*, con esa rama y `todo`: rehace las fotos, las portadas, los vídeos de la galería, el dossier, la tarjeta y lo que sale al compartir un enlace, y lo sube a la rama. Tarda un rato. En un ordenador: `npm run proyecto todo`.
+Están en un solo sitio, `PAIRS` (`components/v2/threads/colors.ts`), y de ahí los leen las figuras, sus imágenes, las rayas y los puntos. Para la B, se pone en todas la pareja de `prophero`; para la C, `["#dfe4ec", "#ffffff"]`. Los de `prophero` son también los de las páginas que no son de ninguna etapa: van repetidos en `--a` y `--b`, arriba de `app/v2/v2.css` (`npm run check:data` avisa si no coinciden). Después, en una rama, *Actions → Imágenes → Run workflow* con `todo` rehace las imágenes, el dossier, la tarjeta y lo que sale al compartir un enlace. En un ordenador, `npm run proyecto todo`: alrededor de un minuto.

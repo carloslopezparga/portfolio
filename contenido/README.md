@@ -147,7 +147,7 @@ Una nota o una página de puesto se quitan igual, con el guion bajo.
 
 ## Lo que no se cambia aquí
 
-La portada (v1 o v2), el lanzamiento, el dominio y el `noindex` están en [`lib/site.ts`](../lib/site.ts) y los decide Carlos. Las figuras de acero, las demos y el diseño son código: con Claude Code, `/proyecto` y contarle qué ha cambiado.
+La portada (v1 o v2), el lanzamiento, el dominio y el `noindex` están en [`lib/site.ts`](../lib/site.ts) y los decide Carlos. Las figuras, sus colores, las demos y el diseño son código: con Claude Code, `/proyecto` y contarle qué ha cambiado.
 
 Un botón para reservar una llamada de quince minutos ya está hecho, y apagado. Se enciende en Vercel (**Settings → Environment Variables**), con la dirección de tu página de citas en `NEXT_PUBLIC_BOOKING_URL`, y desplegando otra vez. Sale en «Contacto», en las dos versiones, y lo ofrece el agente.
 

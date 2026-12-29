@@ -243,7 +243,7 @@ const contrast = async (u, w, h) => {
       while (t.nextNode()) {
         const n = t.currentNode;
         const e = n.parentElement;
-        if (!n.textContent.trim() || !e.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true }) || e.closest(".sr-only,dialog,script,style,.skip,.hd,.marks")) continue;
+        if (!n.textContent.trim() || !e.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true }) || e.closest(".sr-only,dialog,script,style,.skip,.hd")) continue;
         if (/^\s*[\u2190-\u2199]\ufe0e?\s*$/.test(n.textContent)) continue; // una flecha suelta es un adorno
         if (e.closest("thead") && getComputedStyle(e.closest("thead")).clipPath !== "none") continue;
         const s = getComputedStyle(e);
@@ -434,7 +434,11 @@ await part("aspecto", async () => {
       const { p, c } = await open(paths[0], 1280, 800, { forcedColors: "active", colorScheme });
       const wrong = [];
       if (!(await p.evaluate(() => matchMedia("(forced-colors: active)").matches))) wrong.push("no se ha activado");
-      if (await p.evaluate(() => __v(".poster, .stage").length)) wrong.push("queda la foto detrás del texto");
+      const under = await p.evaluate(() => {
+        const figs = __v(".fig").map((e) => e.getBoundingClientRect());
+        return __v("h1, h2, h3, main p, dt, dd, .btn").filter((e) => { const r = e.getBoundingClientRect(); return figs.some((f) => Math.min(f.right, r.right) - Math.max(f.left, r.left) > 4 && Math.min(f.bottom, r.bottom) - Math.max(f.top, r.top) > 4); }).map((e) => e.textContent.trim().slice(0, 40));
+      });
+      if (under.length) wrong.push(`queda una figura detrás de: ${under.slice(0, 3).join(", ")}`);
       const paper = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
       await p.goto(BASE + WORKS[0], { waitUntil: "load" });
       await p.waitForTimeout(500);
@@ -442,69 +446,25 @@ await part("aspecto", async () => {
       const byhand = (await (await fetch(BASE + LAB[0])).text()).includes('\\"byhand\\"');
       await p.goto(BASE + LAB[0] + "?pieza=byhand", { waitUntil: "load" });
       if (byhand) await p.waitForSelector(".try .balls i", { timeout: 6000 }).catch(() => wrong.push("no se abre la pieza de la cuenta"));
-      if (!(await p.evaluate(() => __v(".try .balls i").every((e) => getComputedStyle(e).backgroundImage !== "none" || getComputedStyle(e).boxShadow !== "none")))) wrong.push("se pierden las bolas de la cuenta");
+      if (!(await p.evaluate(() => { const box = getComputedStyle(__v(".try")[0]).backgroundColor; return __v(".try .balls i").every((e) => { const s = getComputedStyle(e); return s.boxShadow !== "none" || (s.backgroundColor !== box && !/, 0\)$/.test(s.backgroundColor)); }); }))) wrong.push("se pierden las bolitas de la cuenta");
       await p.goto(BASE + PAINS[0], { waitUntil: "load" });
       await p.waitForTimeout(500);
       await p.locator(".pain input").first().click({ force: true });
-      if ((await p.evaluate(() => getComputedStyle(__v(".pain input:checked + i")[0], "::after").backgroundImage)) === "none") wrong.push("no se ve qué problema está marcado");
+      if ([paper, "rgba(0, 0, 0, 0)"].includes(await p.evaluate(() => getComputedStyle(__v(".pain input:checked + i")[0], "::after").backgroundColor))) wrong.push("no se ve qué problema está marcado");
       say(!wrong.length, `colores del sistema, en ${colorScheme === "light" ? "claro" : "oscuro"}`, wrong.join(" | "));
       await c.close();
     }
-  // sin 3D, la foto de una parada aguanta debajo hasta que entra la siguiente: si no, en cada cambio asomaría la de la portada
+  // sin nada en marcha, cada figura enseña su imagen, en su sitio de la página
   {
     const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
-    const r = await p.evaluate(async () => {
-      const go = (id) => scrollTo({ top: id ? document.getElementById(id).getBoundingClientRect().top + scrollY : 0, behavior: "instant" });
-      const all = () => [...document.querySelectorAll(".stage > img")];
-      const on = (id) => all().find((e) => e.dataset.on !== undefined && e.src.includes(`/${id}-`));
-      const until = async (f) => {
-        for (const t = performance.now(); !f() && performance.now() - t < 5000; ) await new Promise(requestAnimationFrame);
-        return !!f();
-      };
-      go("prophero");
-      const alone = await until(() => on("prophero") && all().length === 1 && getComputedStyle(on("prophero")).opacity === "1");
-      const was = on("prophero");
-      // se mira en el momento en que entra: en un equipo cargado, un fotograma después ya podría haberse quitado
-      const entry = new Promise((ok) => {
-        setTimeout(ok, 5000, false);
-        new MutationObserver(() => on("lalala") && ok(!!was?.isConnected && all().at(-1) === on("lalala"))).observe(document.querySelector(".stage"), { childList: true });
-      });
-      go("lalala");
-      const under = await entry;
-      const again = await until(() => all().length === 1);
-      go();
-      return { alone, under, again, clean: await until(() => !all().length) };
-    });
+    const { n, wrong } = await photos(p);
     await c.close();
-    say(Object.values(r).every(Boolean), "las fotos entran encima de la anterior", JSON.stringify(r));
-  }
-  // los textos de cada parada se funden con el scroll: al compactar el CSS se puede perder el tramo, y entonces desaparecen de golpe
-  {
-    const { p, c } = await open(paths[0] + "?foto", 1440, 900, { reducedMotion: "no-preference" });
-    if (await p.evaluate(() => CSS.supports("animation-timeline: view()"))) {
-      const seen = [];
-      for (const k of [0.5, 0.56, 0.62, 0.68]) {
-        await p.evaluate((k) => {
-          const r = __v("#lalala")[0].getBoundingClientRect();
-          window.scrollTo({ top: r.bottom + scrollY - innerHeight * (1 - k), behavior: "instant" });
-        }, k);
-        // un equipo cargado puede tardar en pintar: se espera a que cambie, hasta un segundo
-        const now = () => p.evaluate(() => +getComputedStyle(__v("#lalala .act-text")[0]).opacity);
-        let o = await now();
-        for (let t = 0; t < 10 && (t < 1 || o === seen.at(-1)); t++) {
-          await p.waitForTimeout(100);
-          o = await now();
-        }
-        seen.push(o);
-      }
-      say(seen.every((x, i) => x > 0.05 && x < 0.98 && (!i || x < seen[i - 1])), "los textos se van poco a poco con el scroll", seen.map((x) => x.toFixed(2)).join(" · "));
-    }
-    await c.close();
+    say(!wrong.length && n > 5, `las ${n} figuras de la portada tienen su imagen`, wrong.slice(0, 3).join(" | "));
   }
   const { p, c } = await open(paths[0], 1440, 900, { forcedColors: "active", colorScheme: "light", reducedMotion: "no-preference" });
   // los colores los pone el sistema; axe mira los de la hoja de estilos y se equivoca
   await scan(p, "colores forzados 1440px", { "color-contrast": { enabled: false } });
-  say(await p.evaluate(() => !document.querySelector(".stage[data-live]")), "con colores forzados no se monta el 3D");
+  say(await p.evaluate(() => !document.querySelector(".fig[data-live], .fig canvas")), "con colores forzados no se monta el 3D");
   await c.close();
 });
 
@@ -569,7 +529,7 @@ const sparse = async (p) => {
   await p.setViewportSize({ width, height });
   return n > Math.ceil(full * 1.12) ? [`en papel son ${n} hojas, y seguido ocuparía ${full.toFixed(1)}`] : [];
 };
-/** Lo que tiene que cumplir cualquier página interior: axe, ancho, foto, imagen para compartir, noindex, dos paradas, papel y contraste. */
+/** Lo que tiene que cumplir cualquier página interior: axe, ancho, imagen para compartir, noindex, sus figuras (la que la abre y la del final), papel y contraste. */
 const inner = async (u, sizes, deep) => {
   const wrong = [];
   for (const [w, h] of sizes) {
@@ -579,22 +539,18 @@ const inner = async (u, sizes, deep) => {
     wrong.push(...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
     const x = await p.evaluate(() => ({
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      photo: document.querySelector(".poster img")?.naturalWidth > 0,
       desc: document.querySelector("meta[name=description]")?.content.length ?? 0,
       og: document.querySelector("meta[property='og:image']")?.content,
       robots: document.querySelector("meta[name=robots]")?.content,
     }));
     if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
-    if (!x.photo) wrong.push("sin foto");
     if (x.desc < 30) wrong.push("sin descripción");
     if (!x.og || !(await fetch(BASE + new URL(x.og).pathname)).ok) wrong.push("sin imagen para compartir");
     if (!/noindex/.test(x.robots ?? "")) wrong.push("se indexa");
-    // dos paradas, la suya y la del final, y al llegar abajo se ve la foto de la segunda
-    const stops = await p.evaluate(() => __v("[data-stop]").map((e) => e.dataset.stop));
-    if (stops.length !== 2 || stops.some((s) => !s)) wrong.push(`paradas: ${JSON.stringify(stops)}`);
-    await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    const there = await p.waitForFunction((s) => __v(".stage img[data-on]").some((e) => e.naturalWidth && e.currentSrc.includes(`/${s}-`)), stops.at(-1), { timeout: 6000 }).catch(() => null);
-    if (!there) wrong.push("al final no está la figura que toca");
+    // dos figuras, la suya y la del final, cada una con su imagen
+    const figs = await photos(p);
+    if (figs.n !== 2) wrong.push(`${figs.n} figuras`);
+    wrong.push(...figs.wrong);
     wrong.push(...errs.filter((e) => !wrong.includes(e)));
     if (w > 500) wrong.push(...(await sparse(p)));
     await c.close();
@@ -666,13 +622,16 @@ await part("portada", async () => {
       if (odd.length) wrong.push(`a ${w}px falta o está fuera de su sitio: ${odd.join(", ")}`);
       if (r.share > 0.18) wrong.push(`a ${w}px los proyectos ocupan el ${Math.round(r.share * 100)} % de la página`);
       if (r.tiles < 4 || r.tiles > 8) wrong.push(`${r.tiles} proyectos en la ventana`);
-      // en el móvil, el rótulo de la campana se ve al llegar y se quita cuando el texto le pasa por encima
-      const label = async (at) => {
-        await p.evaluate((at) => scrollTo({ top: document.getElementById("education").getBoundingClientRect().top + scrollY + at * innerHeight, behavior: "instant" }), at);
-        await p.waitForTimeout(500);
-        return p.evaluate(() => __v(".marks b").map((e) => getComputedStyle(e).opacity).join());
-      };
-      if (w === HAND[0] && ((await label(0)) !== "1" || (await label(0.6)) !== "0")) wrong.push(`el rótulo de la figura: ${await label(0)} al llegar y ${await label(0.6)} debajo del texto`);
+      // el rótulo de la campana se lee entero y no cae encima de ningún texto
+      const tag = await p.evaluate(async () => {
+        const e = document.querySelector("#education .mk b");
+        e.scrollIntoView({ block: "center", behavior: "instant" });
+        await new Promise((f) => setTimeout(f, 900));
+        const r = e.getBoundingClientRect();
+        const hit = [...document.querySelectorAll("#education p, #education h2, #education h3, #education li, #education dt, #education dd")].find((x) => { const q = x.getBoundingClientRect(); return Math.min(q.right, r.right) - Math.max(q.left, r.left) > 0 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 0; });
+        return { on: getComputedStyle(e.parentElement).opacity, in: r.left >= 0 && r.right <= innerWidth, hit: hit?.textContent.slice(0, 40) };
+      });
+      if (tag.on !== "1" || !tag.in || tag.hit) wrong.push(`a ${w}px, el rótulo de la campana: ${JSON.stringify(tag)}`);
       const lost = r.nav.filter((x) => !ORDER.includes(x.slice(1)));
       if (lost.length) wrong.push(`la cabecera lleva a ${lost.join(", ")}`);
       wrong.push(...errs);
@@ -680,22 +639,39 @@ await part("portada", async () => {
     }
     say(!wrong.length, `${u}: perfil, trayectoria, formación, método, proyectos, herramientas y contacto`, wrong.slice(0, 5).join(" | "));
   }
-  // el texto de una parada no se apaga mientras sus últimas líneas siguen en el centro de la pantalla
+  // el scroll es el del navegador: la rueda mueve lo que mueve, y mientras se baja nada se queda fijo, se apaga ni cambia de sitio
   for (const [w, h] of [DESK, HAND]) {
     const { p, c } = await open(paths[1] + "?foto", w, h, { reducedMotion: "no-preference" });
     const dim = await p.evaluate(async () => {
       const out = [];
-      for (const t of document.querySelectorAll(".act .act-text")) {
-        scrollTo({ top: t.getBoundingClientRect().bottom + scrollY - innerHeight * 0.45, behavior: "instant" });
+      if (document.documentElement.classList.contains("lenis")) out.push("hay un suavizado por JavaScript");
+      const all = [...document.querySelectorAll("main *")];
+      for (const e of all) if (["fixed", "sticky"].includes(getComputedStyle(e).position)) out.push(`se queda fijo ${e.className || e.tagName}`);
+      const texts = [...document.querySelectorAll("main h1, main h2, main h3, main p, main li, main dd")];
+      const top = texts.map((e) => e.getBoundingClientRect().top + scrollY);
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.45) {
+        scrollTo({ top: y, behavior: "instant" });
         await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
-        const o = Number(getComputedStyle(t).opacity);
-        if (o < 0.95) out.push(`${t.closest(".act").id || t.closest(".act").dataset.stop} al ${Math.round(o * 100)} %`);
+        texts.forEach((e, i) => {
+          const r = e.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight) return;
+          for (let q = e; q && q.tagName !== "MAIN"; q = q.parentElement) if (Number(getComputedStyle(q).opacity) < 1) return void out.push(`se apaga «${e.textContent.slice(0, 30)}»`);
+          if (Math.abs(r.top + scrollY - top[i]) > 2) out.push(`se mueve «${e.textContent.slice(0, 30)}»`);
+        });
       }
-      return out;
+      scrollTo({ top: 0, behavior: "instant" });
+      return [...new Set(out)];
     });
+    if (w > 500) {
+      await p.mouse.move(w / 2, h / 2);
+      await p.mouse.wheel(0, 700);
+      await p.waitForTimeout(1200);
+      const y = await p.evaluate(() => scrollY);
+      if (Math.abs(y - 700) > 2) dim.push(`una vuelta de rueda de 700 baja ${y}`);
+    }
     const paper = w > 500 ? await sparse(p) : [];
     await c.close();
-    say(!dim.length, `a ${w}px se lee el final de cada parada`, dim.join(", "));
+    say(!dim.length, `a ${w}px el scroll es el del navegador`, dim.slice(0, 5).join(", "));
     if (w > 500) say(!paper.length, "la portada, en papel", paper.join(" "));
   }
   // al quitarle el final a la dirección de una etapa, un puesto o una nota se llega a su parte de la portada
@@ -840,7 +816,7 @@ await part("cv", async () => {
       await p.evaluate(axe);
       wrong.push(...errs, ...(await p.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }).then((r) => r.violations.map((x) => `${x.id}: ${x.nodes[0].target.join(" ")}`)))));
       await p.waitForTimeout(2500);
-      if (await p.evaluate(() => __v("[data-stop], .stage img, .stage[data-live]").length)) wrong.push("carga figuras");
+      if (await p.evaluate(() => __v(".fig").length)) wrong.push("lleva figuras");
       if (got.some((x) => /figuras/.test(x))) wrong.push("descarga figuras");
       const n = w > 500 ? await sheets(p) : null;
       if (n && n !== 2) wrong.push(`en papel son ${n} hojas`);
@@ -1108,14 +1084,13 @@ await part("perdido", async () => {
           lang: document.documentElement.lang,
           h1: seen("h1").map((e) => e.textContent),
           over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          photo: document.querySelector(".poster img")?.naturalWidth > 0,
           ways: seen(".lost .made a").map((a) => a.getAttribute("href")),
           feet: seen("footer").length,
         };
       });
       if (!x.title.startsWith(say404[lang]) || x.lang !== lang || x.h1.join() !== say404[lang]) wrong.push(`dice «${x.h1.join(" / ")}», con el título «${x.title}» y en «${x.lang}»`);
       if (x.over > 0) wrong.push(`a ${w}px se sale ${x.over}px`);
-      if (!x.photo) wrong.push("sin foto");
+      wrong.push(...(await photos(p)).wrong);
       if (x.feet !== 1) wrong.push(`${x.feet} pies`);
       const dead = (await Promise.all(x.ways.map(async (h) => (await fetch(BASE + h)).ok || h))).filter((r) => r !== true);
       if (x.ways.length < 5 || dead.length) wrong.push(`salidas: ${x.ways.length}, y no van a ningún sitio ${dead.join(", ") || "ninguna"}`);
@@ -1571,20 +1546,21 @@ const fake = (o) => {
       while (performance.now() - t < o.freno);
     })();
 };
-const photos = async (p) => {
-  const n = await p.evaluate(() => __v("[data-stop]").length);
+/** Va de figura en figura y mira que cada una enseñe su imagen, entera, y que no haya ninguna en marcha. */
+async function photos(p) {
+  const n = await p.evaluate(() => __v(".fig").length);
   const wrong = [];
   const srcs = new Set();
   for (let i = 0; i < n; i++) {
-    await p.evaluate((i) => window.scrollTo({ top: __v("[data-stop]")[i].getBoundingClientRect().top + scrollY, behavior: "instant" }), i);
-    await p.waitForTimeout(450);
-    const r = await p.evaluate((i) => __v(i ? ".stage img[data-on]" : ".poster img").map((e) => [e.currentSrc.split("/").pop(), e.complete && e.naturalWidth > 0, getComputedStyle(e).opacity]), i);
-    if (r.length !== 1 || !r[0][1]) wrong.push(`parada ${i}: ${JSON.stringify(r)}`);
-    else srcs.add(r[0][0]);
+    await p.evaluate((i) => __v(".fig")[i].scrollIntoView({ block: "center", behavior: "instant" }), i);
+    const r = await p
+      .waitForFunction((i) => { const f = __v(".fig")[i]; const e = f.querySelector("img"); return e?.complete && e.naturalWidth && getComputedStyle(e).visibility === "visible" && !f.querySelector("canvas") ? e.currentSrc.split("/").pop() : null; }, i, { timeout: 8000 })
+      .then((x) => x.jsonValue(), () => null);
+    if (r) srcs.add(r);
+    else wrong.push(`${await p.evaluate((i) => __v(".fig")[i].dataset.fig, i)} no enseña su imagen`);
   }
-  if (await p.evaluate(() => !!document.querySelector(".stage[data-live]"))) wrong.push("sigue en directo");
   return { n, wrong, kinds: srcs.size };
-};
+}
 const gl = await b.newPage().then(async (p) => {
   const ok = await p.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
   await p.close();
@@ -1613,7 +1589,7 @@ if (live)
         let cut = 0;
         if (o.corta) {
           // pasa todo menos lo que dibuja en 3D
-          await p.route(/_next\/static\/chunks\/.*\.js/, async (r) => (/WebGLRenderer|gl_Position/.test(await (await fetch(r.request().url())).text()) ? (cut++, r.abort()) : r.continue()));
+          await p.route(/_next\/static\/chunks\/.*\.js/, async (r) => (/gl_Position/.test(await (await fetch(r.request().url())).text()) ? (cut++, r.abort()) : r.continue()));
         }
         await p.goto(BASE + paths[0]);
         await p.waitForTimeout(2500);
@@ -1625,46 +1601,53 @@ if (live)
         const r2 = o.corta ? { wrong: [] } : await photos(p);
         r.wrong.push(...r2.wrong.map((x) => `proyecto, ${x}`));
         if (o.corta && !cut) r.wrong.push("no se ha cortado ninguna descarga");
-        say(!r.wrong.length && !errs.length && r.kinds >= 9, `fotos ${what} a ${w}px: ${r.n} paradas, ${r.kinds} fotos`, [...r.wrong, ...errs].slice(0, 3).join(" | "));
+        say(!r.wrong.length && !errs.length && r.kinds >= 7, `imágenes ${what} a ${w}px: ${r.n} figuras, ${r.kinds} imágenes`, [...r.wrong, ...errs].slice(0, 3).join(" | "));
         await c.close();
       }
 
-    // un equipo que no llega pasa a las fotos en pocos segundos y no lo vuelve a intentar en la misma visita
+    // un equipo que no llega dibuja con menos detalle, y si ni así, pasa a las imágenes en pocos segundos y no lo vuelve a intentar en la misma visita
     for (const freno of gl ? [60, 160, 450] : []) {
       const c = await context({ viewport: { width: 390, height: 780 }, reducedMotion: "no-preference" });
       const p = await c.newPage();
       await p.addInitScript(fake, { freno });
+      await p.addInitScript(() => {
+        window.__pasos = [];
+        new MutationObserver(() => window.__pasos.push(document.documentElement.dataset.figs)).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-figs"] });
+      });
       await p.goto(BASE + paths[0]);
-      await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+      await p.waitForSelector(".fig[data-live]", { timeout: 90000 });
       const t = Date.now();
-      const out = await p.waitForSelector(".stage:not([data-live])", { timeout: 30000 }).then(
+      const out = await p.waitForSelector("html[data-figs=still]", { timeout: 30000 }).then(
         () => (Date.now() - t) / 1000,
         () => null,
       );
-      say(out !== null && out < 12, `a ${freno} ms o más por fotograma pasa a las fotos`, out === null ? "no se rinde" : `en ${out.toFixed(1)} s`);
+      const steps = await p.evaluate(() => window.__pasos.join());
+      say(out !== null && out < 14 && steps === "light,still", `a ${freno} ms o más por fotograma baja el detalle y luego pasa a las imágenes`, out === null ? `no se rinde (${steps})` : `en ${out.toFixed(1)} s (${steps})`);
       if (out !== null && freno === 60) {
+        const now = await photos(p);
+        say(!now.wrong.length, "y todas enseñan su imagen", now.wrong.slice(0, 3).join(" | "));
         await p.goto(BASE + paths[1]);
         await p.waitForTimeout(5000);
-        say(await p.evaluate(() => !document.querySelector(".stage[data-live]")), "y al cambiar de idioma sigue en fotos");
+        say(await p.evaluate(() => !document.querySelector(".fig canvas")), "y al cambiar de idioma sigue en imágenes");
       }
       await c.close();
     }
 
     // si el sistema le quita la gráfica, la recupera una vez; a la segunda, fotos
     if (gl) {
-      const { p, c, errs } = await open(paths[0] + "?3d=ligera", 640, 420, { reducedMotion: "no-preference" });
-      const drop = () => p.evaluate(() => document.querySelector(".stage canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
-      await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
+      const { p, c, errs } = await open(paths[0] + "?3d", 640, 420, { reducedMotion: "no-preference" });
+      const drop = () => p.evaluate(() => document.querySelector(".fig canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+      await p.waitForSelector(".fig[data-live]", { timeout: 90000 });
+      await p.evaluate(() => (window.__una = document.querySelector(".fig[data-live]")));
       await drop();
-      await p.waitForSelector(".stage:not([data-live])", { timeout: 5000 }).catch(() => {});
-      const back = await p.waitForSelector(".stage[data-live]", { timeout: 60000 }).then(
+      const back = await p.waitForFunction(() => { const c = window.__una.querySelector("canvas"); return window.__una.dataset.live !== undefined && c && !c.getContext("webgl2").isContextLost(); }, null, { timeout: 60000 }).then(
         () => true,
         () => false,
       );
-      say(back, "tras perder la gráfica, el 3D vuelve");
+      say(back, "tras perder la gráfica, la figura vuelve");
       if (back) await drop();
-      await p.waitForTimeout(6000);
-      say((await p.evaluate(() => !document.querySelector(".stage[data-live]"))) && !errs.length, "si la pierde otra vez, fotos", errs.slice(0, 2).join(" | "));
+      await p.waitForTimeout(4000);
+      say((await p.evaluate(() => window.__una.dataset.live === undefined && window.__una.querySelector("img")?.naturalWidth > 0)) && !errs.length, "si la pierde otra vez, su imagen", errs.slice(0, 2).join(" | "));
       await c.close();
     }
 
@@ -1676,62 +1659,56 @@ if (live)
       const texts = await p.locator("main h1, main h2, main h3").all();
       let hid = 0;
       for (const t of texts) if (!(await t.isVisible())) hid++;
-      say(texts.length > 20 && !hid, `sin JavaScript se ven los ${texts.length} títulos`, hid ? `${hid} ocultos` : "");
+      const pics = await p.locator(".fig img").count();
+      if (pics < 5) hid += 100;
+      say(texts.length > 20 && !hid, `sin JavaScript se ven los ${texts.length} títulos y las ${pics} imágenes`, hid ? `${hid % 100} ocultos` : "");
       await c.close();
     }
   });
 
-// 10. el 3D en directo, por todas las paradas de la portada
+// 10. las figuras en marcha, por toda la portada: cada una se enciende al llegar y se apaga al irse
 if (live && gl)
   await part("directo", async () => {
-    // se llega a otra parada antes de que arranque: su foto aguanta debajo hasta que el 3D la tapa
-    {
-      const { p, c } = await open(paths[1] + "?foto", 900, 560, { reducedMotion: "no-preference" });
-      await p.addInitScript(() => {
-        new MutationObserver((_, o) => {
-          if (!document.querySelector(".stage")?.hasAttribute("data-live")) return;
-          o.disconnect();
-          window.__under = document.querySelector(".stage > img[data-on]")?.src ?? "nada";
-        }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-live"] });
-      });
-      await p.goto(BASE + paths[1] + "?3d=ligera#prophero");
-      await p.waitForFunction(() => window.__under, null, { timeout: 90000 }).catch(() => {});
-      const under = await p.evaluate(() => window.__under);
-      await p.waitForTimeout(2500);
-      const left = await p.evaluate(() => document.querySelectorAll(".stage > img").length);
-      say(/\/prophero-/.test(under) && !left, "al arrancar el 3D en otra parada, su foto está debajo y luego se quita", `${under}, y quedan ${left}`);
-      await c.close();
-    }
     for (const [w, h] of [
       [900, 560],
       [390, 780],
     ]) {
       const { p, c, errs } = await open(paths[0] + "?3d", w, h, { reducedMotion: "no-preference" });
-      await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
-      const n = await p.evaluate(() => __v("[data-stop]").length);
+      const wrong = [];
+      const n = await p.evaluate(() => __v(".fig").length);
+      let most = 0;
       for (let i = 0; i < n; i++) {
-        await p.evaluate((i) => window.scrollTo({ top: __v("[data-stop]")[i].getBoundingClientRect().top + scrollY, behavior: "instant" }), i);
-        await p.waitForTimeout(1800);
+        await p.evaluate((i) => __v(".fig")[i].scrollIntoView({ block: "center", behavior: "instant" }), i);
+        const on = await p.waitForFunction((i) => __v(".fig")[i].dataset.live !== undefined, i, { timeout: 30000 }).catch(() => null);
+        if (!on) wrong.push(`${await p.evaluate((i) => __v(".fig")[i].dataset.fig, i)} no arranca`);
+        await p.waitForTimeout(700);
+        most = Math.max(most, await p.evaluate(() => document.querySelectorAll("canvas").length));
+        // lo que pasa por debajo de la cabecera no deja huecos sin pintar
+        await p.evaluate((i) => scrollBy({ top: __v(".fig")[i].getBoundingClientRect().top + 8, behavior: "instant" }), i);
+        await p.waitForTimeout(250);
+        if (!(await sharp(await p.screenshot()).stats()).isOpaque) wrong.push(`con la figura ${i + 1} debajo de la cabecera queda un trozo sin pintar`);
       }
-      say(!errs.length && (await p.evaluate(() => !!document.querySelector(".stage[data-live]"))), `3D en directo a ${w}px, ${n} paradas`, [...new Set(errs)].slice(0, 3).join(" | "));
+      if (most > 5) wrong.push(`${most} figuras encendidas a la vez`);
+      const img = await p.evaluate(() => performance.getEntriesByType("resource").filter((e) => /\/figuras\//.test(e.name)).length);
+      if (img) wrong.push(`descarga ${img} imágenes que no hacen falta`);
+      say(!wrong.length && !errs.length, `figuras en marcha a ${w}px: ${n}, y como mucho ${most} a la vez`, [...wrong, ...new Set(errs)].slice(0, 4).join(" | "));
       await c.close();
     }
   });
 
-// 11. un paseo con el 3D en directo: de la portada a un proyecto, por todos los demás, atrás y a una sección de la portada
+// 11. un paseo con todo en marcha: de la portada a un proyecto, por todos los demás, atrás y a una sección de la portada
 if (live && gl)
   await part("paseo", async () => {
-    const { p, c, errs } = await open(paths[0] + "?3d=ligera", 1280, 720, { reducedMotion: "no-preference" });
-    await p.waitForSelector(".stage[data-live]", { timeout: 90000 });
-    // el mismo lienzo durante todo el paseo: si se desmontara, las bolas no podrían volar de una página a otra
-    await p.evaluate(() => (window.__lienzo = document.querySelector(".stage canvas")));
+    const { p, c, errs } = await open(paths[0] + "?3d", 1280, 720, { reducedMotion: "no-preference" });
     const wrong = [];
     const at = () => p.evaluate(() => location.pathname);
     await p.locator(".wall a").first().click();
     for (let i = 0; i < ES.length; i++) {
       await p.waitForFunction((u) => location.pathname === u && __v("main.work").length, ES[i], { timeout: 20000 }).catch(() => wrong.push(`en vez de ${ES[i]}`));
-      await p.waitForTimeout(1900);
+      await p.waitForFunction(() => __v(".open-fig .fig")[0]?.dataset.live !== undefined, null, { timeout: 15000 }).catch(async () => wrong.push(`${await at()}: su figura no arranca`));
       if (await p.evaluate(() => scrollY > 2)) wrong.push(`${await at()} no empieza arriba`);
+      const many = await p.evaluate(() => document.querySelectorAll("canvas:not(.beads):not(.dots)").length);
+      if (many > 3) wrong.push(`${await at()}: ${many} lienzos, se quedan los de otras páginas`);
       await p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       await p.waitForTimeout(500);
       await p.locator(".then > a").filter({ visible: true }).click();
@@ -1744,8 +1721,7 @@ if (live && gl)
     await p.waitForTimeout(2500);
     const off = await p.evaluate(() => Math.abs(__v("#experience")[0]?.getBoundingClientRect().top ?? 9999));
     if (off > 80) wrong.push(`a la sección de la portada no se llega (se queda a ${Math.round(off)}px)`);
-    if (!(await p.evaluate(() => window.__lienzo === document.querySelector(".stage canvas") && !!document.querySelector(".stage[data-live]")))) wrong.push("el 3D se ha vuelto a montar");
-    say(!wrong.length && !errs.length, `paseo por los ${ES.length} proyectos con el 3D en directo`, [...wrong, ...new Set(errs)].slice(0, 5).join(" | "));
+    say(!wrong.length && !errs.length, `paseo por los ${ES.length} proyectos con las figuras en marcha`, [...wrong, ...new Set(errs)].slice(0, 5).join(" | "));
     await c.close();
   });
 

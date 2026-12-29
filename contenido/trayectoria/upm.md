@@ -13,9 +13,9 @@ Estudio Ingeniería Industrial, y lo que aprendo acaba en un proyecto.
 
 ## La figura
 
-Una distribución normal. Encendido, el 5 % de arriba, que es para quien se da una Matrícula de Honor.
+La curva de una clase. Encendido, el 5 % de arriba, que es para quien se da una Matrícula de Honor.
 
-> A normal distribution. Lit, the top 5%, which is who a Matrícula de Honor is for.
+> A class's curve. Lit, the top 5%, which is who a Matrícula de Honor is for.
 
 ## El recorrido
 

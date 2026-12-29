@@ -1,6 +1,7 @@
 import { profile } from "@/content/profile";
 import type { DateISO, L } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { wear } from "@/lib/figures";
 import { formatRange } from "@/lib/i18n";
 import { today } from "@/lib/today";
 import { experience, jobAt } from "@/lib/works";
@@ -18,10 +19,10 @@ export async function Years({ lang }: { lang: "en" | "es" }) {
   const now = year(new Date(await today()).toISOString().slice(0, 10));
   const upm = profile.education[0];
   const away = profile.future.erasmus;
-  const rows: { id: string; name: string; start: DateISO; end: DateISO | null; to: string }[] = [
-    ...experience.map((e) => ({ id: e.id, name: e.company, start: e.start as DateISO, end: e.end as DateISO | null, to: jobAt[e.id] })),
-    { id: "upm", name: upm.short, start: upm.start as DateISO, end: upm.end as DateISO, to: "education" },
-    { id: "ponts", name: t(c.away), start: away.start as DateISO, end: away.end as DateISO, to: "education" },
+  const rows: { id: string; name: string; start: DateISO; end: DateISO | null; to: string; fig: string }[] = [
+    ...experience.map((e) => ({ id: e.id, name: e.company, start: e.start as DateISO, end: e.end as DateISO | null, to: jobAt[e.id], fig: jobAt[e.id] })),
+    { id: "upm", name: upm.short, start: upm.start as DateISO, end: upm.end as DateISO, to: "education", fig: "etsii" },
+    { id: "ponts", name: t(c.away), start: away.start as DateISO, end: away.end as DateISO, to: "education", fig: "etsii" },
   ];
   const a = Math.min(...rows.map((r) => year(r.start)));
   const z = Math.max(...rows.map((r) => (r.end ? year(r.end, true) : now)));
@@ -40,7 +41,7 @@ export async function Years({ lang }: { lang: "en" | "es" }) {
         {rows.map((r) => {
           const [from, to] = [year(r.start), r.end ? year(r.end, true) : now];
           return (
-            <li key={r.id}>
+            <li key={r.id} style={wear(r.fig)}>
               <a href={`#${r.to}`}>
                 <b>{r.name}</b>
                 <span className="sr-only">, {formatRange(r.start, r.end, lang)}</span>

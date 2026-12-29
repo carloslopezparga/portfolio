@@ -1,6 +1,6 @@
 // Checks the texts of v2 without a browser: no id is used twice, both languages say the same (numbers, placeholders, final stops), each one is written its
 // own way (10,2 % and «» in Spanish, 10.2% and “” in English), and every figure quoted in a summary is on a project card or in the
-// profile. And that the accent is written once in the stylesheet, so that it can be changed. No network, no keys.
+// profile. And that the colours are written in one place, so that they can be changed. No network, no keys.
 //   npm run check:data
 // Needs Node 22.18 or later (it runs the .ts sources directly).
 import assert from "node:assert/strict";
@@ -182,15 +182,14 @@ check("no text counts PropHero's projects when there are none left on the site",
   none(text.flatMap((x, i) => (i > 6 && /\{(marcha|meses)\}/.test(x) ? [`contenido/minuto.md:${i + 1}: «${x.slice(0, 90)}…» cuenta los proyectos de PropHero en marcha, y en la web ya no hay ninguno. Cambia la frase.`] : [])));
 });
 
-check("the accent is written once, at the top of v2.css", () => {
-  const css = readFileSync(new URL("../app/v2/v2.css", import.meta.url), "utf8");
+const { PAIRS, BLACK } = await import("../components/v2/threads/colors.ts");
+check("the colours are written once, in threads/colors.ts", () => {
+  const css = readFileSync(new URL("../app/v2/v2.css", import.meta.url), "utf8").toLowerCase();
   const value = (name) => css.match(new RegExp(`--${name}: ([^;]+);`))?.[1] ?? assert.fail(`--${name} is missing`);
-  const rgb = value("accent-rgb");
-  const hex = "#" + rgb.split(" ").map((n) => (+n).toString(16).padStart(2, "0")).join("");
-  // an accent with no colour is the same as the ink, which is written elsewhere
-  const inks = [value("ink"), value("paper-ink")];
-  const times = (x) => css.toLowerCase().split(x).length - 1;
-  none([[hex, rgb, 1], [hex, hex, 0], [value("accent-paper"), value("accent-paper"), 1]].filter(([c, x, n]) => !inks.includes(c) && times(x) > n).map(([, x]) => `${x} is also written by hand: use var(--signal), or rgb(var(--accent-rgb) / 0.5)`));
+  // the pair of the pages that belong to no stage, and the black the figures are drawn on, are repeated at the top of the stylesheet
+  none([["a", PAIRS.prophero[0]], ["b", PAIRS.prophero[1]], ["navy", BLACK]].filter(([k, x]) => value(k) !== x).map(([k, x]) => `--${k} is ${value(k)} in app/v2/v2.css and ${x} in components/v2/threads/colors.ts`));
+  none(value("navy-rgb") === BLACK.slice(1).match(/../g).map((x) => parseInt(x, 16)).join(" ") ? [] : ["--navy-rgb is not --navy"]);
+  none([...new Set(Object.values(PAIRS).flat())].filter((x) => css.split(x).length - 1 > (PAIRS.prophero.includes(x) ? 1 : 0)).map((x) => `${x} is also written by hand in app/v2/v2.css: use var(--a), var(--b) or var(--signal)`));
 });
 
 console.log(`\n${passed} checks passed, over ${all.length} texts.`);

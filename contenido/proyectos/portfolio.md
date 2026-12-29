@@ -7,14 +7,14 @@
 - **Temas:** web y 3D, IA
 - **Tipo de problema:** que se entienda
 - **Empezó:** octubre de 2026
-- **Hecho con:** Next.js, TypeScript, three.js, GLSL, APIs de LLMs, Playwright, GitHub Actions, Claude Code
+- **Hecho con:** Next.js, TypeScript, WebGL, GLSL, APIs de LLMs, Playwright, GitHub Actions, Claude Code
 - **Demo:** beads
 
 ## En una frase
 
-Todo su 3D son las mismas bolas de acero, y un agente contesta por mí.
+Figuras 3D hechas de hilos, con un motor propio de 10 KB, y un agente que contesta por mí.
 
-> Every figure is made with the same steel beads, and an agent answers for me.
+> 3D figures made of threads, with a 10 KB engine of my own, and an agent that answers for me.
 
 ## Lo que diría quien tiene el problema
 
@@ -42,9 +42,9 @@ Quien contrata tiene unos minutos. Hay que enseñar deprisa qué sé hacer, sin 
 
 ## Lo que construí
 
-Una web en dos idiomas con un solo objeto 3D: 9.600 bolas de acero que se reorganizan en una figura distinta para cada sección y cada proyecto. El motor es propio, sobre three.js, con su luz, sus reflejos y su cámara.
+Una web en dos idiomas en la que cada etapa y cada proyecto tienen su figura 3D: bolitas finas que corren por hilos, colocadas por la gráfica del equipo. El motor es propio, sin librerías, y pesa 10 KB; el anterior, sobre three.js, 170.
 
-> A site in two languages with a single 3D object: 9,600 steel beads that rearrange into a different figure for every section and every project. The engine is my own, on top of three.js, with its own light, reflections and camera.
+> A site in two languages where every stage and project has its own 3D figure: fine beads running along threads, placed by the graphics card. The engine is my own, with no libraries, and weighs 10 KB; the previous one, on top of three.js, 170.
 
 El agente contesta con los datos de esta página y lleva a quien pregunta al sitio del que habla. Tiene una lista cerrada de acciones y límites por persona y por día.
 
@@ -56,26 +56,26 @@ Añadir un proyecto es escribir una ficha. De ella salen su página, su hoja del
 
 ## Cómo funciona
 
-### Primero, una foto
-> First, a photo
+### Primero, el texto
+> Text first
 
-La página se lee desde el primer instante: la figura está ahí como imagen.
+La página se lee desde el primer instante: ninguna figura retrasa una palabra.
 
-> The page is readable from the first moment: the figure is there as an image.
+> The page is readable from the first moment: no figure delays a word.
 
-### Luego, el 3D
-> Then, the 3D
+### Luego, los hilos
+> Then, the threads
 
-Se prepara a trozos cuando el navegador está libre, para no parar la lectura.
+Cada figura se enciende al acercarse y se apaga al alejarse. Solo se dibuja lo que se ve.
 
-> It gets ready in pieces while the browser is idle, so reading never stops.
+> Each figure switches on as you get close and off as you leave. Only what you see gets drawn.
 
 ### Se mide a sí mismo
 > It measures itself
 
-Si el equipo no llega, baja de calidad y, si hace falta, vuelve a las fotos.
+Si el equipo no llega, dibuja con menos detalle y, si hace falta, pasa a imágenes.
 
-> If the device cannot keep up, it lowers the quality and, if need be, goes back to photos.
+> If the device cannot keep up, it draws with less detail and, if need be, switches to images.
 
 ### Y se comprueba
 > And it is checked
@@ -86,19 +86,19 @@ Un programa repasa el contraste, el teclado y tres navegadores.
 
 ## Decisiones que lo explican
 
-### Un objeto, no un catálogo de efectos
-> One object, not a catalogue of effects
+### Figuras que cuentan
+> Figures that count
 
-Las bolas no aparecen ni desaparecen: vuelan de una figura a la siguiente. Es la misma idea que cuenta la web, poner orden en lo que ya hay.
+Un aro por proyecto en marcha, una cuenta por evento del año, un hilo por empresa. Y los colores dicen de qué etapa viene cada proyecto.
 
-> The beads never appear or vanish: they fly from one figure to the next. It is the idea the site is about: putting order into what is already there.
+> A ring for each project under way, a bead for each event of the year, a thread for each company. And the colours say which stage each project comes from.
 
-### Reflejos calculados, no fotografiados
-> Reflections computed, not photographed
+### El scroll, el del navegador
+> The browser's own scroll
 
-Preparar los reflejos como lo hace la librería paraba la página. Cada píxel los calcula ahora con una fórmula ajustada contra la integral exacta.
+Hubo una versión con la figura fija al fondo y el texto pasando por delante. Llamaba la atención, pero le quitaba el mando a quien lee. Ahora cada figura está en su sitio.
 
-> Preparing reflections the way the library does it stalled the page. Every pixel now works them out with a formula fitted against the exact integral.
+> One version had the figure fixed in the background with the text passing over it. It caught the eye, but took control away from the reader. Now each figure sits in its place.
 
 ### Siempre se puede volver
 > There is always a way back
@@ -109,12 +109,13 @@ La versión anterior sigue entera. Cambiar de una a otra es cambiar una palabra.
 
 ## En cifras
 
-- **9.600** bolas de acero, las mismas en todas las figuras | **9,600** steel beads, the same ones in every figure
+- **10 KB** pesa el motor 3D; el anterior, 170 | **10 KB** is what the 3D engine weighs; the previous one, 170
+- **98.000** bolitas en la figura de la portada | **98,000** beads in the front page figure
 - **300+** pruebas en cada cambio, en tres navegadores | **300+** tests on every change, in three browsers
 
-En un ordenador; en el móvil son 3.600 bolas. Pruebas a diciembre de 2026.
+Comprimido; los hilos de los proyectos son otros 9 KB. En el móvil, 42.000 bolitas. A diciembre de 2026.
 
-> On a computer; on a phone there are 3,600 beads. Tests as of December 2026.
+> Compressed; the projects' threads add another 9 KB. On a phone, 42,000 beads. As of December 2026.
 
 ## Enlaces
 

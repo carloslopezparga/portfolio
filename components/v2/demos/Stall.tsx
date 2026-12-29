@@ -13,7 +13,7 @@ const DATA = {
 const T = {
   es: {
     title: pieces.stall.es,
-    lead: "El mismo arranque, antes y después de calcular los reflejos.",
+    lead: "El arranque de la primera versión, antes y después de calcular los reflejos.",
     in: "Navegador",
     rows: { longest: "Parón más largo", total: "Parones en total", live: "3D en marcha a los" },
     was: "antes",
@@ -24,7 +24,7 @@ const T = {
   },
   en: {
     title: pieces.stall.en,
-    lead: "The same start, before and after computing the reflections.",
+    lead: "The first version starting up, before and after computing the reflections.",
     in: "Browser",
     rows: { longest: "Longest stall", total: "Stalls in total", live: "3D running after" },
     was: "before",

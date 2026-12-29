@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AskButton } from "@/components/v2/Chrome";
 import { Contact } from "@/components/v2/Contact";
+import { OpenFig } from "@/components/v2/Fig";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { Printed } from "@/components/v2/Printed";
 import { note } from "@/content/notes";
 import { profile } from "@/content/profile";
@@ -65,10 +65,9 @@ export default async function QuestionsPage({ params }: PageProps<"/v2/[lang]/qu
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
-      <Poster id={FIGURE} />
       <main id="main" className="work note faq">
         <Printed path={questionsPath(lang)} />
-        <section className="open" id="top" data-stop={FIGURE}>
+        <section className="open" id="top">
           <div className="open-in">
             <p className="crumb">
               <Link href={versionPath("v2", lang)}>
@@ -79,9 +78,10 @@ export default async function QuestionsPage({ params }: PageProps<"/v2/[lang]/qu
             <h1>{t(c.title)}</h1>
             <p className="lead">{count(t(c.line))}</p>
           </div>
+          <OpenFig id={FIGURE} lang={lang} />
         </section>
 
-        <article className="paper" data-cover="">
+        <article className="paper">
           <div className="wrap">
             <nav className="row no-print" aria-labelledby="en-una-linea">
               <h2 id="en-una-linea">{t(c.index)}</h2>

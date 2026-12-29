@@ -96,7 +96,7 @@ export default function Dossier({ leaves, last, presets, person, date, t }: Prop
         </div>
         <div className="chks" role="group" aria-labelledby="doss-list">
           <p id="doss-list">{t.list}</p>
-          <div className="doss-list" data-lenis-prevent>
+          <div className="doss-list">
             {leaves.map((l) => (
               <label key={l.id} className="chk">
                 <input type="checkbox" checked={ids.includes(l.id)} onChange={(e) => mark(l.id, e.target.checked)} />

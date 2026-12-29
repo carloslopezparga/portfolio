@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Contact } from "@/components/v2/Contact";
+import { OpenFig } from "@/components/v2/Fig";
 import { PageIn } from "@/components/v2/page";
 import Pains from "@/components/v2/Pains";
-import { Poster } from "@/components/v2/Poster";
 import { Printed } from "@/components/v2/Printed";
 import { byArea, problems, solved, stateOf } from "@/content/problems";
 import { profile } from "@/content/profile";
@@ -15,7 +15,7 @@ import { dossierPath, labPath, problemsPath, versionPath, workPath } from "@/lib
 
 export const generateStaticParams = () => LOCALES.map((lang) => ({ lang }));
 
-/** La figura que la abre: entre miles de bolas iguales, las que se repiten. */
+/** La figura que la abre: el enredo, antes de entrar en la red. */
 const STOP = "detecto";
 const count = (x: string) => x.replace("{n}", String(solved.length));
 
@@ -45,10 +45,9 @@ export default async function ProblemsPage({ params }: PageProps<"/v2/[lang]/pro
 
   return (
     <>
-      <Poster id={STOP} />
       <main id="main" className="work note">
         <Printed path={problemsPath(lang)} />
-        <section className="open" id="top" data-stop={STOP}>
+        <section className="open" id="top">
           <div className="open-in">
             <p className="crumb">
               <Link href={versionPath("v2", lang)}>
@@ -59,9 +58,10 @@ export default async function ProblemsPage({ params }: PageProps<"/v2/[lang]/pro
             <h1>{t(c.title)}</h1>
             <p className="lead">{count(t(c.line))}</p>
           </div>
+          <OpenFig id={STOP} lang={lang} />
         </section>
 
-        <article className="paper" data-cover="">
+        <article className="paper">
           <div className="wrap">
             <Pains
               groups={byArea.map((g) => ({

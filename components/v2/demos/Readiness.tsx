@@ -86,6 +86,7 @@ export default function Readiness({ lang }: DemoProps) {
   const H = tasks.length * row + 46;
   return (
     <Panel
+      second
       title={t.title}
       lead={t.lead}
       note={MADE_UP[lang]}

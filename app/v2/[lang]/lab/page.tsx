@@ -9,6 +9,7 @@ import { profile } from "@/content/profile";
 import { figureOf } from "@/content/projects";
 import { type L, LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { wear } from "@/lib/figures";
 import { hasLocale, inLang } from "@/lib/i18n";
 import { labPath, versionPath } from "@/lib/site";
 import { demos } from "@/lib/works";
@@ -42,7 +43,7 @@ export default async function LabPage({ params }: PageProps<"/v2/[lang]/lab">) {
     <>
       <main id="main" className="vitae">
         <Printed path={labPath(lang)} />
-        <div className="paper" data-cover="">
+        <div className="paper">
           <div className="wrap">
             <header id="top" className="fit-head">
               <p className="crumb">
@@ -54,7 +55,7 @@ export default async function LabPage({ params }: PageProps<"/v2/[lang]/lab">) {
               <h1>{t(c.title)}</h1>
               <p className="lead">{t(c.lead)}</p>
             </header>
-            <Lab lang={lang} items={demos(lang)} t={inLang(c.ui, lang)} />
+            <Lab lang={lang} items={demos(lang).map((x) => ({ ...x, colors: wear(x.fig) }))} t={inLang(c.ui, lang)} />
           </div>
         </div>
         <Foot lang={lang} still />

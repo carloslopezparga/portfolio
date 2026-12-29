@@ -3,14 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Contact } from "@/components/v2/Contact";
+import { OpenFig } from "@/components/v2/Fig";
 import { PageIn } from "@/components/v2/page";
-import { Poster } from "@/components/v2/Poster";
 import { Printed } from "@/components/v2/Printed";
 import { profile } from "@/content/profile";
 import { figureOf, works } from "@/content/projects";
 import type { L } from "@/content/types";
 import { LOCALES } from "@/content/types";
 import { v2 } from "@/content/v2";
+import { wear } from "@/lib/figures";
 import { hasLocale } from "@/lib/i18n";
 import { formatMetric } from "@/lib/metrics";
 import { figuresPath, versionPath, workPath } from "@/lib/site";
@@ -79,10 +80,9 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
 
   return (
     <>
-      <Poster id={STOP} />
-      <main id="main" className="work">
+      <main id="main" className="work" style={wear(STOP)}>
         <Printed path={figuresPath(lang)} />
-        <section className="open" id="top" data-stop={STOP}>
+        <section className="open" id="top">
           <div className="open-in">
             <p className="crumb">
               <Link href={home}>
@@ -93,12 +93,10 @@ export default async function FiguresPage({ params }: PageProps<"/v2/[lang]/figu
             <h1>{t(c.title)}</h1>
             <p className="lead">{t(c.lead)}</p>
           </div>
-          <p className="fig-cap">
-            <b>{t(v2.work.figure)}</b> {t(figureOf(STOP))}
-          </p>
+          <OpenFig id={STOP} lang={lang} say={t(figureOf(STOP))} />
         </section>
 
-        <article className="paper" data-cover="">
+        <article className="paper">
           <div className="wrap">
             <section className="row">
               <h2>{t(c.work)}</h2>

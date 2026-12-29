@@ -47,7 +47,7 @@ export default async function FitPage({ params }: PageProps<"/v2/[lang]/fit">) {
     <>
       <main id="main" className="vitae">
         <Printed path={fitPath(lang)} />
-        <div className="paper" data-cover="">
+        <div className="paper">
           <div className="wrap">
             <header id="top" className="fit-head">
               <p className="crumb">

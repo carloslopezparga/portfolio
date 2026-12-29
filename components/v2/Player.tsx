@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useLenis } from "@/components/providers/SmoothScroll";
 import { useReducedMotion } from "@/lib/prefs";
 import { inPage } from "./dom";
-import { live } from "./page";
 
 interface Props {
   /** lo que se queda cada escena, en ms */
@@ -15,8 +13,8 @@ interface Props {
 
 /** Lo que tarda en pasar de una escena a la siguiente. */
 const MOVE = 1700;
-/** La primera espera a que el 3D esté en marcha, pero no más que esto. */
-const PATIENCE = 7500;
+/** La primera espera a que su figura esté en marcha, pero no más que esto. */
+const PATIENCE = 3000;
 const ease = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
 const never = () => () => {};
 const onFull = (cb: () => void) => {
@@ -31,7 +29,6 @@ const onFull = (cb: () => void) => {
  */
 export function Player({ holds, names, t }: Props) {
   const reduced = useReducedMotion();
-  const lenis = useLenis();
   /** null: nadie ha dicho nada, y se reproduce sola si no se ha pedido menos movimiento */
   const [asked, setAsked] = useState<boolean | null>(null);
   const [at, setAt] = useState(0);
@@ -59,9 +56,7 @@ export function Player({ holds, names, t }: Props) {
     let move: { from: number; to: number; k: number; m: number } | null = null;
 
     const top = (k: number) => scenes[k].getBoundingClientRect().top + window.scrollY;
-    /** hasta dónde la escena se queda quieta: el texto está fijo y la cámara no se mueve */
-    const rest = (k: number) => Math.max(top(k), top(k) + scenes[k].offsetHeight - window.innerHeight);
-    const scroll = (y: number) => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo({ top: y, behavior: "instant" }));
+    const scroll = (y: number) => window.scrollTo({ top: y, behavior: "instant" });
     const paint = (k: number, p: number) => fills.current.forEach((el, j) => el && (el.style.transform = `scaleX(${j < k ? 1 : j > k ? 0 : p})`));
     const wake = () => {
       if (raf) return;
@@ -69,8 +64,6 @@ export function Player({ holds, names, t }: Props) {
       raf = requestAnimationFrame(tick);
     };
     const start = (k: number) => {
-      // el resto de la pausa no se nota: se salta, para que la escena siguiente empiece a llegar ya
-      if (k === i + 1 && window.scrollY >= top(i) - 2 && window.scrollY < rest(i)) scroll(rest(i));
       move = { from: window.scrollY, to: top(k), k, m: 0 };
       paint(k, 0);
       wake();
@@ -107,7 +100,7 @@ export function Player({ holds, names, t }: Props) {
         }
       } else if (on) {
         held += dt;
-        const wait = i === 0 && !live.get() && held < PATIENCE;
+        const wait = i === 0 && !scenes[0].querySelector("[data-live]") && held < PATIENCE;
         const p = held / holds[i];
         paint(i, Math.min(wait ? 0.9 : 1, p));
         if (p >= 1 && !wait) {
@@ -190,9 +183,9 @@ export function Player({ holds, names, t }: Props) {
       document.removeEventListener("focusin", focus);
       film.current = null;
     };
-  }, [holds, lenis, reduced]);
+  }, [holds, reduced]);
 
-  useEffect(() => film.current?.play(playing), [playing, holds, lenis, reduced]);
+  useEffect(() => film.current?.play(playing), [playing, holds, reduced]);
 
   // mientras se ve sola, que la pantalla no se apague
   useEffect(() => {

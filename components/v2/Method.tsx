@@ -4,7 +4,7 @@ import type { L } from "@/content/types";
 import { v2 } from "@/content/v2";
 import { figuresPath, labPath, problemsPath } from "@/lib/site";
 
-/** Cómo trabaja, en una pantalla: tres pasos, cada uno encima de su parte de la figura (lo suelto, la red y los lotes iguales). */
+/** Cómo trabaja, en tres frases. Cada una lleva a donde se ve. */
 export function Method({ lang }: { lang: "en" | "es" }) {
   const t = <T,>(x: L<T>) => x[lang];
   const c = v2.method;
@@ -15,23 +15,21 @@ export function Method({ lang }: { lang: "en" | "es" }) {
     mido: { href: figuresPath(lang), label: v2.figures.short },
   };
   return (
-    <section className="trio" id="method" data-stop="metodo" data-nav="method" data-target-id="method">
-      <div className="trio-in">
-        <h2>{t(c.title)}</h2>
-        <ol>
-          {c.steps.map((s) => (
-            <li key={s.id}>
-              <h3>
-                <span className="lbl">{t(s.name)}</span> {t(s.lead)}
-              </h3>
-              <p>{t(s.text)}</p>
-              <p className="seen">
-                <Link href={further[s.id].href}>{t(further[s.id].label)}</Link>
-              </p>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <section className="trio" id="method" data-nav="method" data-target-id="method">
+      <h2>{t(c.title)}</h2>
+      <ol>
+        {c.steps.map((s) => (
+          <li key={s.id}>
+            <h3>
+              <span className="lbl">{t(s.name)}</span> {t(s.lead)}
+            </h3>
+            <p>{t(s.text)}</p>
+            <p className="seen">
+              <Link href={further[s.id].href}>{t(further[s.id].label)}</Link>
+            </p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

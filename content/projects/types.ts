@@ -83,7 +83,7 @@ export interface Work {
   links?: { kind: "site" | "demo" | "film" | "code"; url: string | L }[];
   /** Capturas: solo de lo que ya es público. */
   shots?: Shot[];
-  /** Qué representa la figura de acero. */
+  /** Qué representa su figura. */
   figure: L;
   /** Pieza interactiva de su página, si la tiene (components/v2/demos). */
   demo?: DemoId;
