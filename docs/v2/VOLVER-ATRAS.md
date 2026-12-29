@@ -66,6 +66,7 @@ Antes de cada ronda se guarda `main` en una rama. Se vuelve igual que arriba, ca
 | `respaldo/portfolio-2026-12-28-remate` | con la demo de eventos y las direcciones recortadas, antes de que el dossier y la tarjeta se vean en Safari 26 (#62) |
 | `respaldo/portfolio-2026-12-28-safari26` | con ese arreglo y la comprobación en el Safari de verdad, antes de que las capturas se puedan arrastrar (#61) |
 | `respaldo/portfolio-2026-12-28-arrastrar` | con las capturas que se arrastran, antes de la demo de Induforum (#63) |
+| `respaldo/portfolio-2026-12-28-induforum` | con esa demo y las fechas arregladas en Safari, antes de la guía de lo que se comprueba (#64) |
 
 ## Qué toca la v2 de lo que ya había
 
