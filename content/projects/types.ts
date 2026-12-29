@@ -92,4 +92,4 @@ export interface Work {
 /** Como sale de contenido/proyectos: las herramientas, por su nombre. */
 export type RawWork = Omit<Work, "stack"> & { stack: string[] };
 
-export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events" | "arbitrage" | "queue" | "days" | "control" | "edge" | "paths" | "guard" | "stall" | "merge" | "margin";
+export type DemoId = "report" | "readiness" | "match" | "rules" | "brief" | "funnel" | "formats" | "probability" | "plant" | "ranking" | "gate" | "evolve" | "digest" | "beads" | "noise" | "classify" | "byhand" | "cutting" | "events" | "arbitrage" | "queue" | "days" | "control" | "edge" | "paths" | "guard" | "stall" | "merge" | "margin" | "reach";

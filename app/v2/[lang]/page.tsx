@@ -151,7 +151,7 @@ export default async function V2Page({ params }: PageProps<"/v2/[lang]">) {
                 </ul>
               )}
               {e.demo ? (
-                <div className="made">
+                <div className="made made-demo">
                   <h4>{t(v2.lab.job)}</h4>
                   <ul>
                     <li>

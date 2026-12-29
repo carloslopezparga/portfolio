@@ -36,8 +36,9 @@ const DEMOS: Record<DemoId, ComponentType<DemoProps>> = {
   guard: dynamic(() => import("./Guard")),
   stall: dynamic(() => import("./Stall")),
   merge: dynamic(() => import("./Merge")),
-  // la de un trabajo
+  // las de un trabajo
   margin: dynamic(() => import("./Margin")),
+  reach: dynamic(() => import("./Reach")),
 };
 
 export function Demo({ id, lang }: { id: DemoId } & DemoProps) {

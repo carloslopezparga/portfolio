@@ -75,7 +75,14 @@ const nextConfig: NextConfig = {
     // the front page's own path (/v1 or /v2) goes to the front page, so shared links survive a change of SITE_VERSION
     const own = (["en", "es"] as const).map((lang) => ({ source: `${lang === "es" ? "/es" : ""}/${SITE_VERSION}`, destination: versionPath(SITE_VERSION, lang), permanent: false }));
     const inner = SITE_VERSION === "v2" ? INNER.flatMap(([, path]) => [{ source: `/v2${path("en")}`, destination: path("en"), permanent: false }, { source: path("es").replace("/es/", "/es/v2/"), destination: path("es"), permanent: false }]) : [];
-    const parents = PARENTS.flatMap(([path, id]) => (["en", "es"] as const).map((l) => ({ source: path(l).replace(/\/$/, ""), destination: `${versionPath("v2", l)}#${id}`, permanent: false })));
+    // con la v2 de portada, también las direcciones de antes, las que llevan /v2
+    const parents = PARENTS.flatMap(([path, id]) =>
+      (["en", "es"] as const).flatMap((l) => {
+        const at = path(l).replace(/\/$/, "");
+        const old = l === "es" ? at.replace("/es/", "/es/v2/") : `/v2${at}`;
+        return [at, ...(SITE_VERSION === "v2" ? [old] : [])].map((source) => ({ source, destination: `${versionPath("v2", l)}#${id}`, permanent: false }));
+      }),
+    );
     return [{ source: "/en", destination: "/", permanent: true }, ...own, ...inner, ...parents];
   },
   // Until launch, every response carries noindex (robots.ts and metadata do the same).

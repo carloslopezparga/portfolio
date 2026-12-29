@@ -1,6 +1,6 @@
 # La v2 en el Safari de verdad, el de un Mac y el de un iPhone simulado. El motor «webkit» de comprobar.yml corre en Linux y no es el mismo.
 # Va aparte y después de fusionar porque GitHub tiene pocos Mac: si no hay ninguno libre en un cuarto de hora, lo cancela, y eso no es un
-# fallo de la web. Deja las fotos de la pantalla para verlas (Artifacts, durante dos semanas).
+# fallo de la web. Las fotos del iPhone quedan en Artifacts durante dos semanas.
 name: Safari de verdad
 
 on:
@@ -24,37 +24,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # este Mac es una máquina virtual y su Safari no pinta ninguna web, tampoco la de Apple: mide y avisa de los fallos, pero sin fotos ni 3D
   mac:
-    name: Mac y iPhone
+    name: Safari de un Mac
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 40
     env:
       SOLO: ${{ inputs.solo }}
-      FOTO: screencapture -x %
+      SIN3D: 1
+      ABRE: open -a Safari %
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with: { node-version: 24, cache: npm }
-      - run: npm ci
-      - run: npm run build
-      - name: Abrir la web
+      - &repo { uses: actions/checkout@v6 }
+      - &node { uses: actions/setup-node@v6, with: { node-version: 24, cache: npm } }
+      - &instala { run: npm ci }
+      - &compila { run: npm run build }
+      - &abre
+        name: Abrir la web
         run: |
           (npx next start -p 3100 > web.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3100/es/v2 && break; sleep 1; done
-      - name: En el Safari de un Mac
-        run: OUT=fotos/mac ABRE="open -a Safari %" node scripts/v2/safari.mjs
-      - name: En el Safari de un iPhone simulado
-        if: ${{ !cancelled() }}
-        env:
-          APARATO: ${{ inputs.movil || 'iPhone 17' }}
+      - &recorre { name: Recorrer la v2, run: node scripts/v2/safari.mjs }
+
+  movil:
+    name: Safari de un iPhone simulado
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      SOLO: ${{ inputs.solo }}
+      APARATO: ${{ inputs.movil || 'iPhone 17' }}
+      OUT: fotos
+      MOVIL: 1
+    steps:
+      - *repo
+      - *node
+      - *instala
+      - *compila
+      - *abre
+      - name: Encender el aparato
         run: |
-          osascript -e 'quit app "Safari"' || true
           sistema=$(xcrun simctl list runtimes ios available | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+' | tail -1)
           id=$(xcrun simctl create repaso "$APARATO" "$sistema")
           echo "$APARATO, $sistema"
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b | tail -1
-          sleep 40
-          MOVIL=1 PUERTO=3300 OUT=fotos/movil FOTO="xcrun simctl io $id screenshot %" ABRE="xcrun simctl openurl $id %" node scripts/v2/safari.mjs
+          sleep 60
+          echo "FOTO=xcrun simctl io $id screenshot %" >> "$GITHUB_ENV"
+          echo "ABRE=xcrun simctl openurl $id %" >> "$GITHUB_ENV"
+      - *recorre
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
-        with: { name: fotos-safari, path: fotos, retention-days: 14, if-no-files-found: ignore }
+        with: { name: fotos-iphone, path: fotos, retention-days: 14, if-no-files-found: ignore }

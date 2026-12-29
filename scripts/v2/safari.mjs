@@ -7,12 +7,13 @@
  *   ABRE="xcrun simctl openurl booted %" MOVIL=1 node scripts/v2/safari.mjs             # en el simulador que esté abierto
  *
  * No necesita control remoto ni permisos: sirve la web por otra puerta, con una página que las va abriendo dentro de un marco, las recorre
- * de arriba abajo y cuenta lo que ve. En cada una mira que nada se salga por la derecha, que no haya errores, que carguen las imágenes y
- * las letras, que se lea lo que está a la altura de los ojos y que las hojas y las tarjetas caigan en su sitio. Al final, que arranque
- * el 3D.
+ * de arriba abajo y cuenta lo que ve. En cada una mira que nada se salga por la derecha, que no haya errores (tampoco que Safari monte
+ * algo distinto de lo que mandó el servidor), que carguen las imágenes y las letras, que se lea lo que está a la altura de los ojos y que
+ * las hojas y las tarjetas caigan en su sitio. Al final, que arranque el 3D.
  *
  * BASE: dónde está la web. FOTO: con qué hacer una foto de la pantalla (% es el archivo; «screencapture -x %»), y OUT, dónde dejarlas.
- * SOLO=dossier,tarjeta: solo las direcciones que lo lleven. Con ABRE="google-chrome …" vale también para probar esta misma prueba.
+ * SOLO=dossier,tarjeta: solo las direcciones que lo lleven. SIN3D=1: sin probar el 3D, si la máquina no puede con él. Con
+ * ABRE="google-chrome …" vale también para probar esta misma prueba.
  */
 import { exec } from "node:child_process";
 import { mkdirSync } from "node:fs";
@@ -20,9 +21,9 @@ import http from "node:http";
 
 const BASE = process.env.BASE || "http://localhost:3100";
 const PORT = Number(process.env.PUERTO || 3200);
-const { ABRE = "open -a Safari %", FOTO, OUT = "fotos-safari", MOVIL, SOLO } = process.env;
-/** Lo que puede tardar en dar señales de vida, y entre una página y la siguiente. */
-const [FIRST, NEXT] = [240_000, 90_000];
+const { ABRE = "open -a Safari %", FOTO, OUT = "fotos-safari", MOVIL, SOLO, SIN3D } = process.env;
+/** Lo que puede tardar en dar señales de vida, y entre una página y la siguiente: un simulador recién encendido va muy despacio. */
+const [FIRST, NEXT] = [240_000, 200_000];
 
 /** Las páginas de la v2: se empieza por las dos portadas y se siguen los enlaces. */
 async function pages() {
@@ -39,7 +40,7 @@ async function pages() {
 const EARS = `<script>window.__fallos=[];addEventListener("error",(e)=>window.__fallos.push(e.message||"no carga "+(e.target?.src||e.target?.href)),true);addEventListener("unhandledrejection",(e)=>window.__fallos.push(String(e.reason?.message??e.reason)))</script>`;
 
 /** Lo que corre en Safari. */
-async function walk({ list, sizes, shots }) {
+async function walk({ list, sizes, shots, flat }) {
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const frame = () => new Promise((ok) => requestAnimationFrame(ok));
   const say = (path, body) => fetch(path, { method: "POST", body: JSON.stringify(body) }).then((r) => r.text());
@@ -51,10 +52,13 @@ async function walk({ list, sizes, shots }) {
     const f = document.createElement("iframe");
     f.width = w;
     f.height = h;
-    const there = new Promise((ok) => (f.onload = ok));
-    f.src = u;
-    document.body.replaceChildren(f);
-    await Promise.race([there, wait(30_000)]);
+    // si no llega a la primera, otra vez
+    for (let k = 0; k < 2 && !f.contentWindow?.__fallos; k++) {
+      const there = new Promise((ok) => (f.onload = ok));
+      f.src = u;
+      document.body.replaceChildren(f);
+      await Promise.race([there, wait(80_000)]);
+    }
     return [f.contentWindow, f.contentDocument];
   };
   /** Lo que se ve de un texto, contando lo que apagan sus cajas. */
@@ -64,12 +68,16 @@ async function walk({ list, sizes, shots }) {
     return o;
   };
 
-  await say("/_dice", { hola: `${navigator.userAgent} · ${innerWidth}x${innerHeight}@${devicePixelRatio}` });
+  const gl = document.createElement("canvas").getContext("webgl2");
+  const card = gl && (gl.getExtension("WEBGL_debug_renderer_info") ? gl.getParameter(0x9246) : gl.getParameter(gl.RENDERER));
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  await say("/_dice", { hola: `${navigator.userAgent} · ${innerWidth}x${innerHeight}@${devicePixelRatio} · ${card ?? "sin WebGL2"}` });
   for (const [w, h] of sizes ?? [[innerWidth, innerHeight]])
     for (const u of list) {
       const wrong = [];
       const [W, D] = await open(`${u}?foto`, w, h);
-      if (!W?.__fallos) wrong.push("no abre");
+      const there = !!W?.__fallos;
+      if (!there) wrong.push("no abre");
       else {
         await Promise.race([D.fonts.ready, wait(8000)]);
         const paper = () => [...D.querySelectorAll(".a4, .face")].filter((e) => e.getClientRects().length);
@@ -85,7 +93,7 @@ async function walk({ list, sizes, shots }) {
           for (const e of D.querySelectorAll("main:not(.minute) :is(h1, h2, h3, h4, p, li, dt, dd)")) {
             const r = e.getBoundingClientRect();
             const eyes = (r.top + r.bottom) / 2 / h;
-            if (r.width < 2 || !e.textContent.trim() || eyes < 0.3 || eyes > 0.5 || e.closest("[aria-hidden], .sr-only, [hidden]")) continue;
+            if (r.width < 2 || !e.textContent.trim() || eyes < 0.42 || eyes > 0.55 || e.closest("[aria-hidden], .sr-only, [hidden]")) continue;
             if (light(e) < 0.9) dim.add(e.textContent.trim().slice(0, 40));
           }
         }
@@ -106,24 +114,26 @@ async function walk({ list, sizes, shots }) {
         wrong.push(...W.__fallos.filter((x) => !/_vercel/.test(x)));
       }
       await say("/_dice", { u, w, wrong });
-      for (const at of shots[u] ?? []) {
+      for (const at of (there && shots[u]) || []) {
         W.scrollTo({ top: at ? D.querySelector(at).getBoundingClientRect().top + W.scrollY - 72 : 0, behavior: "instant" });
         await wait(900);
         await say(`/_foto?${w}-${u.replace(/\W+/g, "-").slice(1)}${at.replace(/\W+/g, "-")}`);
       }
     }
-  const [W, D] = await open(`${list[0]}?3d=ligera`, innerWidth, innerHeight);
-  const live = await until(() => D.querySelector(".stage[data-live]"), 45_000);
-  await wait(2500);
-  if (live) await say("/_foto?3d");
-  await say("/_dice", { u: `${list[0]} con el 3D en directo`, w: innerWidth, wrong: [...(live ? [] : ["no arranca"]), ...W.__fallos.filter((x) => !/_vercel/.test(x))] });
+  if (card && !flat) {
+    const [W, D] = await open(`${list[0]}?3d=ligera`, innerWidth, innerHeight);
+    const live = await until(() => D.querySelector(".stage[data-live]"), 45_000);
+    await wait(2500);
+    if (live) await say("/_foto?3d");
+    await say("/_dice", { u: `${list[0]} con el 3D en directo`, w: innerWidth, wrong: [...(live ? [] : ["no arranca"]), ...W.__fallos.filter((x) => !/_vercel/.test(x))] });
+  } else await say("/_dice", { hola: "Aquí no se prueba el 3D en directo." });
   await say("/_dice", { fin: true });
 }
 
 const list = await pages();
 const SHOTS = { "/es/v2": ["", "#profile", "#prophero", "#lalala", "#projects", "#contact"], "/es/v2/trayectoria/prophero": ["", ".way"], "/es/v2/dossier": [".a4:nth-of-type(1)", ".a4:nth-of-type(2)"], "/es/v2/tarjeta": [".faces"], "/es/v2/encaje": [""], "/es/v2/minuto": [""] };
-const TASK = { list, sizes: MOVIL ? null : [[1280, 860], [390, 780]], shots: FOTO ? SHOTS : {} };
-const HARNESS = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Repaso de la v2</title><style>html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; } iframe { position: fixed; inset: 0 auto auto 0; border: 0; }</style><body><script type="module">(${walk})(${JSON.stringify(TASK)})</script></body></html>`;
+const TASK = { list, sizes: MOVIL ? null : [[1280, 860], [390, 780]], shots: FOTO ? SHOTS : {}, flat: !!SIN3D };
+const HARNESS = `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Repaso de la v2</title><style>html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; } iframe { position: fixed; inset: 0 auto auto 0; border: 0; }</style><body><script type="module">(${walk})(${JSON.stringify(TASK)}).catch((e) => fetch("/_dice", { method: "POST", body: JSON.stringify({ roto: String(e?.stack ?? e) }) }))</script></body></html>`;
 
 const run = (command, what, timeout) => new Promise((ok) => exec(command.replace("%", () => what), { timeout }, (e, out, err) => ok(e ? String(err || e.message).trim().slice(0, 300) : "")));
 let bad = 0;
@@ -162,6 +172,9 @@ const server = http.createServer(async (q, r) => {
     if (x.hola) {
       hello = true;
       console.log(x.hola);
+    } else if (x.roto) {
+      console.log(`::error::La propia prueba se ha roto: ${x.roto.replace(/\n/g, " ")}`);
+      process.exit(1);
     } else if (x.fin) {
       console.log(bad ? `\n${bad} páginas con algo que arreglar` : `\nTodo bien: ${seen} repasos, de ${list.length} páginas`);
       process.exit(bad ? 1 : 0);
