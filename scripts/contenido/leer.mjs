@@ -60,6 +60,9 @@ export class Avisos {
   }
 }
 
+/** Una imagen en su línea: ![](dirección), ![](<dirección con espacios>) o <img src="dirección">, que es lo que escribe GitHub al arrastrarla. */
+const IMAGEN = /^(?:!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^)\s]+))[^)]*\)|<img\s[^>]*?src="([^"]+)"[^>]*>)$/i;
+
 /** Un trozo de texto: «es» es un párrafo, «en» una cita, «li» un punto de una lista e «img» una imagen. */
 function trozos(lineas) {
   const out = [];
@@ -73,9 +76,9 @@ function trozos(lineas) {
     }
     const cita = /^>\s?(.*)$/.exec(x);
     const punto = /^(?:[-*•]|\d+[.)])\s+(.*)$/.exec(x);
-    const imagen = /^!\[([^\]]*)\]\(([^)\s]+)[^)]*\)$/.exec(x);
+    const imagen = IMAGEN.exec(x);
     if (imagen) {
-      out.push({ tipo: "img", texto: imagen[2], linea: n });
+      out.push({ tipo: "img", texto: imagen[1] ?? imagen[2] ?? imagen[3], linea: n });
       suelta();
     } else if (cita) {
       if (ultimo?.tipo === "en") ultimo.texto += ` ${cita[1]}`;
@@ -151,6 +154,7 @@ export class Lector {
   /** Los párrafos, por parejas: español y, debajo, inglés. */
   parejas(x, trozos = x.trozos) {
     const [es, en] = ["es", "en"].map((k) => trozos.filter((t) => t.tipo === k));
+    for (const t of [...es, ...en]) if (/<img\s|!\[[^\]]*\]\(/i.test(t.texto)) this.falla(t.linea, "La imagen va en una línea para ella sola, con una en blanco antes y otra después.");
     if (es.length !== en.length) {
       const [mas, menos] = es.length > en.length ? ["español", "inglés"] : ["inglés", "español"];
       this.falla((es.length > en.length ? es : en).at(-1)?.linea ?? x.linea, `En «${x.nombre}» hay ${Math.max(es.length, en.length)} párrafos en ${mas} y ${Math.min(es.length, en.length)} en ${menos}. Debajo de cada párrafo en español va el suyo en inglés, empezando por >`);

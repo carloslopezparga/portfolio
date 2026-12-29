@@ -84,6 +84,32 @@ Está en varios sitios, porque se dice en varias partes de la web:
 3. Ponlo en [la lista](proyectos/README.md), en el sitio que merezca. Si se te olvida, sale el último.
 4. Propón el cambio, como arriba. Un robot hace sus imágenes y las añade a la misma pull request.
 
+### Poner una captura
+
+Solo de lo que ya es público: la web y el repositorio los ve cualquiera. Lo hecho en una empresa va sin capturas.
+
+1. En el archivo del proyecto, con el lápiz, busca `## Capturas` (o añádelo antes de `## La figura`) y escribe esto:
+
+   ```markdown
+   ### Qué se ve
+   > What it shows
+
+   (aquí, arrastra la imagen)
+
+   Una frase que lo cuente.
+
+   > One sentence about it.
+   ```
+
+2. **Arrastra la imagen** a esa línea. GitHub la sube y escribe un `<img …>`: se deja como está, en una línea para ella sola.
+3. Propón el cambio. En un par de minutos, un robot la recorta, la guarda con las demás y cambia esa línea en la misma pull request. Espera a que lo haga antes de fusionar.
+
+La mejor es apaisada, de 1.600 × 1.000 o más. La de un móvil sale entera, con márgenes a los lados. La primera es la que va también en el PDF.
+
+### Poner tu foto
+
+**Add file → Upload files** en [`public/photos/`](../public/photos/), con el nombre `carlos.jpg`, y proponer el cambio. Sale sola en la presentación y en el CV en una página. Vertical, de unos 1.000 × 1.250. Antes de subirla, quítale la ubicación: una foto del móvil lleva dentro dónde se hizo, y el repositorio es público (en el iPhone, **Compartir → Opciones → Ubicación**, apagada).
+
 ### Quitar uno sin borrarlo
 
 Cambia el nombre de su archivo para que empiece por un guion bajo (`_mi-proyecto.md`) y quita su línea de la lista. Para que vuelva, al revés.

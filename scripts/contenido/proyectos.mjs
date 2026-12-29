@@ -40,6 +40,9 @@ const ENLACES = { Web: "site", Demo: "demo", Vídeo: "film", Código: "code" };
 const HACE_FALTA = { state: "Estado", where: "Dónde", place: "Hecho en", fields: "Temas" };
 const SIN_ESTO_NO = { line: "En una frase", before: "Antes", now: "Ahora", problem: "El problema", built: "Lo que construí", steps: "Cómo funciona", choices: "Decisiones que lo explican", figure: "La figura" };
 
+/** El nombre de una captura que ya está donde la busca la web. Las recién arrastradas a la ficha las prepara el robot (capturas.mjs). */
+export const preparada = (direccion) => /(?:^|\/)public\/v2\/capturas\/[a-z0-9-]+\/([a-z0-9-]+)\.webp$/.exec(direccion ?? "")?.[1];
+
 /** `demos`: los nombres de las que hay. El orden de las claves es el de la ficha de siempre. */
 export function proyecto(archivo, id, texto, avisos, { demos }) {
   const l = new Lector(archivo, texto, avisos);
@@ -63,6 +66,18 @@ export function proyecto(archivo, id, texto, avisos, { demos }) {
   if (a.choices && !(a.choices.partes.length >= 2 && a.choices.partes.length <= 4)) l.falla(a.choices.linea, `«Decisiones que lo explican» lleva de 2 a 4, cada una con su título (### …), y hay ${a.choices.partes.length}.`);
   if (d.demo && !demos.includes(d.demo.valor)) l.falla(d.demo.linea, `No hay ninguna demo que se llame «${d.demo.valor}». ${l.opciones(d.demo.valor, demos)}`);
 
+  // la web y el repositorio son públicos: de las herramientas de una empresa no se enseña ninguna pantalla
+  const place = d.place && l.una(d.place, MADE_AT);
+  if (a.shots && ["prophero", "company"].includes(place)) l.falla(a.shots.linea, "Lo hecho en una empresa va sin capturas, aunque sean de ejemplo. Quita el apartado «Capturas».");
+  const capturas = (a.shots?.partes ?? []).flatMap((p) => {
+    const img = p.trozos.find((t) => t.tipo === "img");
+    if (!img) l.falla(p.linea, `A la captura «${p.nombre}» le falta la imagen: arrástrala a la línea de debajo del título.`);
+    else if (!preparada(img.texto)) l.duda(img.linea, `La captura «${p.nombre}» la prepara un robot: en un par de minutos la añade a esta misma pull request. Mientras, no sale.`);
+    const texto = l.uno({ ...p, trozos: p.trozos.filter((t) => t !== img) });
+    const id = preparada(img?.texto);
+    return id ? [{ id, name: l.titulo(p), text: texto }] : [];
+  });
+
   const cifras = (a.figures?.trozos ?? []).filter((t) => t.tipo === "li");
   const fuente = l.parejas(a.figures ?? { nombre: "En cifras", linea: 1 }, (a.figures?.trozos ?? []).filter((t) => t.tipo !== "li"));
   const enlaces = a.links ? l.datos(a.links, ENLACES) : {};
@@ -73,7 +88,7 @@ export function proyecto(archivo, id, texto, avisos, { demos }) {
     id,
     name: l.titulo(doc, true),
     ...uno("line"),
-    place: d.place && l.una(d.place, MADE_AT),
+    place,
     where: d.where ? l.doble(d.where.valor) : { es: "", en: "" },
     fields: d.fields ? l.varias(d.fields, FIELDS) : [],
     ...(d.leg ? { leg: l.una(d.leg, LEGS) } : {}),
@@ -106,16 +121,7 @@ export function proyecto(archivo, id, texto, avisos, { demos }) {
           }),
         }
       : {}),
-    ...(a.shots
-      ? {
-          shots: a.shots.partes.map((p) => {
-            const img = p.trozos.find((t) => t.tipo === "img");
-            const nombre = /([^/]+)\.webp$/.exec(img?.texto ?? "")?.[1];
-            if (!nombre) l.falla(p.linea, `A la captura «${p.nombre}» le falta la imagen: ![](../../public/v2/capturas/${id}/nombre.webp)`);
-            return { id: nombre, name: l.titulo(p), text: l.uno({ ...p, trozos: p.trozos.filter((t) => t !== img) }) };
-          }),
-        }
-      : {}),
+    ...(capturas.length ? { shots: capturas } : {}),
     ...uno("figure"),
     ...(d.demo ? { demo: d.demo.valor } : {}),
   };

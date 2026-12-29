@@ -5,15 +5,15 @@
  *   node scripts/v2/captura.mjs oleacarb portada captura-que-ya-tengo.png
  *
  * Con una dirección, abre la página a 1.280 × 800 y al doble de resolución (ANCHO=1440 para más ancho; ESPERA=6000, los
- * milisegundos que tarda en estar lista). Con un archivo, lo recorta a 16:10 desde arriba. Deja las dos medidas que usa la web
- * en public/v2/capturas/<proyecto>/. Solo cosas públicas y sin datos de nadie: si algo es de ejemplo, que lo diga la ficha.
+ * milisegundos que tarda en estar lista). Con un archivo, lo recorta (recorta.mjs). Deja las dos medidas que usa la web en
+ * public/v2/capturas/<proyecto>/. Solo cosas públicas y sin datos de nadie: si algo es de ejemplo, que lo diga la ficha.
+ * Desde la web de GitHub no hace falta: la imagen se arrastra dentro de la ficha y el robot hace lo demás (contenido/README.md).
  *
  * Usa el Chrome del sistema y Playwright, que no es dependencia del proyecto (ver scripts/v2/check.mjs).
  */
-import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import sharp from "sharp";
+import { recorta } from "./recorta.mjs";
 
 const [work, name, from] = process.argv.slice(2);
 if (!work || !name || !from) {
@@ -33,15 +33,4 @@ if (/^https?:/.test(from)) {
   await b.close();
 }
 
-const dir = join("public/v2/capturas", work);
-mkdirSync(dir, { recursive: true });
-for (const [w, tail, quality] of [
-  [1600, "", 80],
-  [800, "-800", 76],
-]) {
-  const { size } = await sharp(image)
-    .resize(w, w / 1.6, { fit: "cover", position: "top" })
-    .webp({ quality, effort: 6, smartSubsample: true })
-    .toFile(join(dir, `${name}${tail}.webp`));
-  console.log(`${dir}/${name}${tail}.webp  ${Math.round(size / 1024)} KB`);
-}
+for (const [archivo, size] of (await recorta(".", work, name, image)).hechas) console.log(`${archivo}  ${Math.round(size / 1024)} KB`);

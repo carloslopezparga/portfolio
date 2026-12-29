@@ -9,7 +9,7 @@ Con Claude Code, en este repositorio, es `/proyecto` y contar qué ha cambiado.
 ## Lo que lo mejora, y ya es código
 
 - **Su figura.** En [`components/v2/world/stations.ts`](../../components/v2/world/stations.ts), una línea con el `id` y una de las figuras de `world/figures/`. Sin esa línea sale una de reserva.
-- **Sus capturas**, si tiene algo público que enseñar: `node scripts/v2/captura.mjs <id> <nombre> <dirección o imagen>`, y en su archivo el apartado `## Capturas`, con un título, la imagen (`![](../../public/v2/capturas/<id>/<nombre>.webp)`) y qué se ve. La primera es la que sale en su hoja del dossier. Valen más que cualquier adjetivo. Si los datos son de ejemplo, el pie lo dice.
+- **Sus capturas**, si tiene algo público que enseñar. Desde GitHub [se arrastran dentro de su archivo](../../contenido/README.md#poner-una-captura) y el robot las prepara. En local, `node scripts/v2/captura.mjs <id> <nombre> <dirección o imagen>`, y en su archivo el apartado `## Capturas`, con un título, la imagen (`![](../../public/v2/capturas/<id>/<nombre>.webp)`) y qué se ve. La primera es la que sale en su hoja del dossier. Valen más que cualquier adjetivo. Si los datos son de ejemplo, el pie lo dice.
 - **Una demo**, si pide tocarse: un archivo en `components/v2/demos/`, su nombre en `DemoId` (`content/projects/types.ts`) y en `demos/index.tsx`, su título en `content/pieces.ts` (con eso sale también en la página de todas las demos), y `- **Demo:** <nombre>` en su archivo. Los mandos y las gráficas están en `demos/kit.tsx`.
 - **Si es la mejor prueba de algo que piden las ofertas**, ponerlo el primero en ese tema de [`content/fit.ts`](../../content/fit.ts) (`works`). Las herramientas de «Hecho con» ya cuentan solas.
 
